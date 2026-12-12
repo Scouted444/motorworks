@@ -29,14 +29,15 @@ blocky style that fits right into vanilla.
 
 |   |   |
 |---|---|
-| 🚗 **Ten built-in vehicles**: sedan, hatchback, sports car, SUV, pickup, taxi, police car, station wagon, panel van and off-roader | 🎨 **Paint with any dye**: all 16 colours, kept when you pick the car up |
+| 🚗 **Twelve built-in vehicles**: sedan, hatchback, sports car, SUV, pickup, taxi, police car, station wagon, panel van, off-roader, an electric fastback and a mid-engine supercar | 🎨 **Paint with any dye**: all 16 colours, kept when you pick the car up |
 | 🧱 **Minecraft-style models**: straight-edged wedges, tapers and prisms on the 1/16 pixel grid, nothing curved | 🖼️ **Hand-placed pixel-art textures**: lamp cells, slatted grilles, tyre tread, stitched seats, bed-liner ribs |
-| 🪑 **Real hollow cabins**: dash with gauges, door cards, carpet, headliner and seats sized to the rider | 🪞 **Proper wing mirrors**: tapered arms, aero housings, framed glass and amber indicators |
+| 🪑 **Real hollow cabins**: a sculpted dash with a live instrument cluster, door cards, carpet, headliner and seats sized to the rider | 🪞 **Proper wing mirrors**: tapered arms, aero housings, framed glass and amber indicators |
 | 🏎️ **Grip-limited driving model**: understeer, slides and handbrake drifts; ice really is slippery | ⚙️ **Automatic gearbox** with a live tachometer, and an engine note that follows the revs |
 | 🛣️ **Cruise control**: tap <kbd>C</kbd> and hold your speed | ⛰️ **Terrain-hugging suspension**: climbs slabs, stairs and kerbs, and tilts to the ground |
 | 🏷️ **Mock brands and model years**: classic, 2000s and modern versions of every car | 🔧 **Upgrade kits**: engine, tyres, suspension, neon underglow, window tint |
-| 📱 **Touchscreen + GPS** in modern cars, with roads you map yourself | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
-| 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change | 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night |
+| 📱 **Live touchscreen**: the dash screen shows the moving map, route, speed and what's playing | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
+| 💿 **Radio, CDs and a CD Player**: burn your own MP3s onto CDs and play them in a car or at home | 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change |
+| 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night | 🗺️ **GPS** with roads you map yourself |
 
 ## 🚙 The garage
 
@@ -52,6 +53,8 @@ blocky style that fits right into vanilla.
 | <img src="docs/cars/wagon.png" width="320"/> | **Nordvik Estate** (wagon) | 4 | 5 | Long roof, wood door panels and plenty of room behind the back seats. |
 | <img src="docs/cars/van.png" width="320"/> | **Ironside Cargo** (panel van) | 2 | 4 | High roof, sliding side door and split rear doors. All cargo, no windows. |
 | <img src="docs/cars/offroader.png" width="320"/> | **Kestrel Trail** (off-roader) | 4 | 4 | Lifted, open-top, roll bar, big tyres and a spare on the back. |
+| <img src="docs/cars/arc.png" width="320"/> | **Volta Arc** (electric, modern only) | 4 | 1 | Silent and instant: full-width light bars, black glass roof, flush handles, aero wheels. |
+| <img src="docs/cars/apex.png" width="320"/> | **Vantera Apex** (supercar, modern only) | 2 | 6 | Mid-engine and the fastest thing in the mod: fender-mounted lamps, louvred engine deck, carbon wing. |
 
 <details>
 <summary><b>🔍 Close-ups</b> (textures, lamps, mirrors)</summary>
@@ -74,7 +77,7 @@ Five made-up car makers: **Halden** (gold badge), **Nordvik** (blue), **Vantera*
 |---|---|---|---|
 | Look | Chrome bumpers and trim, round sealed-beam lamps, steel wheels with hubcaps | As shown above | Blacked-out trim, LED lamps and light bars, dark 10-spoke alloys |
 | Feel | Slower, softer brakes, less grip | Baseline | Quicker, sharper, stronger brakes |
-| Cabin | Plain dash | Small dash screen | Big floating **touchscreen** with GPS |
+| Cabin | Radio/cassette head unit | CD head unit with a display | Floating **touchscreen** with a live map, and a digital cluster |
 
 <img src="docs/eras.png" alt="Classic and modern versions" width="100%"/>
 
@@ -95,14 +98,33 @@ Craft a kit and **right-click the car with it**. Upgrades stay with the car when
 | Window Tint Film | None, then light, then limo (cycles) | `P B P` (P = glass pane, B = black dye) |
 | Classic / 2000s / Modern Body Kit | Rebuilds the car as that model year | `G I G` / `I B I`, `I I I` / `I B I`, `R G R` / `I B I` (B = book) |
 
-## 📱 Touchscreen and GPS (modern cars)
+## 📱 Touchscreen and GPS
 
-Press <kbd>N</kbd> in a modern car to open the touchscreen:
+The screen in the dash is live: a modern car's touchscreen shows a heading-up map of your roads, the route, the next
+turn, your speed and gear, and what's playing. The cluster behind the wheel shows speed, gear and revs. Older cars'
+head units show the station or CD.
 
-- **Map**: the roads you've mapped, your route and your position. **Click anywhere on the map to drive there.** Zoom with + and -.
-- **Navigate**: type X/Z coordinates, save a home and drive back to it, or clear the route.
-- **Radio**: every music disc as a station.
+Press <kbd>N</kbd> in any car to use it:
+
+- **Map** (modern): the roads you've mapped, your route and your position. **Click anywhere on the map to drive there.** Zoom with + and -.
+- **Navigate** (modern): type X/Z coordinates, save a home and drive back to it, or clear the route.
+- **Radio**: every music disc as a station, **Play CD**, **Eject CD** and Off. The radio belongs to the car, so
+  everyone riding (and anyone standing nearby) hears the same thing.
 - **Car**: speed, gear, model year and fitted upgrades; switch the neon on or off.
+
+## 💿 CDs and the CD Player
+
+1. Put `.mp3` files in the **`motorworks_music`** folder inside your `.minecraft` folder (it's created the first time you
+   burn a CD).
+2. Craft **Blank CDs** (`_ N _` / `N G N` / `_ N _`: iron nuggets around a glass pane, makes 4) and right-click with one
+   to open the burner. Pick a track and burn it.
+3. **Right-click a car with a CD** to put it in and play it (or use **Play CD** on the touchscreen). Breaking the car
+   or ejecting gives the CD back. Music discs work too.
+4. The **CD Player** (`P P P` / `P J P` / `P R P`: planks, jukebox, redstone) plays CDs at home: right-click to insert,
+   right-click again to eject.
+
+Burned CDs play the file from each listener's own `motorworks_music` folder, so on a server everyone who wants to hear it
+needs the same file. Music discs play for everyone.
 
 While a route is set, turn-by-turn directions show at the top of the screen. The GPS follows mapped roads (and
 re-routes if you leave them); with no roads nearby it points straight at the destination.
@@ -132,7 +154,7 @@ Craft one from `P C P` / `_ S _` / `_ S _` (paper, compass, sticks) and map your
 | <kbd>A</kbd> / <kbd>D</kbd> | Steer |
 | <kbd>Space</kbd> | Handbrake (lets the tail slide) |
 | <kbd>C</kbd> | Cruise control (above ~10 km/h; hold <kbd>W</kbd> to raise the set speed) |
-| <kbd>N</kbd> | Touchscreen (modern cars): map, GPS, radio, car settings |
+| <kbd>N</kbd> | Touchscreen: radio and car settings in every car, plus map and GPS in modern cars |
 | <kbd>H</kbd> | Horn |
 | <kbd>Shift</kbd> | Get out |
 
@@ -152,12 +174,18 @@ leaving the seat.
 |:-:|:-:|:-:|:-:|:-:|
 | `I G I`<br>`Y F Y`<br>`W R W` | `I L I`<br>`I F I`<br>`W R W` | `I G I`<br>`I F I`<br>`C R C` | `I I I`<br>`C F C`<br>`W R W` | `I G I`<br>`I F I`<br>`S R S` |
 
+| Volta Arc | Vantera Apex | Blank CD (×4) | CD Player |
+|:-:|:-:|:-:|:-:|
+| `I G I`<br>`K P K`<br>`W A W` | `D G D`<br>`N B N`<br>`W R W` | `_ n _`<br>`n p n`<br>`_ n _` | `O O O`<br>`O J O`<br>`O R O` |
+
+`K` copper block · `P` redstone block · `A` lightning rod · `N` netherite scrap · `B` blast furnace · `n` iron nugget · `p` glass pane · `O` oak planks · `J` jukebox
+
 ## 🏁 Driving model
 
 - **Grip-limited bicycle model** with its own sideways velocity: push past the tyres' grip and the car understeers and
   slides. The handbrake unloads the rear for a drift. Ice, packed ice, blue ice and slime cut grip a lot.
 - **Weight transfer**: braking loads the front tyres for sharper turn-in, and hard throttle unloads them for more understeer.
-- **Automatic gearbox** (4, 5 or 6 speeds) with a short torque cut on each upshift. The driver's right hand reaches for the shifter on every change.
+- **Automatic gearbox** (4, 5 or 6 speeds; the electric Arc has a single speed) with a short torque cut on each upshift. The driver's right hand reaches for the shifter on every change.
 - **Terrain tilt** from four ground probes, plus spring-damper body roll and pitch, a thump on landing, eased ledge
   climbs and a small bounce off walls.
 - Hitting things hard hurts the riders, and running into mobs or players at speed hurts them.
