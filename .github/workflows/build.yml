@@ -32,10 +32,9 @@ jobs:
           ./gradlew build --stacktrace 2>&1 | tee build.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
-            # surface the important lines as annotations on the run page
-            grep -E "error:|What went wrong|> Could not|Could not resolve|Could not find|\.java:[0-9]+|Unsupported|requires" build.log \
-              | head -n 40 | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
-            grep -A6 "What went wrong" build.log | head -n 20 | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
+            # surface the important lines (GitHub shows at most 10 annotations per step)
+            { grep -A8 "What went wrong" build.log; grep -E "\.java:[0-9]+: error" build.log; } \
+              | grep -v -E "^\s+at |^\s*$|^--$" | head -n 10 | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
           fi
           exit $status
 
