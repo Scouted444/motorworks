@@ -1,74 +1,122 @@
 package com.motorworks.client;
 
 import com.motorworks.CarEntity;
+import com.motorworks.CarType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * Arm poses for people sitting in a Motorworks car, applied after vanilla has posed the model (see the
- * BipedEntityModel mixin).
+ * Arm poses for people sitting in a Motorworks car. Each arm is aimed from the shoulder at a real point on the car:
  *
- * The driver holds the wheel at a quarter to three. As the wheel turns the hands ride round the rim: one rises while
- * the other drops, and both slide towards the side the wheel is turning to. After every gear change the right hand
- * leaves the wheel, reaches down and in for the shifter on the centre console, then comes back. Passengers rest their
- * hands on their knees.
+ * - The driver's hands sit on the steering-wheel rim at a quarter to three and ride round it as the wheel turns, so
+ *   they stay on the rim through the whole turn (they let go and re-grip past ~100 degrees).
+ * - After a gear change the right hand leaves the wheel, travels to the shifter knob and comes back.
+ * - Passengers rest their hands on their knees.
+ *
+ * The same solution drives the third-person player model (via the BipedEntityModel mixin) and the first-person arms
+ * that {@link FirstPersonArms} draws inside the car.
  */
 @Environment(EnvType.CLIENT)
 public final class DriverPose {
-    /** Arm pitch that puts the hands on the rim at the height of the hub (negative = forward). */
-    private static final float WHEEL_PITCH = -1.05f;
-    /** How far each arm turns in towards the wheel (yaw). */
-    private static final float WHEEL_IN = 0.30f;
-    /** Rim radius over arm length: how much a hand's angle changes as it rides round the wheel. */
-    private static final float RIM = 0.26f;
+    /** Steering-wheel rim radius (matches Gfx.steeringWheel). */
+    private static final float RIM = 0.15f;
+    /** Shoulder pivots relative to the rider's feet, in the body frame (x = the rider's left). */
+    static final float SHOULDER_X = 5f / 16f, SHOULDER_Y = 1.501f - 2f / 16f;
+    /** Distance from the shoulder pivot to the end of the hand (the arm cuboid ends 10 px below its pivot). */
+    static final float HAND = 10f / 16f;
+
+    /** One arm: rotation for the model part, plus how much to stretch it so the hand ends exactly on its target. */
+    public record Arm(float pitch, float yaw, float stretch) {
+    }
 
     private DriverPose() {
     }
 
+    /**
+     * Solves both arms for {@code rider} in {@code car}. {@code bodyYawOffset} is (rider body yaw - car yaw) in
+     * degrees: 0 when drawing in the car's own frame. Returns {right, left}, or null if the rider isn't in a car seat.
+     */
+    public static Arm[] solve(CarEntity car, Entity rider, float partial, float bodyYawOffset) {
+        CarType type = car.getCarType();
+        int seatIndex = car.getPassengerList().indexOf(rider);
+        if (seatIndex < 0 || seatIndex >= type.seats.length) {
+            return null;
+        }
+        double[] seat = type.seats[seatIndex];
+        // rider's feet in the car's model space (x = the car's left)
+        float fx = (float) -seat[0], fy = (float) seat[2], fz = (float) seat[1];
+        float lift = type == CarType.OFFROAD ? CarModels.LIFT : 0f;
+
+        float[] right, left;
+        if (car.getControllingPassenger() == rider) {
+            float[] c = CarModels.controls(type);
+            float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
+            float a = MathHelper.clamp(steer * 4f, -100f, 100f) * MathHelper.RADIANS_PER_DEGREE;
+            float tilt = c[3] * MathHelper.RADIANS_PER_DEGREE;
+            // grip points on the rim (wheel plane faces the driver, tilted back by the column angle)
+            right = rim(c, -RIM * MathHelper.cos(a), RIM * MathHelper.sin(a), tilt, lift);
+            left = rim(c, RIM * MathHelper.cos(a), -RIM * MathHelper.sin(a), tilt, lift);
+            if (car.shiftAnim > 0) {
+                float t = 1f - (car.shiftAnim - partial) / CarEntity.SHIFT_ANIM_TICKS;
+                float reach = MathHelper.sin(MathHelper.clamp(t, 0f, 1f) * MathHelper.PI);
+                float[] knob = {0f, c[4] + 0.03f + lift, c[5]};
+                right = new float[]{MathHelper.lerp(reach, right[0], knob[0]), MathHelper.lerp(reach, right[1], knob[1]),
+                        MathHelper.lerp(reach, right[2], knob[2])};
+            }
+        } else {
+            // passenger: hands on the knees
+            right = new float[]{fx - 0.14f, fy + 0.70f, fz + 0.34f};
+            left = new float[]{fx + 0.14f, fy + 0.70f, fz + 0.34f};
+        }
+        float yaw = bodyYawOffset * MathHelper.RADIANS_PER_DEGREE;
+        return new Arm[]{aim(right, fx, fy, fz, -SHOULDER_X, yaw), aim(left, fx, fy, fz, SHOULDER_X, yaw)};
+    }
+
+    private static float[] rim(float[] c, float x, float y, float tilt, float lift) {
+        return new float[]{c[0] + x, c[1] + lift + y * MathHelper.cos(tilt), c[2] - y * MathHelper.sin(tilt)};
+    }
+
+    /** Aims one arm from its shoulder at a target (car space), returning model-part angles. */
+    private static Arm aim(float[] target, float fx, float fy, float fz, float shoulderX, float bodyYaw) {
+        // target relative to the feet, turned into the rider's body frame
+        float tx = target[0] - fx, ty = target[1] - fy, tz = target[2] - fz;
+        float cs = MathHelper.cos(bodyYaw), sn = MathHelper.sin(bodyYaw);
+        float bx = tx * cs + tz * sn, bz = -tx * sn + tz * cs;
+        float dx = bx - shoulderX, dy = ty - SHOULDER_Y, dz = bz;
+        float len = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1e-4f) {
+            return new Arm(0f, 0f, 1f);
+        }
+        // model space: x the same, y points down, z points backwards
+        float mx = dx / len, my = -dy / len, mz = -dz / len;
+        float pitch = -(float) Math.acos(MathHelper.clamp(my, -1f, 1f));
+        float yaw = (float) Math.atan2(-mx, -mz);
+        return new Arm(pitch, yaw, len / HAND);
+    }
+
+    /** Third person: poses the vanilla model's arms (called from the BipedEntityModel mixin). */
     public static void apply(LivingEntity entity, ModelPart rightArm, ModelPart leftArm, float animationProgress) {
         if (!(entity.getVehicle() instanceof CarEntity car) || car.getCarType().isBike()) {
             return;
         }
         float partial = MathHelper.fractionalPart(animationProgress);
-        if (car.getControllingPassenger() != entity) {
-            // passenger: hands resting on the knees
-            rightArm.pitch = -0.55f;
-            leftArm.pitch = -0.55f;
-            rightArm.yaw = -0.12f;
-            leftArm.yaw = 0.12f;
-            rightArm.roll = 0f;
-            leftArm.roll = 0f;
+        float carYaw = car.getYaw(partial);
+        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.prevBodyYaw, entity.bodyYaw);
+        Arm[] arms = solve(car, entity, partial, MathHelper.wrapDegrees(bodyYaw - carYaw));
+        if (arms == null) {
             return;
         }
+        set(rightArm, arms[0]);
+        set(leftArm, arms[1]);
+    }
 
-        // The model's steering wheel turns 4 degrees per degree of road-wheel steer; hands shuffle beyond ~100 degrees.
-        float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
-        float wheelDeg = MathHelper.clamp(steer * 4f, -100f, 100f);
-        float a = wheelDeg * MathHelper.RADIANS_PER_DEGREE;
-        float rise = MathHelper.sin(a) * RIM;            // turning left lifts the right hand and drops the left
-        float slide = (1f - MathHelper.cos(a)) * RIM;    // both hands move round towards the top of the rim
-
-        float rPitch = WHEEL_PITCH - rise - slide * 0.4f;
-        float lPitch = WHEEL_PITCH + rise - slide * 0.4f;
-        float rYaw = -WHEEL_IN + (a > 0 ? slide : -slide) * 0.5f;
-        float lYaw = WHEEL_IN + (a > 0 ? slide : -slide) * 0.5f;
-
-        // Gear change: the right hand drops to the shifter and comes back (a smooth arc over SHIFT_ANIM_TICKS).
-        if (car.shiftAnim > 0) {
-            float t = 1f - (car.shiftAnim - partial) / CarEntity.SHIFT_ANIM_TICKS;
-            float reach = MathHelper.sin(MathHelper.clamp(t, 0f, 1f) * MathHelper.PI);
-            rPitch = MathHelper.lerp(reach, rPitch, -0.55f);
-            rYaw = MathHelper.lerp(reach, rYaw, -0.75f);
-        }
-
-        rightArm.pitch = rPitch;
-        leftArm.pitch = lPitch;
-        rightArm.yaw = rYaw;
-        leftArm.yaw = lYaw;
-        rightArm.roll = 0f;
-        leftArm.roll = 0f;
+    private static void set(ModelPart part, Arm arm) {
+        part.pitch = arm.pitch();
+        part.yaw = arm.yaw();
+        part.roll = 0f;
     }
 }

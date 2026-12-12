@@ -459,7 +459,8 @@ final class Gfx {
         ms.translate(x, y, z);
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-tiltDeg));
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90f));
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-turnDeg * 4f));
+        // positive steer (a left turn) turns the wheel anticlockwise as the driver sees it
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(turnDeg * 4f));
         float[][] ring = {{0.150f, -0.022f}, {0.172f, -0.010f}, {0.172f, 0.010f}, {0.150f, 0.022f}, {0.128f, 0.010f}, {0.128f, -0.010f}, {0.150f, -0.022f}};
         revolve(ring, new int[]{STEER, STEER, STEER, STEER, STEER, STEER}, new boolean[]{true, true, true, true, true, true, true}, 8, 0.15f);
         revolve(new float[][]{{0.05f, -0.03f}, {0.05f, 0.02f}, {0f, 0.03f}}, new int[]{STEER, BADGE}, new boolean[]{true, true, true}, 8, 0f);

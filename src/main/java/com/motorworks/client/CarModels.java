@@ -93,34 +93,54 @@ final class CarModels {
         live(g, type, steer);
     }
 
+    /**
+     * Where the driver's controls are, in the car's model space (blocks, before any lift): steering wheel hub
+     * {x, y, z}, column tilt (degrees), then the shifter knob {y, z} on the centre line. The driver's arms aim at these.
+     */
+    static float[] controls(CarType type) {
+        if (type == CarType.SPORTS) {
+            return new float[]{0.36f, 0.80f, 0.22f, 25f, 0.16f + 0.41f, 0.76f - 0.54f};
+        } else if (type == CarType.HATCH) {
+            return new float[]{0.38f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};
+        } else if (type == CarType.PICKUP || type == CarType.SUV || type == CarType.VAN || type == CarType.OFFROAD) {
+            return new float[]{0.41f, 1.14f, 0.34f, 28f, 0.46f + 0.41f, 0.78f - 0.54f};
+        }
+        return new float[]{0.41f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};   // sedan family
+    }
+
+    private static void steering(Gfx g, CarType type, float steer) {
+        float[] c = controls(type);
+        g.steeringWheel(c[0], c[1], c[2], c[3], steer);
+    }
+
     /** How far the off-roader's body is lifted (blocks). */
     static final float LIFT = 2 * U;
 
     /** Steering wheel (turns with the steering) and the flat, toed-in wing mirrors. */
     private static void live(Gfx g, CarType type, float steer) {
         if (type == CarType.SEDAN) {
-            g.steeringWheel(0.41f, 0.97f, 0.31f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, PAINT);
         } else if (type == CarType.SPORTS) {
-            g.steeringWheel(0.36f, 0.80f, 0.22f, 25f, steer);
+            steering(g, type, steer);
             g.mirrors(15 * U, 14 * U, 11.5f * U, 0.10f, 0.04f, 0.17f, 0.10f, 0.03f, 24f, PAINT);
         } else if (type == CarType.PICKUP) {
-            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(16 * U, 20.5f * U, 12 * U, 0.18f, 0.06f, 0.16f, 0.26f, 0.04f, 22f, GLOSS_BLACK);
         } else if (type == CarType.HATCH) {
-            g.steeringWheel(0.38f, 0.97f, 0.31f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, PAINT);
         } else if (type == CarType.SUV) {
-            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.18f, 0.22f, 0.04f, 22f, PAINT);
         } else if (type == CarType.TAXI || type == CarType.POLICE || type == CarType.WAGON) {
-            g.steeringWheel(0.41f, 0.97f, 0.31f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, type == CarType.POLICE ? GLOSS_BLACK : PAINT);
         } else if (type == CarType.VAN) {
-            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(16 * U, 20.5f * U, 12 * U, 0.18f, 0.06f, 0.16f, 0.26f, 0.04f, 22f, GLOSS_BLACK);
         } else if (type == CarType.OFFROAD) {
-            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            steering(g, type, steer);
             g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.16f, 0.20f, 0.04f, 22f, GLOSS_BLACK);
         }
     }

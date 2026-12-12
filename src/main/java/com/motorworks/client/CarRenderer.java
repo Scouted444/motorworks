@@ -80,6 +80,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
         ms.translate(0.0f, -0.45f, 0.0f);
         CarModels.body(g, type, steer);
+        FirstPersonArms.render(car, ms, vcp, light, tickDelta);   // your own arms on the wheel in first person
         ms.pop();
         g.finish();   // glass last
 
