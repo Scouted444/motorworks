@@ -28,7 +28,8 @@
   },
   "accessWidener": "motorworks.accesswidener",
   "mixins": [
-    "motorworks.mixins.json"
+    "motorworks.mixins.json",
+    "motorworks.devices.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.14.21",

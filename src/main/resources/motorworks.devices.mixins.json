@@ -1,0 +1,14 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.motorworks.mixin.devices",
+  "plugin": "com.motorworks.mixin.devices.DevicesMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "GitWebFrameMixin",
+    "SiteRegistrationMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

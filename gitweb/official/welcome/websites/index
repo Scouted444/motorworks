@@ -1,0 +1,108 @@
+#banner
+image=https://i.imgur.com/tC7ZKpE.png
+text=&f&lAll Websites
+
+#navigation
+item-link-1=welcome.official
+item-label-1=Home
+item-icon-1=HOME
+item-link-2=welcome.official/websites
+item-label-2=All Websites
+item-icon-2=CONTACTS
+item-link-3=motorworks.app
+item-label-3=Motorworks
+item-icon-3=MAP
+item-link-4=submit.official
+item-label-4=Submit
+item-icon-4=EDIT
+
+#paragraph
+text=Every GitWeb site that still exists, gathered from all the old archives. Click one to visit it.
+padding=10
+
+#header
+text=&f&lOfficial
+scale=2
+align=left
+padding=10
+
+#navigation
+item-link-1=welcome.official
+item-label-1=Welcome
+item-icon-1=HOME
+item-link-2=thegreatwiki.official
+item-label-2=The Great Wiki
+item-icon-2=BOOK_OPEN
+item-link-3=submit.official
+item-label-3=Submit Website
+item-icon-3=EDIT
+item-link-4=endermail.official
+item-label-4=Endermail
+item-icon-4=MAIL
+item-link-5=welcome.official/report
+item-label-5=Report a site
+item-icon-5=ERROR
+
+#header
+text=&f&lCommunity sites
+scale=2
+align=left
+padding=10
+
+#navigation
+item-link-1=mine.craft
+item-label-1=Mine.craft
+item-icon-1=SHOP
+item-link-2=supermarioworld.craft
+item-label-2=Super Mario World
+item-icon-2=GAME_CONTROLLER
+item-link-3=craysadventure.craft
+item-label-3=Adventora de Creya
+item-icon-3=MAP
+item-link-4=minenews.web
+item-label-4=MineNews
+item-icon-4=INFO
+item-link-5=potion.wiki
+item-label-5=PotionWiki
+item-icon-5=LIGHT_BULB_ON
+
+#header
+text=&f&lApps and mods
+scale=2
+align=left
+padding=10
+
+#navigation
+item-link-1=modelcreator.app
+item-label-1=Model Creator
+item-icon-1=WRENCH
+item-link-2=motorworks.app
+item-label-2=Motorworks
+item-icon-2=MAP
+
+#header
+text=&f&lTest pages
+scale=2
+align=left
+padding=10
+
+#navigation
+item-link-1=websites.test
+item-label-1=Test Index
+item-icon-1=CONTACTS
+item-link-2=about.test
+item-label-2=About
+item-icon-2=INFO
+item-link-3=container.test
+item-label-3=Containers
+item-icon-3=FOLDER
+
+#paragraph
+text=&7Some sites from the old Ultreon and Jab125 servers (like .me, .org and .id addresses) were lost when those servers shut down. If GitWeb can't find a page in any archive, it tells you.
+padding=10
+
+#footer
+title=GitWeb
+sub-title=Revived by Motorworks
+home-page=welcome.official
+color=-14540254

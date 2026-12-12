@@ -1,0 +1,39 @@
+#banner
+image=https://raw.githubusercontent.com/Scouted444/motorworks/main/docs/cars/sedan.png
+text=&f&lThe garage
+
+#navigation
+color=-15584170
+item-link-1=motorworks.app
+item-label-1=Home
+item-icon-1=HOME
+item-link-2=motorworks.app/cars
+item-label-2=Cars
+item-icon-2=SHOP
+item-link-3=motorworks.app/music
+item-label-3=Radio and CDs
+item-icon-3=CD
+item-link-4=motorworks.app/recipes
+item-label-4=Recipes
+item-icon-4=WRENCH
+item-link-5=welcome.official
+item-label-5=GitWeb
+item-icon-5=EARTH
+
+#paragraph
+text=&e&lHalden Corsa&r - the all-rounder sedan. 4 seats.\n&e&lNordvik Pip&r - a short, nimble hatchback.\n&e&lVantera Strada&r - a 2000s sports coupe.\n&e&lKestrel Ridgeback&r - a tall, planted SUV.\n&e&lIronside Hauler&r - a pickup with a bed for two more friends.\n&e&lHalden Corsa Taxi&r - its sign lights up at night.\n&e&lHalden Interceptor&r - police car with a flashing light bar.\n&e&lNordvik Estate&r - a wagon with wood door panels.\n&e&lIronside Cargo&r - a panel van.\n&e&lKestrel Trail&r - a lifted, open-top off-roader.\n&b&lVolta Arc&r - a silent electric fastback (modern only).\n&b&lVantera Apex&r - a mid-engine supercar, the fastest of all (modern only).
+padding=10
+
+#paragraph
+text=Every car comes in &eClassic&r (chrome bumpers, round lamps), &e2000s&r and &eModern&r (LED lamps, touchscreen, satellite GPS) versions. Upgrade kits add engine power, grippier tyres, lowered or lifted suspension, window tint and neon underglow.
+padding=10
+
+#applink
+app=motorworks:dealer
+text=Order one now
+
+#footer
+title=Motorworks
+sub-title=Cars for Minecraft
+home-page=motorworks.app
+color=-15584170
