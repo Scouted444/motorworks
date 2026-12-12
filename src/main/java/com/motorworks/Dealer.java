@@ -1,0 +1,169 @@
+package com.motorworks;
+
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * The Motorworks dealership, used by the computer-mod apps (Devices Mod laptop, MineDevice phone): pick a model,
+ * year and colour, pay in emeralds, and the car is delivered next to you a few seconds later.
+ */
+public final class Dealer {
+    public static final Identifier ORDER_PACKET = new Identifier(Motorworks.MOD_ID, "order_car");
+    private static final int DELIVERY_TICKS = 100;
+
+    private record Pending(UUID player, CarType type, int color, int spec, int due) {
+    }
+
+    private static final List<Pending> PENDING = new ArrayList<>();
+    private static int now;
+
+    private Dealer() {
+    }
+
+    /** The models you can order, in showroom order. */
+    public static List<CarType> catalogue() {
+        List<CarType> out = new ArrayList<>();
+        for (CarType t : CarType.values()) {
+            if (t.brand != CarType.Brand.NONE && t.item != null) {
+                out.add(t);
+            }
+        }
+        return out;
+    }
+
+    /** The model years a car comes in (CarSpec eras). */
+    public static int[] eras(CarType type) {
+        return type.modernOnly ? new int[]{CarSpec.MODERN} : new int[]{CarSpec.CLASSIC, CarSpec.MID, CarSpec.MODERN};
+    }
+
+    /** Price in emeralds: quicker and newer cars cost more. */
+    public static int price(CarType type, int era) {
+        return (int) Math.round(type.maxSpeed * 12) + era * 4 + (type.electric ? 6 : 0);
+    }
+
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(ORDER_PACKET, (server, player, handler, buf, sender) -> {
+            String id = buf.readString(64);
+            int era = buf.readVarInt();
+            int color = buf.readVarInt();
+            server.execute(() -> order(player, id, era, color));
+        });
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(Dealer::tick);
+    }
+
+    private static void order(ServerPlayerEntity player, String id, int era, int color) {
+        CarType type = null;
+        for (CarType t : catalogue()) {
+            if (t.id.equals(id)) {
+                type = t;
+            }
+        }
+        if (type == null || color < 0 || color > 15) {
+            return;
+        }
+        boolean ok = false;
+        for (int e : eras(type)) {
+            ok |= e == era;
+        }
+        if (!ok) {
+            return;
+        }
+        int cost = price(type, era);
+        if (!player.getAbilities().creativeMode) {
+            PlayerInventory inv = player.getInventory();
+            if (inv.count(Items.EMERALD) < cost) {
+                player.sendMessage(Text.literal("You need " + cost + " emeralds for that car (you have " + inv.count(Items.EMERALD) + ")")
+                        .formatted(Formatting.RED), false);
+                return;
+            }
+            int left = cost;
+            for (int i = 0; i < inv.size() && left > 0; i++) {
+                ItemStack st = inv.getStack(i);
+                if (st.isOf(Items.EMERALD)) {
+                    int take = Math.min(left, st.getCount());
+                    st.decrement(take);
+                    left -= take;
+                }
+            }
+        }
+        int spec = CarSpec.withEra(CarSpec.DEFAULT, era);
+        PENDING.add(new Pending(player.getUuid(), type, color, spec, now + DELIVERY_TICKS));
+        player.sendMessage(Text.literal("Order placed: " + type.year(era) + " ").append(Text.translatable("item.motorworks." + type.id))
+                .append(Text.literal(" (" + Palette.NAMES[color] + "). It'll be delivered to you in a few seconds!")).formatted(Formatting.GREEN), false);
+    }
+
+    private static void tick(MinecraftServer server) {
+        now++;
+        for (Iterator<Pending> it = PENDING.iterator(); it.hasNext(); ) {
+            Pending p = it.next();
+            if (now < p.due) {
+                continue;
+            }
+            it.remove();
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(p.player);
+            if (player == null) {
+                continue;            // logged off: the car waits for nobody (emeralds were spent on delivery)
+            }
+            deliver(player, p);
+        }
+    }
+
+    private static void deliver(ServerPlayerEntity player, Pending p) {
+        ServerWorld world = player.getServerWorld();
+        CarEntity car = p.type.entityType.create(world);
+        Text name = Text.literal(p.type.year(CarSpec.era(p.spec)) + " ").append(Text.translatable("item.motorworks." + p.type.id));
+        if (car != null) {
+            car.setColor(p.color);
+            car.setSpec(p.spec);
+            // try spots in front of the player, then around them
+            Vec3d look = player.getRotationVector().multiply(1, 0, 1);
+            if (look.lengthSquared() < 1e-4) {
+                look = new Vec3d(0, 0, 1);
+            }
+            look = look.normalize();
+            for (int attempt = 0; attempt < 16; attempt++) {
+                double ang = attempt * Math.PI / 8;
+                double dist = 4.5 + (attempt / 8) * 2.5;
+                Vec3d dir = new Vec3d(look.x * Math.cos(ang) - look.z * Math.sin(ang), 0, look.x * Math.sin(ang) + look.z * Math.cos(ang));
+                BlockPos col = BlockPos.ofFloored(player.getX() + dir.x * dist, player.getY(), player.getZ() + dir.z * dist);
+                for (int dy = 2; dy >= -3; dy--) {
+                    BlockPos at = col.up(dy);
+                    if (world.getBlockState(at.down()).isSolidBlock(world, at.down()) && world.getBlockState(at).getCollisionShape(world, at).isEmpty()) {
+                        car.refreshPositionAndAngles(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYaw(), 0f);
+                        if (world.isSpaceEmpty(car, car.getBoundingBox())) {
+                            world.spawnEntity(car);
+                            world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.8f, 1.2f);
+                            world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, car.getX(), car.getY() + 1, car.getZ(), 24, 1.2, 0.6, 1.6, 0.1);
+                            player.sendMessage(Text.literal("Your ").append(name).append(Text.literal(" has been delivered!")).formatted(Formatting.GREEN), false);
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+        // nowhere to park it: hand over the keys instead
+        ItemStack item = CarItem.create(p.type, p.color, p.spec);
+        if (!player.getInventory().insertStack(item)) {
+            player.dropItem(item, false);
+        }
+        player.sendMessage(Text.literal("No room to park, so your ").append(name).append(Text.literal(" is in your inventory.")).formatted(Formatting.GREEN), false);
+    }
+}

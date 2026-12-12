@@ -32,6 +32,13 @@ public class MotorworksClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
+            try {
+                com.sammy.minedevice.client.phone.MotorworksPhoneApp.install();
+            } catch (Throwable t) {
+                com.motorworks.Motorworks.LOGGER.warn("Motorworks: couldn't add the MineDevice phone app ({})", t.toString());
+            }
+        }
         for (CarType type : CarType.values()) {
             EntityRendererRegistry.register(type.entityType, context -> new CarRenderer(context, type));
         }
@@ -83,6 +90,7 @@ public class MotorworksClient implements ClientModInitializer {
             }
             Navigator.tick(client);
             CarAudio.tick(client);
+            SatMap.tick(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {

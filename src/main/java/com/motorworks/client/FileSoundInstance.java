@@ -8,6 +8,8 @@ import net.minecraft.client.sound.AudioStream;
 import net.minecraft.client.sound.OggAudioStream;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.client.sound.SoundLoader;
+import net.minecraft.client.sound.TickableSoundInstance;
+import net.minecraft.entity.Entity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -25,9 +27,11 @@ import java.util.concurrent.CompletionException;
  * Jukebox/Note Blocks volume slider. Either inside the car (not positional) or from a CD Player block (positional).
  */
 @Environment(EnvType.CLIENT)
-public class FileSoundInstance extends AbstractSoundInstance {
+public class FileSoundInstance extends AbstractSoundInstance implements TickableSoundInstance {
     private final Path file;
     private final boolean positional;
+    private Entity follow;
+    private boolean done;
 
     public FileSoundInstance(Path file, boolean positional, double x, double y, double z) {
         // a registered streaming sound event, whose audio we replace with the file below
@@ -41,6 +45,31 @@ public class FileSoundInstance extends AbstractSoundInstance {
         this.x = x;
         this.y = y;
         this.z = z;
+    }
+
+    /** Heard from a moving entity (someone carrying a portable CD player), within ~16 blocks. */
+    public FileSoundInstance(Path file, Entity follow) {
+        this(file, true, follow.getX(), follow.getY(), follow.getZ());
+        this.follow = follow;
+        this.volume = 1.0f;
+    }
+
+    @Override
+    public boolean isDone() {
+        return done;
+    }
+
+    @Override
+    public void tick() {
+        if (follow != null) {
+            if (follow.isRemoved()) {
+                done = true;
+            } else {
+                x = follow.getX();
+                y = follow.getY() + 1.0;
+                z = follow.getZ();
+            }
+        }
     }
 
     public static Path musicFolder() {

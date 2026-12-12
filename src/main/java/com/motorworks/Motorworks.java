@@ -27,6 +27,7 @@ public class Motorworks implements ModInitializer {
     public static Item ROAD_SURVEYOR;
     public static Item BLANK_CD, CD;
     public static net.minecraft.block.Block CD_PLAYER;
+    public static Item PORTABLE_CD_PLAYER;
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
     /** Burn a song onto the blank CD in a hand: (hand ordinal, file name). */
     public static final Identifier BURN_PACKET = new Identifier(MOD_ID, "burn_cd");
@@ -61,6 +62,8 @@ public class Motorworks implements ModInitializer {
         Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, new Item.Settings()));
         CD_PLAYER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "cd_player"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(CdPlayerBlockEntity::new, CD_PLAYER).build());
+        PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "portable_cd_player"),
+                new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
         ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
 
         ItemGroup group = FabricItemGroup.builder()
@@ -94,6 +97,7 @@ public class Motorworks implements ModInitializer {
                     entries.add(ROAD_SURVEYOR);
                     entries.add(BLANK_CD);
                     entries.add(CD_PLAYER);
+                    entries.add(PORTABLE_CD_PLAYER);
                 })
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);
@@ -119,12 +123,34 @@ public class Motorworks implements ModInitializer {
             int handIndex = buf.readVarInt();
             String file = buf.readString(200);
             server.execute(() -> {
-                net.minecraft.util.Hand hand = handIndex == 1 ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND;
-                ItemStack held = player.getStackInHand(hand);
-                if (!held.isOf(BLANK_CD) || file.isBlank() || file.contains("/") || file.contains("\\") || file.contains("..")) {
+                if (file.isBlank() || file.contains("/") || file.contains("\\") || file.contains("..")) {
                     return;
                 }
                 ItemStack burned = CdItem.burned(file);
+                if (handIndex == 2) {               // from a computer app: use any blank CD in the inventory
+                    int slot = -1;
+                    for (int i = 0; i < player.getInventory().size(); i++) {
+                        if (player.getInventory().getStack(i).isOf(BLANK_CD)) {
+                            slot = i;
+                            break;
+                        }
+                    }
+                    if (slot < 0) {
+                        player.sendMessage(Text.literal("You need a Blank CD in your inventory to burn a CD"), true);
+                        return;
+                    }
+                    player.getInventory().getStack(slot).decrement(1);
+                    if (!player.getInventory().insertStack(burned)) {
+                        player.dropItem(burned, false);
+                    }
+                    player.sendMessage(Text.literal("Burned: " + CdItem.title(file)), true);
+                    return;
+                }
+                net.minecraft.util.Hand hand = handIndex == 1 ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND;
+                ItemStack held = player.getStackInHand(hand);
+                if (!held.isOf(BLANK_CD)) {
+                    return;
+                }
                 if (held.getCount() == 1) {
                     player.setStackInHand(hand, burned);
                 } else {
@@ -136,6 +162,15 @@ public class Motorworks implements ModInitializer {
                 player.sendMessage(Text.literal("Burned: " + CdItem.title(file)), true);
             });
         });
+
+        Dealer.register();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
+            try {
+                com.motorworks.compat.MineDeviceCompat.registerCatalog();
+            } catch (Throwable t) {
+                LOGGER.warn("Motorworks: couldn't add the MineDevice phone app ({})", t.toString());
+            }
+        }
 
         // Road maps follow players around: on joining, changing dimension and respawning.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->

@@ -42,5 +42,13 @@
   "item.motorworks.arc": "Volta Arc",
   "entity.motorworks.arc": "Volta Arc",
   "item.motorworks.apex": "Vantera Apex",
-  "entity.motorworks.apex": "Vantera Apex"
+  "entity.motorworks.apex": "Vantera Apex",
+  "item.motorworks.portable_cd_player": "Portable CD Player",
+  "catstore.minedevice.app.motorworks.name": "Motorworks",
+  "catstore.minedevice.app.motorworks.tagline": "Order cars and burn CDs",
+  "catstore.minedevice.app.motorworks.description": "The Motorworks dealership in your pocket: pick any car, model year and colour, pay in emeralds and it's delivered next to you. Plus a CD burner for the songs in your motorworks_music folder.",
+  "catstore.minedevice.app.motorworks.feature.1": "Every Motorworks car in every year and colour",
+  "catstore.minedevice.app.motorworks.feature.2": "Delivered right next to you",
+  "catstore.minedevice.app.motorworks.feature.3": "Burn your own MP3s onto CDs",
+  "catstore.minedevice.app.motorworks.feature.4": "Works with the car radio and CD players"
 }

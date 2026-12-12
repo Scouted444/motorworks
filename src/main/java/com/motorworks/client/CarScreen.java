@@ -33,7 +33,8 @@ import java.util.Map;
 public class CarScreen extends Screen {
     private static final int W = 340, H = 210;
     private static int tab = 0;
-    private static int zoom = 2;                 // pixels per 8 blocks... see scale()
+    private static int zoom = 2;
+    private static boolean satellite = true;                 // pixels per 8 blocks... see scale()
     private int left, top;
     private TextFieldWidget xField, zField;
 
@@ -74,6 +75,10 @@ public class CarScreen extends Screen {
         if (tab == 0) {
             addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> zoom = Math.min(3, zoom + 1)).dimensions(left + W - 30, cy + 4, 20, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("-"), b -> zoom = Math.max(0, zoom - 1)).dimensions(left + W - 30, cy + 28, 20, 20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal(satellite ? "Sat" : "Plain"), b -> {
+                satellite = !satellite;
+                b.setMessage(Text.literal(satellite ? "Sat" : "Plain"));
+            }).dimensions(left + W - 32, cy + 56, 28, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Clear"), b -> Navigator.clear()).dimensions(left + W - 54, top + H - 28, 44, 20).build());
         } else if (tab == 1) {
             xField = new TextFieldWidget(textRenderer, cx + 20, cy + 16, 90, 18, Text.literal("X"));
@@ -230,11 +235,19 @@ public class CarScreen extends Screen {
         float s = scale();
         double cxw = p.getX(), czw = p.getZ();
         int mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+        SatMap.want();
+        if (satellite && SatMap.ready()) {          // the satellite picture under everything
+            int tx = (int) Math.round(mx + (SatMap.originX() - cxw) * s), ty = (int) Math.round(my + (SatMap.originZ() - czw) * s);
+            int ts = Math.round(SatMap.SIZE * s);
+            ctx.drawTexture(SatMap.TEXTURE, tx, ty, ts, ts, 0f, 0f, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE);
+        }
         // roads
         for (long[] e : ClientRoads.EDGES) {
             BlockPos a = ClientRoads.NODES.get((int) e[0]), b = ClientRoads.NODES.get((int) e[1]);
             if (a != null && b != null) {
-                line(ctx, mx + (a.getX() - cxw) * s, my + (a.getZ() - czw) * s, mx + (b.getX() - cxw) * s, my + (b.getZ() - czw) * s, 0xFF9AA4B2, 2);
+                double ax = mx + (a.getX() - cxw) * s, ay = my + (a.getZ() - czw) * s, bx = mx + (b.getX() - cxw) * s, by = my + (b.getZ() - czw) * s;
+                line(ctx, ax, ay, bx, by, 0xFF2A2E36, 4);          // dark edge so roads read over the picture
+                line(ctx, ax, ay, bx, by, 0xFFE8ECF2, 2);
             }
         }
         // route

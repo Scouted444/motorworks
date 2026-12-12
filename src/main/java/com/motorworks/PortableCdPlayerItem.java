@@ -1,0 +1,118 @@
+package com.motorworks;
+
+import net.minecraft.client.item.TooltipContext;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.World;
+
+import java.util.List;
+
+/**
+ * A portable CD player you carry around, with headphones. Holds one CD (or music disc):
+ *
+ * - Right-click while holding a CD in your other hand: put it in (swaps with the one inside).
+ * - Right-click: play / pause.
+ * - Sneak + right-click: eject.
+ *
+ * It keeps playing in your pocket (you hear it in your headphones). Other players hear it from you while you hold it.
+ */
+public class PortableCdPlayerItem extends Item {
+    public PortableCdPlayerItem(Settings settings) {
+        super(settings);
+    }
+
+    public static String slot(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null ? nbt.getString("Cd") : "";
+    }
+
+    public static boolean playing(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null && nbt.getBoolean("Playing") && !slot(stack).isEmpty();
+    }
+
+    /** Bumped on every play, so pressing play after the end starts the song again. */
+    public static int session(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null ? nbt.getInt("Session") : 0;
+    }
+
+    @Override
+    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        if (world.isClient) {
+            return TypedActionResult.success(stack);
+        }
+        Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
+        ItemStack disc = user.getStackInHand(other);
+        String insert = CdItem.toSlot(disc);
+        NbtCompound nbt = stack.getOrCreateNbt();
+        if (user.isSneaking()) {
+            if (!slot(stack).isEmpty()) {
+                give(user, CdItem.fromSlot(slot(stack)));
+                nbt.putString("Cd", "");
+                nbt.putBoolean("Playing", false);
+                user.sendMessage(Text.literal("Ejected"), true);
+                click(world, user);
+            }
+        } else if (insert != null) {
+            String old = slot(stack);
+            if (!user.getAbilities().creativeMode) {
+                disc.decrement(1);
+            }
+            if (!old.isEmpty()) {
+                give(user, CdItem.fromSlot(old));
+            }
+            nbt.putString("Cd", insert);
+            nbt.putBoolean("Playing", true);
+            nbt.putInt("Session", session(stack) + 1);
+            user.sendMessage(Text.literal("Now playing: " + CdItem.slotTitle(insert)), true);
+            click(world, user);
+        } else if (!slot(stack).isEmpty()) {
+            boolean now = !nbt.getBoolean("Playing");
+            nbt.putBoolean("Playing", now);
+            if (now) {
+                nbt.putInt("Session", session(stack) + 1);
+            }
+            user.sendMessage(Text.literal(now ? "Playing: " + CdItem.slotTitle(slot(stack)) : "Stopped"), true);
+            click(world, user);
+        } else {
+            user.sendMessage(Text.literal("Hold a CD or music disc in your other hand and right-click to put it in"), true);
+        }
+        return TypedActionResult.success(stack);
+    }
+
+    private static void give(PlayerEntity user, ItemStack item) {
+        if (!item.isEmpty() && !user.getInventory().insertStack(item)) {
+            user.dropItem(item, false);
+        }
+    }
+
+    private static void click(World world, PlayerEntity user) {
+        world.playSound(null, user.getX(), user.getY(), user.getZ(), SoundEvents.BLOCK_STONE_BUTTON_CLICK_ON, SoundCategory.PLAYERS, 0.4f, 1.6f);
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+        String s = slot(stack);
+        if (s.isEmpty()) {
+            tooltip.add(Text.literal("Empty - right-click with a CD in your other hand").formatted(Formatting.GRAY));
+        } else {
+            tooltip.add(Text.literal((playing(stack) ? "▶ " : "■ ") + CdItem.slotTitle(s)).formatted(Formatting.AQUA));
+            tooltip.add(Text.literal("Right-click: play/stop - Sneak: eject").formatted(Formatting.DARK_GRAY));
+        }
+    }
+
+    @Override
+    public boolean hasGlint(ItemStack stack) {
+        return false;
+    }
+}

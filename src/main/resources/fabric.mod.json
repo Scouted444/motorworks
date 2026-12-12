@@ -3,8 +3,10 @@
   "id": "motorworks",
   "version": "${version}",
   "name": "Motorworks",
-  "description": "Adds ten drivable cars, from a hatchback to a police car and a lifted off-roader. Steer with WASD, honk with H, repaint with dye.",
-  "authors": ["Scouted444"],
+  "description": "Twelve drivable cars with brands, model years, upgrades, GPS with a satellite map, a working radio and CDs you burn from your own MP3s. Works with the Devices Mod laptop and MineDevice phones: order cars and burn CDs from them.",
+  "authors": [
+    "Scouted444"
+  ],
   "contact": {
     "homepage": "https://github.com/Scouted444/motorworks",
     "sources": "https://github.com/Scouted444/motorworks",
@@ -14,8 +16,15 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.motorworks.Motorworks"],
-    "client": ["com.motorworks.client.MotorworksClient"]
+    "main": [
+      "com.motorworks.Motorworks"
+    ],
+    "client": [
+      "com.motorworks.client.MotorworksClient"
+    ],
+    "devices:application_registration": [
+      "com.motorworks.compat.devices.DevicesApps"
+    ]
   },
   "accessWidener": "motorworks.accesswidener",
   "mixins": [
@@ -26,5 +35,9 @@
     "minecraft": "~1.20.1",
     "java": ">=17",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "devices": "*",
+    "minedevice": "*"
   }
 }

@@ -25,7 +25,7 @@ import java.util.List;
  */
 @Environment(EnvType.CLIENT)
 public final class DashScreen {
-    private static final int BG = 0xFF0C1220, ROAD = 0xFF8C96A6, ROUTE = 0xFF3C96FF, TEXT = 0xFFE8F0FF, DIM = 0xFF7F8FA8,
+    private static final int BG = 0xFF0C1220, ROAD = 0xFFE8ECF2, ROUTE = 0xFF3C96FF, TEXT = 0xFFE8F0FF, DIM = 0xFF7F8FA8,
             ACCENT = 0xFF5FD0FF, AMBERC = 0xFFFFB040;
 
     private DashScreen() {
@@ -54,7 +54,7 @@ public final class DashScreen {
     private static void cluster(CarEntity car, Painter s) {
         s.layer = 0;
         s.rect(0, 0, 1, 1, BG);
-        s.layer = 4;
+        s.layer = 5;
         int kmh = (int) Math.round(Math.abs(car.getMeasuredSpeed()) * 20 * 3.6);
         s.text(String.valueOf(kmh), 0.36f, 0.18f, 0.42f, TEXT);
         s.text("KM/H", 0.40f, 0.68f, 0.16f, DIM);
@@ -74,7 +74,6 @@ public final class DashScreen {
         float mx0 = 0.02f, my0 = 0.04f, mx1 = 0.62f, my1 = 0.96f;
         s.layer = 1;
         s.rect(mx0, my0, mx1, my1, 0xFF15241C);
-        s.layer = 2;
         float cx = (mx0 + mx1) / 2, cy = my0 + (my1 - my0) * 0.66f;
         float range = 64f;                              // blocks from the car to the map edge (horizontally)
         float k = (mx1 - mx0) / 2 / range;
@@ -83,15 +82,28 @@ public final class DashScreen {
         double rx = -fz, rz = fx;                            // car right in world
         double ox = car.getX(), oz = car.getZ();
         float aspect = s.aspect();
+        if (SatMap.ready()) {                               // satellite picture, turning with the car
+            s.layer = 2;
+            float[][] uv = new float[4][];
+            float[][] corners = {{mx0, my0}, {mx1, my0}, {mx1, my1}, {mx0, my1}};
+            for (int i = 0; i < 4; i++) {
+                double right = (corners[i][0] - cx) / k, ahead = (cy - corners[i][1]) / (k * aspect);
+                double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
+                uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
+            }
+            s.image(g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
+        }
+        s.layer = 2;
         for (long[] e : ClientRoads.EDGES) {
             BlockPos a = ClientRoads.NODES.get((int) e[0]), b = ClientRoads.NODES.get((int) e[1]);
             if (a == null || b == null) continue;
             float[] pa = mapPt(a.getX() + 0.5 - ox, a.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
             float[] pb = mapPt(b.getX() + 0.5 - ox, b.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
+            s.layer = 3;
             s.line(pa[0], pa[1], pb[0], pb[1], 0.012f, ROAD, mx0, my0, mx1, my1);
         }
         boolean mine = MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.getVehicle() == car;
-        s.layer = 3;
+        s.layer = 4;
         if (mine && Navigator.active()) {
             List<Integer> route = Navigator.route();
             float[] prev = {cx, cy};
@@ -102,7 +114,7 @@ public final class DashScreen {
                 s.line(prev[0], prev[1], pn[0], pn[1], 0.02f, ROUTE, mx0, my0, mx1, my1);
                 prev = pn;
             }
-            s.layer = 4;
+            s.layer = 5;
             float[] d = mapPt(Navigator.destination().x - ox, Navigator.destination().z - oz, fx, fz, rx, rz, cx, cy, k, aspect);
             if (route.isEmpty()) {
                 s.line(cx, cy, d[0], d[1], 0.01f, ROUTE, mx0, my0, mx1, my1);
@@ -112,7 +124,7 @@ public final class DashScreen {
             }
         }
         // car marker: a small arrow pointing up (the way you're driving)
-        s.layer = 4;
+        s.layer = 5;
         s.rect(cx - 0.012f, cy - 0.02f, cx + 0.012f, cy + 0.04f, 0xFFFFFFFF);
         s.rect(cx - 0.006f, cy - 0.05f, cx + 0.006f, cy - 0.02f, 0xFFFFFFFF);
 
@@ -183,8 +195,19 @@ public final class DashScreen {
         }
 
         void rect(float u0, float v0, float u1, float v1, int argb) {
-            float z = r[4] - 0.0006f * (1 + layer);
+            float z = r[4] - 0.0015f * (1 + layer);
             quad(mxp(u0), myp(v0), mxp(u1), myp(v0), mxp(u1), myp(v1), mxp(u0), myp(v1), z, argb);
+        }
+
+        /** A picture on the display: corners top-left, top-right, bottom-right, bottom-left with their texture UVs. */
+        void image(VertexConsumer ivc, float u0, float v0, float u1, float v1, float[][] uv) {
+            float z = r[4] - 0.0015f * (1 + layer);
+            float[][] p = {{mxp(u0), myp(v0)}, {mxp(u1), myp(v0)}, {mxp(u1), myp(v1)}, {mxp(u0), myp(v1)}};
+            int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+            for (int i = 0; i < 4; i++) {
+                ivc.vertex(m, p[i][0], p[i][1], z).color(255, 255, 255, 255).texture(uv[i][0], uv[i][1])
+                        .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
+            }
         }
 
         private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float z, int argb) {
@@ -215,7 +238,7 @@ public final class DashScreen {
             float len = (float) Math.hypot(a1 - a0, (b1 - b0) / aspect());
             if (len < 1e-5f) return;
             float nu = -(b1 - b0) / aspect() / len * t / 2, nv = (a1 - a0) / len * t / 2 * aspect();
-            float z = r[4] - 0.0006f * (1 + layer);
+            float z = r[4] - 0.0015f * (1 + layer);
             quad(mxp(a0 + nu), myp(b0 + nv), mxp(a1 + nu), myp(b1 + nv), mxp(a1 - nu), myp(b1 - nv), mxp(a0 - nu), myp(b0 - nv), z, argb);
         }
 
@@ -224,7 +247,14 @@ public final class DashScreen {
             if (s == null || s.isEmpty()) return;
             float px = size / 5f, pu = px / aspect();
             float x = u;
-            for (char ch : s.toUpperCase().toCharArray()) {
+            String up = s.toUpperCase();
+            int fits = Math.max(1, (int) ((0.98f - u) / (4 * pu) + 0.25f));
+            if (up.length() > fits) {                       // too long: scroll it like a real head unit
+                String loop = up + "   " + up;
+                int start = (int) ((System.currentTimeMillis() / 300) % (up.length() + 3));
+                up = loop.substring(start, start + fits);
+            }
+            for (char ch : up.toCharArray()) {
                 String[] glyph = PixelFont.glyph(ch);
                 for (int row = 0; row < 5; row++) {
                     for (int col = 0; col < 3; col++) {
@@ -234,7 +264,6 @@ public final class DashScreen {
                     }
                 }
                 x += 4 * pu;
-                if (x > 0.99f) break;
             }
         }
     }

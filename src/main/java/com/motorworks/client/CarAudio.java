@@ -3,10 +3,14 @@ package com.motorworks.client;
 import com.motorworks.CarEntity;
 import com.motorworks.CdItem;
 import com.motorworks.CdPlayerBlockEntity;
+import com.motorworks.PortableCdPlayerItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.MovingSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.MusicDiscItem;
@@ -21,6 +25,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * All Motorworks music on this client:
@@ -89,6 +94,109 @@ public final class CarAudio {
         return null;
     }
 
+    /** Music carried by a player (portable CD player): in your own headphones, or heard from someone else. */
+    private static SoundInstance carried(String key, PlayerEntity who, boolean mine) {
+        if (mine) {
+            return create(key, null);
+        }
+        String slot = key.substring(3);
+        if (slot.startsWith("disc:")) {
+            ItemStack stack = CdItem.fromSlot(slot);
+            return stack.getItem() instanceof MusicDiscItem disc ? new Follow(disc.getSound(), who) : null;
+        }
+        if (slot.startsWith("file:")) {
+            Path file = FileSoundInstance.musicFolder().resolve(slot.substring(5));
+            return Files.isRegularFile(file) ? new FileSoundInstance(file, who) : null;
+        }
+        return null;
+    }
+
+    /** A record sound that follows an entity around. */
+    private static final class Follow extends MovingSoundInstance {
+        private final Entity entity;
+
+        Follow(SoundEvent event, Entity entity) {
+            super(event, SoundCategory.RECORDS, SoundInstance.createRandom());
+            this.entity = entity;
+            this.volume = 1.0f;
+            this.attenuationType = AttenuationType.LINEAR;
+            tick();
+        }
+
+        @Override
+        public void tick() {
+            if (entity.isRemoved()) {
+                setDone();
+                return;
+            }
+            x = entity.getX();
+            y = entity.getY() + 1.0;
+            z = entity.getZ();
+        }
+    }
+
+    private static final Map<UUID, Object[]> portable = new HashMap<>();   // player -> {key, instance}
+
+    /** What a player's portable CD player is playing ("" for nothing). Yours plays from anywhere in your inventory. */
+    private static String portableKey(PlayerEntity who, boolean mine) {
+        java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
+        if (mine) {
+            stacks.addAll(who.getInventory().main);
+            stacks.addAll(who.getInventory().offHand);
+        } else {
+            stacks.add(who.getMainHandStack());
+            stacks.add(who.getOffHandStack());
+        }
+        for (ItemStack st : stacks) {
+            if (st.getItem() instanceof PortableCdPlayerItem && PortableCdPlayerItem.playing(st)) {
+                return "cd:" + PortableCdPlayerItem.slot(st) + "#" + PortableCdPlayerItem.session(st);
+            }
+        }
+        return "";
+    }
+
+    private static void tickPortables(MinecraftClient client) {
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        if (client.world != null) {
+            for (PlayerEntity who : client.world.getPlayers()) {
+                boolean mine = who == client.player;
+                String want = portableKey(who, mine);
+                seen.add(who.getUuid());
+                Object[] cur = portable.get(who.getUuid());
+                String have = cur == null ? "" : (String) cur[0];
+                if (want.equals(have)) {
+                    continue;
+                }
+                if (cur != null) {
+                    client.getSoundManager().stop((SoundInstance) cur[1]);
+                    portable.remove(who.getUuid());
+                }
+                if (!want.isEmpty()) {
+                    SoundInstance snd = carried(want.substring(0, want.lastIndexOf('#')), who, mine);
+                    if (snd != null) {
+                        if (mine) {
+                            client.getMusicTracker().stop();
+                        }
+                        client.getSoundManager().play(snd);
+                        portable.put(who.getUuid(), new Object[]{want, snd});
+                    } else {
+                        portable.put(who.getUuid(), new Object[]{want, NONE});
+                    }
+                }
+            }
+        }
+        for (Iterator<Map.Entry<UUID, Object[]>> it = portable.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<UUID, Object[]> e = it.next();
+            if (!seen.contains(e.getKey())) {
+                client.getSoundManager().stop((SoundInstance) e.getValue()[1]);
+                it.remove();
+            }
+        }
+    }
+
+    private static final SoundInstance NONE = new PositionedSoundInstance(new net.minecraft.util.Identifier("minecraft", "ui.button.click"), SoundCategory.RECORDS,
+            0f, 1f, SoundInstance.createRandom(), false, 0, SoundInstance.AttenuationType.NONE, 0, 0, 0, true);
+
     private static SoundInstance inCar(SoundEvent event) {
         return new PositionedSoundInstance(event.getId(), SoundCategory.RECORDS, 1.0f, 1.0f, SoundInstance.createRandom(),
                 false, 0, SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true);
@@ -120,6 +228,7 @@ public final class CarAudio {
                 }
             }
         }
+        tickPortables(client);
         // forget CD Players that have gone
         for (Iterator<Map.Entry<BlockPos, Object[]>> it = blockSounds.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Object[]> e = it.next();

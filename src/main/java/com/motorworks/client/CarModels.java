@@ -427,7 +427,12 @@ final class CarModels {
         g.hull(new float[][]{{-w, db, dz0}, {-w, db, dz1}, {-w, dt, dz1}, {-w, dt - 0.04f, dz0},
                 {w, db, dz0}, {w, db, dz1}, {w, dt, dz1}, {w, dt - 0.04f, dz0}}, DASHPAD);
         g.box(-w, db - 0.10f, c.z1 - 0.36f, w, db, c.z1 - 0.05f, DOORCARD);                         // knee panel
-        g.box(-w, dt - 0.135f, dz0 - 0.004f, w, dt - 0.12f, dz0, c.accent);                       // one trim strip
+        if (g.era() == 2) {
+            g.box(-w, dt - 0.135f, dz0 - 0.004f, w, dt - 0.12f, dz0, c.accent);                   // one trim strip
+        } else {                                                                                  // ...split around the radio
+            g.box(-w, dt - 0.135f, dz0 - 0.004f, -0.17f, dt - 0.12f, dz0, c.accent);
+            g.box(0.17f, dt - 0.135f, dz0 - 0.004f, w, dt - 0.12f, dz0, c.accent);
+        }
         // instrument cluster under a single low hood, its face flush with the dash
         g.box(c.steerX - 0.19f, dt - 0.045f, dz0, c.steerX + 0.19f, dt + 0.035f, dz0 + 0.16f, DASHPAD);
         g.box(c.steerX - 0.17f, dt - 0.11f, dz0 - 0.004f, c.steerX + 0.17f, dt + 0.02f, dz0, CLUSTER);

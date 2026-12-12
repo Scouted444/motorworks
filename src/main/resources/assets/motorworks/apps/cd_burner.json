@@ -1,0 +1,10 @@
+{
+    "schemaVersion": 2,
+    "name": "CD Burner",
+    "authors": [
+        "Scouted444"
+    ],
+    "description": "Burn songs from your motorworks_music folder onto Blank CDs for your car, CD Player or portable CD player.",
+    "version": "1.0",
+    "screenshots": []
+}
