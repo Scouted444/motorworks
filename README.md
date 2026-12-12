@@ -34,22 +34,24 @@ blocky style that fits right into vanilla.
 | 🪑 **Real hollow cabins**: dash with gauges, door cards, carpet, headliner and seats sized to the rider | 🪞 **Proper wing mirrors**: tapered arms, aero housings, framed glass and amber indicators |
 | 🏎️ **Grip-limited driving model**: understeer, slides and handbrake drifts; ice really is slippery | ⚙️ **Automatic gearbox** with a live tachometer, and an engine note that follows the revs |
 | 🛣️ **Cruise control**: tap <kbd>C</kbd> and hold your speed | ⛰️ **Terrain-hugging suspension**: climbs slabs, stairs and kerbs, and tilts to the ground |
+| 🏷️ **Mock brands and model years**: classic, 2000s and modern versions of every car | 🔧 **Upgrade kits**: engine, tyres, suspension, neon underglow, window tint |
+| 📱 **Touchscreen + GPS** in modern cars, with roads you map yourself | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
 | 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change | 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night |
 
 ## 🚙 The garage
 
 | | Vehicle | Seats | Gears | Personality |
 |---|---|:-:|:-:|---|
-| <img src="docs/cars/sedan.png" width="320"/> | **Sedan** | 4 | 5 | The all-rounder. Long bonnet, chrome grille, comfy back seats. |
-| <img src="docs/cars/hatchback.png" width="320"/> | **Hatchback** | 4 | 5 | Short, nimble and quick off the line, with a near-vertical hatch. |
-| <img src="docs/cars/sports.png" width="320"/> | **Sports Car** | 2 | 6 | A mid-2000s compact sport coupe: swept headlamps, pedestal spoiler, the fastest of the bunch. |
-| <img src="docs/cars/suv.png" width="320"/> | **SUV** | 4 | 5 | Tall, wide and planted, with two rows of seats and a square tailgate. |
-| <img src="docs/cars/pickup.png" width="320"/> | **Pickup Truck** | 4 | 4 | Big chrome, a power bulge and an open bed that carries two more friends. |
-| <img src="docs/cars/taxi.png" width="320"/> | **Taxi** | 4 | 5 | Checker band and a TAXI sign that lights up after dark. |
-| <img src="docs/cars/police.png" width="320"/> | **Police Car** | 4 | 6 | Black and white, quicker than the sedan, with a light bar that flashes while it's driven. |
-| <img src="docs/cars/wagon.png" width="320"/> | **Station Wagon** | 4 | 5 | Long roof, wood door panels and plenty of room behind the back seats. |
-| <img src="docs/cars/van.png" width="320"/> | **Panel Van** | 2 | 4 | High roof, sliding side door and split rear doors. All cargo, no windows. |
-| <img src="docs/cars/offroader.png" width="320"/> | **Off-Roader** | 4 | 4 | Lifted, open-top, roll bar, big tyres and a spare on the back. |
+| <img src="docs/cars/sedan.png" width="320"/> | **Halden Corsa** (sedan) | 4 | 5 | The all-rounder. Long bonnet, chrome grille, comfy back seats. |
+| <img src="docs/cars/hatchback.png" width="320"/> | **Nordvik Pip** (hatchback) | 4 | 5 | Short, nimble and quick off the line, with a near-vertical hatch. |
+| <img src="docs/cars/sports.png" width="320"/> | **Vantera Strada** (sports coupe) | 2 | 6 | A mid-2000s compact sport coupe: swept headlamps, pedestal spoiler, the fastest of the bunch. |
+| <img src="docs/cars/suv.png" width="320"/> | **Kestrel Ridgeback** (SUV) | 4 | 5 | Tall, wide and planted, with two rows of seats and a square tailgate. |
+| <img src="docs/cars/pickup.png" width="320"/> | **Ironside Hauler** (pickup) | 4 | 4 | Big chrome, a power bulge and an open bed that carries two more friends. |
+| <img src="docs/cars/taxi.png" width="320"/> | **Halden Corsa Taxi** | 4 | 5 | Checker band and a TAXI sign that lights up after dark. |
+| <img src="docs/cars/police.png" width="320"/> | **Halden Interceptor** (police) | 4 | 6 | Black and white, quicker than the sedan, with a light bar that flashes while it's driven. |
+| <img src="docs/cars/wagon.png" width="320"/> | **Nordvik Estate** (wagon) | 4 | 5 | Long roof, wood door panels and plenty of room behind the back seats. |
+| <img src="docs/cars/van.png" width="320"/> | **Ironside Cargo** (panel van) | 2 | 4 | High roof, sliding side door and split rear doors. All cargo, no windows. |
+| <img src="docs/cars/offroader.png" width="320"/> | **Kestrel Trail** (off-roader) | 4 | 4 | Lifted, open-top, roll bar, big tyres and a spare on the back. |
 
 <details>
 <summary><b>🔍 Close-ups</b> (textures, lamps, mirrors)</summary>
@@ -62,6 +64,58 @@ The texture atlas. Every tile is 16×16 and mapped at one texel per model pixel,
 <img src="docs/atlas.png" alt="Texture atlas" width="100%"/>
 
 </details>
+
+## 🏷️ Brands and model years
+
+Five made-up car makers: **Halden** (gold badge), **Nordvik** (blue), **Vantera** (red), **Kestrel** (green) and
+**Ironside** (silver). Every car comes in three model years, e.g. the *1979*, *2004* and *2024 Halden Corsa*:
+
+| | Classic (1970s-80s) | 2000s | Modern (2020s) |
+|---|---|---|---|
+| Look | Chrome bumpers and trim, round sealed-beam lamps, steel wheels with hubcaps | As shown above | Blacked-out trim, LED lamps and light bars, dark 10-spoke alloys |
+| Feel | Slower, softer brakes, less grip | Baseline | Quicker, sharper, stronger brakes |
+| Cabin | Plain dash | Small dash screen | Big floating **touchscreen** with GPS |
+
+<img src="docs/eras.png" alt="Classic and modern versions" width="100%"/>
+
+Crafted cars are the 2000s version; body kits rebuild a car as another year. The creative tab has all three.
+
+## 🔧 Upgrades
+
+Craft a kit and **right-click the car with it**. Upgrades stay with the car when you pick it up.
+
+| Kit | Effect | Recipe |
+|---|---|---|
+| Engine Upgrade Kit | +1 stage (max 3): +10% top speed, +15% acceleration each | `I R I` / `R P R` / `I R I` (P = piston) |
+| Performance Tyre Kit | +1 stage (max 3): +10% grip, +8% braking each | `W W W` / `W I W` / `W W W` |
+| Sport Suspension Kit | Lowers the body, sharper handling | `C _ C` / `I I I` (C = chain) |
+| Lift Kit | Raises the body | `I I I` / `C _ C` / `I I I` |
+| Stock Suspension Kit | Back to standard | `C` / `I` |
+| Neon Underglow Kit | Glowing underglow while driven. **Sneak + right-click the car with a dye** to recolour it | `D D D` / `G R G` (D = glowstone dust, G = glass pane) |
+| Window Tint Film | None, then light, then limo (cycles) | `P B P` (P = glass pane, B = black dye) |
+| Classic / 2000s / Modern Body Kit | Rebuilds the car as that model year | `G I G` / `I B I`, `I I I` / `I B I`, `R G R` / `I B I` (B = book) |
+
+## 📱 Touchscreen and GPS (modern cars)
+
+Press <kbd>N</kbd> in a modern car to open the touchscreen:
+
+- **Map**: the roads you've mapped, your route and your position. **Click anywhere on the map to drive there.** Zoom with + and -.
+- **Navigate**: type X/Z coordinates, save a home and drive back to it, or clear the route.
+- **Radio**: every music disc as a station.
+- **Car**: speed, gear, model year and fitted upgrades; switch the neon on or off.
+
+While a route is set, turn-by-turn directions show at the top of the screen. The GPS follows mapped roads (and
+re-routes if you leave them); with no roads nearby it points straight at the destination.
+
+## 🗺️ Road Surveyor
+
+Craft one from `P C P` / `_ S _` / `_ S _` (paper, compass, sticks) and map your roads for the GPS:
+
+- **Right-click** the road surface every so often as you walk or drive along it. Each point links to the last.
+- **Click near an existing point** to join onto it, which makes a junction.
+- **Sneak + right-click a point** to delete it; **sneak + right-click the air** to finish the current road.
+- While you hold it, the road map is drawn in the world. Roads are saved per world and dimension, and shared with
+  everyone on the server.
 
 ## 📦 Install
 
@@ -78,6 +132,7 @@ The texture atlas. Every tile is 16×16 and mapped at one texel per model pixel,
 | <kbd>A</kbd> / <kbd>D</kbd> | Steer |
 | <kbd>Space</kbd> | Handbrake (lets the tail slide) |
 | <kbd>C</kbd> | Cruise control (above ~10 km/h; hold <kbd>W</kbd> to raise the set speed) |
+| <kbd>N</kbd> | Touchscreen (modern cars): map, GPS, radio, car settings |
 | <kbd>H</kbd> | Horn |
 | <kbd>Shift</kbd> | Get out |
 
