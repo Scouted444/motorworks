@@ -254,7 +254,7 @@ final class Gfx {
     }
 
     private void drawGlass(VertexConsumerProvider target) {
-        VertexConsumer vc = target.getBuffer(RenderLayer.getEntityTranslucent(texture));
+        VertexConsumer vc = target.getBuffer(GlassLayer.of(texture));
         for (Object[] q : deferredGlass) {
             put(vc, GLASS, (Matrix4f) q[0], (Matrix3f) q[1], (float[][]) q[2], (float[][]) q[3]);
         }

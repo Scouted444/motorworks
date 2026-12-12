@@ -17,6 +17,7 @@
     "main": ["com.motorworks.Motorworks"],
     "client": ["com.motorworks.client.MotorworksClient"]
   },
+  "accessWidener": "motorworks.accesswidener",
   "mixins": [
     "motorworks.mixins.json"
   ],
