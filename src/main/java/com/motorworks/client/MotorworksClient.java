@@ -1,6 +1,7 @@
 package com.motorworks.client;
 
 import com.motorworks.CarEntity;
+import com.motorworks.CarSpec;
 import com.motorworks.CarItem;
 import com.motorworks.CarType;
 import com.motorworks.Motorworks;
@@ -27,6 +28,7 @@ import org.lwjgl.glfw.GLFW;
 public class MotorworksClient implements ClientModInitializer {
     private static KeyBinding hornKey;
     private static KeyBinding cruiseKey;
+    private static KeyBinding screenKey;
 
     @Override
     public void onInitializeClient() {
@@ -52,7 +54,41 @@ public class MotorworksClient implements ClientModInitializer {
         cruiseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.cruise", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.motorworks"));
 
+        screenKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.screen", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.motorworks"));
+
+        // road map for navigation and the Road Surveyor overlay
+        ClientPlayNetworking.registerGlobalReceiver(com.motorworks.RoadNetwork.SYNC_PACKET, (client, handler, buf, responseSender) -> {
+            java.util.Map<Integer, net.minecraft.util.math.BlockPos> nodes = new java.util.HashMap<>();
+            java.util.List<long[]> edges = new java.util.ArrayList<>();
+            int n = buf.readVarInt();
+            for (int i = 0; i < n; i++) {
+                int id = buf.readVarInt();
+                nodes.put(id, buf.readBlockPos());
+            }
+            int e = buf.readVarInt();
+            for (int i = 0; i < e; i++) {
+                long k = buf.readLong();
+                edges.add(new long[]{com.motorworks.RoadNetwork.edgeA(k), com.motorworks.RoadNetwork.edgeB(k)});
+            }
+            client.execute(() -> ClientRoads.apply(nodes, edges));
+        });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadRenderer::render);
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (screenKey.wasPressed()) {
+                if (client.player != null && client.player.getVehicle() instanceof CarEntity car) {
+                    if (CarSpec.era(car.getSpec()) == CarSpec.MODERN) {
+                        client.setScreen(new CarScreen());
+                    } else {
+                        client.inGameHud.setOverlayMessage(Text.literal("This car has no touchscreen - fit a Modern Body Kit"), false);
+                    }
+                }
+            }
+            Navigator.tick(client);
+            if (Radio.station() >= 0 && (client.player == null || !(client.player.getVehicle() instanceof CarEntity))) {
+                Radio.stop();
+            }
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {
@@ -86,6 +122,7 @@ public class MotorworksClient implements ClientModInitializer {
         if (client.player == null || client.options.hudHidden) {
             return;
         }
+        Navigator.renderHud(context);
         if (!(client.player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != client.player) {
             return;
         }

@@ -37,6 +37,8 @@ import net.minecraft.world.World;
  */
 public class CarEntity extends Entity {
     private static final TrackedData<Integer> COLOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Model year and upgrades, packed by {@link CarSpec}. */
+    private static final TrackedData<Integer> SPEC = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final double[] STEP_HEIGHTS = {0.3, 0.5, 0.75, 1.02};
 
     /** Set by the client initializer; starts the looping engine sound for a car that just got a driver. */
@@ -99,6 +101,7 @@ public class CarEntity extends Entity {
     protected void initDataTracker() {
         // NOTE: runs from the Entity constructor, before our fields are assigned.
         this.dataTracker.startTracking(COLOR, 14);
+        this.dataTracker.startTracking(SPEC, CarSpec.DEFAULT);
     }
 
     @Override
@@ -106,11 +109,15 @@ public class CarEntity extends Entity {
         if (nbt.contains("Color")) {
             setColor(nbt.getInt("Color"));
         }
+        if (nbt.contains("Spec")) {
+            setSpec(nbt.getInt("Spec"));
+        }
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putInt("Color", getColor());
+        nbt.putInt("Spec", getSpec());
     }
 
     public CarType getCarType() {
@@ -123,6 +130,48 @@ public class CarEntity extends Entity {
 
     public void setColor(int color) {
         this.dataTracker.set(COLOR, Palette.clamp(color));
+    }
+
+    public int getSpec() {
+        return this.dataTracker.get(SPEC);
+    }
+
+    public void setSpec(int spec) {
+        this.dataTracker.set(SPEC, spec);
+    }
+
+    public int getEra() {
+        return CarSpec.era(getSpec());
+    }
+
+    /** Effective numbers: the model's base values scaled by model year and upgrades. */
+    public double maxSpeed() {
+        return carType.maxSpeed * CarSpec.speedMul(getSpec());
+    }
+
+    public double accel() {
+        return carType.accel * CarSpec.accelMul(getSpec());
+    }
+
+    public double brake() {
+        return carType.brake * CarSpec.brakeMul(getSpec());
+    }
+
+    /** Body ride-height change from the suspension upgrade (blocks). */
+    public float rideOffset() {
+        return CarSpec.rideOffset(getSpec());
+    }
+
+    /**
+     * Turns an offset in the car's own frame (x = left, y = up, z = forward) into a world offset, using the same
+     * order as the renderer: roll, then pitch (positive = nose down), then yaw.
+     */
+    public static net.minecraft.util.math.Vec3d toWorldOffset(net.minecraft.util.math.Vec3d local, float yawDeg, float pitchDeg, float rollDeg) {
+        double r = Math.toRadians(rollDeg), p = Math.toRadians(pitchDeg), yaw = Math.toRadians(-yawDeg);
+        double x1 = local.x * Math.cos(r) - local.y * Math.sin(r), y1 = local.x * Math.sin(r) + local.y * Math.cos(r), z1 = local.z;
+        double y2 = y1 * Math.cos(p) - z1 * Math.sin(p), z2 = y1 * Math.sin(p) + z1 * Math.cos(p);
+        double x3 = x1 * Math.cos(yaw) + z2 * Math.sin(yaw), z3 = -x1 * Math.sin(yaw) + z2 * Math.cos(yaw);
+        return new net.minecraft.util.math.Vec3d(x3, y2, z3);
     }
 
     public double getMeasuredSpeed() {
@@ -148,7 +197,7 @@ public class CarEntity extends Entity {
     }
 
     public int gearCount() {
-        return carType.maxSpeed > 1.3 ? 6 : carType.maxSpeed < 1.0 ? 4 : 5;
+        return carType.maxSpeed > 1.3 ? 6 : carType.maxSpeed < 1.0 ? 4 : 5;   // by model, not upgrades
     }
 
     /**
@@ -163,7 +212,7 @@ public class CarEntity extends Entity {
         if (measuredSpeed < 0.15 || !isOnGround()) {
             return false;
         }
-        cruiseSpeed = Math.min(carType.maxSpeed, measuredSpeed);
+        cruiseSpeed = Math.min(maxSpeed(), measuredSpeed);
         return true;
     }
 
@@ -178,6 +227,7 @@ public class CarEntity extends Entity {
     public ItemStack toStack() {
         ItemStack stack = new ItemStack(carType.item);
         stack.getOrCreateNbt().putInt("Color", getColor());
+        stack.getOrCreateNbt().putInt("Spec", getSpec());
         if (hasCustomName()) {
             stack.setCustomName(getCustomName());
         }
@@ -211,6 +261,37 @@ public class CarEntity extends Entity {
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
+
+        // Upgrade kits.
+        if (held.getItem() instanceof UpgradeKitItem kit && carType.isPaintable()) {
+            UpgradeKitItem.Result result = kit.apply(getSpec());
+            if (!getWorld().isClient) {
+                if (result == null) {
+                    player.sendMessage(net.minecraft.text.Text.literal("This car already has that"), true);
+                } else {
+                    setSpec(result.spec());
+                    player.sendMessage(net.minecraft.text.Text.literal(result.message()), true);
+                    if (!player.getAbilities().creativeMode) {
+                        held.decrement(1);
+                    }
+                    getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+                }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        // Sneak + dye recolours the neon (if fitted).
+        if (player.isSneaking() && held.getItem() instanceof DyeItem neonDye && CarSpec.neon(getSpec()) >= 0) {
+            if (!getWorld().isClient) {
+                setSpec(CarSpec.withNeon(getSpec(), neonDye.getColor().getId()));
+                if (!player.getAbilities().creativeMode) {
+                    held.decrement(1);
+                }
+                player.sendMessage(net.minecraft.text.Text.literal("Neon: " + Palette.NAMES[neonDye.getColor().getId()]), true);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_DYE_USE, SoundCategory.NEUTRAL, 1.0f, 1.4f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
 
         // Dye repaints the car.
         if (carType.isPaintable() && held.getItem() instanceof DyeItem dye) {
@@ -291,12 +372,9 @@ public class CarEntity extends Entity {
         double[] seat = carType.seats[index];
         // The seat rides on the car body, which tilts to follow the ground (and eases up ledges): turn the seat offset
         // the same way the renderer turns the body (roll, then pitch, then yaw) so riders move with their seats.
-        double lx = -seat[0], ly = seat[2], lz = seat[1];        // car space: x = left, y = up, z = forward
-        double r = Math.toRadians(groundRoll), p = Math.toRadians(groundPitch), yaw = Math.toRadians(-getYaw());
-        double x1 = lx * Math.cos(r) - ly * Math.sin(r), y1 = lx * Math.sin(r) + ly * Math.cos(r), z1 = lz;
-        double y2 = y1 * Math.cos(p) - z1 * Math.sin(p), z2 = y1 * Math.sin(p) + z1 * Math.cos(p);
-        double x3 = x1 * Math.cos(yaw) + z2 * Math.sin(yaw), z3 = -x1 * Math.sin(yaw) + z2 * Math.cos(yaw);
-        positionUpdater.accept(passenger, getX() + x3, getY() + stepOffset + y2, getZ() + z3);
+        net.minecraft.util.math.Vec3d off = toWorldOffset(new net.minecraft.util.math.Vec3d(-seat[0], seat[2] + rideOffset(), seat[1]),
+                getYaw(), groundPitch, groundRoll);
+        positionUpdater.accept(passenger, getX() + off.x, getY() + stepOffset + off.y, getZ() + off.z);
 
         // Turn the rider's view with the car, like a boat does.
         passenger.setYaw(passenger.getYaw() + yawVelocity);
@@ -460,7 +538,7 @@ public class CarEntity extends Entity {
 
     private void updateGearboxInner(double forward) {
         int n = gearCount();
-        double frac = Math.abs(forward) / carType.maxSpeed;
+        double frac = Math.abs(forward) / maxSpeed();
         if (forward < -0.01) {
             gear = -1;
             rpm = (float) Math.min(1.0, 0.2 + frac / 0.35 * 0.8);
@@ -561,7 +639,7 @@ public class CarEntity extends Entity {
 
     /** Engine force: strong low down, tailing off towards top speed; briefly cut while changing gear. */
     private double power(double speed) {
-        double taper = 1.0 - Math.pow(Math.min(1.0, Math.max(0.0, speed) / carType.maxSpeed), 1.6);
+        double taper = 1.0 - Math.pow(Math.min(1.0, Math.max(0.0, speed) / maxSpeed()), 1.6);
         double gearBoost = 1.0 + 0.10 * Math.max(0, 3 - gear);    // shorter gears pull harder
         return taper * gearBoost * (shiftCut > 0 ? 0.35 : 1.0);
     }
@@ -599,13 +677,13 @@ public class CarEntity extends Entity {
             if (driver == null || throttle < 0f || handbrake || water || horizontalCollision || speed < 0.08) {
                 cruiseSpeed = 0.0;
             } else if (throttle > 0f) {
-                cruiseSpeed = Math.min(t.maxSpeed, cruiseSpeed + 0.0015);
+                cruiseSpeed = Math.min(maxSpeed(), cruiseSpeed + 0.0015);
             }
         }
         final boolean cruising = cruiseSpeed > 0.0;
 
         if (ground || water) {
-            final double grip = surfaceGrip();
+            final double grip = surfaceGrip() * CarSpec.gripMul(getSpec());
             final double traction = 0.4 + 0.6 * grip;
 
             // ---- longitudinal: engine, brakes, drag
@@ -613,21 +691,21 @@ public class CarEntity extends Entity {
                 if (cruising && throttle == 0f) {
                     double error = cruiseSpeed - speed;
                     if (error >= 0.0) {
-                        speed += t.accel * traction * MathHelper.clamp(error * 60.0, 0.0, 1.0) * power(speed) + resistance(speed);
+                        speed += accel() * traction * MathHelper.clamp(error * 60.0, 0.0, 1.0) * power(speed) + resistance(speed);
                     } else {
-                        speed = Math.max(0.0, speed - Math.min(t.brake * 0.35, -error * 0.5));
+                        speed = Math.max(0.0, speed - Math.min(brake() * 0.35, -error * 0.5));
                     }
                 } else if (throttle > 0f) {
                     if (speed < -0.005) {
-                        speed = Math.min(0.0, speed + t.brake * grip);
+                        speed = Math.min(0.0, speed + brake() * grip);
                     } else {
-                        speed += t.accel * traction * throttle * power(speed);
+                        speed += accel() * traction * throttle * power(speed);
                     }
                 } else if (throttle < 0f) {
                     if (speed > 0.005) {
-                        speed = Math.max(0.0, speed - t.brake * grip);
+                        speed = Math.max(0.0, speed - brake() * grip);
                     } else {
-                        speed += t.accel * 0.6 * traction * throttle * (1.0 - (-speed) / (t.maxSpeed * 0.35));
+                        speed += accel() * 0.6 * traction * throttle * (1.0 - (-speed) / (maxSpeed() * 0.35));
                     }
                 } else {
                     speed *= 0.988;   // engine braking
@@ -637,7 +715,7 @@ public class CarEntity extends Entity {
                 slide *= 0.5;
             }
             if (handbrake) {
-                speed = speed > 0 ? Math.max(0.0, speed - t.brake * 0.3 * grip) : Math.min(0.0, speed + t.brake * 0.3 * grip);
+                speed = speed > 0 ? Math.max(0.0, speed - brake() * 0.3 * grip) : Math.min(0.0, speed + brake() * 0.3 * grip);
             }
             speed -= resistance(speed);
             if (Math.abs(speed) < 0.003 && throttle == 0f && !cruising) {
@@ -649,7 +727,7 @@ public class CarEntity extends Entity {
             }
 
             // ---- steering: less lock at speed, eases back to centre faster than it turns in
-            double speedFrac = Math.min(1.0, Math.abs(speed) / t.maxSpeed);
+            double speedFrac = Math.min(1.0, Math.abs(speed) / maxSpeed());
             float maxLock = (float) (36.0 - 22.0 * speedFrac * speedFrac - 6.0 * speedFrac);
             float target = steerInput * maxLock;
             float rate = steerInput == 0f ? 9.0f : 5.5f;
@@ -659,7 +737,7 @@ public class CarEntity extends Entity {
             // hard acceleration unloads them (more understeer).
             double omega = Math.abs(speed) > 0.002 ? speed / t.wheelbase * Math.tan(Math.toRadians(steerAngle)) : 0.0;
             double frontLoad = 1.0 - MathHelper.clamp(lastLongAccel * 6.0, -0.22, 0.22);
-            double gripLimit = (0.020 + 0.012 * (t.maxSpeed - 0.9)) * grip;   // max sideways acceleration, blocks/tick^2
+            double gripLimit = (0.020 + 0.012 * (maxSpeed() - 0.9)) * grip;   // max sideways acceleration, blocks/tick^2
             double sideForce = gripLimit * (handbrake ? 0.4 : 1.0);           // locked rear wheels let go
             double demand = Math.abs(speed * omega);
             double yawCap = gripLimit * frontLoad * (handbrake ? 1.7 : 1.06);

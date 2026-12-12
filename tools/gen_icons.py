@@ -76,3 +76,62 @@ def build(outdir):
         paint.save(os.path.join(outdir, f"{name}_paint.png")); det.save(os.path.join(outdir, f"{name}_detail.png"))
 if __name__ == "__main__":
     build(sys.argv[1])
+
+
+# ---------------------------------------------------------------- upgrade kits and the road surveyor (single layer)
+KIT_COLORS = {
+    "K": (22, 22, 26), "k": (60, 60, 68), "S": (190, 194, 202), "s": (130, 134, 142), "W": (236, 238, 242),
+    "R": (200, 40, 40), "r": (130, 20, 24), "Y": (250, 210, 60), "y": (190, 140, 30), "B": (60, 140, 255),
+    "b": (30, 70, 150), "G": (60, 200, 110), "g": (30, 110, 60), "C": (90, 240, 240), "c": (30, 160, 170),
+    "O": (150, 100, 60), "o": (100, 64, 36), "P": (230, 230, 220), "M": (255, 120, 210), "T": (40, 46, 58),
+}
+KIT_ART = {
+    "engine_kit": ["................", "....SSSSSS......", "....SsssssS.....", "..KKSSSSSSSKK...", ".KkkkkkkkkkkkK..",
+                   ".KkSSkSSkSSkkK..", ".KkSSkSSkSSkkKRR", ".KkkkkkkkkkkkKRr", ".KkkkkkkkkkkkK..", ".KKKKKKKKKKKKK..",
+                   "...KK.....KK....", "..YYYY...YYYY...", "..yyyy...yyyy...", "................", "................", "................"],
+    "tyre_kit": ["................", ".....KKKKKK.....", "...KKkkkkkkKK...", "..KkkKKKKKKkkK..", "..KkKKSSSSKKkK..",
+                 ".KkKKSsssSSKKkK.", ".KkKSsWWWWsSKkK.", ".KkKSsWKKWsSKkK.", ".KkKSsWKKWsSKkK.", ".KkKSsWWWWsSKkK.",
+                 ".KkKKSsssSSKKkK.", "..KkKKSSSSKKkK..", "..KkkKKKKKKkkK..", "...KKkkkkkkKK...", ".....KKKKKK.....", "................"],
+    "sport_suspension_kit": ["................", "......SSSS......", "......sKKs......", ".....RRRRRR.....", "......RrrR......",
+                             ".....RRRRRR.....", "......RrrR......", ".....RRRRRR.....", "......RrrR......", ".....RRRRRR.....",
+                             "......SKKS......", "......SSSS......", "....KKKKKKKK....", "....KkkkkkkK....", "....KKKKKKKK....", "................"],
+    "lift_kit": ["......GG........", ".....GGGG.......", "....GGGGGG......", "......GG........", "......GG...SSSS.",
+                 "......GG...sKKs.", "...........YYYY.", "..........YyyyY.", "...........YYYY.", "..........YyyyY.",
+                 "...........YYYY.", "..........YyyyY.", "...........SKKS.", "...........SSSS.", ".........KKKKKKK", "................"],
+    "stock_suspension_kit": ["................", "......SSSS......", "......sKKs......", ".....SSSSSS.....", "......SssS......",
+                             ".....SSSSSS.....", "......SssS......", ".....SSSSSS.....", "......SssS......", ".....SSSSSS.....",
+                             "......SKKS......", "......SSSS......", "....KKKKKKKK....", "....KkkkkkkK....", "....KKKKKKKK....", "................"],
+    "neon_kit": ["................", "................", "................", "..M..C..M..C..M.", "................",
+                 ".KKKKKKKKKKKKKK.", ".KCCCCCCCCCCCCK.", ".KccccccccccccK.", ".KKKKKKKKKKKKKK.", "................",
+                 "...c..c..c..c...", "..C..C..C..C..C.", "...c..c..c..c...", "................", "................", "................"],
+    "window_tint": ["................", ".SSSSSSSSSSSSSS.", ".STTTTTTTTTTTTS.", ".STTTTTkTTTTTTS.", ".STTTTkTTTTTTTS.",
+                    ".STTTkTTTTTTTTS.", ".STTkTTTTTTTkTS.", ".STkTTTTTTTkTTS.", ".STTTTTTTTkTTTS.", ".STTTTTTTkTTTTS.",
+                    ".STTTTTTkTTTTTS.", ".STTTTTTTTTTTTS.", ".SSSSSSSSSSSSSS.", "................", "................", "................"],
+    "classic_body_kit": ["................", "....WWWWWW......", "...WSSSSSSW.....", "..WSPPPPPPSW....", ".WSPPPPPPPPSW...",
+                         "WWWWWWWWWWWWWWW.", "WOOOOOOOOOOOOOW.", "WOOOOOOOOOOOOOW.", "WWWWWWWWWWWWWWW.", ".KK.......KK....",
+                         "KSSK.....KSSK...", ".KK.......KK....", "................", "....YY..YY......", "...Y..Y....Y....", "....YY..YY......"],
+    "2000s_body_kit": ["................", "....SSSSSS......", "...SBBBBBBS.....", "..SBBBBBBBBS....", ".SBBBBBBBBBBS...",
+                       "SSSSSSSSSSSSSSS.", "SbbbbbbbbbbbbbS.", "SbbbbbbbbbbbbbS.", "SSSSSSSSSSSSSSS.", ".KK.......KK....",
+                       "KWWK.....KWWK...", ".KK.......KK....", "................", "...YYY..YYY.....", "...Y.....Y......", "...YYY..YYY....."],
+    "modern_body_kit": ["................", "....KKKKKK......", "...KCCCCCCK.....", "..KCCCCCCCCK....", ".KCCCCCCCCCCK...",
+                        "KKKKKKKKKKKKKKK.", "KcBBBBBBBBBBBcK.", "KbbbbbbbbbbbbbK.", "KKKKKKKKKKKKKKK.", ".KK.......KK....",
+                        "KkkK.....KkkK...", ".KK.......KK....", "................", "..WWWWWW.WWWWWW.", "................", "................"],
+    "road_surveyor": ["................", "...OOOOOOOOO....", "...OPPPPPPPO....", "...OPKKKKKPO....", "...OPPPPPPPO....",
+                      "...OPYYyyYPO....", "...OPYPPPYPO....", "...OPYPPPyPO....", "...OPyyYYyPO....", "...OPPPPPPPO....",
+                      "...OPPPRPPPO....", "...OPPRRRPPO....", "...OPPPRPPPO....", "...OOOOOOOOO....", "......SSS.......", "................"],
+}
+
+
+def build_kits(outdir):
+    for name, rows in KIT_ART.items():
+        assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])
+        im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        for y, row in enumerate(rows):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    im.putpixel((x, y), KIT_COLORS[ch] + (255,))
+        im.save(os.path.join(outdir, f"{name}.png"))
+
+
+if __name__ == "__main__":
+    build_kits(sys.argv[1])

@@ -22,7 +22,7 @@ final class CarModels {
     // ===================================================================== wheels
 
     /** Wheel layout per car (blocks): radius, width, hub x, front z, rear z, spokes, rim material, caliper material. */
-    private static float[] wheelSpec(CarType type) {
+    static float[] wheelSpec(CarType type) {
         if (type == CarType.SEDAN) {
             return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 5, RIM, DISC};
         } else if (type == CarType.SPORTS) {
@@ -52,7 +52,16 @@ final class CarModels {
             }
             g.caliper(side, w[0], w[1], (int) w[7]);
             ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(spin));
-            g.blockWheel(side, w[0], w[1], (int) w[5], (int) w[6]);
+            // model years: classic steel wheels with plain hubcaps, modern dark ten-spoke alloys
+            int spokes = (int) w[5], rimMat = (int) w[6];
+            if (g.era() == 0 && type != CarType.OFFROAD) {
+                spokes = 0;
+                rimMat = SILVER;
+            } else if (g.era() == 2 && type != CarType.OFFROAD) {
+                spokes = 10;
+                rimMat = GRILLE;
+            }
+            g.blockWheel(side, w[0], w[1], spokes, rimMat);
             ms.pop();
         }
     }
@@ -404,8 +413,14 @@ final class CarModels {
             g.box(c.steerX + gx - 0.05f, c.dashTop + 0.017f, c.z1 - 0.409f, c.steerX + gx + 0.05f, c.dashTop + 0.057f, c.z1 - 0.406f, SILVER);
             g.box(c.steerX + gx - 0.04f, c.dashTop + 0.022f, c.z1 - 0.412f, c.steerX + gx + 0.04f, c.dashTop + 0.052f, c.z1 - 0.409f, GAUGE);
         }
-        g.box(-0.15f, c.dashTop - 0.17f, c.z1 - 0.475f, 0.15f, c.dashTop - 0.06f, c.z1 - 0.46f, GLOSS_BLACK);   // screen
-        g.box(-0.13f, c.dashTop - 0.155f, c.z1 - 0.478f, 0.13f, c.dashTop - 0.075f, c.z1 - 0.475f, GAUGE);
+        if (g.era() == 2) {
+            // modern: a big floating touchscreen standing proud of the dash
+            g.box(-0.19f, c.dashTop - 0.16f, c.z1 - 0.47f, 0.19f, c.dashTop + 0.07f, c.z1 - 0.45f, GLOSS_BLACK);
+            g.box(-0.17f, c.dashTop - 0.14f, c.z1 - 0.474f, 0.17f, c.dashTop + 0.05f, c.z1 - 0.47f, CENTER_SCREEN);
+        } else {
+            g.box(-0.15f, c.dashTop - 0.17f, c.z1 - 0.475f, 0.15f, c.dashTop - 0.06f, c.z1 - 0.46f, GLOSS_BLACK);   // screen
+            g.box(-0.13f, c.dashTop - 0.155f, c.z1 - 0.478f, 0.13f, c.dashTop - 0.075f, c.z1 - 0.475f, CENTER_SCREEN);
+        }
         for (float vx : new float[]{-0.55f, -0.24f, 0.24f, 0.55f}) {
             g.box(vx - 0.07f, c.dashTop - 0.13f, c.z1 - 0.475f, vx + 0.07f, c.dashTop - 0.07f, c.z1 - 0.46f, MESH);
         }

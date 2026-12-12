@@ -33,7 +33,10 @@ final class Gfx {
             CALIPER = 80, LENS = 81, DRL = 82, CARBON = 83, SIDEWALL = 84, GRILLE = 85, TAIL_DARK = 86, REVERSE = 87,
             GLOSS_BLACK = 88, BADGE = 89, MIRROR = 90, PLATE_TEXT = 91, DISC = 92, RED_LENS = 93, WIPER = 94, MESH = 95,
             // row 6: liveries and special lamps
-            CHECKER = 96, TAXI_SIGN = 97, WHITE = 98, BAR_RED = 99, BAR_BLUE = 100, BAR_OFF = 101, TREAD = 102;
+            CHECKER = 96, TAXI_SIGN = 97, WHITE = 98, BAR_RED = 99, BAR_BLUE = 100, BAR_OFF = 101, TREAD = 102,
+            NEON_GLOW = 103, ROUND_LAMP = 104, LED_LAMP = 105, LED_TAIL = 106, SCREEN = 107,
+            // not a tile: the dash centre screen, drawn as a plain display or (modern cars) the glowing touchscreen
+            CENTER_SCREEN = 108;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -67,6 +70,19 @@ final class Gfx {
     private float time;
     private boolean beacons;
 
+    /** Model year (CarSpec era), window tint level and brand badge colour for this car. */
+    private int era = 1, tintLevel, badgeRgb = 0xD6D9DE;
+
+    void setSpec(int era, int tintLevel, int badgeRgb) {
+        this.era = era;
+        this.tintLevel = tintLevel;
+        this.badgeRgb = badgeRgb;
+    }
+
+    int era() {
+        return era;
+    }
+
     void setAnimation(float time, boolean beacons) {
         this.time = time;
         this.beacons = beacons;
@@ -74,6 +90,18 @@ final class Gfx {
 
     /** Light-bar halves alternate four times a second while running; when off they show the unlit lens. */
     private int effective(int mat) {
+        if (mat == CENTER_SCREEN) {
+            return era == 2 ? SCREEN : GAUGE;
+        }
+        // model years: classic cars get chrome trim and round sealed-beam lamps; modern ones blacked-out trim and LEDs
+        if (era == 0) {
+            if (mat == TRIM || mat == DRL) return CHROME;
+            if (mat == HEADLIGHT) return ROUND_LAMP;
+        } else if (era == 2) {
+            if (mat == CHROME) return GLOSS_BLACK;
+            if (mat == HEADLIGHT) return LED_LAMP;
+            if (mat == TAILLIGHT) return LED_TAIL;
+        }
         if (mat == BAR_RED || mat == BAR_BLUE) {
             boolean redPhase = ((int) (time / 5f) & 1) == 0;
             boolean on = beacons && (mat == BAR_RED) == redPhase;
@@ -101,6 +129,13 @@ final class Gfx {
 
     /** Packed RGB tint for a material: the dye colour (darkened or lightened) for paint, white for everything else. */
     private int tint(int mat) {
+        if (mat == BADGE) {
+            return badgeRgb;
+        }
+        if (mat == GLASS) {
+            int v = new int[]{255, 120, 60}[Math.max(0, Math.min(2, tintLevel))];
+            return (v << 16) | (v << 8) | v;
+        }
         if (mat >= 0) {
             return 0xFFFFFF;
         }
@@ -120,8 +155,9 @@ final class Gfx {
 
     private int lightFor(int mat) {
         boolean glow = mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
-                || ((mat == HEADLIGHT || mat == DRL) && lampsOn)
-                || (mat == TAILLIGHT && (lampsOn || braking))
+                || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL) && lampsOn)
+                || ((mat == TAILLIGHT || mat == LED_TAIL) && (lampsOn || braking))
+                || mat == SCREEN
                 || (mat == RED_LENS && braking);
         return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
     }
@@ -267,6 +303,35 @@ final class Gfx {
             g.drawGlass(target != null ? target : g.vcp);
         }
         QUEUED.clear();
+    }
+
+    /**
+     * Neon underglow: a soft pool of light on the ground under the car (one stretched radial-gradient quad, drawn in the
+     * glass layer at full brightness) plus a glowing strip along each sill. Coordinates are in the car's model space.
+     */
+    void neonGlow(int rgb, float halfWidth, float front, float rear, float sillY) {
+        int r = (rgb >> 16) & 255, gg = (rgb >> 8) & 255, b = rgb & 255;
+        int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        MatrixStack.Entry e = ms.peek();
+        VertexConsumer vc = vcp.getBuffer(GlassLayer.of(texture));
+        float u0 = (NEON_GLOW & 15) * 16f / 256f, v0 = (NEON_GLOW >> 4) * 16f / 256f, u1 = u0 + 16f / 256f, v1 = v0 + 16f / 256f;
+        float gw = halfWidth + 0.9f, y = 0.02f;
+        float[][] corners = {{-gw, y, rear - 0.9f, u0, v0}, {gw, y, rear - 0.9f, u1, v0}, {gw, y, front + 0.9f, u1, v1}, {-gw, y, front + 0.9f, u0, v1}};
+        for (float[] c : corners) {
+            vc.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(c[3], c[4])
+                    .overlay(overlay).light(full).normal(e.getNormalMatrix(), 0f, 1f, 0f).next();
+        }
+        // glowing strips under the sills
+        float wu0 = (WHITE & 15) * 16f / 256f + 0.002f, wv0 = (WHITE >> 4) * 16f / 256f + 0.002f;
+        VertexConsumer sv = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
+        for (int side = -1; side <= 1; side += 2) {
+            float x0 = side * (halfWidth - 0.06f), x1 = side * (halfWidth - 0.01f);
+            float[][] q = {{x0, sillY, rear}, {x1, sillY, rear}, {x1, sillY, front}, {x0, sillY, front}};
+            for (float[] c : q) {
+                sv.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(wu0, wv0)
+                        .overlay(overlay).light(full).normal(e.getNormalMatrix(), 0f, -1f, 0f).next();
+            }
+        }
     }
 
     /** Drops anything left over from a frame whose glass was never flushed. */

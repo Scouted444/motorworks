@@ -471,6 +471,63 @@ def tread(x, y):
     return c(164, 168, 174)
 
 
+# ------------------------------------------------------------------ model years, neon, screen (103..)
+@tile(103)
+def neon_glow(x, y):
+    # Neon pool of light: white, alpha falling off from the centre (tinted with the neon colour in game).
+    import math
+    d = math.hypot((x - 7.5) / 8.0, (y - 7.5) / 8.0)
+    a = max(0.0, 1.0 - d) ** 1.6
+    return c(255, 255, 255, int(200 * a))
+
+
+@tile(104)
+def round_lamp(x, y):
+    # Classic sealed-beam lamp: chrome bezel ring, warm glass, bright centre, every 4 texels.
+    cx, cy = x % 4, y % 4
+    if cx == 3 or cy == 3:
+        return c(210, 212, 216)
+    if (cx, cy) == (1, 1):
+        return c(255, 252, 230)
+    if (cx, cy) in ((0, 0), (2, 0), (0, 2), (2, 2)):
+        return c(226, 210, 150)
+    return c(250, 238, 186)
+
+
+@tile(105)
+def led_lamp(x, y):
+    # Modern LED headlamp: a slim cold-white light line over dark projector cells.
+    if y % 4 == 1:
+        return c(250, 252, 255)
+    if y % 4 in (2, 3) and x % 4 in (1, 2):
+        return c(170, 196, 235) if y % 4 == 2 else c(110, 130, 170)
+    return c(22, 24, 30)
+
+
+@tile(106)
+def led_tail(x, y):
+    # Modern tail light bar: a continuous bright red line over smoked lens.
+    if y % 3 == 0:
+        return c(255, 60, 52)
+    return c(120, 16, 20) if x % 2 else c(96, 12, 16)
+
+
+@tile(107)
+def screen(x, y):
+    # Touchscreen showing a map: dark background, grey roads, a blue route and a position arrow.
+    road = (y in (4, 11)) or (x in (5, 12))
+    route = (y == 11 and x <= 12) or (x == 12 and y <= 11)
+    if (x, y) in ((4, 10), (5, 11), (4, 12), (3, 11)):
+        return c(255, 255, 255)
+    if route:
+        return c(60, 150, 255)
+    if road:
+        return c(120, 128, 140)
+    if (x + y * 3) % 11 == 0:
+        return c(40, 70, 60)
+    return c(18, 24, 34)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

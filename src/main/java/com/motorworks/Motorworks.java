@@ -21,6 +21,10 @@ public class Motorworks implements ModInitializer {
     public static final String MOD_ID = "motorworks";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier HORN_PACKET = new Identifier(MOD_ID, "horn");
+    /** Touchscreen setting from the driver: (setting id, value). 0 = neon on/off. */
+    public static final Identifier CAR_SETTING_PACKET = new Identifier(MOD_ID, "car_setting");
+    public static final java.util.List<UpgradeKitItem> KITS = new java.util.ArrayList<>();
+    public static Item ROAD_SURVEYOR;
 
     @Override
     public void onInitialize() {
@@ -42,6 +46,11 @@ public class Motorworks implements ModInitializer {
             type.item = Registry.register(Registries.ITEM, id, new CarItem(new Item.Settings().maxCount(1), type));
         }
 
+        for (UpgradeKitItem.Kind kind : UpgradeKitItem.Kind.values()) {
+            KITS.add(Registry.register(Registries.ITEM, new Identifier(MOD_ID, kind.id), new UpgradeKitItem(new Item.Settings().maxCount(16), kind)));
+        }
+        ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
+
         ItemGroup group = FabricItemGroup.builder()
                 .icon(() -> {
                     ItemStack icon = new ItemStack(CarType.SPORTS.item);
@@ -57,15 +66,42 @@ public class Motorworks implements ModInitializer {
                             entries.add(stack);
                             continue;
                         }
+                        // each model in its three model years, then the 2000s version in every colour
+                        for (int era = 0; era < 3; era++) {
+                            entries.add(CarItem.create(type, type.defaultColor, CarSpec.withEra(CarSpec.DEFAULT, era)));
+                        }
                         for (int color = 0; color < Palette.NAMES.length; color++) {
-                            ItemStack stack = new ItemStack(type.item);
-                            stack.getOrCreateNbt().putInt("Color", color);
-                            entries.add(stack);
+                            if (color != type.defaultColor) {
+                                entries.add(CarItem.create(type, color, CarSpec.DEFAULT));
+                            }
                         }
                     }
+                    for (UpgradeKitItem kit : KITS) {
+                        entries.add(kit);
+                    }
+                    entries.add(ROAD_SURVEYOR);
                 })
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);
+
+        ServerPlayNetworking.registerGlobalReceiver(CAR_SETTING_PACKET, (server, player, handler, buf, responseSender) -> {
+            int setting = buf.readVarInt();
+            int value = buf.readVarInt();
+            server.execute(() -> {
+                if (player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player && setting == 0
+                        && CarSpec.neon(car.getSpec()) >= 0) {
+                    car.setSpec(CarSpec.withNeonOff(car.getSpec(), value == 0));
+                }
+            });
+        });
+
+        // Road maps follow players around: on joining, changing dimension and respawning.
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                server.execute(() -> RoadNetwork.syncTo(handler.getPlayer())));
+        net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
+                RoadNetwork.syncTo(player));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
+                RoadNetwork.syncTo(newPlayer));
 
         ServerPlayNetworking.registerGlobalReceiver(HORN_PACKET, (server, player, handler, buf, responseSender) ->
                 server.execute(() -> {

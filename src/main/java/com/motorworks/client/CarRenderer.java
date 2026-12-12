@@ -70,6 +70,8 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
         g.setAnimation(car.age + tickDelta, car.getControllingPassenger() != null);   // police light bar runs while driven
+        int spec = car.getSpec();
+        g.setSpec(com.motorworks.CarSpec.era(spec), com.motorworks.CarSpec.tint(spec), type.brand.badge);
 
         // Wheels stay planted; only the body leans on its suspension.
         CarModels.wheels(g, type, steer, spin);
@@ -78,10 +80,18 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.translate(0.0f, 0.45f, 0.0f);
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
-        ms.translate(0.0f, -0.45f, 0.0f);
+        ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
         CarModels.body(g, type, steer);
         FirstPersonArms.render(car, ms, vcp, light, tickDelta);   // your own arms on the wheel in first person
         ms.pop();
+
+        // Neon underglow (only while someone's in the driver's seat, and not switched off on the touchscreen).
+        int neon = com.motorworks.CarSpec.neon(spec);
+        if (neon >= 0 && !com.motorworks.CarSpec.neonOff(spec) && car.getControllingPassenger() != null) {
+            float[] w = CarModels.wheelSpec(type);
+            g.neonGlow(com.motorworks.Palette.rgb(neon), type.width / 2f - 0.05f, w[3] + w[0] + 0.25f, w[4] - w[0] - 0.25f,
+                    0.17f + car.rideOffset());
+        }
         g.finish();   // glass last
 
         ms.pop();

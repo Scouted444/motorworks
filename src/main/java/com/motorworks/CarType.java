@@ -62,6 +62,19 @@ public final class CarType {
             new double[][]{{-0.41, -0.05, 0.045}, {0.41, -0.05, 0.045}, {-0.41, -0.62, 0.045}, {0.41, -0.62, 0.045}},
             Render.PROCEDURAL, "car", 1.0f, true));
 
+    static {
+        SEDAN.brand(Brand.HALDEN, 1979, 2004, 2024);
+        HATCH.brand(Brand.NORDVIK, 1983, 2006, 2025);
+        SPORTS.brand(Brand.VANTERA, 1987, 2005, 2026);
+        SUV.brand(Brand.KESTREL, 1985, 2007, 2024);
+        PICKUP.brand(Brand.IRONSIDE, 1976, 2003, 2025);
+        TAXI.brand(Brand.HALDEN, 1979, 2004, 2024);
+        POLICE.brand(Brand.HALDEN, 1981, 2005, 2024);
+        WAGON.brand(Brand.NORDVIK, 1978, 2004, 2023);
+        VAN.brand(Brand.IRONSIDE, 1977, 2005, 2024);
+        OFFROAD.brand(Brand.KESTREL, 1984, 2006, 2025);
+    }
+
     public final String id;
     public final double maxSpeed;
     public final double accel;
@@ -80,6 +93,33 @@ public final class CarType {
     public final float lean;
     /** Whether dye repaints it (imported models are drawn exactly as supplied, so they are not paintable). */
     public final boolean paintable;
+    /** Mock brand (badge colour, name) and model years for the classic, 2000s and modern versions. */
+    public Brand brand = Brand.NONE;
+    public int[] years = {1980, 2004, 2024};
+
+    public enum Brand {
+        NONE("", 0xD6D9DE), HALDEN("Halden", 0xD8B04A), NORDVIK("Nordvik", 0x4A86D8), VANTERA("Vantera", 0xD84A4A),
+        KESTREL("Kestrel", 0x4AA86A), IRONSIDE("Ironside", 0xB8BCC4);
+
+        public final String display;
+        public final int badge;
+
+        Brand(String display, int badge) {
+            this.display = display;
+            this.badge = badge;
+        }
+    }
+
+    private CarType brand(Brand b, int classic, int mid, int modern) {
+        this.brand = b;
+        this.years = new int[]{classic, mid, modern};
+        return this;
+    }
+
+    /** Model year for an era (0 classic, 1 2000s, 2 modern). */
+    public int year(int era) {
+        return years[Math.max(0, Math.min(2, era))];
+    }
 
     /** Filled in during registration. */
     public EntityType<CarEntity> entityType;

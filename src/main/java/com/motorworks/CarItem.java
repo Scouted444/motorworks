@@ -41,13 +41,35 @@ public class CarItem extends Item {
         return 0;
     }
 
+    /** Model year and upgrades stored on a stack (CarSpec); plain crafted cars are the 2000s version. */
+    public static int specOf(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec") : CarSpec.DEFAULT;
+    }
+
+    public static ItemStack create(CarType type, int color, int spec) {
+        ItemStack stack = new ItemStack(type.item);
+        stack.getOrCreateNbt().putInt("Color", color);
+        stack.getOrCreateNbt().putInt("Spec", spec);
+        return stack;
+    }
+
     @Override
     public Text getName(ItemStack stack) {
         Text base = Text.translatable(getTranslationKey(stack));
-        if (!type.isPaintable()) {
-            return base;
+        if (type.brand == CarType.Brand.NONE) {
+            return type.isPaintable() ? base.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")")) : base;
         }
-        return base.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")"));
+        // e.g. "2004 Halden Corsa (Blue)"
+        Text named = Text.literal(type.year(CarSpec.era(specOf(stack))) + " ").append(base);
+        return named.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")"));
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, World world, java.util.List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
+        int spec = specOf(stack);
+        tooltip.add(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+        tooltip.addAll(CarSpec.describe(spec));
     }
 
     @Override
@@ -72,6 +94,7 @@ public class CarItem extends Item {
         }
         car.refreshPositionAndAngles(target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw(), 0.0f);
         car.setColor(colorOf(stack));
+        car.setSpec(specOf(stack));
         if (stack.hasCustomName()) {
             car.setCustomName(stack.getName());
         }
