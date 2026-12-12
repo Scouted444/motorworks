@@ -1,0 +1,463 @@
+package com.motorworks.client;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.util.math.MatrixStack;
+import com.motorworks.Palette;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.RotationAxis;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+
+/**
+ * Tiny immediate-mode mesh builder. Every face is textured from the car atlas (one 16 x 16 pixel-art tile per material,
+ * mapped one texel per model pixel) and carries per-vertex normals for vanilla's entity lighting.
+ *
+ * Glass is collected while the model is built and drawn by {@link #finish()} after all opaque geometry, because the
+ * translucent buffer must come last (fetching it flushes the opaque one). Callers must call {@link #finish()} once.
+ */
+final class Gfx {
+    // Paint materials (use the car's colour)
+    static final int PAINT = -1, PAINT_DARK = -2, PAINT_LIGHT = -3;
+    // Fixed materials, row 1 of the palette: code = 16 + column
+    static final int GLASS = 16, TIRE = 17, RIM = 18, HEADLIGHT = 19, TAILLIGHT = 20, TRIM = 21, CHROME = 22,
+            INTERIOR = 23, SEAT = 24, AMBER = 25, PLATE = 26, EXHAUST = 27, UNDER = 28, LINER = 29, DASH = 30, STEER = 31,
+            // row 4: interior materials
+            HEADLINER = 64, CARPET = 65, DOORCARD = 66, LEATHER = 67, DASHPAD = 68, WOOD = 69, SILVER = 70, GAUGE = 71,
+            // row 5: detail materials
+            CALIPER = 80, LENS = 81, DRL = 82, CARBON = 83, SIDEWALL = 84, GRILLE = 85, TAIL_DARK = 86, REVERSE = 87,
+            GLOSS_BLACK = 88, BADGE = 89, MIRROR = 90, PLATE_TEXT = 91, DISC = 92, RED_LENS = 93, WIPER = 94, MESH = 95;
+
+    /** Material code meaning "draw nothing". */
+    static final int NONE = Integer.MIN_VALUE;
+
+    static float[] newell(float[][] v) {
+        float nx = 0, ny = 0, nz = 0;
+        for (int i = 0; i < v.length; i++) {
+            float[] p = v[i], q = v[(i + 1) % v.length];
+            nx += (p[1] - q[1]) * (p[2] + q[2]);
+            ny += (p[2] - q[2]) * (p[0] + q[0]);
+            nz += (p[0] - q[0]) * (p[1] + q[1]);
+        }
+        float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (len < 1e-7f) {
+            return null;
+        }
+        return new float[]{nx / len, ny / len, nz / len};
+    }
+
+    private final MatrixStack ms;
+    private final VertexConsumerProvider vcp;
+    private final Identifier texture;
+    private final VertexConsumer solid;
+    private final int light;
+    private final int overlay;
+    private final int color;
+    private final boolean lampsOn;
+    private final boolean braking;
+    private final List<Object[]> deferredGlass = new ArrayList<>();
+    Gfx(MatrixStack ms, VertexConsumerProvider vcp, Identifier texture, int light, int overlay, int color, boolean lampsOn, boolean braking) {
+        this.ms = ms;
+        this.vcp = vcp;
+        this.texture = texture;
+        this.solid = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
+        this.light = light;
+        this.overlay = overlay;
+        this.color = color;
+        this.lampsOn = lampsOn;
+        this.braking = braking;
+    }
+
+    MatrixStack stack() {
+        return ms;
+    }
+
+    // ------------------------------------------------------------------ core
+
+    /** Packed RGB tint for a material: the dye colour (darkened or lightened) for paint, white for everything else. */
+    private int tint(int mat) {
+        if (mat >= 0) {
+            return 0xFFFFFF;
+        }
+        int c = Palette.rgb(color);
+        float r = (c >> 16) & 255, gg = (c >> 8) & 255, b = c & 255;
+        if (mat == PAINT_DARK) {
+            r *= 0.62f;
+            gg *= 0.62f;
+            b *= 0.62f;
+        } else if (mat == PAINT_LIGHT) {
+            r = Math.min(255f, r * 1.18f + 12f);
+            gg = Math.min(255f, gg * 1.18f + 12f);
+            b = Math.min(255f, b * 1.18f + 12f);
+        }
+        return ((int) r << 16) | ((int) gg << 8) | (int) b;
+    }
+
+    private int lightFor(int mat) {
+        boolean glow = ((mat == HEADLIGHT || mat == DRL) && lampsOn)
+                || (mat == TAILLIGHT && (lampsOn || braking))
+                || (mat == RED_LENS && braking);
+        return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
+    }
+
+    /** Quad with one normal per vertex. */
+    void quadN(int mat, float[][] v, float[][] n) {
+        if (mat == NONE) {
+            return;
+        }
+        MatrixStack.Entry entry = ms.peek();
+        if (mat == GLASS) {
+            deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});
+            return;
+        }
+        put(solid, mat, entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
+    }
+
+    /**
+     * Texture mapping. The atlas is 16 x 16 tiles of 16 x 16 texels; a material's tile sits at its code (column = code & 15,
+     * row = code >> 4; paint uses tile 0 and is tinted with the dye colour). Rows 8-15 hold each tile's "top" version, used
+     * for the first 16 pixels down from a face's upper edge, so panels can carry a highlight along their top edge only.
+     *
+     * Every face is mapped at one texel per model pixel, like a vanilla entity model: the face is cut at every 16 pixels
+     * and each piece gets its own window into the tile, so the pattern repeats without stretching. Texture rows run down
+     * the face (or front to back on a level face) and columns run across it.
+     */
+    private static final float PXS = 16f, EPS = 1e-4f;
+
+    private void put(VertexConsumer vc, int mat, Matrix4f pos, Matrix3f nrm, float[][] v, float[][] n) {
+        int tile = mat < 0 ? 0 : mat;
+        int tc = tint(mat), cr = (tc >> 16) & 255, cg = (tc >> 8) & 255, cb = tc & 255;
+        int l = lightFor(mat);
+        float[] e1 = new float[3], e2 = new float[3];
+        for (int k = 0; k < 3; k++) {
+            e1[k] = ((v[1][k] - v[0][k]) + (v[2][k] - v[3][k])) / 2f;
+            e2[k] = ((v[3][k] - v[0][k]) + (v[2][k] - v[1][k])) / 2f;
+        }
+        float l1 = len(e1), l2 = len(e2);
+        if (l1 < 1e-6f || l2 < 1e-6f) {
+            return;
+        }
+        float up1 = Math.abs(e1[1]) / l1, up2 = Math.abs(e2[1]) / l2;
+        // tVert: the v0->v3 direction runs down the texture
+        boolean tVert = Math.abs(up1 - up2) > 0.05f ? up2 > up1 : Math.abs(e2[2]) / l2 >= Math.abs(e1[2]) / l1;
+        float[] ev = tVert ? e2 : e1;
+        boolean flip = Math.abs(ev[1]) / len(ev) > 0.05f ? ev[1] > 0 : ev[2] > 0;
+        float lu = (tVert ? l1 : l2) * PXS, lr = (tVert ? l2 : l1) * PXS;
+        float[] cu = cuts(lu, false), crw = cuts(lr, flip);
+        for (int i = 0; i + 1 < cu.length; i++) {
+            float ua = cu[i], ub = cu[i + 1];
+            float ou = PXS * (float) Math.floor(Math.min(ua, ub) * lu / PXS + EPS);
+            for (int j = 0; j + 1 < crw.length; j++) {
+                float ra = crw[j], rb = crw[j + 1];
+                float rpa = (flip ? 1 - ra : ra) * lr, rpb = (flip ? 1 - rb : rb) * lr;
+                float or = PXS * (float) Math.floor(Math.min(rpa, rpb) / PXS + EPS);
+                int t = or < 0.5f ? tile + 128 : tile;
+                float tx = (t & 15) * 16f, ty = (t >> 4) * 16f;
+                float[][] corner = tVert ? new float[][]{{ua, ra}, {ub, ra}, {ub, rb}, {ua, rb}}
+                        : new float[][]{{ua, ra}, {ua, rb}, {ub, rb}, {ub, ra}};
+                for (int k = 0; k < 4; k++) {
+                    float pu = corner[k][0], pr = corner[k][1];
+                    float s = tVert ? pu : pr, tt = tVert ? pr : pu;
+                    float[] p = bilerp(v, s, tt), q = bilerp(n, s, tt);
+                    float ql = len(q);
+                    if (ql > 1e-6f) {
+                        q[0] /= ql;
+                        q[1] /= ql;
+                        q[2] /= ql;
+                    }
+                    float texU = clamp16(pu * lu - ou), texV = clamp16((flip ? 1 - pr : pr) * lr - or);
+                    vc.vertex(pos, p[0], p[1], p[2]).color(cr, cg, cb, 255).texture((tx + texU) / 256f, (ty + texV) / 256f)
+                            .overlay(overlay).light(l).normal(nrm, q[0], q[1], q[2]).next();
+                }
+            }
+        }
+    }
+
+    /** Parameters in [0, 1] where a run of {@code px} pixels crosses a multiple of 16, measured from 0 (or from 1 if rev). */
+    private static float[] cuts(float px, boolean rev) {
+        int n = Math.max(1, (int) Math.ceil(px / PXS - 0.02f));
+        float[] c = new float[n + 1];
+        for (int k = 0; k <= n; k++) {
+            float f = k == n ? 1f : k * PXS / px;
+            c[k] = rev ? 1f - f : f;
+        }
+        if (rev) {
+            for (int a = 0, b = n; a < b; a++, b--) {
+                float tmp = c[a];
+                c[a] = c[b];
+                c[b] = tmp;
+            }
+        }
+        return c;
+    }
+
+    private static float clamp16(float t) {
+        return Math.max(0.02f, Math.min(15.98f, t));
+    }
+
+    private static float len(float[] a) {
+        return (float) Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+    }
+
+    private static float[] bilerp(float[][] v, float s, float t) {
+        float a = (1 - s) * (1 - t), b = s * (1 - t), c = s * t, d = (1 - s) * t;
+        return new float[]{
+                a * v[0][0] + b * v[1][0] + c * v[2][0] + d * v[3][0],
+                a * v[0][1] + b * v[1][1] + c * v[2][1] + d * v[3][1],
+                a * v[0][2] + b * v[1][2] + c * v[2][2] + d * v[3][2]};
+    }
+
+    /** Draws the glass collected so far. Call once, after the whole model. */
+    void finish() {
+        if (deferredGlass.isEmpty()) {
+            return;
+        }
+        VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityTranslucent(texture));
+        for (Object[] q : deferredGlass) {
+            put(vc, GLASS, (Matrix4f) q[0], (Matrix3f) q[1], (float[][]) q[2], (float[][]) q[3]);
+        }
+        deferredGlass.clear();
+    }
+
+    private void emit(int mat, float[][] v, float nx, float ny, float nz) {
+        float[] n = {nx, ny, nz};
+        quadN(mat, v, new float[][]{n, n, n, n});
+    }
+
+    /** A flat quad whose normal is worked out from its corners and flipped to face away from {@code c}. */
+    private void face(float[] a, float[] b, float[] c, float[] d, float cx, float cy, float cz, int mat) {
+        float[][] v = {a, b, c, d};
+        float[] n = newell(v);
+        if (n == null) {
+            return;
+        }
+        float fx = (a[0] + b[0] + c[0] + d[0]) / 4f - cx;
+        float fy = (a[1] + b[1] + c[1] + d[1]) / 4f - cy;
+        float fz = (a[2] + b[2] + c[2] + d[2]) / 4f - cz;
+        if (n[0] * fx + n[1] * fy + n[2] * fz < 0) {
+            n[0] = -n[0];
+            n[1] = -n[1];
+            n[2] = -n[2];
+        }
+        emit(mat, v, n[0], n[1], n[2]);
+    }
+
+    /** Hexahedron from two 4-point loops: p[0..3] and p[4..7], with p[i] joined to p[i+4]. */
+    void hull(float[][] p, int mat) {
+        float cx = 0, cy = 0, cz = 0;
+        for (float[] q : p) {
+            cx += q[0];
+            cy += q[1];
+            cz += q[2];
+        }
+        cx /= 8f;
+        cy /= 8f;
+        cz /= 8f;
+        face(p[0], p[1], p[2], p[3], cx, cy, cz, mat);
+        face(p[7], p[6], p[5], p[4], cx, cy, cz, mat);
+        face(p[0], p[1], p[5], p[4], cx, cy, cz, mat);
+        face(p[1], p[2], p[6], p[5], cx, cy, cz, mat);
+        face(p[2], p[3], p[7], p[6], cx, cy, cz, mat);
+        face(p[3], p[0], p[4], p[7], cx, cy, cz, mat);
+    }
+
+    // ------------------------------------------------------------ primitives
+
+    void box(float x0, float y0, float z0, float x1, float y1, float z1, int mat) {
+        hull(new float[][]{
+                {x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0},
+                {x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}}, mat);
+    }
+
+    /** Box plus its mirror image across the car's centre line. */
+    void boxM(float x0, float y0, float z0, float x1, float y1, float z1, int mat) {
+        box(x0, y0, z0, x1, y1, z1, mat);
+        box(-x1, y0, z0, -x0, y1, z1, mat);
+    }
+
+    /** Slanted bar from (xa, ya, za) to (xb, yb, zb) with a square-ish w x h section (w along X). */
+    void bar(float xa, float ya, float za, float xb, float yb, float zb, float w, float h, int mat) {
+        float dz = zb - za, dy = yb - ya;
+        float len = (float) Math.sqrt(dz * dz + dy * dy);
+        float pz = len < 1e-6f ? 0 : -dy / len * h / 2f, py = len < 1e-6f ? h / 2f : dz / len * h / 2f;
+        float hw = w / 2f;
+        hull(new float[][]{
+                {xa - hw, ya - py, za - pz}, {xa + hw, ya - py, za - pz}, {xa + hw, ya + py, za + pz}, {xa - hw, ya + py, za + pz},
+                {xb - hw, yb - py, zb - pz}, {xb + hw, yb - py, zb - pz}, {xb + hw, yb + py, zb + pz}, {xb - hw, yb + py, zb + pz}}, mat);
+    }
+
+    /**
+     * Lathe: revolves a profile of (radius, x) points around the local X axis with n segments. mats[i] colours the band
+     * between profile points i and i+1. It is faceted: every segment is a flat panel with its own normal (no smoothing round
+     * the axis), and bands are only smoothed together where sharp[i] is false. Each band's
+     * normal is turned to face away from the ring (x = 0, radius = rref), which is how "outside" is defined for that part.
+     */
+    void revolve(float[][] prof, int[] mats, boolean[] sharp, int n, float rref) {
+        int m = prof.length;
+        // 2D normals of each band in the (x, r) plane
+        float[][] bn = new float[m - 1][];
+        for (int i = 0; i < m - 1; i++) {
+            float dr = prof[i + 1][0] - prof[i][0], dx = prof[i + 1][1] - prof[i][1];
+            float len = (float) Math.sqrt(dr * dr + dx * dx);
+            // band normal (nx, nr): perpendicular to (dx, dr); pick the one pointing away from the axis/outwards
+            float nx = len < 1e-6f ? 0 : -dr / len, nr = len < 1e-6f ? 1 : dx / len;
+            float xm = (prof[i][1] + prof[i + 1][1]) / 2f, rm = (prof[i][0] + prof[i + 1][0]) / 2f;
+            if (nx * xm + nr * (rm - rref) < 0) {
+                nx = -nx;
+                nr = -nr;
+            }
+            bn[i] = new float[]{nx, nr};
+        }
+        for (int i = 0; i < m - 1; i++) {
+            if (mats[i] == NONE) {
+                continue;
+            }
+            float[] n0 = vn2(bn, sharp, i, i, m), n1 = vn2(bn, sharp, i, i + 1, m);
+            for (int s = 0; s < n; s++) {
+                double a0 = 2 * Math.PI * s / n, a1 = 2 * Math.PI * (s + 1) / n;
+                float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+                float r0 = prof[i][0], x0 = prof[i][1], r1 = prof[i + 1][0], x1 = prof[i + 1][1];
+                float[][] q = {{x0, r0 * c0, r0 * s0}, {x0, r0 * c1, r0 * s1}, {x1, r1 * c1, r1 * s1}, {x1, r1 * c0, r1 * s0}};
+                double am = (a0 + a1) / 2;
+                float cm = (float) Math.cos(am), sm = (float) Math.sin(am);
+                float[][] nv = {
+                        {n0[0], n0[1] * cm, n0[1] * sm}, {n0[0], n0[1] * cm, n0[1] * sm},
+                        {n1[0], n1[1] * cm, n1[1] * sm}, {n1[0], n1[1] * cm, n1[1] * sm}};
+                quadN(mats[i], q, nv);
+            }
+        }
+    }
+
+    private static float[] vn2(float[][] bn, boolean[] sharp, int band, int pt, int m) {
+        if (sharp != null && sharp[pt]) {
+            return bn[band];
+        }
+        float nx = 0, nr = 0;
+        for (int b = pt - 1; b <= pt; b++) {
+            if (b < 0 || b > m - 2) {
+                continue;
+            }
+            nx += bn[b][0];
+            nr += bn[b][1];
+        }
+        float len = (float) Math.sqrt(nx * nx + nr * nr);
+        return len < 1e-6f ? bn[band] : new float[]{nx / len, nr / len};
+    }
+
+    /** Flat disc facing +X (sign > 0) or -X, centred on the local X axis. */
+    void disc(float x, float r, int sign, int mat, int n) {
+        float[] nn = {sign, 0, 0};
+        for (int i = 0; i < n; i++) {
+            double a0 = 2 * Math.PI * i / n, a1 = 2 * Math.PI * (i + 1) / n;
+            quadN(mat, new float[][]{{x, 0, 0}, {x, r * (float) Math.cos(a0), r * (float) Math.sin(a0)},
+                    {x, r * (float) Math.cos(a1), r * (float) Math.sin(a1)}, {x, 0, 0}}, new float[][]{nn, nn, nn, nn});
+        }
+    }
+
+    // ------------------------------------------------------------ wheels
+
+    private static final float PX = 1f / 16f;
+
+    /** Flat plate in the plane x = x (in the wheel's frame), facing +X if sign > 0. */
+    private void xPlate(float x, int sign, float y0, float z0, float y1, float z1, int mat) {
+        float[] n = {sign, 0, 0};
+        quadN(mat, new float[][]{{x, y0, z0}, {x, y1, z0}, {x, y1, z1}, {x, y0, z1}}, new float[][]{n, n, n, n});
+    }
+
+    /**
+     * A faceted wheel: an octagonal tyre (eight flat tread faces, flat sidewalls) with an octagonal rim recessed half a
+     * pixel, then flat plates for the dark centre, the spokes and the hub. No curves anywhere. {@code r} is the rolling
+     * radius (the flat faces touch the ground). side = +1 for the car's left (+X), -1 right. Spin by rotating about X first.
+     */
+    void blockWheel(int side, float r, float width, int spokes, int rimMat) {
+        float hw = width / 2f, s = side;
+        float R = r / 0.9239f;                      // octagon corner radius whose flats sit at r
+        float rin = R - 2 * PX;
+        ms.push();
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.5f));   // flat face down
+        boolean[] sharp = {true, true, true, true};
+        revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{SIDEWALL, TIRE, SIDEWALL}, sharp, 8, (rin + R) / 2f);
+        float face = s * (hw - 0.5f * PX);
+        revolve(new float[][]{{rin, face}, {rin, s * hw}}, new int[]{rimMat}, new boolean[]{true, true}, 8, rin * 2f);
+        disc(face, rin, side, rimMat, 8);
+        disc(-s * hw, rin, -side, UNDER, 8);
+        disc(face + s * 0.004f, rin - PX, side, UNDER, 8);
+        for (int k = 0; k < spokes; k++) {
+            ms.push();
+            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(k * 360f / spokes));
+            xPlate(face + s * 0.008f, side, -0.5f * PX, PX, 0.5f * PX, rin - PX, rimMat);
+            ms.pop();
+        }
+        disc(face + s * 0.012f, 1.4f * PX, side, CHROME, 8);
+        ms.pop();
+    }
+
+    /** Brake caliper seen through the spokes: a flat plate on the wheel face that does not spin. Drawn at the hub origin. */
+    void caliper(int side, float r, float width, int mat) {
+        float hw = width / 2f, R = r / 0.9239f - 3 * PX, x = side * (hw - 0.5f * PX + 0.006f);
+        xPlate(x, side, R * 0.25f, -R * 0.75f, R * 0.70f, -R * 0.30f, mat);
+    }
+
+    /** Steering wheel: a ring tilted towards the driver, turned by the current steering angle. */
+    void steeringWheel(float x, float y, float z, float tiltDeg, float turnDeg) {
+        ms.push();
+        ms.translate(x, y, z);
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-tiltDeg));
+        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-turnDeg * 4f));
+        float[][] ring = {{0.150f, -0.022f}, {0.172f, -0.010f}, {0.172f, 0.010f}, {0.150f, 0.022f}, {0.128f, 0.010f}, {0.128f, -0.010f}, {0.150f, -0.022f}};
+        revolve(ring, new int[]{STEER, STEER, STEER, STEER, STEER, STEER}, new boolean[]{true, true, true, true, true, true, true}, 8, 0.15f);
+        revolve(new float[][]{{0.05f, -0.03f}, {0.05f, 0.02f}, {0f, 0.03f}}, new int[]{STEER, BADGE}, new boolean[]{true, true, true}, 8, 0f);
+        box(-0.012f, -0.02f, -0.13f, 0.012f, 0.02f, 0.13f, STEER);
+        box(-0.012f, -0.13f, -0.02f, 0.012f, 0.0f, 0.02f, STEER);
+        ms.pop();
+    }
+
+    // ------------------------------------------------------------ mirrors
+
+    /**
+     * Wing mirrors on both sides. Each has a tapered arm (deep where it meets the door, slimmer at the housing), a
+     * housing whose front is narrowed like a real aero mirror, the mirror glass set into its back face with a frame
+     * round it, and a flush amber indicator strip on the outer front corner. The housing is toed in so the glass looks
+     * back and inward at the driver. (x0, y0, z0) is the arm's root on the left (+X) side (mirrored to the right);
+     * the housing is w wide, h tall and about 1.7 t deep.
+     */
+    void mirrors(float x0, float y0, float z0, float reach, float rise, float w, float h, float t, float toe, int cap) {
+        float d = t * 1.7f;
+        for (int s = 1; s >= -1; s -= 2) {
+            float xa = s * (x0 - 0.05f), xb = s * (x0 + reach);
+            float xt = s * (x0 + reach + w * 0.16f);           // the arm runs into the housing, so there is no gap
+            float yb = y0 + rise - h * 0.35f;
+            // arm: a slim tapered stalk from the door to the housing
+            float r0 = y0 - 0.07f, r1 = Math.max(y0 + 0.03f, yb + h * 0.30f);   // root sunk into the door top
+            hull(new float[][]{
+                    {xa, r0, z0 + d * 0.10f}, {xa, r0, z0 + d * 0.90f}, {xa, r1, z0 + d * 0.90f}, {xa, r1, z0 + d * 0.10f},
+                    {xt, yb + h * 0.22f, z0 + d * 0.25f}, {xt, yb + h * 0.22f, z0 + d * 0.75f}, {xt, yb + h * 0.45f, z0 + d * 0.75f}, {xt, yb + h * 0.45f, z0 + d * 0.25f}},
+                    GLOSS_BLACK);
+            ms.push();
+            ms.translate(xb, yb, z0);
+            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * toe));
+            float lo = Math.min(0f, s * w), hi = Math.max(0f, s * w);
+            float ix = w * 0.12f, iy = h * 0.14f;
+            // housing: full-size back face, front face drawn in
+            hull(new float[][]{
+                    {lo, 0f, 0f}, {hi, 0f, 0f}, {hi, h, 0f}, {lo, h, 0f},
+                    {lo + ix, iy, d}, {hi - ix, iy, d}, {hi - ix, h - iy, d}, {lo + ix, h - iy, d}}, cap);
+            // mirror glass in a dark frame on the back face
+            float f = Math.min(w, h) * 0.10f;
+            box(lo + f * 0.5f, f * 0.5f, -0.005f, hi - f * 0.5f, h - f * 0.5f, 0f, GLOSS_BLACK);
+            box(lo + f * 1.3f, f * 1.3f, -0.010f, hi - f * 1.3f, h - f * 1.3f, -0.006f, MIRROR);
+            // amber indicator strip on the outer end of the front face
+            float ox0 = s > 0 ? hi - ix - w * 0.30f : lo + ix, ox1 = s > 0 ? hi - ix : lo + ix + w * 0.30f;
+            float[] n = {0, 0, 1};
+            quadN(AMBER, new float[][]{{ox0, h * 0.40f, d + 0.004f}, {ox1, h * 0.40f, d + 0.004f}, {ox1, h * 0.56f, d + 0.004f},
+                    {ox0, h * 0.56f, d + 0.004f}}, new float[][]{n, n, n, n});
+            ms.pop();
+        }
+    }
+}

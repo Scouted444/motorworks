@@ -1,0 +1,17 @@
+{
+  "item.motorworks.sedan": "Sedan",
+  "item.motorworks.sports": "Sports Car",
+  "item.motorworks.pickup": "Pickup Truck",
+  "entity.motorworks.sedan": "Sedan",
+  "entity.motorworks.sports": "Sports Car",
+  "entity.motorworks.pickup": "Pickup Truck",
+  "itemGroup.motorworks.cars": "Motorworks",
+  "key.motorworks.horn": "Honk Horn",
+  "key.motorworks.cruise": "Toggle Cruise Control",
+  "key.categories.motorworks": "Motorworks",
+  "subtitles.motorworks.horn": "Car horn honks",
+  "item.motorworks.hatchback": "Hatchback",
+  "entity.motorworks.hatchback": "Hatchback",
+  "item.motorworks.suv": "SUV",
+  "entity.motorworks.suv": "SUV"
+}

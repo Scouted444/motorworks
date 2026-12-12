@@ -1,0 +1,155 @@
+package com.motorworks.client;
+
+import com.motorworks.CarEntity;
+import com.motorworks.CarType;
+import com.motorworks.Motorworks;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import com.motorworks.Palette;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+
+@Environment(EnvType.CLIENT)
+public class CarRenderer extends EntityRenderer<CarEntity> {
+    private static final Identifier TEXTURE = new Identifier(Motorworks.MOD_ID, "textures/entity/car_atlas.png");
+
+    private final CarType type;
+    private final Identifier meshTexture;
+
+    public CarRenderer(EntityRendererFactory.Context context, CarType type) {
+        super(context);
+        this.type = type;
+        this.shadowRadius = type.isBike() ? 0.6f : Math.min(1.6f, Math.max(1.0f, type.width * 0.5f));
+        this.meshTexture = switch (type.render) {
+            case MESH_TINT, MESH_COLOR -> new Identifier(Motorworks.MOD_ID, "textures/entity/model/" + type.id + ".png");
+            default -> TEXTURE;
+        };
+    }
+
+    @Override
+    public Identifier getTexture(CarEntity car) {
+        return type.isMesh() ? meshTexture : TEXTURE;
+    }
+
+    @Override
+    public void render(CarEntity car, float entityYaw, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light) {
+        ms.push();
+        // Ledge climbs ease up instead of popping, and the whole car tilts to follow the ground under its four wheels.
+        ms.translate(0.0, MathHelper.lerp(tickDelta, car.prevStepOffset, car.stepOffset), 0.0);
+        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-entityYaw));
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(tickDelta, car.prevGroundPitch, car.groundPitch)));
+        ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(tickDelta, car.prevGroundRoll, car.groundRoll)));
+
+        if (type.isMesh()) {
+            renderMesh(car, tickDelta, ms, vcp, light);
+            ms.pop();
+            super.render(car, entityYaw, tickDelta, ms, vcp, light);
+            return;
+        }
+
+        float steer = MathHelper.lerp(tickDelta, car.prevVisualSteer, car.visualSteer);
+        float spin = MathHelper.lerp(tickDelta, car.prevWheelSpin, car.wheelSpin);
+        float roll = MathHelper.lerp(tickDelta, car.prevBodyRoll, car.bodyRoll);
+        float pitch = MathHelper.lerp(tickDelta, car.prevBodyPitch, car.bodyPitch);
+
+        int sky = LightmapTextureManager.getSkyLightCoordinates(light);
+        int block = LightmapTextureManager.getBlockLightCoordinates(light);
+        boolean dark = car.getWorld().isNight() || Math.max(sky, block) < 9;
+        boolean lampsOn = dark && car.getControllingPassenger() != null;
+
+        // Brake lights glow while the car is slowing down (or reversing against the throttle).
+        boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
+        Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
+
+        // Wheels stay planted; only the body leans on its suspension.
+        CarModels.wheels(g, type, steer, spin);
+
+        ms.push();
+        ms.translate(0.0f, 0.45f, 0.0f);
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+        ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
+        ms.translate(0.0f, -0.45f, 0.0f);
+        CarModels.body(g, type, steer);
+        ms.pop();
+        g.finish();   // glass last
+
+        ms.pop();
+        super.render(car, entityYaw, tickDelta, ms, vcp, light);
+    }
+
+    /** Baked imported models: body leans on its suspension, wheels spin and steer; bikes lean as a whole. */
+    private void renderMesh(CarEntity car, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light) {
+        MeshModel model = MeshModel.get(type.id);
+        if (model == null) {
+            return;
+        }
+        float steer = MathHelper.lerp(tickDelta, car.prevVisualSteer, car.visualSteer);
+        float spin = MathHelper.lerp(tickDelta, car.prevWheelSpin, car.wheelSpin);
+        float roll = MathHelper.lerp(tickDelta, car.prevBodyRoll, car.bodyRoll);
+        float pitch = MathHelper.lerp(tickDelta, car.prevBodyPitch, car.bodyPitch);
+
+        int tint = type.render == CarType.Render.MESH_TINT ? Palette.rgb(car.getColor()) : 0xFFFFFF;
+        int color = car.getColor();
+
+        // Opaque geometry first; glass (if any) in a second pass, because fetching the translucent buffer flushes the first.
+        drawModel(model, false, steer, spin, roll, pitch, ms,
+                vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(meshTexture)), light, tint, color);
+        if (model.hasTranslucent) {
+            drawModel(model, true, steer, spin, roll, pitch, ms,
+                    vcp.getBuffer(RenderLayer.getEntityTranslucent(meshTexture)), light, tint, color);
+        }
+    }
+
+    private void drawModel(MeshModel model, boolean translucent, float steer, float spin, float roll, float pitch,
+                           MatrixStack ms, VertexConsumer vc, int light, int tint, int color) {
+        int overlay = OverlayTexture.DEFAULT_UV;
+        if (type.isBike()) {
+            // Whole machine banks into the turn about its ground line.
+            ms.push();
+            ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-roll * type.lean));
+            drawPart(model, model.parts[0], false, translucent, steer, spin, ms, vc, light, overlay, tint, color);
+            for (int i = 1; i < model.parts.length; i++) {
+                drawPart(model, model.parts[i], true, translucent, steer, spin, ms, vc, light, overlay, tint, color);
+            }
+            ms.pop();
+            return;
+        }
+
+        for (int i = 1; i < model.parts.length; i++) {
+            drawPart(model, model.parts[i], true, translucent, steer, spin, ms, vc, light, overlay, tint, color);
+        }
+        ms.push();
+        ms.translate(0.0f, 0.45f, 0.0f);
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
+        ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll * type.lean));
+        ms.translate(0.0f, -0.45f, 0.0f);
+        model.draw(model.parts[0], translucent, ms, vc, light, overlay, tint, color);
+        ms.pop();
+    }
+
+    private static void drawPart(MeshModel model, MeshModel.Part part, boolean wheel, boolean translucent, float steer, float spin,
+                                 MatrixStack ms, VertexConsumer vc, int light, int overlay, int tint, int color) {
+        if (!wheel) {
+            model.draw(part, translucent, ms, vc, light, overlay, tint, color);
+            return;
+        }
+        ms.push();
+        ms.translate(part.px, part.py, part.pz);
+        if (part.steer) {
+            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(steer));
+        }
+        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(spin));
+        ms.translate(-part.px, -part.py, -part.pz);
+        model.draw(part, translucent, ms, vc, light, overlay, tint, color);
+        ms.pop();
+    }
+}

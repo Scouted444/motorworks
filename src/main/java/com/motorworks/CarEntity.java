@@ -1,0 +1,779 @@
+package com.motorworks;
+
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.MovementType;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.DyeItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.block.BlockState;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+/**
+ * A drivable car.
+ *
+ * Driving is simulated on the driver's client (exactly like boats and horses are) and synced to the server via
+ * the vanilla vehicle-move packet. Unoccupied cars are simulated on the server. Everyone else just interpolates.
+ */
+public class CarEntity extends Entity {
+    private static final TrackedData<Integer> COLOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final double[] STEP_HEIGHTS = {0.3, 0.5, 0.75, 1.02};
+
+    /** Set by the client initializer; starts the looping engine sound for a car that just got a driver. */
+    public static Consumer<CarEntity> engineSoundHook = car -> {
+    };
+
+    /** Set by the client initializer; true while the driver holds the handbrake key (jump). Always false on a server. */
+    public static BooleanSupplier handbrakeHook = () -> false;
+
+    private static final double AIR_DRAG = 0.0015;      // quadratic, per tick
+    private static final double ROLLING = 0.998;         // per tick
+
+    private final CarType carType;
+
+    // ---- physics state ----
+    private float steerAngle;          // front wheel angle in degrees, positive = left
+    private int hornCooldown;
+    private double lastHorizontalSpeed;
+    /** Cruise control set speed in blocks/tick; 0 = off. Lives on the driver's client, which is where the car is simulated. */
+    private double cruiseSpeed;
+    /** Ticks left of the torque cut while the gearbox changes up. */
+    private int shiftCut;
+    private double lastLongAccel;
+
+    // ---- remote interpolation ----
+    private int lerpSteps;
+    private double lerpX, lerpY, lerpZ;
+    private float lerpYaw;
+
+    // ---- values used by the renderer / sound (valid on both sides) ----
+    public float wheelSpin, prevWheelSpin;          // degrees
+    public float visualSteer, prevVisualSteer;      // degrees, positive = left
+    public float bodyRoll, prevBodyRoll;            // degrees
+    public float bodyPitch, prevBodyPitch;          // degrees, suspension (positive = nose down)
+    public float groundPitch, prevGroundPitch;      // degrees, the whole car following the terrain (positive = nose down)
+    public float groundRoll, prevGroundRoll;        // degrees (positive = left side up)
+    public float stepOffset, prevStepOffset;        // blocks; negative right after climbing a ledge, eases back to 0
+    private float rollVel, pitchVel;                // suspension spring velocities
+    private boolean wasGrounded = true;
+    private double lastVy;
+    private int gear = 1;                           // 1..n, 0 = neutral (parked), -1 = reverse
+    private float rpm;                              // 0..1
+    private double measuredSpeed;                   // signed forward speed in blocks/tick
+    private double prevMeasuredSpeed;
+    private float yawVelocity;
+    private boolean engineStarted;
+
+    public CarEntity(EntityType<?> type, World world, CarType carType) {
+        super(type, world);
+        this.carType = carType;
+        this.dataTracker.set(COLOR, carType.defaultColor);
+    }
+
+    // ------------------------------------------------------------------ data
+
+    @Override
+    protected void initDataTracker() {
+        // NOTE: runs from the Entity constructor, before our fields are assigned.
+        this.dataTracker.startTracking(COLOR, 14);
+    }
+
+    @Override
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
+        if (nbt.contains("Color")) {
+            setColor(nbt.getInt("Color"));
+        }
+    }
+
+    @Override
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        nbt.putInt("Color", getColor());
+    }
+
+    public CarType getCarType() {
+        return carType;
+    }
+
+    public int getColor() {
+        return Palette.clamp(this.dataTracker.get(COLOR));
+    }
+
+    public void setColor(int color) {
+        this.dataTracker.set(COLOR, Palette.clamp(color));
+    }
+
+    public double getMeasuredSpeed() {
+        return measuredSpeed;
+    }
+
+    public double getCruiseSpeed() {
+        return cruiseSpeed;
+    }
+
+    public boolean isCruising() {
+        return cruiseSpeed > 0.0;
+    }
+
+    /** Current gear: -1 reverse, 0 neutral, 1..n forward. */
+    public int getGear() {
+        return gear;
+    }
+
+    /** Engine speed, 0 = idle .. 1 = red line. */
+    public float getRpm() {
+        return rpm;
+    }
+
+    public int gearCount() {
+        return carType.maxSpeed > 1.3 ? 6 : carType.maxSpeed < 1.0 ? 4 : 5;
+    }
+
+    /**
+     * Driver pressed the cruise key: switches cruise off, or holds the current speed. Returns false if it could not
+     * engage (too slow, reversing or in the air). Call on the driver's client only.
+     */
+    public boolean toggleCruise() {
+        if (cruiseSpeed > 0.0) {
+            cruiseSpeed = 0.0;
+            return true;
+        }
+        if (measuredSpeed < 0.15 || !isOnGround()) {
+            return false;
+        }
+        cruiseSpeed = Math.min(carType.maxSpeed, measuredSpeed);
+        return true;
+    }
+
+    public double getMeasuredAcceleration() {
+        return measuredSpeed - prevMeasuredSpeed;
+    }
+
+    public float getYawVelocity() {
+        return yawVelocity;
+    }
+
+    public ItemStack toStack() {
+        ItemStack stack = new ItemStack(carType.item);
+        stack.getOrCreateNbt().putInt("Color", getColor());
+        if (hasCustomName()) {
+            stack.setCustomName(getCustomName());
+        }
+        return stack;
+    }
+
+    @Override
+    public ItemStack getPickBlockStack() {
+        return toStack();
+    }
+
+    // ------------------------------------------------------------ properties
+
+    @Override
+    public boolean canHit() {
+        return !isRemoved();
+    }
+
+    @Override
+    public boolean isCollidable() {
+        return true;
+    }
+
+    @Override
+    protected MoveEffect getMoveEffect() {
+        return MoveEffect.NONE;
+    }
+
+    // ----------------------------------------------------------- interaction
+
+    @Override
+    public ActionResult interact(PlayerEntity player, Hand hand) {
+        ItemStack held = player.getStackInHand(hand);
+
+        // Dye repaints the car.
+        if (carType.isPaintable() && held.getItem() instanceof DyeItem dye) {
+            int newColor = dye.getColor().getId();
+            if (newColor == getColor()) {
+                return ActionResult.PASS;
+            }
+            if (!getWorld().isClient) {
+                setColor(newColor);
+                if (!player.getAbilities().creativeMode) {
+                    held.decrement(1);
+                }
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_DYE_USE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        if (player.shouldCancelInteraction()) {
+            return ActionResult.PASS;
+        }
+        if (!getWorld().isClient) {
+            return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
+        }
+        return ActionResult.SUCCESS;
+    }
+
+    /** Punching an empty car picks it back up as an item. */
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        if (isInvulnerableTo(source)) {
+            return false;
+        }
+        if (getWorld().isClient || isRemoved()) {
+            return true;
+        }
+        if (source.getAttacker() instanceof PlayerEntity player) {
+            if (!hasPassengers()) {
+                if (!player.getAbilities().creativeMode) {
+                    dropStack(toStack());
+                }
+                discard();
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public void honk() {
+        if (hornCooldown > 0) {
+            return;
+        }
+        hornCooldown = 8;
+        getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 2.5f, carType.hornPitch);
+    }
+
+    // ------------------------------------------------------------ passengers
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return getPassengerList().size() < carType.seats.length;
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        Entity first = getFirstPassenger();
+        return first instanceof LivingEntity living ? living : null;
+    }
+
+    @Override
+    protected void updatePassengerPosition(Entity passenger, PositionUpdater positionUpdater) {
+        if (!hasPassenger(passenger)) {
+            return;
+        }
+        int index = getPassengerList().indexOf(passenger);
+        if (index < 0 || index >= carType.seats.length) {
+            index = 0;
+        }
+        double[] seat = carType.seats[index];
+        double yawRad = Math.toRadians(getYaw());
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);   // forward
+        double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);  // right
+        positionUpdater.accept(passenger,
+                getX() + fx * seat[1] + rx * seat[0],
+                getY() + seat[2],
+                getZ() + fz * seat[1] + rz * seat[0]);
+
+        // Turn the rider's view with the car, like a boat does.
+        passenger.setYaw(passenger.getYaw() + yawVelocity);
+        passenger.setHeadYaw(passenger.getHeadYaw() + yawVelocity);
+        clampPassengerYaw(passenger);
+    }
+
+    @Override
+    public void onPassengerLookAround(Entity passenger) {
+        clampPassengerYaw(passenger);
+    }
+
+    private void clampPassengerYaw(Entity passenger) {
+        if (passenger instanceof LivingEntity living) {
+            living.prevBodyYaw = prevYaw;
+            living.bodyYaw = getYaw();
+        }
+        float relative = MathHelper.wrapDegrees(passenger.getYaw() - getYaw());
+        float clamped = MathHelper.clamp(relative, -120.0f, 120.0f);
+        passenger.prevYaw += clamped - relative;
+        passenger.setYaw(passenger.getYaw() + clamped - relative);
+        passenger.setHeadYaw(passenger.getYaw());
+    }
+
+    /** Let people step out beside the car instead of on the roof. */
+    @Override
+    public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+        int index = getPassengerList().indexOf(passenger);
+        double side = (index >= 0 && index < carType.seats.length && carType.seats[index][0] > 0) ? 1.0 : -1.0;
+        double yawRad = Math.toRadians(getYaw());
+        double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);
+        double dist = carType.width / 2.0 + 0.9;
+        for (double s : new double[]{side, -side}) {
+            Vec3d spot = new Vec3d(getX() + rx * s * dist, getY() + 0.05, getZ() + rz * s * dist);
+            Box box = passenger.getBoundingBox().offset(spot.x - passenger.getX(), spot.y - passenger.getY(), spot.z - passenger.getZ());
+            if (!blocked(box)) {
+                return spot;
+            }
+        }
+        return super.updatePassengerForDismount(passenger);
+    }
+
+    // ------------------------------------------------------------------ tick
+
+    @Override
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+        this.lerpX = x;
+        this.lerpY = y;
+        this.lerpZ = z;
+        this.lerpYaw = yaw;
+        this.lerpSteps = Math.max(1, Math.min(interpolationSteps, 2));
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        final World world = getWorld();
+
+        if (hornCooldown > 0) {
+            hornCooldown--;
+        }
+
+        final boolean simulatedHere = isLogicalSideForUpdatingMovement();
+        if (simulatedHere) {
+            lerpSteps = 0;
+            drive();
+        } else if (world.isClient && lerpSteps > 0) {
+            double k = 1.0 / lerpSteps;
+            double nx = getX() + (lerpX - getX()) * k;
+            double ny = getY() + (lerpY - getY()) * k;
+            double nz = getZ() + (lerpZ - getZ()) * k;
+            float dyaw = MathHelper.wrapDegrees(lerpYaw - getYaw());
+            setYaw(getYaw() + dyaw * (float) k);
+            lerpSteps--;
+            setPosition(nx, ny, nz);
+            setRotation(getYaw(), getPitch());
+        }
+
+        updateVisualState();
+
+        if (world.isClient) {
+            if (hasPassengers()) {
+                if (!engineStarted) {
+                    engineStarted = true;
+                    engineSoundHook.accept(this);
+                }
+            } else {
+                engineStarted = false;
+            }
+        } else {
+            serverCollisionEffects(simulatedHere);
+        }
+    }
+
+    /** Derives wheel spin, steering, gear/RPM, suspension and terrain tilt from how the car actually moved this tick. */
+    private void updateVisualState() {
+        yawVelocity = MathHelper.wrapDegrees(getYaw() - prevYaw);
+        double dx = getX() - prevX;
+        double dz = getZ() - prevZ;
+        double yawRad = Math.toRadians(getYaw());
+        double forward = dx * -Math.sin(yawRad) + dz * Math.cos(yawRad);
+
+        prevMeasuredSpeed = measuredSpeed;
+        measuredSpeed = forward;
+
+        prevWheelSpin = wheelSpin;
+        wheelSpin += (float) Math.toDegrees(forward / carType.wheelRadius);
+        if (wheelSpin > 3600f || wheelSpin < -3600f) {
+            wheelSpin %= 360f;
+            prevWheelSpin = wheelSpin;
+        }
+
+        // Front wheel angle that would produce the observed turn rate (bicycle model, inverted).
+        prevVisualSteer = visualSteer;
+        float targetSteer = 0f;
+        if (Math.abs(forward) > 0.03) {
+            double turnLeftRad = Math.toRadians(-yawVelocity);
+            targetSteer = (float) MathHelper.clamp(Math.toDegrees(Math.atan(turnLeftRad * carType.wheelbase / forward)), -40.0, 40.0);
+        }
+        visualSteer += (targetSteer - visualSteer) * 0.45f;
+
+        updateGearbox(forward);
+
+        // Ledge climbs are instant in the simulation; the picture eases up instead of popping.
+        prevStepOffset = stepOffset;
+        stepOffset *= 0.72f;
+        if (Math.abs(stepOffset) < 0.004f) {
+            stepOffset = 0f;
+        }
+
+        // Suspension: the body is a sprung mass. Corners roll it outwards, throttle/brake pitch it, landings thump it.
+        prevBodyRoll = bodyRoll;
+        prevBodyPitch = bodyPitch;
+        boolean grounded = isOnGround();
+        if (grounded && !wasGrounded && lastVy < -0.2) {
+            pitchVel += (float) MathHelper.clamp(-lastVy * 3.0, 0.0, 2.5);
+        }
+        wasGrounded = grounded;
+        lastVy = getVelocity().y;
+        float targetRoll = MathHelper.clamp((float) (forward * -yawVelocity * 0.9), -4.0f, 4.0f);
+        float targetPitch = MathHelper.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0), -3.0f, 3.0f);
+        rollVel = rollVel * 0.62f + (targetRoll - bodyRoll) * 0.16f;
+        pitchVel = pitchVel * 0.62f + (targetPitch - bodyPitch) * 0.16f;
+        bodyRoll = MathHelper.clamp(bodyRoll + rollVel, -5.0f, 5.0f);
+        bodyPitch = MathHelper.clamp(bodyPitch + pitchVel, -4.0f, 4.0f);
+
+        updateGroundTilt(grounded, forward);
+    }
+
+    /** Automatic gearbox: picks the gear for the road speed, works out engine RPM, and cuts torque briefly on upshifts. */
+    private void updateGearbox(double forward) {
+        int n = gearCount();
+        double frac = Math.abs(forward) / carType.maxSpeed;
+        if (forward < -0.01) {
+            gear = -1;
+            rpm = (float) Math.min(1.0, 0.2 + frac / 0.35 * 0.8);
+            return;
+        }
+        if (frac < 0.005 && !hasPassengers()) {
+            gear = 0;
+            rpm = 0f;
+            return;
+        }
+        if (gear < 1) {
+            gear = 1;
+        }
+        // Gear i covers speeds up to top(i); the spacing tightens in the higher gears like a real box.
+        double up = gearTop(gear, n);
+        double down = gear > 1 ? gearTop(gear - 1, n) * 0.82 : 0.0;
+        if (frac > up && gear < n) {
+            gear++;
+            shiftCut = 5;
+        } else if (frac < down && gear > 1) {
+            gear--;
+        }
+        double lo = gear > 1 ? gearTop(gear - 1, n) * 0.62 : 0.0, hi = gearTop(gear, n);
+        float target = (float) MathHelper.clamp(0.18 + 0.82 * (frac - lo) / (hi - lo), 0.12, 1.0);
+        rpm += (target - rpm) * 0.5f;
+    }
+
+    private static double gearTop(int gear, int n) {
+        double t = (double) gear / n;
+        return Math.min(1.02, 0.08 + 0.94 * Math.pow(t, 0.80));
+    }
+
+    /**
+     * Probes the ground under all four wheels and tilts the whole car to match: up stairs and slopes, across kerbs.
+     * In the air, the nose follows the flight path instead.
+     */
+    private void updateGroundTilt(boolean grounded, double forward) {
+        prevGroundPitch = groundPitch;
+        prevGroundRoll = groundRoll;
+        float targetPitch, targetRoll;
+        if (grounded) {
+            double yawRad = Math.toRadians(getYaw());
+            double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);   // forward
+            double lx = Math.cos(yawRad), lz = Math.sin(yawRad);    // left
+            double half = carType.wheelbase / 2.0, track = Math.max(0.6, carType.width * 0.40);
+            double y0 = getY();
+            double fl = groundAt(getX() + fx * half + lx * track, getZ() + fz * half + lz * track, y0);
+            double fr = groundAt(getX() + fx * half - lx * track, getZ() + fz * half - lz * track, y0);
+            double rl = groundAt(getX() - fx * half + lx * track, getZ() - fz * half + lz * track, y0);
+            double rr = groundAt(getX() - fx * half - lx * track, getZ() - fz * half - lz * track, y0);
+            double front = (fl + fr) / 2, rear = (rl + rr) / 2, left = (fl + rl) / 2, right = (fr + rr) / 2;
+            targetPitch = (float) -Math.toDegrees(Math.atan2(front - rear, carType.wheelbase));
+            targetRoll = (float) Math.toDegrees(Math.atan2(left - right, track * 2));
+        } else {
+            double vy = getVelocity().y;
+            targetPitch = (float) MathHelper.clamp(Math.toDegrees(Math.atan2(-vy, Math.max(0.2, Math.abs(forward)))) * 0.5, -20.0, 20.0);
+            targetRoll = groundRoll * 0.9f;
+        }
+        targetPitch = MathHelper.clamp(targetPitch, -30f, 30f);
+        targetRoll = MathHelper.clamp(targetRoll, -25f, 25f);
+        groundPitch += (targetPitch - groundPitch) * (grounded ? 0.35f : 0.12f);
+        groundRoll += (targetRoll - groundRoll) * (grounded ? 0.35f : 0.12f);
+    }
+
+    /** Height of the ground at (x, z), looking from a little above y0 downwards; clamped to a sensible range. */
+    private double groundAt(double x, double z, double y0) {
+        World world = getWorld();
+        for (int dy = 1; dy >= -2; dy--) {
+            BlockPos pos = BlockPos.ofFloored(x, y0 + dy, z);
+            BlockState state = world.getBlockState(pos);
+            VoxelShape shape = state.getCollisionShape(world, pos);
+            if (!shape.isEmpty()) {
+                double top = pos.getY() + shape.getMax(Direction.Axis.Y);
+                if (top <= y0 + 1.1) {
+                    return MathHelper.clamp(top, y0 - 1.2, y0 + 1.1);
+                }
+            }
+        }
+        return y0 - 1.2;
+    }
+
+    // --------------------------------------------------------------- driving
+
+    /** 1 on ordinary ground, falling towards 0.18 on ice-like blocks. */
+    private double surfaceGrip() {
+        BlockPos below = BlockPos.ofFloored(getX(), getY() - 0.2, getZ());
+        float slip = getWorld().getBlockState(below).getBlock().getSlipperiness();
+        if (slip <= 0.6f) {
+            return 1.0;
+        }
+        return MathHelper.clamp(1.0 - (slip - 0.6) / 0.38 * 0.82, 0.18, 1.0);
+    }
+
+    /** Speed lost to drag and rolling resistance this tick (so cruise control can cancel it exactly). */
+    private static double resistance(double speed) {
+        return speed * Math.abs(speed) * AIR_DRAG + speed * (1.0 - ROLLING);
+    }
+
+    /** Engine force: strong low down, tailing off towards top speed; briefly cut while changing gear. */
+    private double power(double speed) {
+        double taper = 1.0 - Math.pow(Math.min(1.0, Math.max(0.0, speed) / carType.maxSpeed), 1.6);
+        double gearBoost = 1.0 + 0.10 * Math.max(0, 3 - gear);    // shorter gears pull harder
+        return taper * gearBoost * (shiftCut > 0 ? 0.35 : 1.0);
+    }
+
+    private void drive() {
+        final CarType t = carType;
+        final LivingEntity driver = getControllingPassenger();
+        if (shiftCut > 0) {
+            shiftCut--;
+        }
+
+        float throttle = 0f;
+        float steerInput = 0f;
+        boolean handbrake = false;
+        if (driver instanceof PlayerEntity player) {
+            throttle = MathHelper.clamp(player.forwardSpeed, -1f, 1f);
+            steerInput = MathHelper.clamp(player.sidewaysSpeed, -1f, 1f);
+            handbrake = handbrakeHook.getAsBoolean();
+        }
+
+        final boolean water = isTouchingWater();
+        final boolean ground = isOnGround();
+        Vec3d vel = getVelocity();
+
+        // Heading basis: f = forward, l = left. Velocity is split into "along the car" and "sideways" parts so the car can slide.
+        double yawRad = Math.toRadians(getYaw());
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);
+        double lx = Math.cos(yawRad), lz = Math.sin(yawRad);
+        double speed = vel.x * fx + vel.z * fz;
+        double slide = vel.x * lx + vel.z * lz;
+        final double speedBefore = speed;
+
+        // ---- cruise control: holds a set speed. Brake, handbrake, a crash, water or leaving the seat cancel it; W raises it.
+        if (cruiseSpeed > 0.0) {
+            if (driver == null || throttle < 0f || handbrake || water || horizontalCollision || speed < 0.08) {
+                cruiseSpeed = 0.0;
+            } else if (throttle > 0f) {
+                cruiseSpeed = Math.min(t.maxSpeed, cruiseSpeed + 0.0015);
+            }
+        }
+        final boolean cruising = cruiseSpeed > 0.0;
+
+        if (ground || water) {
+            final double grip = surfaceGrip();
+            final double traction = 0.4 + 0.6 * grip;
+
+            // ---- longitudinal: engine, brakes, drag
+            if (driver != null) {
+                if (cruising && throttle == 0f) {
+                    double error = cruiseSpeed - speed;
+                    if (error >= 0.0) {
+                        speed += t.accel * traction * MathHelper.clamp(error * 60.0, 0.0, 1.0) * power(speed) + resistance(speed);
+                    } else {
+                        speed = Math.max(0.0, speed - Math.min(t.brake * 0.35, -error * 0.5));
+                    }
+                } else if (throttle > 0f) {
+                    if (speed < -0.005) {
+                        speed = Math.min(0.0, speed + t.brake * grip);
+                    } else {
+                        speed += t.accel * traction * throttle * power(speed);
+                    }
+                } else if (throttle < 0f) {
+                    if (speed > 0.005) {
+                        speed = Math.max(0.0, speed - t.brake * grip);
+                    } else {
+                        speed += t.accel * 0.6 * traction * throttle * (1.0 - (-speed) / (t.maxSpeed * 0.35));
+                    }
+                } else {
+                    speed *= 0.988;   // engine braking
+                }
+            } else {
+                speed *= 0.90;        // parked
+                slide *= 0.5;
+            }
+            if (handbrake) {
+                speed = speed > 0 ? Math.max(0.0, speed - t.brake * 0.3 * grip) : Math.min(0.0, speed + t.brake * 0.3 * grip);
+            }
+            speed -= resistance(speed);
+            if (Math.abs(speed) < 0.003 && throttle == 0f && !cruising) {
+                speed = 0.0;
+            }
+            if (water) {
+                speed *= 0.88;
+                slide *= 0.7;
+            }
+
+            // ---- steering: less lock at speed, eases back to centre faster than it turns in
+            double speedFrac = Math.min(1.0, Math.abs(speed) / t.maxSpeed);
+            float maxLock = (float) (36.0 - 22.0 * speedFrac * speedFrac - 6.0 * speedFrac);
+            float target = steerInput * maxLock;
+            float rate = steerInput == 0f ? 9.0f : 5.5f;
+            steerAngle += MathHelper.clamp(target - steerAngle, -rate, rate);
+
+            // Bicycle-model turn rate, limited by tyre grip. Weight transfer: braking loads the front tyres (more bite),
+            // hard acceleration unloads them (more understeer).
+            double omega = Math.abs(speed) > 0.002 ? speed / t.wheelbase * Math.tan(Math.toRadians(steerAngle)) : 0.0;
+            double frontLoad = 1.0 - MathHelper.clamp(lastLongAccel * 6.0, -0.22, 0.22);
+            double gripLimit = (0.020 + 0.012 * (t.maxSpeed - 0.9)) * grip;   // max sideways acceleration, blocks/tick^2
+            double sideForce = gripLimit * (handbrake ? 0.4 : 1.0);           // locked rear wheels let go
+            double demand = Math.abs(speed * omega);
+            double yawCap = gripLimit * frontLoad * (handbrake ? 1.7 : 1.06);
+            if (demand > yawCap) {
+                omega *= yawCap / demand;
+            }
+
+            // Turn the heading, then let tyre friction pull the velocity round towards it.
+            double worldX = fx * speed + lx * slide;
+            double worldZ = fz * speed + lz * slide;
+            setYaw(getYaw() - (float) Math.toDegrees(omega));
+            yawRad = Math.toRadians(getYaw());
+            fx = -Math.sin(yawRad);
+            fz = Math.cos(yawRad);
+            lx = Math.cos(yawRad);
+            lz = Math.sin(yawRad);
+            speed = worldX * fx + worldZ * fz;
+            slide = worldX * lx + worldZ * lz;
+            double friction = MathHelper.clamp(slide, -sideForce, sideForce);
+            slide -= friction;
+            slide *= 0.975;
+            speed -= Math.signum(speed) * Math.abs(friction) * 0.05;          // scrubbing speed off while sliding
+
+            vel = new Vec3d(fx * speed + lx * slide, vel.y, fz * speed + lz * slide);
+        } else {
+            vel = new Vec3d(vel.x * 0.995, vel.y, vel.z * 0.995);   // airborne: keep momentum
+        }
+        lastLongAccel = speed - speedBefore;
+
+        // Climb stairs, slabs and full-block ledges. Done before gravity is applied: if gravity (-0.08) were part of the
+        // same movement it would eat into the lift and a 1.0-high ledge could never be cleared.
+        boolean stepped = false;
+        if (ground && vel.x * vel.x + vel.z * vel.z > 1.0E-4) {
+            stepped = tryStepUp(vel.x, vel.z);
+        }
+
+        double vy;
+        if (stepped) {
+            vy = 0.0;                                   // hold the raised height for this tick; gravity resumes next tick
+        } else if (water) {
+            vy = Math.max(vel.y - 0.02, -0.12) * 0.8;
+        } else {
+            vy = (vel.y - 0.08) * 0.98;
+        }
+
+        setVelocity(vel.x, vy, vel.z);
+        double beforeX = getX(), beforeZ = getZ();
+        move(MovementType.SELF, getVelocity());
+
+        // Hitting a wall: bounce back off it a little instead of stopping dead.
+        if (horizontalCollision) {
+            double movedX = getX() - beforeX, movedZ = getZ() - beforeZ;
+            double bx = Math.abs(vel.x) > 0.12 && Math.abs(movedX) < Math.abs(vel.x) * 0.5 ? -vel.x * 0.28 : getVelocity().x;
+            double bz = Math.abs(vel.z) > 0.12 && Math.abs(movedZ) < Math.abs(vel.z) * 0.5 ? -vel.z * 0.28 : getVelocity().z;
+            setVelocity(bx, getVelocity().y, bz);
+            if (getWorld().isClient && Math.abs(speed) > 0.30) {
+                getWorld().playSound(getX(), getY(), getZ(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.NEUTRAL, 0.6f, 0.6f, false);
+                pitchVel += (float) Math.signum(speed) * 2.0f;
+            }
+        }
+    }
+
+    /** Lifts the car onto a ledge ahead of it (smallest lift that clears it). Returns true if it stepped. */
+    private boolean tryStepUp(double dx, double dz) {
+        Box box = getBoundingBox();
+        if (!blocked(box.offset(dx, 0.03, dz))) {
+            return false;
+        }
+        for (double up : STEP_HEIGHTS) {
+            if (!blocked(box.offset(dx, up + 0.03, dz)) && !blocked(box.offset(0.0, up + 0.03, 0.0))) {
+                setPosition(getX(), getY() + up, getZ());
+                fallDistance = 0.0f;
+                stepOffset -= (float) up;      // draw the car where it was and let it ease up
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean blocked(Box box) {
+        return getWorld().getBlockCollisions(this, box).iterator().hasNext();
+    }
+
+    // -------------------------------------------------- server-side impacts
+
+    private void serverCollisionEffects(boolean simulatedHere) {
+        double dx = getX() - prevX;
+        double dz = getZ() - prevZ;
+        double horizontalSpeed = Math.hypot(dx, dz);
+        LivingEntity driver = getControllingPassenger();
+
+        // Only cars driven by a client are checked here; the server never sees their velocity directly.
+        if (driver != null && !simulatedHere) {
+            if (horizontalSpeed > 0.30) {
+                runOver(driver, horizontalSpeed, dx, dz);
+            }
+            double drop = lastHorizontalSpeed - horizontalSpeed;
+            if (lastHorizontalSpeed > 0.6 && drop > 0.45) {
+                crash(drop);
+            }
+        }
+        lastHorizontalSpeed = horizontalSpeed;
+    }
+
+    private void runOver(LivingEntity driver, double horizontalSpeed, double dx, double dz) {
+        Box area = getBoundingBox().expand(0.25, 0.0, 0.25);
+        List<LivingEntity> victims = getWorld().getEntitiesByClass(LivingEntity.class, area,
+                e -> e.isAlive() && e != driver && !hasPassenger(e) && !e.isSpectator());
+        if (victims.isEmpty()) {
+            return;
+        }
+        DamageSource source = driver instanceof PlayerEntity player
+                ? getWorld().getDamageSources().playerAttack(player)
+                : getWorld().getDamageSources().generic();
+        float damage = (float) ((horizontalSpeed - 0.25) * 18.0);
+        for (LivingEntity victim : victims) {
+            if (victim.damage(source, damage)) {
+                victim.takeKnockback(0.9, -dx, -dz);
+            }
+        }
+    }
+
+    private void crash(double speedLost) {
+        float damage = (float) ((speedLost - 0.35) * 22.0);
+        for (Entity passenger : getPassengerList()) {
+            if (passenger instanceof LivingEntity living) {
+                living.damage(getWorld().getDamageSources().flyIntoWall(), damage);
+            }
+        }
+        getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_ANVIL_LAND, SoundCategory.NEUTRAL, 1.0f, 0.6f);
+    }
+}

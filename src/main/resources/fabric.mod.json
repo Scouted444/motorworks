@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "motorworks",
+  "version": "${version}",
+  "name": "Motorworks",
+  "description": "Adds drivable cars: a sedan, a hatchback, a sports car, an SUV and a pickup truck. Steer with WASD, honk with H, repaint with dye.",
+  "authors": ["Scouted444"],
+  "contact": {
+    "homepage": "https://github.com/Scouted444/motorworks",
+    "sources": "https://github.com/Scouted444/motorworks",
+    "issues": "https://github.com/Scouted444/motorworks/issues"
+  },
+  "icon": "assets/motorworks/icon.png",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.motorworks.Motorworks"],
+    "client": ["com.motorworks.client.MotorworksClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.21",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}

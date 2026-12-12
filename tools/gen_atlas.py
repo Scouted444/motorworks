@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""
+Draws textures/entity/car_atlas.png, the pixel-art atlas the built-in cars are textured from.
+
+Layout: 16 x 16 tiles of 16 x 16 texels (256 x 256). A material's tile sits at its code from Gfx.java
+(column = code & 15, row = code >> 4). Paint is tile 0, drawn in light greys and tinted with the dye colour in game.
+Rows 8-15 repeat rows 0-7 as "top" tiles: Gfx uses them for the first 16 pixels below a face's upper edge, so a
+panel can have a highlight along its top edge without the line repeating further down.
+
+Faces are mapped one texel per model pixel, so every pattern here is drawn at the car's own pixel scale, and most
+repeat every 2, 4 or 8 texels so that even a 3-pixel lamp shows a whole motif. No random noise: every pixel is placed
+by a rule, the way vanilla block textures use a few hand-picked shades per material.
+
+Run from the project root:  python3 tools/gen_atlas.py
+"""
+import os
+
+from PIL import Image
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "main", "resources", "assets",
+                   "motorworks", "textures", "entity", "car_atlas.png")
+
+atlas = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+TILES = {}
+
+
+def tile(code, top=None):
+    """Registers fn(x, y) -> (r, g, b[, a]) for a material code. top(x, y) may return None to fall back to the body."""
+    def deco(fn):
+        TILES[code] = (fn, top)
+        return fn
+    return deco
+
+
+def c(*v):
+    return tuple(v) if len(v) == 4 else (v[0], v[1], v[2], 255)
+
+
+def grey(v, a=255):
+    return (v, v, v, a)
+
+
+def mix(a, b, t):
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(len(a)))
+
+
+def top_line(light, second=None):
+    """Top-variant helper: a highlight on row 0 (and optionally a softer one on row 1)."""
+    def f(x, y):
+        if y == 0:
+            return light
+        if y == 1 and second is not None:
+            return second
+        return None
+    return f
+
+
+# ------------------------------------------------------------------ paint (tinted)
+# Mostly one clean shade, a 1-texel highlight along each panel's top edge, and a sparse diagonal clear-coat glint.
+PAINT_BASE, PAINT_GLINT, PAINT_HI = 226, 236, 255
+
+
+def paint(x, y):
+    if (x + y) % 16 in (5, 6):
+        return grey(PAINT_GLINT)
+    return grey(PAINT_BASE)
+
+
+TILES[0] = (paint, top_line(grey(PAINT_HI), grey(236)))
+
+# ------------------------------------------------------------------ row 1 materials (16..31)
+GLASS_C = (128, 176, 205)
+
+
+@tile(16)
+def glass(x, y):
+    # Plain see-through tint.
+    # One faint diagonal glint; the rest is a plain light tint.
+    if (x - y) % 16 == 3:
+        return c(150, 192, 216, 112)
+    return c(*GLASS_C, 104)
+
+
+@tile(17)
+def tire(x, y):
+    # Tread: chunky blocks with angled grooves, period 8 round the wheel.
+    g = (y + (x if x < 8 else 15 - x) // 2) % 8
+    if g == 0:
+        return c(12, 12, 13)
+    if g == 1:
+        return c(42, 42, 45)
+    if x in (7, 8):
+        return c(18, 18, 20)
+    return c(30, 30, 33)
+
+
+@tile(18)
+def rim(x, y):
+    # Machined alloy: bright face with a darker lip every 4 texels.
+    if x % 4 == 3:
+        return c(170, 174, 180)
+    if x % 4 == 0:
+        return c(232, 235, 240)
+    return c(208, 212, 218)
+
+
+def cells(x, y, hi, mid, lo, gap, period=4):
+    """Lamp cells: a bright core, a mid ring, a dark gap line between cells."""
+    cx, cy = x % period, y % period
+    if cx == period - 1 or cy == period - 1:
+        return gap
+    if (cx, cy) in ((1, 1), (1, 0), (0, 1)) and period == 4:
+        return hi if (cx, cy) == (1, 1) else mid
+    return lo if (cx, cy) == (0, 0) and period == 4 else mid
+
+
+@tile(19)
+def headlight(x, y):
+    # Projector cells: white-hot centre, warm ring, chrome divider.
+    cx, cy = x % 4, y % 4
+    if cx == 3 or cy == 3:
+        return c(196, 200, 206)
+    if (cx, cy) == (1, 1):
+        return c(255, 255, 248)
+    if cx == 1 or cy == 1:
+        return c(255, 246, 196)
+    return c(236, 222, 160)
+
+
+@tile(20)
+def taillight(x, y):
+    # LED grid: bright dot, red body, dark red separators.
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return c(128, 12, 16)
+    if (cx, cy) == (0, 0):
+        return c(255, 96, 80)
+    return c(206, 26, 26)
+
+
+@tile(21, top_line(c(60, 60, 66)))
+def trim(x, y):
+    return c(34, 34, 38) if (x + 2 * y) % 8 else c(40, 40, 45)
+
+
+@tile(22, top_line(c(250, 252, 255), c(230, 234, 240)))
+def chrome(x, y):
+    # Polished chrome: horizontal reflection bands (sky above, ground below), like vanilla iron.
+    ramp = [214, 206, 198, 188, 176, 164, 150, 156, 170, 184, 196, 204, 196, 186, 176, 168]
+    v = ramp[y]
+    if (x + y) % 16 == 2:
+        v = min(255, v + 34)
+    return c(v, v + 3, v + 8)
+
+
+@tile(23)
+def interior(x, y):
+    return c(64, 64, 70) if (x % 4, y % 4) in ((0, 0), (2, 2)) else c(58, 58, 64)
+
+
+def quilt(x, y, base, hi, lo, stitch):
+    """Seat upholstery: 4-texel tall pleats with a light top and a stitched seam underneath."""
+    r = y % 4
+    if r == 3:
+        return stitch if x % 2 == 0 else lo
+    if r == 0:
+        return hi
+    return base
+
+
+@tile(24)
+def seat(x, y):
+    return quilt(x, y, c(78, 66, 60), c(92, 80, 72), c(58, 48, 44), c(120, 106, 92))
+
+
+@tile(25)
+def amber(x, y):
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return c(170, 84, 6)
+    if (cx, cy) == (0, 0):
+        return c(255, 214, 120)
+    return c(255, 150, 20)
+
+
+@tile(26)
+def plate(x, y):
+    # Number plate: white, a dark border row on top, and blocky "characters" across the middle rows.
+    if y == 0:
+        return c(40, 52, 96)
+    glyphs = ["###.#.#.###.##..", "#.#.#.#...#.#.#.", "###.###.###.##..", "#.#...#.#...#.#.", "#.#...#.###.##.."]
+    if 1 <= y <= 5:
+        row = glyphs[y - 1]
+        if row[x] == "#":
+            return c(30, 34, 52)
+    return c(232, 232, 226)
+
+
+@tile(27, top_line(c(150, 150, 156)))
+def exhaust(x, y):
+    return c(92, 92, 98) if y % 4 else c(108, 106, 104)
+
+
+@tile(28)
+def under(x, y):
+    return c(18, 18, 20) if (x // 4 + y // 4) % 2 else c(14, 14, 16)
+
+
+@tile(29)
+def liner(x, y):
+    # Bed liner ribs running fore-aft: highlight, face, face, shadow.
+    return [c(70, 62, 58), c(52, 46, 42), c(52, 46, 42), c(34, 30, 28)][x % 4]
+
+
+@tile(30, top_line(c(100, 102, 110)))
+def dash(x, y):
+    return c(86, 88, 96) if (x + y) % 4 == 0 and y % 2 == 0 else c(82, 84, 92)
+
+
+@tile(31)
+def steer(x, y):
+    # Grip: wrapped rows.
+    return c(34, 34, 36) if y % 2 == 0 else c(20, 20, 22)
+
+
+# ------------------------------------------------------------------ row 4: interior (64..71)
+@tile(64)
+def headliner(x, y):
+    # Perforated cloth.
+    return c(150, 146, 136) if x % 3 == 1 and y % 3 == 1 else c(176, 172, 162)
+
+
+@tile(65)
+def carpet(x, y):
+    # Woven twill.
+    return c(84, 84, 90) if (x + y) % 4 < 2 else c(68, 68, 74)
+
+
+@tile(66, top_line(c(126, 122, 118), c(118, 114, 110)))
+def doorcard(x, y):
+    # Door card: plain upper panel, an armrest band, a stitched lower pocket.
+    if y in (5, 6):
+        return c(124, 120, 114) if y == 5 else c(80, 76, 72)
+    if y == 10:
+        return c(140, 134, 126) if x % 2 == 0 else c(96, 92, 88)
+    if y > 10:
+        return c(92, 88, 84)
+    return c(104, 100, 96)
+
+
+@tile(67)
+def leather(x, y):
+    # Diamond quilting with light stitch points.
+    a, b = (x + y) % 6, (x - y) % 6
+    if a == 0 or b == 0:
+        return c(178, 152, 120) if (x + y) % 2 == 0 else c(98, 78, 60)
+    if a == 1 or b == 1:
+        return c(146, 120, 96)
+    return c(132, 108, 86)
+
+
+@tile(68, top_line(c(78, 78, 86)))
+def dashpad(x, y):
+    return c(62, 62, 68) if (x % 4 == 0 and y % 4 == 2) or (x % 4 == 2 and y % 4 == 0) else c(58, 58, 64)
+
+
+@tile(69)
+def wood(x, y):
+    # Vanilla-plank-like grain: two board rows with darker grain lines.
+    r = y % 8
+    if r == 7:
+        return c(84, 56, 34)
+    if (r == 2 and x % 7 not in (0, 1)) or (r == 5 and (x + 3) % 9 not in (0, 1, 2)):
+        return c(104, 70, 44)
+    return c(126, 88, 56) if r < 4 else c(118, 82, 52)
+
+
+@tile(70, top_line(c(222, 226, 232)))
+def silver(x, y):
+    return [c(180, 185, 192), c(172, 177, 184), c(166, 171, 178), c(172, 177, 184)][y % 4]
+
+
+@tile(71)
+def gauge(x, y):
+    # Instrument face: dark blue, white tick marks round a 4-texel dial, an orange needle pixel.
+    cx, cy = x % 4, y % 4
+    if (cx, cy) in ((0, 0), (3, 0), (0, 3), (3, 3)):
+        return c(18, 22, 32)
+    if (cx, cy) == (1, 1):
+        return c(255, 140, 30)
+    if cy == 0 or cx == 0:
+        return c(190, 210, 230)
+    return c(26, 32, 44)
+
+
+# ------------------------------------------------------------------ row 5: details (80..95)
+@tile(80, top_line(c(236, 80, 72)))
+def caliper(x, y):
+    return c(196, 36, 36) if y % 4 else c(214, 52, 48)
+
+
+@tile(81)
+def lens(x, y):
+    d = (x - y) % 8
+    if d == 1:
+        return c(252, 254, 255)
+    return c(222, 228, 234) if (x + y) % 2 else c(212, 220, 228)
+
+
+@tile(82)
+def drl(x, y):
+    # LED strip: a row of bright points.
+    return c(255, 255, 255) if x % 2 == 0 else c(226, 238, 250)
+
+
+@tile(83)
+def carbon(x, y):
+    # 2x2 twill weave.
+    pat = [[1, 1, 0, 0], [0, 1, 1, 0], [0, 0, 1, 1], [1, 0, 0, 1]]
+    return c(50, 52, 56) if pat[y % 4][x % 4] else c(30, 31, 34)
+
+
+@tile(84)
+def sidewall(x, y):
+    # Tyre sidewall: dark rubber with a raised ring and a run of raised "lettering".
+    if y % 8 == 3 and x % 6 not in (4, 5) and (x * 3 + y) % 4:
+        return c(70, 70, 74)
+    if y % 8 == 6:
+        return c(52, 52, 56)
+    return c(38, 38, 42)
+
+
+@tile(85)
+def grille(x, y):
+    # Horizontal slats with a lit top edge, deep gaps, and a vertical support every 8 texels.
+    if x % 8 == 0:
+        return c(46, 46, 50)
+    return [c(64, 64, 70), c(36, 36, 40), c(14, 14, 16), c(6, 6, 8)][y % 4]
+
+
+@tile(86)
+def tail_dark(x, y):
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return c(70, 8, 10)
+    return c(112, 14, 18) if (cx, cy) != (0, 0) else c(150, 30, 34)
+
+
+@tile(87)
+def reverse(x, y):
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return c(176, 178, 182)
+    return c(255, 255, 255) if (cx, cy) == (0, 0) else c(232, 232, 234)
+
+
+@tile(88, top_line(c(54, 56, 62)))
+def gloss_black(x, y):
+    d = (x + y) % 16
+    if d == 5:
+        return c(44, 46, 52)
+    return c(12, 12, 14)
+
+
+@tile(89)
+def badge(x, y):
+    return c(240, 242, 246) if (x + y) % 3 == 0 else c(206, 210, 216)
+
+
+@tile(90)
+def mirror(x, y):
+    # Reflection: sky at the top fading to a dark horizon line, ground below.
+    sky = [c(196, 220, 240), c(180, 206, 232), c(164, 192, 222), c(150, 180, 212), c(120, 140, 150), c(84, 96, 80)]
+    return sky[min(y % 8, 5)]
+
+
+@tile(91)
+def plate_text(x, y):
+    return c(40, 52, 96)
+
+
+@tile(92)
+def disc(x, y):
+    # Cross-drilled brake disc.
+    if (x % 4, y % 4) == (1, 1):
+        return c(70, 70, 74)
+    if (x + y) % 8 == 0:
+        return c(176, 178, 182)
+    return c(150, 152, 156)
+
+
+@tile(93)
+def red_lens(x, y):
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return c(110, 10, 14)
+    return c(220, 50, 46) if (cx, cy) == (0, 0) else c(176, 22, 26)
+
+
+@tile(94)
+def wiper(x, y):
+    return c(30, 30, 32) if y % 2 else c(18, 18, 20)
+
+
+@tile(95)
+def mesh(x, y):
+    # Honeycomb-ish diamond mesh.
+    a, b = (x + y) % 4, (x - y) % 4
+    if a == 0 or b == 0:
+        return c(62, 62, 68)
+    return c(14, 14, 16)
+
+
+# ------------------------------------------------------------------ write
+for code, (fn, top) in TILES.items():
+    col, row = code & 15, code >> 4
+    for y in range(16):
+        for x in range(16):
+            body = fn(x, y)
+            atlas.putpixel((col * 16 + x, row * 16 + y), body)
+            t = top(x, y) if top else None
+            atlas.putpixel((col * 16 + x, (row + 8) * 16 + y), t if t is not None else body)
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+atlas.save(OUT)
+print("wrote", os.path.normpath(OUT), len(TILES), "tiles")

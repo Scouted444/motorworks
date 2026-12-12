@@ -1,0 +1,9 @@
+{
+  "car_horn": {
+    "subtitle": "subtitles.motorworks.horn",
+    "sounds": [ "motorworks:car_horn" ]
+  },
+  "car_engine": {
+    "sounds": [ { "name": "motorworks:car_engine", "stream": false } ]
+  }
+}

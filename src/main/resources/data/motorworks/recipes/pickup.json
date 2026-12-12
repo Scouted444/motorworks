@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["ICI", "IFI", "WRW"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "C": {"item": "minecraft:chest"},
+    "F": {"item": "minecraft:furnace"},
+    "W": {"item": "minecraft:black_wool"},
+    "R": {"item": "minecraft:redstone"}
+  },
+  "result": {"item": "motorworks:pickup", "count": 1}
+}

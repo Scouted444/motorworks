@@ -1,0 +1,807 @@
+package com.motorworks.client;
+
+import com.motorworks.CarType;
+
+import static com.motorworks.client.Gfx.*;
+
+/**
+ * The three built-in cars, in a blocky Minecraft-like style made of flat, straight-edged solids: boxes, wedges,
+ * tapered blocks, trapezoid prisms, 45-degree corner pieces and octagonal wheels. Nothing is curved. Lamps, grilles,
+ * door lines, handles and badges are flat colour plates laid a hair in front of the faces (on sloped faces too), so
+ * they read as flush detail and never stick out.
+ *
+ * Units in the builders are pixels (1/16 block). Model space: +Z forward, +X the car's left, Y up, origin on the ground
+ * at the car's centre.
+ */
+final class CarModels {
+    private CarModels() {
+    }
+
+    private static final float U = 1f / 16f;
+
+    // ===================================================================== wheels
+
+    /** Wheel layout per car (blocks): radius, width, hub x, front z, rear z, spokes, rim material, caliper material. */
+    private static float[] wheelSpec(CarType type) {
+        if (type == CarType.SEDAN) {
+            return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 5, RIM, DISC};
+        } else if (type == CarType.SPORTS) {
+            return new float[]{0.36f, 6 * U, 12 * U, 20 * U, -19.5f * U, 5, SILVER, DISC};
+        } else if (type == CarType.HATCH) {
+            return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -15 * U, 5, SILVER, DISC};
+        }
+        return new float[]{0.44f, 6 * U, 13 * U, 23 * U, -22 * U, 6, SILVER, UNDER};   // pickup, SUV
+    }
+
+    static void wheels(Gfx g, CarType type, float steer, float spin) {
+        float[] w = wheelSpec(type);
+        for (int k = 0; k < 4; k++) {
+            int side = (k & 1) == 0 ? 1 : -1;
+            boolean front = k < 2;
+            net.minecraft.client.util.math.MatrixStack ms = g.stack();
+            ms.push();
+            ms.translate(side * w[2], w[0], front ? w[3] : w[4]);
+            if (front && steer != 0f) {
+                ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(steer));
+            }
+            g.caliper(side, w[0], w[1], (int) w[7]);
+            ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(spin));
+            g.blockWheel(side, w[0], w[1], (int) w[5], (int) w[6]);
+            ms.pop();
+        }
+    }
+
+    // ======================================================================= body
+
+    static void body(Gfx g, CarType type, float steer) {
+        if (type == CarType.SEDAN) {
+            sedan(g);
+        } else if (type == CarType.SPORTS) {
+            sports(g);
+        } else if (type == CarType.PICKUP) {
+            pickup(g);
+        } else if (type == CarType.HATCH) {
+            hatch(g);
+        } else if (type == CarType.SUV) {
+            suv(g);
+        }
+        live(g, type, steer);
+    }
+
+    /** Steering wheel (turns with the steering) and the flat, toed-in wing mirrors. */
+    private static void live(Gfx g, CarType type, float steer) {
+        if (type == CarType.SEDAN) {
+            g.steeringWheel(0.41f, 0.97f, 0.31f, 28f, steer);
+            g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, PAINT);
+        } else if (type == CarType.SPORTS) {
+            g.steeringWheel(0.36f, 0.80f, 0.22f, 25f, steer);
+            g.mirrors(15 * U, 14 * U, 11.5f * U, 0.10f, 0.04f, 0.17f, 0.10f, 0.03f, 24f, PAINT);
+        } else if (type == CarType.PICKUP) {
+            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            g.mirrors(16 * U, 20.5f * U, 12 * U, 0.18f, 0.06f, 0.16f, 0.26f, 0.04f, 22f, GLOSS_BLACK);
+        } else if (type == CarType.HATCH) {
+            g.steeringWheel(0.38f, 0.97f, 0.31f, 28f, steer);
+            g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, PAINT);
+        } else if (type == CarType.SUV) {
+            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.18f, 0.22f, 0.04f, 22f, PAINT);
+        }
+    }
+
+    // ============================================================ pixel helpers
+
+    /** Box in pixels. */
+    static void b(Gfx g, float x0, float y0, float z0, float x1, float y1, float z1, int m) {
+        g.box(x0 * U, y0 * U, z0 * U, x1 * U, y1 * U, z1 * U, m);
+    }
+
+    /** Box in pixels plus its mirror image across the centre line (x0..x1 given for the +X side). */
+    static void bm(Gfx g, float x0, float y0, float z0, float x1, float y1, float z1, int m) {
+        b(g, x0, y0, z0, x1, y1, z1, m);
+        b(g, -x1, y0, z0, -x0, y1, z1, m);
+    }
+
+    /** Straight slanted bar in pixels, mirrored: from (x, ya, za) to (x, yb, zb), w wide in X, t thick. */
+    static void barM(Gfx g, float x, float ya, float za, float yb, float zb, float w, float t, int m) {
+        g.bar(x * U, ya * U, za * U, x * U, yb * U, zb * U, w * U, t * U, m);
+        g.bar(-x * U, ya * U, za * U, -x * U, yb * U, zb * U, w * U, t * U, m);
+    }
+
+    /** Height of plate layer n above the face it sits on, in blocks: well under a pixel, enough for the depth buffer. */
+    private static float lift(int layer) {
+        return 0.010f + 0.005f * layer;
+    }
+
+    private static void quad(Gfx g, int m, float[] n, float[]... v) {
+        g.quadN(m, v, new float[][]{n, n, n, n});
+    }
+
+    /** Flat plate on a face at z (pixels) facing dir (+1 front, -1 back); x0..x1, y0..y1 in pixels. */
+    static void zp(Gfx g, float z, int dir, float x0, float y0, float x1, float y1, int m, int layer) {
+        float zz = z * U + dir * lift(layer);
+        quad(g, m, new float[]{0, 0, dir}, new float[]{x0 * U, y0 * U, zz}, new float[]{x1 * U, y0 * U, zz},
+                new float[]{x1 * U, y1 * U, zz}, new float[]{x0 * U, y1 * U, zz});
+    }
+
+    /** zp on both sides of the centre line (x0..x1 for the +X side). */
+    static void zpM(Gfx g, float z, int dir, float x0, float y0, float x1, float y1, int m, int layer) {
+        zp(g, z, dir, x0, y0, x1, y1, m, layer);
+        zp(g, z, dir, -x1, y0, -x0, y1, m, layer);
+    }
+
+    /** Flat plate on both side faces at x = +-x (pixels), facing outwards; z0..z1, y0..y1 in pixels. */
+    static void xpM(Gfx g, float x, float z0, float y0, float z1, float y1, int m, int layer) {
+        for (int s = 1; s >= -1; s -= 2) {
+            float xx = s * (x * U + lift(layer));
+            quad(g, m, new float[]{s, 0, 0}, new float[]{xx, y0 * U, z0 * U}, new float[]{xx, y1 * U, z0 * U},
+                    new float[]{xx, y1 * U, z1 * U}, new float[]{xx, y0 * U, z1 * U});
+        }
+    }
+
+    /** Flat plate on both inner faces at x = +-x (pixels), facing the centre line (a truck bed's walls). */
+    static void xpInM(Gfx g, float x, float z0, float y0, float z1, float y1, int m, int layer) {
+        for (int s = 1; s >= -1; s -= 2) {
+            float xx = s * (x * U - lift(layer));
+            quad(g, m, new float[]{-s, 0, 0}, new float[]{xx, y0 * U, z0 * U}, new float[]{xx, y1 * U, z0 * U},
+                    new float[]{xx, y1 * U, z1 * U}, new float[]{xx, y0 * U, z1 * U});
+        }
+    }
+
+    /** Flat plate on a top face at y (pixels); x0..x1, z0..z1 in pixels. */
+    static void yp(Gfx g, float y, float x0, float z0, float x1, float z1, int m, int layer) {
+        float yy = y * U + lift(layer);
+        quad(g, m, new float[]{0, 1, 0}, new float[]{x0 * U, yy, z0 * U}, new float[]{x1 * U, yy, z0 * U},
+                new float[]{x1 * U, yy, z1 * U}, new float[]{x0 * U, yy, z1 * U});
+    }
+
+    static void ypM(Gfx g, float y, float x0, float z0, float x1, float z1, int m, int layer) {
+        yp(g, y, x0, z0, x1, z1, m, layer);
+        yp(g, y, -x1, z0, -x0, z1, m, layer);
+    }
+
+    /** A window pane through four points (pixels). */
+    static void glass(Gfx g, float[] a, float[] b, float[] c, float[] d) {
+        float[][] v = {{a[0] * U, a[1] * U, a[2] * U}, {b[0] * U, b[1] * U, b[2] * U}, {c[0] * U, c[1] * U, c[2] * U}, {d[0] * U, d[1] * U, d[2] * U}};
+        float[] n = newell(v);
+        if (n != null) {
+            g.quadN(GLASS, v, new float[][]{n, n, n, n});
+        }
+    }
+
+    // ------------------------------------------------------------ solids
+
+    private static float[] px(float x, float y, float z) {
+        return new float[]{x * U, y * U, z * U};
+    }
+
+    /**
+     * Any six-sided solid with flat faces, in pixels: a[0..3] is one end loop, b[0..3] the other, a[i] joined to b[i].
+     * Each loop is given as {x, y} pairs at its z (za, zb). Gives wedges, tapered blocks and trapezoid prisms.
+     */
+    static void taper(Gfx g, float za, float[][] a, float zb, float[][] b, int m) {
+        g.hull(new float[][]{px(a[0][0], a[0][1], za), px(a[1][0], a[1][1], za), px(a[2][0], a[2][1], za), px(a[3][0], a[3][1], za),
+                px(b[0][0], b[0][1], zb), px(b[1][0], b[1][1], zb), px(b[2][0], b[2][1], zb), px(b[3][0], b[3][1], zb)}, m);
+    }
+
+    /** Solid whose cross-section is the quad zy ({z, y} pairs) in the side view, extruded from x0 to x1 (pixels). */
+    static void prismX(Gfx g, float x0, float x1, float[][] zy, int m) {
+        g.hull(new float[][]{px(x0, zy[0][1], zy[0][0]), px(x0, zy[1][1], zy[1][0]), px(x0, zy[2][1], zy[2][0]), px(x0, zy[3][1], zy[3][0]),
+                px(x1, zy[0][1], zy[0][0]), px(x1, zy[1][1], zy[1][0]), px(x1, zy[2][1], zy[2][0]), px(x1, zy[3][1], zy[3][0])}, m);
+    }
+
+    static void prismXM(Gfx g, float x0, float x1, float[][] zy, int m) {
+        prismX(g, x0, x1, zy, m);
+        prismX(g, -x1, -x0, zy, m);
+    }
+
+    /** Solid whose cross-section is the quad xy ({x, y} pairs) in the front view, extruded from z0 to z1 (pixels). */
+    static void prismZ(Gfx g, float z0, float z1, float[][] xy, int m) {
+        taper(g, z0, xy, z1, xy, m);
+    }
+
+    /**
+     * A straight post (pillar, strut) from a bottom point to a top point, both sides of the car: w pixels wide in X,
+     * t pixels deep in Z (reaching back from the given z). The ends are level, the sides slant.
+     */
+    static void postM(Gfx g, float[] bot, float[] top, float w, float t, int m) {
+        for (int s = 1; s >= -1; s -= 2) {
+            float xb = s * bot[0], xt = s * top[0], h = w / 2f;
+            g.hull(new float[][]{px(xb - h, bot[1], bot[2] - t), px(xb + h, bot[1], bot[2] - t), px(xb + h, bot[1], bot[2]), px(xb - h, bot[1], bot[2]),
+                    px(xt - h, top[1], top[2] - t), px(xt + h, top[1], top[2] - t), px(xt + h, top[1], top[2]), px(xt - h, top[1], top[2])}, m);
+        }
+    }
+
+    /**
+     * Wheel arch with 45-degree cut corners: a triangular corner piece at each top corner of the opening, which is
+     * centred on z = zc, half-length {@code half}, top at y = top; corners are {@code c} pixels; the arch wall spans x = xi..xo.
+     */
+    static void archCorners(Gfx g, float zc, float half, float top, float c, float xi, float xo, int m) {
+        prismXM(g, xi, xo, new float[][]{{zc - half, top - c}, {zc - half, top}, {zc - half + c, top}, {zc - half, top - c}}, m);
+        prismXM(g, xi, xo, new float[][]{{zc + half, top - c}, {zc + half, top}, {zc + half - c, top}, {zc + half, top - c}}, m);
+    }
+
+    /** Quad in the side planes x = +-x (pixels), corners as {z, y}, facing outwards, at plate layer n. */
+    static void sideQuadM(Gfx g, float x, int layer, int m, float[]... zy) {
+        for (int s = 1; s >= -1; s -= 2) {
+            float xx = s * (x * U + lift(layer));
+            float[][] v = new float[4][];
+            for (int i = 0; i < 4; i++) {
+                v[i] = new float[]{xx, zy[i][1] * U, zy[i][0] * U};
+            }
+            quad(g, m, new float[]{s, 0, 0}, v);
+        }
+    }
+
+    /** One-pixel trim band round a chamfered arch, on the side face x = +-x: the two legs, the 45-degree corners and the top. */
+    static void archTrimM(Gfx g, float x, float zc, float half, float c, float bottom, float top, int m) {
+        float k = 0.4142f;                         // tan(22.5): mitres the band at the corners
+        for (int e = -1; e <= 1; e += 2) {
+            float zo = zc + e * half;              // outer edge of the opening at this end
+            float in = -e;                         // direction into the opening along z
+            sideQuadM(g, x, 0, m, new float[]{zo - in, bottom}, new float[]{zo, bottom}, new float[]{zo, top - c}, new float[]{zo - in, top - c + k});
+            sideQuadM(g, x, 0, m, new float[]{zo, top - c}, new float[]{zo - in, top - c + k}, new float[]{zo + in * (c - k), top + 1},
+                    new float[]{zo + in * c, top});
+        }
+        sideQuadM(g, x, 0, m, new float[]{zc - half + c, top}, new float[]{zc - half + c - k, top + 1}, new float[]{zc + half - c + k, top + 1},
+                new float[]{zc + half - c, top});
+    }
+
+    /** Flat plate on any flat face through four points (pixels), lifted along the face normal; {@code out} says which side is outside. */
+    static void facePlate(Gfx g, int m, int layer, float[] out, float[]... p) {
+        float[][] v = new float[4][];
+        for (int i = 0; i < 4; i++) {
+            v[i] = px(p[i][0], p[i][1], p[i][2]);
+        }
+        float[] n = newell(v);
+        if (n == null) {
+            return;
+        }
+        if (n[0] * out[0] + n[1] * out[1] + n[2] * out[2] < 0) {
+            n[0] = -n[0];
+            n[1] = -n[1];
+            n[2] = -n[2];
+        }
+        float l = lift(layer);
+        for (float[] q : v) {
+            q[0] += n[0] * l;
+            q[1] += n[1] * l;
+            q[2] += n[2] * l;
+        }
+        g.quadN(m, v, new float[][]{n, n, n, n});
+    }
+
+    /** Window pane through four points (pixels) on both sides of the car (x mirrored). */
+    static void glassM(Gfx g, float[] a, float[] b, float[] c, float[] d) {
+        glass(g, a, b, c, d);
+        glass(g, new float[]{-a[0], a[1], a[2]}, new float[]{-b[0], b[1], b[2]}, new float[]{-c[0], c[1], c[2]}, new float[]{-d[0], d[1], d[2]});
+    }
+
+    /** Two wiper arms parked along the bottom of the screen. */
+    static void wipers(Gfx g, float z, float y, float len) {
+        g.bar(-0.05f - len, y, z - 0.015f, -0.05f, y + 0.012f, z, 0.018f, 0.012f, WIPER);
+        g.bar(0.05f, y, z - 0.015f, 0.05f + len, y + 0.012f, z, 0.018f, 0.012f, WIPER);
+    }
+
+    // ================================================================= cabin kit
+    // A real hollow cabin: carpeted floor, tunnel and console, firewall and dash with gauges, door cards, headliner and
+    // bucket seats sized to the rider. Rider hips sit at (cushionTop + 0.17); feet at (cushionTop - 0.58).
+
+    private static final class Cab {
+        float z0, z1;                      // interior runs z0 (rear bulkhead) .. z1 (firewall)
+        float yFloor, yBelt;               // carpet height; door-card top
+        float w;                           // inner half width (door cards)
+        float yHead, hz0, hz1, hw;         // headliner height, z range, half width
+        float dashTop;
+        float cushionTop;
+        float[] seatX, seatRows;
+        float steerX, steerY, steerZ, tilt;
+        boolean shelf;
+        int seatMat = LEATHER, accent = SILVER;
+    }
+
+    private static void seat(Gfx g, Cab c, float x, float z) {
+        // A seated player's thighs rest just above cushionTop, so the cushion surface is lifted a little to meet them.
+        float top = c.cushionTop + 0.03f;
+        int m = c.seatMat;
+        g.box(x - 0.21f, top - 0.10f, z - 0.16f, x + 0.21f, top - 0.01f, z + 0.40f, m);              // cushion
+        g.box(x - 0.15f, top - 0.01f, z - 0.12f, x + 0.15f, top, z + 0.36f, DOORCARD);                // centre insert
+        g.box(x - 0.255f, top - 0.08f, z - 0.16f, x - 0.21f, top + 0.05f, z + 0.38f, m);              // bolsters
+        g.box(x + 0.21f, top - 0.08f, z - 0.16f, x + 0.255f, top + 0.05f, z + 0.38f, m);
+        g.box(x - 0.21f, top, z - 0.25f, x + 0.21f, top + 0.60f, z - 0.15f, m);                       // back
+        g.box(x - 0.15f, top + 0.06f, z - 0.15f, x + 0.15f, top + 0.52f, z - 0.14f, DOORCARD);        // back insert
+        g.box(x - 0.255f, top, z - 0.25f, x - 0.21f, top + 0.55f, z - 0.12f, m);                     // back bolsters
+        g.box(x + 0.21f, top, z - 0.25f, x + 0.255f, top + 0.55f, z - 0.12f, m);
+        g.box(x - 0.11f, top + 0.66f, z - 0.24f, x + 0.11f, top + 0.84f, z - 0.16f, m);              // headrest
+        g.box(x - 0.02f, top + 0.60f, z - 0.22f, x + 0.02f, top + 0.66f, z - 0.19f, SILVER);          // headrest post
+        g.box(x - 0.14f, top - 0.16f, z - 0.08f, x + 0.14f, top - 0.10f, z + 0.34f, TRIM);            // slide rail
+    }
+
+    private static void cabin(Gfx g, Cab c) {
+        float w = c.w;
+        // door cards, armrests, door-top trim, speaker grilles
+        g.boxM(w - 0.06f, c.yFloor + 0.04f, c.z0 + 0.06f, w, c.yBelt - 0.05f, c.z1 - 0.10f, DOORCARD);
+        g.boxM(w - 0.14f, c.yBelt - 0.30f, c.z0 + 0.20f, w - 0.06f, c.yBelt - 0.24f, c.z1 - 0.55f, DASHPAD);
+        g.boxM(w - 0.09f, c.yBelt - 0.11f, c.z0 + 0.10f, w - 0.06f, c.yBelt - 0.05f, c.z1 - 0.18f, c.accent);
+        g.boxM(w - 0.065f, c.yFloor + 0.10f, c.z1 - 0.48f, w - 0.06f, c.yFloor + 0.24f, c.z1 - 0.30f, MESH);
+
+        // floor, tunnel, console, shifter
+        g.box(-w, c.yFloor - 0.08f, c.z0 + 0.006f, w, c.yFloor - 0.02f, c.z1 - 0.006f, UNDER);
+        g.box(-w, c.yFloor - 0.02f, c.z0 + 0.006f, w, c.yFloor, c.z1 - 0.006f, CARPET);
+        float cz0 = c.seatRows[0] - 0.05f, cz1 = c.z1 - 0.40f;
+        g.box(-0.13f, c.yFloor, c.z0 + 0.04f, 0.13f, c.yFloor + 0.09f, c.z1 - 0.20f, CARPET);
+        g.box(-0.11f, c.yFloor + 0.09f, cz0, 0.11f, c.yFloor + 0.17f, cz1, DOORCARD);
+        g.box(-0.09f, c.yFloor + 0.17f, cz0 + 0.10f, 0.09f, c.yFloor + 0.185f, cz0 + 0.34f, c.accent);
+        float sz = cz1 - 0.14f;
+        g.box(-0.05f, c.yFloor + 0.17f, sz - 0.06f, 0.05f, c.yFloor + 0.19f, sz + 0.06f, GLOSS_BLACK);
+        g.box(-0.018f, c.yFloor + 0.19f, sz - 0.018f, 0.018f, c.yFloor + 0.34f, sz + 0.018f, STEER);
+        g.box(-0.034f, c.yFloor + 0.34f, sz - 0.034f, 0.034f, c.yFloor + 0.41f, sz + 0.034f, STEER);
+
+        // firewall and dash: lower panel, soft-touch top, binnacle with gauges, centre screen, vents
+        g.box(-w, c.yFloor, c.z1 - 0.05f, w, c.dashTop - 0.01f, c.z1 - 0.006f, DASH);
+        g.box(-w, c.yFloor + 0.16f, c.z1 - 0.20f, w, c.dashTop - 0.20f, c.z1 - 0.04f, DOORCARD);
+        g.box(-w, c.dashTop - 0.20f, c.z1 - 0.46f, w, c.dashTop, c.z1 - 0.04f, DASHPAD);
+        g.box(-w, c.dashTop - 0.215f, c.z1 - 0.47f, w, c.dashTop - 0.20f, c.z1 - 0.40f, c.accent);
+        g.box(c.steerX - 0.21f, c.dashTop, c.z1 - 0.40f, c.steerX + 0.21f, c.dashTop + 0.07f, c.z1 - 0.20f, DASHPAD);
+        g.box(c.steerX - 0.17f, c.dashTop + 0.012f, c.z1 - 0.406f, c.steerX + 0.17f, c.dashTop + 0.062f, c.z1 - 0.40f, GAUGE);
+        for (float gx : new float[]{-0.08f, 0.08f}) {
+            g.box(c.steerX + gx - 0.05f, c.dashTop + 0.017f, c.z1 - 0.409f, c.steerX + gx + 0.05f, c.dashTop + 0.057f, c.z1 - 0.406f, SILVER);
+            g.box(c.steerX + gx - 0.04f, c.dashTop + 0.022f, c.z1 - 0.412f, c.steerX + gx + 0.04f, c.dashTop + 0.052f, c.z1 - 0.409f, GAUGE);
+        }
+        g.box(-0.15f, c.dashTop - 0.17f, c.z1 - 0.475f, 0.15f, c.dashTop - 0.06f, c.z1 - 0.46f, GLOSS_BLACK);   // screen
+        g.box(-0.13f, c.dashTop - 0.155f, c.z1 - 0.478f, 0.13f, c.dashTop - 0.075f, c.z1 - 0.475f, GAUGE);
+        for (float vx : new float[]{-0.55f, -0.24f, 0.24f, 0.55f}) {
+            g.box(vx - 0.07f, c.dashTop - 0.13f, c.z1 - 0.475f, vx + 0.07f, c.dashTop - 0.07f, c.z1 - 0.46f, MESH);
+        }
+
+        // rear bulkhead (+ parcel shelf), headliner with a dome light
+        g.box(-w, c.yFloor, c.z0 + 0.006f, w, c.yBelt, c.z0 + 0.04f, DOORCARD);
+        if (c.shelf) {
+            g.box(-w, c.yBelt - 0.025f, c.z0 + 0.006f, w, c.yBelt, c.z0 + 0.32f, DOORCARD);
+        }
+        if (c.yHead > 0) {
+            g.box(-c.hw, c.yHead - 0.012f, c.hz0, c.hw, c.yHead, c.hz1, HEADLINER);
+            g.box(-0.08f, c.yHead - 0.02f, c.hz1 - 0.30f, 0.08f, c.yHead - 0.012f, c.hz1 - 0.18f, LENS);
+        }
+
+        // steering column and wheel
+        g.box(c.steerX - 0.028f, c.steerY - 0.15f, c.steerZ + 0.02f, c.steerX + 0.028f, c.steerY - 0.03f, c.steerZ + 0.26f, STEER);
+
+        for (float row : c.seatRows) {
+            for (float sx : c.seatX) {
+                seat(g, c, sx, row);
+            }
+        }
+    }
+
+    // ====================================================================== sedan
+    // 4.4 long, 1.9 wide, 1.7 high. A long bonnet that falls gently to a tapered nose, a tapered tail, a glasshouse
+    // whose sides lean in under a bevelled roof, black B pillars and a chrome belt. Pixels: half width 15, belt y 15.
+
+    private static float sedanHood(float z) {
+        return 15f - 0.5f * (z - 14f) / 16f;      // bonnet top, z 14..30
+    }
+
+    /** Sedan and hatchback front end: bonnet wedge, tapered nose, front arches, grille, lamps, bumper. */
+    private static void sedanNose(Gfx g) {
+        // ---- nose: bonnet wedge, box under it, tapered nose block
+        taper(g, 14, new float[][]{{-15, 12}, {15, 12}, {15, 15}, {-15, 15}}, 30, new float[][]{{-15, 12}, {15, 12}, {15, 14.5f}, {-15, 14.5f}}, PAINT);
+        b(g, -15, 3, 28, 15, 12, 30, PAINT);
+        taper(g, 30, new float[][]{{-15, 3}, {15, 3}, {15, 14.5f}, {-15, 14.5f}}, 33.5f, new float[][]{{-13.5f, 3}, {13.5f, 3}, {13.5f, 12.5f}, {-13.5f, 12.5f}}, PAINT);
+        b(g, -10, 3, 14, 10, 12, 28, UNDER);
+        archCorners(g, 21, 7, 12, 2.5f, 10, 15, PAINT);
+        bm(g, 10, 3, 13.5f, 12, 12, 14, PAINT);
+        // ---- front
+        zp(g, 33.5f, 1, -13.5f, 3, 13.5f, 6, TRIM, 0);
+        zp(g, 33.5f, 1, -3, 4, 3, 6, PLATE, 1);
+        zp(g, 33.5f, 1, -2, 4.6f, 2, 5.4f, PLATE_TEXT, 2);
+        zpM(g, 33.5f, 1, 9, 4, 11, 5, LENS, 1);
+        zp(g, 33.5f, 1, -6, 7, 6, 11.5f, CHROME, 0);
+        zp(g, 33.5f, 1, -5, 7.7f, 5, 10.8f, GRILLE, 1);
+        zp(g, 33.5f, 1, -5, 8.8f, 5, 9.3f, CHROME, 2);
+        zp(g, 33.5f, 1, -5, 9.8f, 5, 10.3f, CHROME, 2);
+        zp(g, 33.5f, 1, -0.75f, 8.5f, 0.75f, 10.5f, BADGE, 3);
+        zpM(g, 33.5f, 1, 7.5f, 8, 13, 11.6f, GLOSS_BLACK, 0);
+        zpM(g, 33.5f, 1, 8, 8.5f, 12.5f, 10.6f, HEADLIGHT, 1);
+        zpM(g, 33.5f, 1, 8, 10.7f, 12.5f, 11.2f, DRL, 1);
+        zpM(g, 33.5f, 1, 9, 9, 10.5f, 10.2f, LENS, 2);
+        zpM(g, 33.5f, 1, 11.5f, 6.5f, 13.5f, 7.5f, AMBER, 0);
+        float[] up = {0, 1, 0};
+        facePlate(g, GLOSS_BLACK, 0, up, new float[]{-15, sedanHood(14), 14}, new float[]{15, sedanHood(14), 14},
+                new float[]{15, sedanHood(15), 15}, new float[]{-15, sedanHood(15), 15});                     // cowl
+    }
+
+    private static void sedan(Gfx g) {
+        sedanNose(g);
+        // ---- tail: boot box, box under it, tapered tail block
+        b(g, -15, 12, -30, 15, 16, -14, PAINT);
+        b(g, -15, 3, -30, 15, 12, -28, PAINT);
+        taper(g, -30, new float[][]{{-15, 3}, {15, 3}, {15, 16}, {-15, 16}}, -33.5f, new float[][]{{-14, 3.5f}, {14, 3.5f}, {14, 14.5f}, {-14, 14.5f}}, PAINT);
+        b(g, -10, 3, -28, 10, 12, -14, UNDER);
+        archCorners(g, -21, 7, 12, 2.5f, 10, 15, PAINT);
+        bm(g, 10, 3, -14, 12, 12, -13.5f, PAINT);
+        // ---- cabin door walls (floor, dash and seats come from the interior kit)
+        bm(g, 12, 3, -14, 15, 15, 14, PAINT);
+
+        // ---- glasshouse: bevelled roof, leaning pillars
+        prismZ(g, -13, 5, new float[][]{{-11.5f, 25}, {11.5f, 25}, {10.5f, 27}, {-10.5f, 27}}, PAINT);
+        postM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, 2, 1.5f, PAINT);             // A
+        postM(g, new float[]{12.5f, 15, -2}, new float[]{11, 25, -2}, 2, 2, GLOSS_BLACK);        // B
+        postM(g, new float[]{12.5f, 16, -21}, new float[]{11, 25, -13}, 2, 2, PAINT);            // C
+
+
+        // ---- rear
+        zp(g, -33.5f, -1, -14, 3.5f, 14, 6, TRIM, 0);
+        zp(g, -33.5f, -1, -3, 7, 3, 9.5f, PLATE, 0);
+        zp(g, -33.5f, -1, -2, 7.8f, 2, 8.6f, PLATE_TEXT, 1);
+        zp(g, -33.5f, -1, -8, 11, 8, 12, TAIL_DARK, 0);
+        zpM(g, -33.5f, -1, 8, 10, 13.5f, 13, TAILLIGHT, 0);
+        zpM(g, -33.5f, -1, 9, 10.5f, 11.5f, 11.5f, RED_LENS, 1);
+        zpM(g, -33.5f, -1, 12, 10.5f, 13, 11.5f, REVERSE, 1);
+        zp(g, -33.5f, -1, -1, 13, 1, 14, BADGE, 0);
+        zpM(g, -33.5f, -1, 10, 4, 12.5f, 5, RED_LENS, 1);
+        bm(g, 8, 3.5f, -34.5f, 10, 5, -33.5f, EXHAUST);
+        yp(g, 16, -12, -21, 12, -14, DOORCARD, 0);
+
+        // ---- sides
+        xpM(g, 15, -13, 3, 13, 4.5f, GLOSS_BLACK, 0);
+        xpM(g, 15, -3.25f, 4.5f, -2.75f, 14.5f, PAINT_DARK, 0);
+        xpM(g, 15, -1, 11.5f, 1.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -12, 11.5f, -9.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -14, 14.5f, 14, 15, CHROME, 0);
+        archTrimM(g, 15, 21, 7, 2.5f, 3, 12, PAINT_DARK);
+        archTrimM(g, 15, -21, 7, 2.5f, 3, 12, PAINT_DARK);
+
+        // ---- interior
+        Cab c = new Cab();
+        c.z0 = -14 * U; c.z1 = 14 * U;
+        c.yFloor = 5 * U; c.yBelt = 15 * U; c.w = 12 * U;
+        c.yHead = 25 * U; c.hz0 = -0.78f; c.hz1 = 0.28f; c.hw = 0.66f;
+        c.dashTop = 0.97f; c.cushionTop = 0.32f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f, -0.60f};
+        c.steerX = 0.41f; c.steerY = 0.97f; c.steerZ = 0.31f; c.tilt = 28f; c.shelf = false;
+        cabin(g, c);
+
+        // ---- glass (drawn last by Gfx)
+        glass(g, new float[]{-12.3f, 15.2f, 13.8f}, new float[]{12.3f, 15.2f, 13.8f}, new float[]{10.6f, 25, 5}, new float[]{-10.6f, 25, 5});
+        glass(g, new float[]{-10.6f, 25, -13}, new float[]{10.6f, 25, -13}, new float[]{12, 16, -21}, new float[]{-12, 16, -21});
+        glassM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, new float[]{11, 25, -2}, new float[]{12.5f, 15, -2});
+        glassM(g, new float[]{12.5f, 15, -4}, new float[]{11, 25, -4}, new float[]{11, 25, -13}, new float[]{12.65f, 15, -21.9f});
+    }
+
+    // ===================================================================== sports
+    // 4.3 long, 1.9 wide, 1.5 high. A compact sport coupe in the spirit of a mid-2000s Chevy Cavalier coupe: sloping
+    // bonnet, big swept headlamps either side of a thin grille slot over a wide lower intake, a long two-door
+    // glasshouse, a short high trunk with a pedestal spoiler and wide horizontal tail lamps. Pixels: belt y 14, roof 23..24.
+
+    private static float sportsHood(float z) {
+        return 14f - 1.5f * (z - 13f) / 16f;       // bonnet top, z 13..29
+    }
+
+    private static float sportsNose(float z) {
+        return 12.5f - 4.5f * (z - 29f) / 4f;      // sloped nose top, z 29..33
+    }
+
+    private static float sportsDeck(float z) {
+        return 14f + 1.5f * (-12.5f - z) / 21.5f;  // rear quarters and trunk lid, z -12.5..-34
+    }
+
+    private static void sports(Gfx g) {
+        // ---- front: bonnet wedge over the wheels, sloped nose carrying the big swept headlamps
+        taper(g, 13, new float[][]{{-15, 12}, {15, 12}, {15, 14}, {-15, 14}}, 29, new float[][]{{-15, 12}, {15, 12}, {15, 12.5f}, {-15, 12.5f}}, PAINT);
+        b(g, -15, 2, 27, 15, 12, 29, PAINT);
+        taper(g, 29, new float[][]{{-15, 2}, {15, 2}, {15, 12.5f}, {-15, 12.5f}}, 33, new float[][]{{-14, 2}, {14, 2}, {14, 8}, {-14, 8}}, PAINT);
+        b(g, -9.5f, 2, 13, 9.5f, 12, 27, UNDER);
+        archCorners(g, 20, 7, 12, 2, 9.5f, 15, PAINT);
+        bm(g, 9.5f, 2, 12.5f, 12, 12, 13, PAINT);
+        // ---- rear: quarters rising to a high, short trunk; box and tapered tail
+        taper(g, -12.5f, new float[][]{{-15, 12}, {15, 12}, {15, 14}, {-15, 14}}, -34, new float[][]{{-15, 12}, {15, 12}, {15, 15.5f}, {-15, 15.5f}}, PAINT);
+        b(g, -15, 2, -28.5f, 15, 12, -26.5f, PAINT);
+        taper(g, -28.5f, new float[][]{{-15, 2}, {15, 2}, {15, 12}, {-15, 12}}, -34, new float[][]{{-14.5f, 3}, {14.5f, 3}, {14.5f, 12}, {-14.5f, 12}}, PAINT);
+        b(g, -9.5f, 2, -26.5f, 9.5f, 12, -12.5f, UNDER);
+        archCorners(g, -19.5f, 7, 12, 2, 9.5f, 15, PAINT);
+        bm(g, 9.5f, 2, -12.5f, 12, 12, -12, PAINT);
+        bm(g, 12, 2, -12.5f, 15, 14, 13, PAINT);                                                // door walls
+        // pedestal spoiler on the trunk lid: two stubby legs and a flat blade
+        postM(g, new float[]{9, sportsDeck(-29), -28}, new float[]{9, 17.3f, -28.5f}, 3, 2.5f, PAINT);
+        prismX(g, -12.5f, 12.5f, new float[][]{{-27, 17.3f}, {-27, 17.9f}, {-31.5f, 18.4f}, {-31.5f, 17.8f}}, PAINT);
+
+        // ---- glasshouse: three-box coupe roof, black A and B pillars, body-colour C pillars
+        prismZ(g, -10, 1, new float[][]{{-11, 23}, {11, 23}, {10, 24}, {-10, 24}}, PAINT);
+        postM(g, new float[]{11.5f, 14, 13}, new float[]{10.5f, 23, 1}, 2, 1.5f, GLOSS_BLACK);          // A
+        postM(g, new float[]{11.6f, 14, -5}, new float[]{10.6f, 23, -5}, 1.5f, 1.5f, GLOSS_BLACK);     // B
+        postM(g, new float[]{12.5f, sportsDeck(-21), -19}, new float[]{10.5f, 23, -8}, 2, 2, PAINT);     // C
+
+        // ---- front detail
+        float[] fwd = {0, 1, 1};
+        for (int s = -1; s <= 1; s += 2) {
+            // large swept headlamp: dark housing, lamp, clear inner lens, amber corner
+            facePlate(g, GLOSS_BLACK, 0, fwd, new float[]{s * 7, sportsNose(29.2f), 29.2f}, new float[]{s * 14, sportsNose(29.2f), 29.2f},
+                    new float[]{s * 13.6f, sportsNose(32.2f), 32.2f}, new float[]{s * 8.5f, sportsNose(32.2f), 32.2f});
+            facePlate(g, HEADLIGHT, 1, fwd, new float[]{s * 9.5f, sportsNose(29.5f), 29.5f}, new float[]{s * 13.5f, sportsNose(29.5f), 29.5f},
+                    new float[]{s * 13.2f, sportsNose(31.9f), 31.9f}, new float[]{s * 10, sportsNose(31.9f), 31.9f});
+            facePlate(g, LENS, 2, fwd, new float[]{s * 10.5f, sportsNose(30.1f), 30.1f}, new float[]{s * 12, sportsNose(30.1f), 30.1f},
+                    new float[]{s * 12, sportsNose(31.3f), 31.3f}, new float[]{s * 10.5f, sportsNose(31.3f), 31.3f});
+            facePlate(g, AMBER, 1, fwd, new float[]{s * 7.5f, sportsNose(29.5f), 29.5f}, new float[]{s * 9.2f, sportsNose(29.5f), 29.5f},
+                    new float[]{s * 9.4f, sportsNose(31.9f), 31.9f}, new float[]{s * 8.6f, sportsNose(31.9f), 31.9f});
+        }
+        // narrow upper grille slot between the lamps with a body-colour bar and a badge
+        facePlate(g, GLOSS_BLACK, 0, fwd, new float[]{-6.5f, sportsNose(30.6f), 30.6f}, new float[]{6.5f, sportsNose(30.6f), 30.6f},
+                new float[]{6.5f, sportsNose(32.2f), 32.2f}, new float[]{-6.5f, sportsNose(32.2f), 32.2f});
+        facePlate(g, PAINT, 1, fwd, new float[]{-6.5f, sportsNose(31.2f), 31.2f}, new float[]{6.5f, sportsNose(31.2f), 31.2f},
+                new float[]{6.5f, sportsNose(31.6f), 31.6f}, new float[]{-6.5f, sportsNose(31.6f), 31.6f});
+        facePlate(g, BADGE, 2, fwd, new float[]{-1.5f, sportsNose(30.9f), 30.9f}, new float[]{1.5f, sportsNose(30.9f), 30.9f},
+                new float[]{1.5f, sportsNose(31.9f), 31.9f}, new float[]{-1.5f, sportsNose(31.9f), 31.9f});
+        // body-colour bumper face: wide lower intake, plate, round-ish fog lamps
+        zp(g, 33, 1, -8.5f, 2.6f, 8.5f, 6.4f, GRILLE, 0);
+        zp(g, 33, 1, -2.5f, 3.4f, 2.5f, 5.4f, PLATE, 1);
+        zp(g, 33, 1, -1.8f, 4, 1.8f, 4.8f, PLATE_TEXT, 2);
+        zpM(g, 33, 1, 10, 3.4f, 12.5f, 5.4f, GLOSS_BLACK, 0);
+        zpM(g, 33, 1, 10.5f, 3.8f, 12, 5, LENS, 1);
+
+        // ---- rear detail: wide horizontal tail lamps with clear reverse inserts, plate between them
+        zpM(g, -34, -1, 5.5f, 8, 14, 11.2f, TAIL_DARK, 0);
+        zpM(g, -34, -1, 6, 8.4f, 13.5f, 10.8f, TAILLIGHT, 1);
+        zpM(g, -34, -1, 6.5f, 8.8f, 8.5f, 10.4f, REVERSE, 2);
+        zp(g, -34, -1, -3, 7.8f, 3, 10.6f, GLOSS_BLACK, 0);
+        zp(g, -34, -1, -2.5f, 8.2f, 2.5f, 10.2f, PLATE, 1);
+        zp(g, -34, -1, -1, 11.4f, 1, 11.9f, BADGE, 0);
+        zp(g, -34, -1, -12, 3, 12, 4.4f, GLOSS_BLACK, 0);
+        zp(g, -34, -1, 8, 3.4f, 10.5f, 4.2f, EXHAUST, 1);
+
+        // ---- sides: long coupe door, black rub strip, handle, side marker, arch trims
+        xpM(g, 15, 11, 3, 11.5f, 13.5f, PAINT_DARK, 0);
+        xpM(g, 15, -10.5f, 3, -10, 13.5f, PAINT_DARK, 0);
+        xpM(g, 15, -9, 7.2f, 10.5f, 7.9f, GLOSS_BLACK, 0);
+        xpM(g, 15, -8.5f, 11.5f, -6.5f, 12.25f, GLOSS_BLACK, 0);
+        xpM(g, 15, 25.5f, 8, 26.5f, 9, AMBER, 0);
+        xpM(g, 15, -11.5f, 2, 12, 3, GLOSS_BLACK, 0);
+        archTrimM(g, 15, 20, 7, 2, 2, 12, PAINT_DARK);
+        archTrimM(g, 15, -19.5f, 7, 2, 2, 12, PAINT_DARK);
+
+        // ---- interior
+        Cab c = new Cab();
+        c.z0 = -12 * U; c.z1 = 0.76f;
+        c.yFloor = 0.16f; c.yBelt = 14 * U; c.w = 0.70f;
+        c.yHead = 23 * U; c.hz0 = -0.59f; c.hz1 = 0.03f; c.hw = 0.62f;
+        c.dashTop = 0.74f; c.cushionTop = 0.20f;
+        c.seatX = new float[]{0.36f, -0.36f}; c.seatRows = new float[]{-0.25f};
+        c.steerX = 0.36f; c.steerY = 0.80f; c.steerZ = 0.22f; c.tilt = 25f; c.shelf = false;
+        c.seatMat = SEAT;
+        cabin(g, c);
+
+        // ---- glass
+        glass(g, new float[]{-11, 14.2f, 12.3f}, new float[]{11, 14.2f, 12.3f}, new float[]{10, 23, 0.5f}, new float[]{-10, 23, 0.5f});
+        glass(g, new float[]{-10, 23, -9.7f}, new float[]{10, 23, -9.7f}, new float[]{11.5f, sportsDeck(-20.7f), -20.7f}, new float[]{-11.5f, sportsDeck(-20.7f), -20.7f});
+        glassM(g, new float[]{11.2f, 14, 13}, new float[]{10.2f, 23, 1}, new float[]{10.2f, 23, -5}, new float[]{11.2f, 14, -5});
+        glassM(g, new float[]{11.2f, 14, -6.5f}, new float[]{10.2f, 23, -6.5f}, new float[]{10.2f, 23, -9}, new float[]{11.6f, sportsDeck(-19.5f), -19.5f});
+    }
+
+    // ===================================================================== pickup
+    // 4.8 long, 2.0 wide, 1.9 high. Tall cab with leaning sides under a bevelled roof, a bonnet that falls slightly to a
+    // tapered nose, a trapezoid power bulge, big chrome grille and bumpers with angled ends, black trim round the
+    // chamfered arches, running boards and an open bed with liner, wheel humps and a tailgate.
+    // Pixels: half width 16, belt y 20, roof y 28..30, nose z 38, bed z -38..-9.
+
+    private static float pickupHood(float z) {
+        return 19f - 0.5f * (z - 13f) / 21f;     // bonnet top, z 13..34
+    }
+
+    /** Pickup and SUV front end: bonnet with power bulge, tapered nose, chrome grille and bumper, front arches. */
+    private static void pickupNose(Gfx g) {
+        // ---- front
+        taper(g, 13, new float[][]{{-16, 15}, {16, 15}, {16, 19}, {-16, 19}}, 34, new float[][]{{-16, 15}, {16, 15}, {16, 18.5f}, {-16, 18.5f}}, PAINT);
+        b(g, -16, 6, 32, 16, 15, 34, PAINT);
+        taper(g, 34, new float[][]{{-16, 6}, {16, 6}, {16, 18.5f}, {-16, 18.5f}}, 36.5f, new float[][]{{-15.5f, 6}, {15.5f, 6}, {15.5f, 17.5f}, {-15.5f, 17.5f}}, PAINT);
+        taper(g, 16, new float[][]{{-6, pickupHood(16) - 0.05f}, {6, pickupHood(16) - 0.05f}, {4.5f, pickupHood(16) + 1}, {-4.5f, pickupHood(16) + 1}},
+                32, new float[][]{{-6, pickupHood(32) - 0.05f}, {6, pickupHood(32) - 0.05f}, {4.5f, pickupHood(32) + 1}, {-4.5f, pickupHood(32) + 1}}, PAINT);
+        b(g, -10.5f, 6, 14, 10.5f, 15, 32, UNDER);
+        archCorners(g, 23, 9, 15, 3, 10.5f, 16, PAINT);
+        bm(g, 10.5f, 6, 13, 13, 15, 14, PAINT);
+        taper(g, 36.5f, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, 38.5f, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, CHROME);
+        zpM(g, 38.5f, 1, 7, 5.5f, 8.5f, 6.5f, CALIPER, 0);
+        // ---- front detail
+        zp(g, 36.5f, 1, -10, 10.5f, 10, 17, CHROME, 0);
+        zp(g, 36.5f, 1, -9, 11, 9, 16.5f, GRILLE, 1);
+        zp(g, 36.5f, 1, -9, 12.5f, 9, 13.5f, CHROME, 2);
+        zp(g, 36.5f, 1, -9, 14.75f, 9, 15.5f, CHROME, 2);
+        zp(g, 36.5f, 1, -0.5f, 11, 0.5f, 16.5f, CHROME, 2);
+        zp(g, 36.5f, 1, -1.5f, 13.5f, 1.5f, 14.75f, BADGE, 3);
+        zpM(g, 36.5f, 1, 11, 13, 15.2f, 17.2f, CHROME, 0);
+        zpM(g, 36.5f, 1, 11.5f, 13.5f, 14.7f, 16.7f, HEADLIGHT, 1);
+        zpM(g, 36.5f, 1, 12, 14.5f, 13.5f, 16, LENS, 2);
+        zpM(g, 36.5f, 1, 11.5f, 11, 15, 12.5f, AMBER, 0);
+        zp(g, 38.5f, 1, -3, 5.8f, 3, 8, PLATE, 0);
+        zp(g, 38.5f, 1, -2, 6.5f, 2, 7.3f, PLATE_TEXT, 1);
+        zpM(g, 38.5f, 1, 10, 6, 13, 8, LENS, 0);
+        facePlate(g, GLOSS_BLACK, 0, new float[]{0, 1, 0}, new float[]{-16, pickupHood(13), 13}, new float[]{16, pickupHood(13), 13},
+                new float[]{16, pickupHood(14), 14}, new float[]{-16, pickupHood(14), 14});
+    }
+
+    private static void pickup(Gfx g) {
+        pickupNose(g);
+        // ---- cab
+        bm(g, 13, 6, -9, 16, 20, 14, PAINT);
+        b(g, -13, 6, -10, 13, 20, -9, PAINT);
+        prismZ(g, -9, 6, new float[][]{{-13, 28}, {13, 28}, {12, 30}, {-12, 30}}, PAINT);
+        postM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, 2, 1.5f, PAINT);        // A
+        postM(g, new float[]{13.5f, 20, -7}, new float[]{12.5f, 28, -7}, 2, 2, PAINT);          // C
+        b(g, -12.5f, 20, -9, 12.5f, 22, -8, PAINT);
+        b(g, -12.5f, 27, -9, 12.5f, 28, -8, PAINT);
+
+        // ---- bed
+        b(g, -10.5f, 6, -37, 10.5f, 10, -10, UNDER);
+        b(g, -10.5f, 10, -37, 10.5f, 12, -10, LINER);
+        bm(g, 10.5f, 10, -37, 13, 12, -31, LINER);
+        bm(g, 10.5f, 10, -13, 13, 12, -10, LINER);
+        bm(g, 9.5f, 12, -31, 10.5f, 15, -13, LINER);
+        bm(g, 9.5f, 15, -31, 13, 16, -13, LINER);
+        bm(g, 13, 6, -38, 16, 20, -31, PAINT);
+        bm(g, 13, 6, -13, 16, 20, -10, PAINT);
+        bm(g, 13, 15, -31, 16, 20, -13, PAINT);
+        archCorners(g, -22, 9, 15, 3, 13, 16, PAINT);
+        b(g, -13, 6, -38, 13, 20, -37, PAINT);
+        xpInM(g, 13, -37, 12, -10, 20, LINER, 0);
+        ypM(g, 20, 13, -38, 16, -10, PAINT_DARK, 0);
+
+        // ---- bumpers with angled ends, running boards, hooks, hitch, exhaust
+        taper(g, -38, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, -40, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, CHROME);
+        bm(g, 16, 5, -8, 17.5f, 6, 12, TRIM);
+        b(g, -1, 4, -42, 1, 6, -40, TRIM);
+        b(g, -12, 4, -39, -10, 5, -38, EXHAUST);
+
+        for (float x : new float[]{-5, -2, 2, 5}) {
+            yp(g, 30, x - 1, 4.5f, x + 1, 5.5f, AMBER, 0);
+        }
+
+        // ---- rear detail
+        zpM(g, -38, -1, 13.5f, 15, 15.5f, 19.5f, TAILLIGHT, 0);
+        zpM(g, -38, -1, 13.5f, 13.5f, 15.5f, 15, REVERSE, 0);
+        zpM(g, -38, -1, 13.5f, 12, 15.5f, 13.5f, RED_LENS, 0);
+        zp(g, -38, -1, -2, 17.5f, 2, 18.5f, GLOSS_BLACK, 0);
+        zp(g, -38, -1, -5, 14, 5, 15.5f, BADGE, 0);
+        zp(g, -40, -1, -3, 5.8f, 3, 8, PLATE, 0);
+        zp(g, -40, -1, -2, 6.5f, 2, 7.3f, PLATE_TEXT, 1);
+
+        // ---- sides
+        xpM(g, 16, 12.5f, 7, 13, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -8.5f, 7, -8, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -7, 16.5f, -5, 17.25f, CHROME, 0);
+        xpM(g, 16, -9, 6, 12.5f, 7, GLOSS_BLACK, 0);
+        archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
+        archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
+        xpM(g, 16, -37.5f, 17.5f, -36, 19.5f, TAILLIGHT, 0);
+
+        // ---- interior
+        Cab c = new Cab();
+        c.z0 = -8 * U; c.z1 = 0.78f;
+        c.yFloor = 0.46f; c.yBelt = 20 * U; c.w = 13 * U;
+        c.yHead = 28 * U; c.hz0 = -0.48f; c.hz1 = 0.33f; c.hw = 0.74f;
+        c.dashTop = 1.30f; c.cushionTop = 0.50f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f};
+        c.steerX = 0.41f; c.steerY = 1.14f; c.steerZ = 0.34f; c.tilt = 28f; c.shelf = false;
+        c.seatMat = SEAT;
+        cabin(g, c);
+
+        // ---- glass
+        glass(g, new float[]{-13, 20.2f, 12.8f}, new float[]{13, 20.2f, 12.8f}, new float[]{12, 28, 6}, new float[]{-12, 28, 6});
+        glass(g, new float[]{-12.5f, 22, -8.5f}, new float[]{12.5f, 22, -8.5f}, new float[]{12.5f, 27, -8.5f}, new float[]{-12.5f, 27, -8.5f});
+        glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, -7}, new float[]{13.5f, 20, -7});
+    }
+
+    // ================================================================== hatchback
+    // 3.8 long, 1.9 wide, 1.7 high. The sedan's front end on a shorter body that ends in a near-vertical hatch:
+    // four doors, a long roof, D pillars down to a short tail. Pixels: half width 15, belt y 15, roof 25..27, tail z -27.
+
+    private static void hatch(Gfx g) {
+        sedanNose(g);
+        // ---- body: doors, rear quarters over the arch, hatch panel and tapered tail
+        bm(g, 12, 3, -8, 15, 15, 14, PAINT);
+        bm(g, 10, 3, -22, 11.9f, 12, -8, UNDER);                                               // rear wheel houses
+        archCorners(g, -15, 7, 12, 2.5f, 10, 15, PAINT);
+        bm(g, 10, 3, -8, 12, 12, -7.5f, PAINT);
+        bm(g, 12, 12, -24, 15, 15, -8, PAINT);
+        b(g, -15, 3, -24, 15, 12, -22, PAINT);
+        b(g, -12, 12, -24, 12, 15, -23.5f, PAINT);
+        taper(g, -24, new float[][]{{-15, 3}, {15, 3}, {15, 15}, {-15, 15}}, -27, new float[][]{{-14, 3.5f}, {14, 3.5f}, {14, 14.5f}, {-14, 14.5f}}, PAINT);
+
+        // ---- glasshouse
+        prismZ(g, -21, 5, new float[][]{{-11.5f, 25}, {11.5f, 25}, {10.5f, 27}, {-10.5f, 27}}, PAINT);
+        postM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, 2, 1.5f, PAINT);             // A
+        postM(g, new float[]{12.5f, 15, -2}, new float[]{11, 25, -2}, 2, 2, GLOSS_BLACK);        // B
+        postM(g, new float[]{12.5f, 15, -22}, new float[]{11, 25, -19}, 2, 2, PAINT);            // D
+
+        // ---- rear
+        zp(g, -27, -1, -14, 3.5f, 14, 6, TRIM, 0);
+        zp(g, -27, -1, -3, 7, 3, 9.5f, PLATE, 0);
+        zp(g, -27, -1, -2, 7.8f, 2, 8.6f, PLATE_TEXT, 1);
+        zpM(g, -27, -1, 9.5f, 9, 13.5f, 14, TAILLIGHT, 0);
+        zpM(g, -27, -1, 10, 9.5f, 11.5f, 11, RED_LENS, 1);
+        zpM(g, -27, -1, 12, 9.5f, 13, 11, REVERSE, 1);
+        zp(g, -27, -1, -1, 11, 1, 12, BADGE, 0);
+        zpM(g, -27, -1, 7.5f, 4, 9.5f, 5, EXHAUST, 1);
+
+        // ---- sides
+        xpM(g, 15, -7, 3, 13, 4.5f, GLOSS_BLACK, 0);
+        xpM(g, 15, -3.25f, 4.5f, -2.75f, 14.5f, PAINT_DARK, 0);
+        xpM(g, 15, -1, 11.5f, 1.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -6.5f, 11.5f, -4.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -24, 14.5f, 14, 15, CHROME, 0);
+        archTrimM(g, 15, 21, 7, 2.5f, 3, 12, PAINT_DARK);
+        archTrimM(g, 15, -15, 7, 2.5f, 3, 12, PAINT_DARK);
+
+        // ---- interior
+        Cab c = new Cab();
+        c.z0 = -22 * U; c.z1 = 14 * U;
+        c.yFloor = 5 * U; c.yBelt = 15 * U; c.w = 12 * U;
+        c.yHead = 25 * U; c.hz0 = -1.28f; c.hz1 = 0.28f; c.hw = 0.66f;
+        c.dashTop = 0.97f; c.cushionTop = 0.32f;
+        c.seatX = new float[]{0.38f, -0.38f}; c.seatRows = new float[]{-0.05f, -0.60f};
+        c.steerX = 0.38f; c.steerY = 0.97f; c.steerZ = 0.31f; c.tilt = 28f; c.shelf = true;
+        c.seatMat = SEAT;
+        cabin(g, c);
+
+        // ---- glass
+        glass(g, new float[]{-12.3f, 15.2f, 13.8f}, new float[]{12.3f, 15.2f, 13.8f}, new float[]{10.6f, 25, 5}, new float[]{-10.6f, 25, 5});
+        glass(g, new float[]{-10.6f, 25, -20.7f}, new float[]{10.6f, 25, -20.7f}, new float[]{12, 15, -23.7f}, new float[]{-12, 15, -23.7f});
+        glassM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, new float[]{11, 25, -2}, new float[]{12.5f, 15, -2});
+        glassM(g, new float[]{12.5f, 15, -4}, new float[]{11, 25, -4}, new float[]{11, 25, -19}, new float[]{12.5f, 15, -22});
+    }
+
+    // ======================================================================== SUV
+    // 4.7 long, 2.0 wide, 1.9 high. The pickup's front end with a long two-row cabin under one roof, black B pillars,
+    // body-colour D pillars and a square tailgate. Pixels: half width 16, belt y 20, roof y 28..30, tail z -35.
+
+    private static void suv(Gfx g) {
+        pickupNose(g);
+        // ---- body: doors, rear quarters round the arch, wheel houses, tailgate
+        bm(g, 13, 6, -13, 16, 20, 14, PAINT);
+        bm(g, 13, 15, -31, 16, 20, -13, PAINT);
+        bm(g, 13, 6, -35, 16, 20, -31, PAINT);
+        archCorners(g, -22, 9, 15, 3, 13, 16, PAINT);
+        bm(g, 10.5f, 6, -31, 12.9f, 15, -13, UNDER);
+        b(g, -13, 6, -35, 13, 20, -34, PAINT);
+        taper(g, -35, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, -37, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, GLOSS_BLACK);
+
+        // ---- glasshouse
+        prismZ(g, -35, 6, new float[][]{{-13, 28}, {13, 28}, {12, 30}, {-12, 30}}, PAINT);
+        postM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, 2, 1.5f, PAINT);         // A
+        postM(g, new float[]{13.5f, 20, 1}, new float[]{12.5f, 28, 1}, 2, 2, GLOSS_BLACK);       // B
+        postM(g, new float[]{13.5f, 20, -33}, new float[]{12.5f, 28, -33}, 2, 2, PAINT);         // D
+
+        // ---- rear
+        zpM(g, -35, -1, 13.5f, 13.5f, 15.5f, 19.5f, TAILLIGHT, 0);
+        zpM(g, -35, -1, 13.5f, 12, 15.5f, 13.5f, REVERSE, 0);
+        zp(g, -35, -1, -3, 13, 3, 15.5f, PLATE, 0);
+        zp(g, -35, -1, -2, 13.8f, 2, 14.6f, PLATE_TEXT, 1);
+        zp(g, -35, -1, -4, 17, 4, 18, BADGE, 0);
+        zp(g, -37, -1, -11, 5.5f, -9, 6.5f, EXHAUST, 0);
+        zpM(g, -37, -1, 12, 7, 14.5f, 8, RED_LENS, 0);
+
+        // ---- sides
+        xpM(g, 16, 12.5f, 7, 13, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -0.25f, 7, 0.25f, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -11.5f, 7, -11, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, 2, 16.5f, 4, 17.25f, CHROME, 0);
+        xpM(g, 16, -9.5f, 16.5f, -7.5f, 17.25f, CHROME, 0);
+        xpM(g, 16, -12, 6, 13, 7, GLOSS_BLACK, 0);
+        xpM(g, 16, -34.5f, 17.5f, -33.5f, 19.5f, TAILLIGHT, 0);
+        archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
+        archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
+
+        // ---- interior
+        Cab c = new Cab();
+        c.z0 = -34 * U; c.z1 = 0.78f;
+        c.yFloor = 0.46f; c.yBelt = 20 * U; c.w = 13 * U;
+        c.yHead = 28 * U; c.hz0 = -2.08f; c.hz1 = 0.33f; c.hw = 0.74f;
+        c.dashTop = 1.30f; c.cushionTop = 0.50f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f, -0.62f};
+        c.steerX = 0.41f; c.steerY = 1.14f; c.steerZ = 0.34f; c.tilt = 28f; c.shelf = false;
+        cabin(g, c);
+
+        // ---- glass
+        glass(g, new float[]{-13, 20.2f, 12.8f}, new float[]{13, 20.2f, 12.8f}, new float[]{12, 28, 6}, new float[]{-12, 28, 6});
+        glass(g, new float[]{-12.4f, 20, -34.5f}, new float[]{12.4f, 20, -34.5f}, new float[]{12.4f, 28, -34.5f}, new float[]{-12.4f, 28, -34.5f});
+        glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, 1}, new float[]{13.5f, 20, 1});
+        glassM(g, new float[]{13.5f, 20, -1}, new float[]{12.5f, 28, -1}, new float[]{12.5f, 28, -33}, new float[]{13.5f, 20, -33});
+    }
+}
