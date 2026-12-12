@@ -3,7 +3,7 @@
   "id": "motorworks",
   "version": "${version}",
   "name": "Motorworks",
-  "description": "Adds drivable cars: a sedan, a hatchback, a sports car, an SUV and a pickup truck. Steer with WASD, honk with H, repaint with dye.",
+  "description": "Adds ten drivable cars, from a hatchback to a police car and a lifted off-roader. Steer with WASD, honk with H, repaint with dye.",
   "authors": ["Scouted444"],
   "contact": {
     "homepage": "https://github.com/Scouted444/motorworks",

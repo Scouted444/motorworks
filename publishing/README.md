@@ -9,7 +9,7 @@ publishing/
 │   ├── icon-512.png          Modrinth icon
 │   ├── logo-400.png          CurseForge avatar (must be 400×400)
 │   ├── banner-1800x580.png   header image used at the top of both descriptions
-│   └── gallery/              8 gallery images (16:9 car shots + close-ups)
+│   └── gallery/              14 gallery images (16:9 car shots + close-ups)
 ├── modrinth/
 │   ├── summary.txt           one-line summary
 │   ├── description.md        full page (Markdown)
@@ -31,7 +31,7 @@ The jar to upload is on the [latest GitHub release](https://github.com/Scouted44
 2. Name **Motorworks**, slug `motorworks`, visibility **Public**, then paste `modrinth/summary.txt`.
 3. On the project page, use **Settings** to fill in everything in `modrinth/project-settings.md` (icon, categories,
    client/server, license, links), and paste `modrinth/description.md` into **Description**.
-4. **Gallery**: upload `images/gallery/*` and make `01-lineup` *Featured*.
+4. **Gallery**: upload `images/gallery/*` and make `00-all-ten` *Featured*.
 5. **Versions → Upload a version**: add the jar, set Fabric + 1.20.1, add the dependency **Fabric API (required)**
    and paste `changelog/1.0.md`.
 6. Click **Submit for review**. Modrinth reviews new projects before they go public, usually within a few days.

@@ -1,6 +1,6 @@
 ![Motorworks line-up](https://raw.githubusercontent.com/Scouted444/motorworks/main/publishing/images/banner-1800x580.png)
 
-**Motorworks** adds five drivable cars that look like they belong in vanilla: straight-edged, pixel-textured, and
+**Motorworks** adds ten drivable cars that look like they belong in vanilla: straight-edged, pixel-textured, and
 built on the same 1/16-block grid as the rest of the game. Climb in, shift through the gears, set cruise control, and
 take the long way home.
 
@@ -10,9 +10,14 @@ take the long way home.
 |---|:-:|:-:|---|
 | **Sedan** | 4 | 5 | The all-rounder. Long bonnet, chrome grille, room for friends. |
 | **Hatchback** | 4 | 5 | Short and nimble, quick off the line. |
-| **Sports Car** | 2 | 6 | A mid-2000s compact sport coupe with swept headlamps and a pedestal spoiler. The fastest of the five. |
+| **Sports Car** | 2 | 6 | A mid-2000s compact sport coupe with swept headlamps and a pedestal spoiler. The fastest of the bunch. |
 | **SUV** | 4 | 5 | Tall, wide and planted, with two rows of seats. |
 | **Pickup Truck** | 4 | 4 | Big chrome, a power bulge and an open bed with two more seats. |
+| **Taxi** | 4 | 5 | Checker band and a TAXI sign that lights up after dark. |
+| **Police Car** | 4 | 6 | Black and white, quick, with a red and blue light bar that flashes while it's driven. |
+| **Station Wagon** | 4 | 5 | Long roof and wood door panels. |
+| **Panel Van** | 2 | 4 | High roof, sliding side door, split rear doors. |
+| **Off-Roader** | 4 | 4 | Lifted, open-top, roll bar, big tyres and a spare wheel. |
 
 ![Sports car](https://raw.githubusercontent.com/Scouted444/motorworks/main/publishing/images/gallery/04-sports-car.png)
 
@@ -28,6 +33,8 @@ take the long way home.
 - **Cruise control:** tap **C** to hold your speed.
 - **Terrain-hugging suspension** that climbs slabs, stairs and kerbs and tilts to the ground beneath it.
 - **Headlights** that switch on at night and brake lights that glow when you slow down.
+- **Animated drivers:** hands follow the steering wheel and reach for the shifter on gear changes, and riders stay
+  visible through the glass in third person.
 
 ![Close-ups](https://raw.githubusercontent.com/Scouted444/motorworks/main/publishing/images/gallery/07-details.png)
 
@@ -47,8 +54,8 @@ repaint it, and punch an empty car to pick it up.
 
 ## 🛠️ Crafting
 
-Every car is crafted from iron, a furnace, black wool and redstone, plus glass, diamonds or chests depending on the
-model. Check JEI/REI or the [GitHub page](https://github.com/Scouted444/motorworks#readme) for the
+Every car is crafted from iron, a furnace and redstone, plus glass, wool, diamonds, chests, dye, a redstone lamp or
+slime balls depending on the model. Check JEI/REI or the [GitHub page](https://github.com/Scouted444/motorworks#readme) for the
 exact recipes. In creative, everything is in the **Motorworks** tab in every colour.
 
 ## 📦 Requirements

@@ -13,5 +13,15 @@
   "item.motorworks.hatchback": "Hatchback",
   "entity.motorworks.hatchback": "Hatchback",
   "item.motorworks.suv": "SUV",
-  "entity.motorworks.suv": "SUV"
+  "entity.motorworks.suv": "SUV",
+  "item.motorworks.taxi": "Taxi",
+  "entity.motorworks.taxi": "Taxi",
+  "item.motorworks.police": "Police Car",
+  "entity.motorworks.police": "Police Car",
+  "item.motorworks.wagon": "Station Wagon",
+  "entity.motorworks.wagon": "Station Wagon",
+  "item.motorworks.van": "Panel Van",
+  "entity.motorworks.van": "Panel Van",
+  "item.motorworks.offroader": "Off-Roader",
+  "entity.motorworks.offroader": "Off-Roader"
 }

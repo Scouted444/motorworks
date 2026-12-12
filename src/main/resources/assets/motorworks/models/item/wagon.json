@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "motorworks:item/wagon_paint",
+    "layer1": "motorworks:item/wagon_detail"
+  }
+}

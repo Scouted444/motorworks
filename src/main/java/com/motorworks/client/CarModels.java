@@ -29,6 +29,12 @@ final class CarModels {
             return new float[]{0.36f, 6 * U, 12 * U, 20 * U, -19.5f * U, 5, SILVER, DISC};
         } else if (type == CarType.HATCH) {
             return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -15 * U, 5, SILVER, DISC};
+        } else if (type == CarType.TAXI || type == CarType.WAGON) {
+            return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 5, SILVER, DISC};
+        } else if (type == CarType.POLICE) {
+            return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 6, GRILLE, DISC};
+        } else if (type == CarType.OFFROAD) {
+            return new float[]{0.50f, 6 * U, 13.5f * U, 23 * U, -22 * U, 6, SILVER, UNDER};
         }
         return new float[]{0.44f, 6 * U, 13 * U, 23 * U, -22 * U, 6, SILVER, UNDER};   // pickup, SUV
     }
@@ -54,6 +60,15 @@ final class CarModels {
     // ======================================================================= body
 
     static void body(Gfx g, CarType type, float steer) {
+        if (type == CarType.OFFROAD) {
+            // lift kit: the whole body (and its cabin) sits two pixels higher on bigger wheels
+            g.stack().push();
+            g.stack().translate(0f, LIFT, 0f);
+            offroader(g);
+            live(g, type, steer);
+            g.stack().pop();
+            return;
+        }
         if (type == CarType.SEDAN) {
             sedan(g);
         } else if (type == CarType.SPORTS) {
@@ -64,9 +79,22 @@ final class CarModels {
             hatch(g);
         } else if (type == CarType.SUV) {
             suv(g);
+        } else if (type == CarType.TAXI) {
+            sedan(g);
+            taxiKit(g);
+        } else if (type == CarType.POLICE) {
+            sedan(g);
+            policeKit(g);
+        } else if (type == CarType.WAGON) {
+            wagon(g);
+        } else if (type == CarType.VAN) {
+            van(g);
         }
         live(g, type, steer);
     }
+
+    /** How far the off-roader's body is lifted (blocks). */
+    static final float LIFT = 2 * U;
 
     /** Steering wheel (turns with the steering) and the flat, toed-in wing mirrors. */
     private static void live(Gfx g, CarType type, float steer) {
@@ -85,6 +113,15 @@ final class CarModels {
         } else if (type == CarType.SUV) {
             g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
             g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.18f, 0.22f, 0.04f, 22f, PAINT);
+        } else if (type == CarType.TAXI || type == CarType.POLICE || type == CarType.WAGON) {
+            g.steeringWheel(0.41f, 0.97f, 0.31f, 28f, steer);
+            g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, type == CarType.POLICE ? GLOSS_BLACK : PAINT);
+        } else if (type == CarType.VAN) {
+            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            g.mirrors(16 * U, 20.5f * U, 12 * U, 0.18f, 0.06f, 0.16f, 0.26f, 0.04f, 22f, GLOSS_BLACK);
+        } else if (type == CarType.OFFROAD) {
+            g.steeringWheel(0.41f, 1.14f, 0.34f, 28f, steer);
+            g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.16f, 0.20f, 0.04f, 22f, GLOSS_BLACK);
         }
     }
 
@@ -803,5 +840,209 @@ final class CarModels {
         glass(g, new float[]{-12.4f, 20, -34.5f}, new float[]{12.4f, 20, -34.5f}, new float[]{12.4f, 28, -34.5f}, new float[]{-12.4f, 28, -34.5f});
         glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, 1}, new float[]{13.5f, 20, 1});
         glassM(g, new float[]{13.5f, 20, -1}, new float[]{12.5f, 28, -1}, new float[]{12.5f, 28, -33}, new float[]{13.5f, 20, -33});
+    }
+
+    // ======================================================================= taxi
+    // The sedan with a lit TAXI sign on the roof and a checker band along the doors.
+
+    private static void taxiKit(Gfx g) {
+        b(g, -8, 27, -5, 8, 32.5f, -3, GLOSS_BLACK);                                           // sign housing
+        zp(g, -3, 1, -7.5f, 27.25f, 7.5f, 32.25f, TAXI_SIGN, 0);                                // reads from the front
+        zp(g, -5, -1, 7.5f, 27.25f, -7.5f, 32.25f, TAXI_SIGN, 0);                               // ...and from behind
+        xpM(g, 15, -13, 8, 13, 10, CHECKER, 1);                                                 // checker band
+        xpM(g, 15, -3.25f, 4.5f, -2.75f, 14.5f, PAINT_DARK, 2);                                 // door seam over the band
+    }
+
+    // ===================================================================== police
+    // The sedan in black and white: white doors, a red/blue light bar that flashes while someone is driving,
+    // black mirrors and a star badge on each front door.
+
+    private static void policeKit(Gfx g) {
+        b(g, -9, 27, -4.5f, 9, 28, -1.5f, TRIM);                                                // light bar base
+        b(g, 0.5f, 28, -4.5f, 9, 29.5f, -1.5f, BAR_RED);                                        // left half (red)
+        b(g, -9, 28, -4.5f, -0.5f, 29.5f, -1.5f, BAR_BLUE);                                     // right half (blue)
+        b(g, -0.5f, 28, -4.5f, 0.5f, 29.5f, -1.5f, TRIM);
+        xpM(g, 15, -13, 4.5f, 13, 14.5f, WHITE, 1);                                             // white doors
+        xpM(g, 15, -3.25f, 4.5f, -2.75f, 14.5f, TRIM, 2);
+        xpM(g, 15, -1, 11.5f, 1.5f, 12.25f, CHROME, 2);
+        xpM(g, 15, -12, 11.5f, -9.5f, 12.25f, CHROME, 2);
+        xpM(g, 15, 4, 7, 7, 10, BADGE, 2);                                                      // door star
+        xpM(g, 15, 4.75f, 7.75f, 6.25f, 9.25f, AMBER, 3);
+    }
+
+    // ================================================================== station wagon
+    // 4.2 long. The sedan's front end, four doors and a long roof that runs to a near-vertical tailgate, with wood
+    // panels on the doors. Pixels: half width 15, belt y 15, roof 25..27, tail z -33.5.
+
+    private static void wagon(Gfx g) {
+        sedanNose(g);
+        bm(g, 12, 3, -14, 15, 15, 14, PAINT);
+        bm(g, 10, 3, -28, 11.9f, 12, -14, UNDER);
+        archCorners(g, -21, 7, 12, 2.5f, 10, 15, PAINT);
+        bm(g, 10, 3, -14, 12, 12, -13.5f, PAINT);
+        bm(g, 12, 12, -30, 15, 15, -14, PAINT);
+        b(g, -15, 3, -30, 15, 12, -28, PAINT);
+        b(g, -12, 12, -30, 12, 15, -29.5f, PAINT);
+        taper(g, -30, new float[][]{{-15, 3}, {15, 3}, {15, 15}, {-15, 15}}, -33.5f, new float[][]{{-14, 3.5f}, {14, 3.5f}, {14, 14.5f}, {-14, 14.5f}}, PAINT);
+
+        prismZ(g, -27, 5, new float[][]{{-11.5f, 25}, {11.5f, 25}, {10.5f, 27}, {-10.5f, 27}}, PAINT);
+        postM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, 2, 1.5f, PAINT);             // A
+        postM(g, new float[]{12.5f, 15, -2}, new float[]{11, 25, -2}, 2, 2, GLOSS_BLACK);        // B
+        postM(g, new float[]{12.5f, 15, -12.5f}, new float[]{11, 25, -12.5f}, 2, 1.5f, GLOSS_BLACK); // C
+        postM(g, new float[]{12.5f, 15, -28}, new float[]{11, 25, -25}, 2, 2, PAINT);            // D
+
+        // rear
+        zp(g, -33.5f, -1, -14, 3.5f, 14, 6, TRIM, 0);
+        zp(g, -33.5f, -1, -3, 7, 3, 9.5f, PLATE, 0);
+        zp(g, -33.5f, -1, -2, 7.8f, 2, 8.6f, PLATE_TEXT, 1);
+        zpM(g, -33.5f, -1, 10, 8, 13.5f, 14, TAILLIGHT, 0);
+        zpM(g, -33.5f, -1, 10.5f, 8.5f, 12, 10, RED_LENS, 1);
+        zpM(g, -33.5f, -1, 12.5f, 8.5f, 13.2f, 10, REVERSE, 1);
+        zp(g, -33.5f, -1, -1, 11, 1, 12, BADGE, 0);
+        zpM(g, -33.5f, -1, 7.5f, 4, 9.5f, 5, EXHAUST, 1);
+
+        // sides: sill, wood door panels framed by the seams, handles, chrome belt, arch trims
+        xpM(g, 15, -13, 3, 13, 4.5f, GLOSS_BLACK, 0);
+        xpM(g, 15, -12.5f, 5.5f, 12.5f, 11, WOOD, 0);
+        xpM(g, 15, -3.25f, 4.5f, -2.75f, 14.5f, PAINT_DARK, 1);
+        xpM(g, 15, -12.75f, 4.5f, -12.25f, 14.5f, PAINT_DARK, 1);
+        xpM(g, 15, -1, 11.5f, 1.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -11, 11.5f, -8.5f, 12.25f, CHROME, 0);
+        xpM(g, 15, -30, 14.5f, 14, 15, CHROME, 0);
+        archTrimM(g, 15, 21, 7, 2.5f, 3, 12, PAINT_DARK);
+        archTrimM(g, 15, -21, 7, 2.5f, 3, 12, PAINT_DARK);
+
+        Cab c = new Cab();
+        c.z0 = -29 * U; c.z1 = 14 * U;
+        c.yFloor = 5 * U; c.yBelt = 15 * U; c.w = 12 * U;
+        c.yHead = 25 * U; c.hz0 = -1.68f; c.hz1 = 0.28f; c.hw = 0.66f;
+        c.dashTop = 0.97f; c.cushionTop = 0.32f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f, -0.60f};
+        c.steerX = 0.41f; c.steerY = 0.97f; c.steerZ = 0.31f; c.tilt = 28f; c.shelf = false;
+        c.seatMat = SEAT;
+        cabin(g, c);
+
+        glass(g, new float[]{-12.3f, 15.2f, 13.8f}, new float[]{12.3f, 15.2f, 13.8f}, new float[]{10.6f, 25, 5}, new float[]{-10.6f, 25, 5});
+        glass(g, new float[]{-10.6f, 25, -26.7f}, new float[]{10.6f, 25, -26.7f}, new float[]{12, 15, -29.7f}, new float[]{-12, 15, -29.7f});
+        glassM(g, new float[]{12.5f, 15, 14}, new float[]{11, 25, 5}, new float[]{11, 25, -2}, new float[]{12.5f, 15, -2});
+        glassM(g, new float[]{12.5f, 15, -4}, new float[]{11, 25, -4}, new float[]{11, 25, -12.5f}, new float[]{12.5f, 15, -12.5f});
+        glassM(g, new float[]{12.5f, 15, -14}, new float[]{11, 25, -14}, new float[]{11, 25, -25}, new float[]{12.5f, 15, -28});
+    }
+
+    // ===================================================================== panel van
+    // 4.9 long, 2.2 high. The pickup's front end, a long windowless cargo box with a high roof, a sliding side door and
+    // split rear doors with small windows. Pixels: half width 16, belt y 20, roof 28..35, tail z -38.
+
+    private static void van(Gfx g) {
+        pickupNose(g);
+        bm(g, 13, 6, -13, 16, 20, 14, PAINT);
+        bm(g, 13, 15, -31, 16, 20, -13, PAINT);
+        bm(g, 13, 6, -38, 16, 20, -31, PAINT);
+        archCorners(g, -22, 9, 15, 3, 13, 16, PAINT);
+        bm(g, 10.5f, 6, -31, 12.9f, 15, -13, UNDER);
+        b(g, -13, 6, -38, 13, 20, -37, PAINT);
+        taper(g, -38, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, -40, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, GLOSS_BLACK);
+
+        // cargo box above the belt: leaning side panels, cab roof, high roof with a sloped front
+        taper(g, -38, new float[][]{{12, 20}, {14, 20}, {13, 28}, {11, 28}}, -1, new float[][]{{12, 20}, {14, 20}, {13, 28}, {11, 28}}, PAINT);
+        taper(g, -38, new float[][]{{-14, 20}, {-12, 20}, {-11, 28}, {-13, 28}}, -1, new float[][]{{-14, 20}, {-12, 20}, {-11, 28}, {-13, 28}}, PAINT);
+        prismZ(g, -38, 6, new float[][]{{-13, 28}, {13, 28}, {12, 30}, {-12, 30}}, PAINT);
+        prismZ(g, -38, -2, new float[][]{{-12, 30}, {12, 30}, {11, 35}, {-11, 35}}, PAINT);
+        taper(g, -2, new float[][]{{-12, 30}, {12, 30}, {11, 35}, {-11, 35}}, 2, new float[][]{{-12, 30}, {12, 30}, {11.5f, 31}, {-11.5f, 31}}, PAINT);
+        postM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, 2, 1.5f, PAINT);         // A
+        postM(g, new float[]{13.5f, 20, 1}, new float[]{12.5f, 28, 1}, 2, 2, GLOSS_BLACK);       // B
+        b(g, -0.5f, 20, -38, 0.5f, 28, -37, PAINT);                                             // rear door split
+
+        // rear
+        zpM(g, -38, -1, 13.5f, 12, 15.5f, 19.5f, TAILLIGHT, 0);
+        zpM(g, -38, -1, 13.5f, 10.5f, 15.5f, 12, REVERSE, 0);
+        zp(g, -38, -1, -0.25f, 6, 0.25f, 20, TRIM, 0);
+        zp(g, -38, -1, 2, 8.5f, 8, 11, PLATE, 0);
+        zp(g, -38, -1, 3, 9.3f, 7, 10.1f, PLATE_TEXT, 1);
+        zpM(g, -38, -1, 1.5f, 15, 3.5f, 15.75f, CHROME, 0);
+        zp(g, -40, -1, -12, 5.5f, -10, 6.5f, EXHAUST, 0);
+
+        // sides: front door, sliding door, handles, sill, marker lamps, arch trims
+        xpM(g, 16, 12.5f, 7, 13, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -1.25f, 7, -0.75f, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -11.75f, 7, -11.25f, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, 2, 16.5f, 4, 17.25f, CHROME, 0);
+        xpM(g, 16, -4, 16.5f, -2, 17.25f, CHROME, 0);
+        xpM(g, 16, -12, 6, 12.5f, 7, GLOSS_BLACK, 0);
+        xpM(g, 16, -37, 15.5f, -36, 16.5f, AMBER, 0);
+        archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
+        archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
+
+        Cab c = new Cab();
+        c.z0 = -37 * U; c.z1 = 0.78f;
+        c.yFloor = 0.46f; c.yBelt = 20 * U; c.w = 13 * U;
+        c.yHead = 28 * U; c.hz0 = -0.10f; c.hz1 = 0.33f; c.hw = 0.74f;
+        c.dashTop = 1.30f; c.cushionTop = 0.50f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f};
+        c.steerX = 0.41f; c.steerY = 1.14f; c.steerZ = 0.34f; c.tilt = 28f; c.shelf = false;
+        c.seatMat = SEAT;
+        cabin(g, c);
+
+        glass(g, new float[]{-13, 20.2f, 12.8f}, new float[]{13, 20.2f, 12.8f}, new float[]{12, 28, 6}, new float[]{-12, 28, 6});
+        glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, 1}, new float[]{13.5f, 20, 1});
+        for (int s = -1; s <= 1; s += 2) {                                                       // rear door windows
+            glass(g, new float[]{s * 0.5f, 21, -37.5f}, new float[]{s * 11.6f, 21, -37.5f}, new float[]{s * 10.8f, 27.5f, -37.5f}, new float[]{s * 0.5f, 27.5f, -37.5f});
+        }
+    }
+
+    // ===================================================================== off-roader
+    // Lifted open-top 4x4: the pickup's front end, an upright windscreen frame, no roof, a roll bar behind the
+    // front seats, a rear tub with a bench, chunky fender flares, tread-plate steps and a spare wheel on the tailgate.
+    // Pixels (before the lift): half width 16, belt y 20, tail z -34.
+
+    private static void offroader(Gfx g) {
+        pickupNose(g);
+        bm(g, 13, 6, -13, 16, 20, 14, PAINT);
+        bm(g, 13, 15, -31, 16, 20, -13, PAINT);
+        bm(g, 13, 6, -34, 16, 20, -31, PAINT);
+        archCorners(g, -22, 9, 15, 3, 13, 16, PAINT);
+        bm(g, 10.5f, 6, -31, 12.9f, 15, -13, UNDER);
+        b(g, -13, 6, -34, 13, 20, -33, PAINT);
+        taper(g, -34, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, -36, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, GLOSS_BLACK);
+        ypM(g, 20, 13, -34, 16, 14, GLOSS_BLACK, 0);                                            // rubber tub capping
+
+        // windscreen frame and roll bar (chunky, no thin rods)
+        postM(g, new float[]{13.5f, 20, 13}, new float[]{13.5f, 29, 11}, 2, 1.5f, GLOSS_BLACK);
+        b(g, -14.5f, 29, 9.5f, 14.5f, 30.5f, 11, GLOSS_BLACK);
+        postM(g, new float[]{14, 20, -12}, new float[]{13, 30, -13}, 2, 2, GLOSS_BLACK);
+        b(g, -14, 30, -15, 14, 31.5f, -13, GLOSS_BLACK);
+
+        // spare wheel on the tailgate
+        g.stack().push();
+        g.stack().translate(0f, 13 * U, -36.7f * U);
+        g.stack().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+        g.blockWheel(1, 0.38f, 5 * U, 6, SILVER);
+        g.stack().pop();
+
+        // rear
+        zpM(g, -34, -1, 13.5f, 14, 15.5f, 19.5f, TAILLIGHT, 0);
+        zpM(g, -34, -1, 13.5f, 12.5f, 15.5f, 14, REVERSE, 0);
+        zp(g, -36, -1, 7, 5.6f, 12.5f, 8.4f, PLATE, 0);
+        zp(g, -36, -1, 8, 6.6f, 11.5f, 7.4f, PLATE_TEXT, 1);
+
+        // sides: door line, handle, tread-plate steps, fender flares
+        xpM(g, 16, 12.5f, 7, 13, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -11.75f, 7, -11.25f, 19.5f, PAINT_DARK, 0);
+        xpM(g, 16, -2, 16.5f, 0, 17.25f, GLOSS_BLACK, 0);
+        bm(g, 16, 5, -12, 17.5f, 6.5f, 12, TREAD);
+        archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
+        archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
+
+        Cab c = new Cab();
+        c.z0 = -33 * U; c.z1 = 0.78f;
+        c.yFloor = 0.46f; c.yBelt = 20 * U; c.w = 13 * U;
+        c.yHead = 0;
+        c.dashTop = 1.30f; c.cushionTop = 0.50f;
+        c.seatX = new float[]{0.41f, -0.41f}; c.seatRows = new float[]{-0.05f, -0.62f};
+        c.steerX = 0.41f; c.steerY = 1.14f; c.steerZ = 0.34f; c.tilt = 28f; c.shelf = false;
+        c.seatMat = SEAT; c.accent = GLOSS_BLACK;
+        cabin(g, c);
+
+        glass(g, new float[]{-12.5f, 20.2f, 12.6f}, new float[]{12.5f, 20.2f, 12.6f}, new float[]{12.5f, 29, 10.6f}, new float[]{-12.5f, 29, 10.6f});
     }
 }

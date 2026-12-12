@@ -12,7 +12,7 @@ import net.minecraft.entity.EntityType;
  * "right" is towards the vehicle's right-hand side, so a negative value is the left (driver's) side.
  * feetY is where the rider's feet go, relative to the vehicle's origin on the ground.
  *
- * Five built-in procedural cars are declared here; the imported mesh models are appended from
+ * Ten built-in procedural vehicles are declared here; the imported mesh models are appended from
  * data/motorworks/imported_cars.json by {@link ImportedCars} before registration.
  */
 public final class CarType {
@@ -44,6 +44,22 @@ public final class CarType {
             Render.PROCEDURAL, "car", 1.0f, true));
     public static final CarType SUV = register(new CarType("suv", 1.00, 0.036, 0.058, 2.81, 0.44f, 2.1f, 1.9f, 0, 0.75f,
             new double[][]{{-0.41, -0.05, -0.08}, {0.41, -0.05, -0.08}, {-0.41, -0.62, -0.08}, {0.41, -0.62, -0.08}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+
+    public static final CarType TAXI = register(new CarType("taxi", 1.10, 0.040, 0.065, 2.64, 0.36f, 2.0f, 1.9f, 4, 0.95f,
+            new double[][]{{-0.41, -0.05, -0.26}, {0.41, -0.05, -0.26}, {-0.41, -0.60, -0.26}, {0.41, -0.60, -0.26}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType POLICE = register(new CarType("police", 1.32, 0.050, 0.080, 2.64, 0.36f, 2.0f, 1.8f, 15, 0.85f,
+            new double[][]{{-0.41, -0.05, -0.26}, {0.41, -0.05, -0.26}, {-0.41, -0.60, -0.26}, {0.41, -0.60, -0.26}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType WAGON = register(new CarType("wagon", 1.05, 0.040, 0.064, 2.64, 0.36f, 2.0f, 1.7f, 0, 0.95f,
+            new double[][]{{-0.41, -0.05, -0.26}, {0.41, -0.05, -0.26}, {-0.41, -0.60, -0.26}, {0.41, -0.60, -0.26}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType VAN = register(new CarType("van", 0.90, 0.032, 0.055, 2.81, 0.44f, 2.1f, 2.2f, 8, 0.7f,
+            new double[][]{{-0.41, -0.05, -0.08}, {0.41, -0.05, -0.08}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType OFFROAD = register(new CarType("offroader", 0.95, 0.040, 0.060, 2.81, 0.50f, 2.1f, 2.0f, 13, 0.8f,
+            new double[][]{{-0.41, -0.05, 0.045}, {0.41, -0.05, 0.045}, {-0.41, -0.62, 0.045}, {0.41, -0.62, 0.045}},
             Render.PROCEDURAL, "car", 1.0f, true));
 
     public final String id;

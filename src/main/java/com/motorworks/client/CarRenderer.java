@@ -69,6 +69,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         // Brake lights glow while the car is slowing down (or reversing against the throttle).
         boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
+        g.setAnimation(car.age + tickDelta, car.getControllingPassenger() != null);   // police light bar runs while driven
 
         // Wheels stay planted; only the body leans on its suspension.
         CarModels.wheels(g, type, steer, spin);

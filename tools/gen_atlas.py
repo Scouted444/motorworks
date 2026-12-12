@@ -411,6 +411,66 @@ def mesh(x, y):
     return c(14, 14, 16)
 
 
+
+# ------------------------------------------------------------------ row 6: liveries and special lamps (96..)
+@tile(96)
+def checker(x, y):
+    # Taxi band: 2x2 black and white squares.
+    return c(236, 236, 230) if ((x // 2) + (y // 2)) % 2 == 0 else c(24, 24, 26)
+
+
+TAXI = ["###.###.#.#.###",
+        ".#..#.#.#.#..#.",
+        ".#..###..#...#.",
+        ".#..#.#.#.#..#.",
+        ".#..#.#.#.#.###"]
+
+
+@tile(97)
+def taxi_sign(x, y):
+    # Roof sign: the word TAXI in dark letters on a lit yellow panel.
+    if y < 5 and x < 15 and TAXI[y][x] == "#":
+        return c(34, 30, 24)
+    return c(255, 214, 64) if y < 5 else c(240, 196, 50)
+
+
+@tile(98, top_line(c(255, 255, 255)))
+def white(x, y):
+    # Livery white (police doors): clean, with the same sparse glint as paint.
+    return c(246, 246, 244) if (x + y) % 16 in (5, 6) else c(234, 236, 238)
+
+
+def bar_cells(x, y, hi, mid, lo):
+    cx, cy = x % 3, y % 3
+    if cx == 2 or cy == 2:
+        return lo
+    return hi if (cx, cy) == (0, 0) else mid
+
+
+@tile(99)
+def bar_red(x, y):
+    return bar_cells(x, y, c(255, 150, 140), c(240, 40, 36), c(150, 14, 18))
+
+
+@tile(100)
+def bar_blue(x, y):
+    return bar_cells(x, y, c(170, 210, 255), c(40, 110, 255), c(16, 40, 140))
+
+
+@tile(101)
+def bar_off(x, y):
+    # Unlit light-bar lens: smoked, so the two colours only show when they flash.
+    return bar_cells(x, y, c(96, 98, 108), c(62, 64, 72), c(38, 40, 46))
+
+
+@tile(102)
+def tread(x, y):
+    # Diamond tread plate.
+    if (x % 4, y % 4) in ((1, 0), (2, 1), (1, 2), (0, 1)):
+        return c(214, 218, 224) if (x % 4, y % 4) in ((1, 0), (0, 1)) else c(120, 124, 130)
+    return c(164, 168, 174)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

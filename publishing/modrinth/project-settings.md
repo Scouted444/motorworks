@@ -15,7 +15,7 @@
 | Source code | https://github.com/Scouted444/motorworks |
 | Issue tracker | https://github.com/Scouted444/motorworks/issues |
 | Description | paste `description.md` (Markdown) |
-| Gallery | upload everything in `../images/gallery/`; set **01-lineup** as *Featured* |
+| Gallery | upload everything in `../images/gallery/`; set **00-all-ten** as *Featured* |
 
 ### First version upload
 | Field | Value |
