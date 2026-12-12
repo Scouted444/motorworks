@@ -31,7 +31,9 @@ final class Gfx {
             HEADLINER = 64, CARPET = 65, DOORCARD = 66, LEATHER = 67, DASHPAD = 68, WOOD = 69, SILVER = 70, GAUGE = 71,
             // row 5: detail materials
             CALIPER = 80, LENS = 81, DRL = 82, CARBON = 83, SIDEWALL = 84, GRILLE = 85, TAIL_DARK = 86, REVERSE = 87,
-            GLOSS_BLACK = 88, BADGE = 89, MIRROR = 90, PLATE_TEXT = 91, DISC = 92, RED_LENS = 93, WIPER = 94, MESH = 95;
+            GLOSS_BLACK = 88, BADGE = 89, MIRROR = 90, PLATE_TEXT = 91, DISC = 92, RED_LENS = 93, WIPER = 94, MESH = 95,
+            // row 6: liveries and special lamps
+            CHECKER = 96, TAXI_SIGN = 97, WHITE = 98, BAR_RED = 99, BAR_BLUE = 100, BAR_OFF = 101, TREAD = 102;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -61,6 +63,24 @@ final class Gfx {
     private final boolean lampsOn;
     private final boolean braking;
     private final List<Object[]> deferredGlass = new ArrayList<>();
+    /** Animation clock in ticks (age + partial tick) and whether the emergency light bar is running. */
+    private float time;
+    private boolean beacons;
+
+    void setAnimation(float time, boolean beacons) {
+        this.time = time;
+        this.beacons = beacons;
+    }
+
+    /** Light-bar halves alternate four times a second while running; when off they show the unlit lens. */
+    private int effective(int mat) {
+        if (mat == BAR_RED || mat == BAR_BLUE) {
+            boolean redPhase = ((int) (time / 5f) & 1) == 0;
+            boolean on = beacons && (mat == BAR_RED) == redPhase;
+            return on ? mat : BAR_OFF;
+        }
+        return mat;
+    }
     Gfx(MatrixStack ms, VertexConsumerProvider vcp, Identifier texture, int light, int overlay, int color, boolean lampsOn, boolean braking) {
         this.ms = ms;
         this.vcp = vcp;
@@ -99,7 +119,8 @@ final class Gfx {
     }
 
     private int lightFor(int mat) {
-        boolean glow = ((mat == HEADLIGHT || mat == DRL) && lampsOn)
+        boolean glow = mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
+                || ((mat == HEADLIGHT || mat == DRL) && lampsOn)
                 || (mat == TAILLIGHT && (lampsOn || braking))
                 || (mat == RED_LENS && braking);
         return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
@@ -115,7 +136,7 @@ final class Gfx {
             deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});
             return;
         }
-        put(solid, mat, entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
+        put(solid, effective(mat), entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
     }
 
     /**
@@ -212,16 +233,45 @@ final class Gfx {
                 a * v[0][2] + b * v[1][2] + c * v[2][2] + d * v[3][2]};
     }
 
-    /** Draws the glass collected so far. Call once, after the whole model. */
+    /**
+     * When true (set by the client once its world-render hook is installed), glass is not drawn with the car but queued
+     * and drawn by {@link #flushQueuedGlass} after every entity has rendered. Otherwise glass that happened to render
+     * before a rider would hide them, because translucent glass writes depth.
+     */
+    static boolean deferGlassToWorldEnd = false;
+    private static final List<Gfx> QUEUED = new ArrayList<>();
+
+    /** Draws the glass collected so far (now, or at the end of the entity pass). Call once, after the whole model. */
     void finish() {
         if (deferredGlass.isEmpty()) {
             return;
         }
-        VertexConsumer vc = vcp.getBuffer(RenderLayer.getEntityTranslucent(texture));
+        if (deferGlassToWorldEnd && QUEUED.size() < 256) {
+            QUEUED.add(this);
+            return;
+        }
+        drawGlass(vcp);
+    }
+
+    private void drawGlass(VertexConsumerProvider target) {
+        VertexConsumer vc = target.getBuffer(RenderLayer.getEntityTranslucent(texture));
         for (Object[] q : deferredGlass) {
             put(vc, GLASS, (Matrix4f) q[0], (Matrix3f) q[1], (float[][]) q[2], (float[][]) q[3]);
         }
         deferredGlass.clear();
+    }
+
+    /** Draws every car's queued glass. Called after all entities (riders included) have been drawn. */
+    static void flushQueuedGlass(VertexConsumerProvider target) {
+        for (Gfx g : QUEUED) {
+            g.drawGlass(target != null ? target : g.vcp);
+        }
+        QUEUED.clear();
+    }
+
+    /** Drops anything left over from a frame whose glass was never flushed. */
+    static void clearQueuedGlass() {
+        QUEUED.clear();
     }
 
     private void emit(int mat, float[][] v, float nx, float ny, float nz) {

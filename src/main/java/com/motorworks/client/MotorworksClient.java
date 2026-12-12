@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
@@ -73,6 +74,11 @@ public class MotorworksClient implements ClientModInitializer {
         });
 
         HudRenderCallback.EVENT.register(MotorworksClient::renderSpeedometer);
+
+        // Car glass is drawn after every entity, so riders sitting behind the windows stay visible in third person.
+        Gfx.deferGlassToWorldEnd = true;
+        WorldRenderEvents.START.register(context -> Gfx.clearQueuedGlass());
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> Gfx.flushQueuedGlass(context.consumers()));
     }
 
     private static void renderSpeedometer(DrawContext context, float tickDelta) {

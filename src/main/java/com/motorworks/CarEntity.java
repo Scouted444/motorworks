@@ -78,6 +78,9 @@ public class CarEntity extends Entity {
     private boolean wasGrounded = true;
     private double lastVy;
     private int gear = 1;                           // 1..n, 0 = neutral (parked), -1 = reverse
+    /** Counts down from SHIFT_ANIM_TICKS after every gear change; drives the driver's hand-to-shifter animation. */
+    public int shiftAnim;
+    public static final int SHIFT_ANIM_TICKS = 12;
     private float rpm;                              // 0..1
     private double measuredSpeed;                   // signed forward speed in blocks/tick
     private double prevMeasuredSpeed;
@@ -444,6 +447,17 @@ public class CarEntity extends Entity {
 
     /** Automatic gearbox: picks the gear for the road speed, works out engine RPM, and cuts torque briefly on upshifts. */
     private void updateGearbox(double forward) {
+        int before = gear;
+        updateGearboxInner(forward);
+        if (shiftAnim > 0) {
+            shiftAnim--;
+        }
+        if (gear != before && getControllingPassenger() != null) {
+            shiftAnim = SHIFT_ANIM_TICKS;
+        }
+    }
+
+    private void updateGearboxInner(double forward) {
         int n = gearCount();
         double frac = Math.abs(forward) / carType.maxSpeed;
         if (forward < -0.01) {
