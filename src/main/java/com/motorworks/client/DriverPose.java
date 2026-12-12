@@ -41,39 +41,47 @@ public final class DriverPose {
      * degrees: 0 when drawing in the car's own frame. Returns {right, left}, or null if the rider isn't in a car seat.
      */
     public static Arm[] solve(CarEntity car, Entity rider, float partial, float bodyYawOffset) {
+        float[][] t = targets(car, rider, partial);
+        if (t == null) {
+            return null;
+        }
+        double[] seat = car.getCarType().seats[car.getPassengerList().indexOf(rider)];
+        float fx = (float) -seat[0], fy = (float) seat[2], fz = (float) seat[1];
+        float yaw = bodyYawOffset * MathHelper.RADIANS_PER_DEGREE;
+        return new Arm[]{aim(t[0], fx, fy, fz, -SHOULDER_X, yaw), aim(t[1], fx, fy, fz, SHOULDER_X, yaw)};
+    }
+
+    /**
+     * Where the rider's right and left hands should be, in the car's model space (x = the car's left): on the wheel
+     * rim (or the shifter knob mid-shift) for the driver, on the knees for passengers. Null if not in a seat.
+     */
+    public static float[][] targets(CarEntity car, Entity rider, float partial) {
         CarType type = car.getCarType();
         int seatIndex = car.getPassengerList().indexOf(rider);
         if (seatIndex < 0 || seatIndex >= type.seats.length) {
             return null;
         }
         double[] seat = type.seats[seatIndex];
-        // rider's feet in the car's model space (x = the car's left)
         float fx = (float) -seat[0], fy = (float) seat[2], fz = (float) seat[1];
         float lift = type == CarType.OFFROAD ? CarModels.LIFT : 0f;
-
-        float[] right, left;
-        if (car.getControllingPassenger() == rider) {
-            float[] c = CarModels.controls(type);
-            float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
-            float a = MathHelper.clamp(steer * 4f, -100f, 100f) * MathHelper.RADIANS_PER_DEGREE;
-            float tilt = c[3] * MathHelper.RADIANS_PER_DEGREE;
-            // grip points on the rim (wheel plane faces the driver, tilted back by the column angle)
-            right = rim(c, -RIM * MathHelper.cos(a), RIM * MathHelper.sin(a), tilt, lift);
-            left = rim(c, RIM * MathHelper.cos(a), -RIM * MathHelper.sin(a), tilt, lift);
-            if (car.shiftAnim > 0) {
-                float t = 1f - (car.shiftAnim - partial) / CarEntity.SHIFT_ANIM_TICKS;
-                float reach = MathHelper.sin(MathHelper.clamp(t, 0f, 1f) * MathHelper.PI);
-                float[] knob = {0f, c[4] + 0.03f + lift, c[5]};
-                right = new float[]{MathHelper.lerp(reach, right[0], knob[0]), MathHelper.lerp(reach, right[1], knob[1]),
-                        MathHelper.lerp(reach, right[2], knob[2])};
-            }
-        } else {
-            // passenger: hands on the knees
-            right = new float[]{fx - 0.14f, fy + 0.70f, fz + 0.34f};
-            left = new float[]{fx + 0.14f, fy + 0.70f, fz + 0.34f};
+        if (car.getControllingPassenger() != rider) {
+            return new float[][]{{fx - 0.14f, fy + 0.70f, fz + 0.34f}, {fx + 0.14f, fy + 0.70f, fz + 0.34f}};
         }
-        float yaw = bodyYawOffset * MathHelper.RADIANS_PER_DEGREE;
-        return new Arm[]{aim(right, fx, fy, fz, -SHOULDER_X, yaw), aim(left, fx, fy, fz, SHOULDER_X, yaw)};
+        float[] c = CarModels.controls(type);
+        float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
+        float a = MathHelper.clamp(steer * 4f, -100f, 100f) * MathHelper.RADIANS_PER_DEGREE;
+        float tilt = c[3] * MathHelper.RADIANS_PER_DEGREE;
+        // grip points on the rim (wheel plane faces the driver, tilted back by the column angle)
+        float[] right = rim(c, -RIM * MathHelper.cos(a), RIM * MathHelper.sin(a), tilt, lift);
+        float[] left = rim(c, RIM * MathHelper.cos(a), -RIM * MathHelper.sin(a), tilt, lift);
+        if (car.shiftAnim > 0) {
+            float t = 1f - (car.shiftAnim - partial) / CarEntity.SHIFT_ANIM_TICKS;
+            float reach = MathHelper.sin(MathHelper.clamp(t, 0f, 1f) * MathHelper.PI);
+            float[] knob = {0f, c[4] + 0.03f + lift, c[5]};
+            right = new float[]{MathHelper.lerp(reach, right[0], knob[0]), MathHelper.lerp(reach, right[1], knob[1]),
+                    MathHelper.lerp(reach, right[2], knob[2])};
+        }
+        return new float[][]{right, left};
     }
 
     private static float[] rim(float[] c, float x, float y, float tilt, float lift) {
