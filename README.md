@@ -36,8 +36,8 @@ blocky style that fits right into vanilla.
 | 🛣️ **Cruise control**: tap <kbd>C</kbd> and hold your speed | ⛰️ **Terrain-hugging suspension**: climbs slabs, stairs and kerbs, and tilts to the ground |
 | 🏷️ **Mock brands and model years**: classic, 2000s and modern versions of every car | 🔧 **Upgrade kits**: engine, tyres, suspension, neon underglow, window tint |
 | 📱 **Live touchscreen**: the dash screen shows the moving map, route, speed and what's playing | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
-| 💿 **Radio, CDs and a CD Player**: burn your own MP3s onto CDs and play them in a car or at home | 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change |
-| 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night | 🗺️ **GPS** with roads you map yourself |
+| 💿 **Radio, CDs, a CD Player and a portable CD player**: burn your own MP3s and play them in the car, at home or on the go | 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change |
+| 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night | 🛰️ **Satellite GPS map** of the world around you, with roads you map yourself |
 
 ## 🚙 The garage
 
@@ -67,6 +67,18 @@ The texture atlas. Every tile is 16×16 and mapped at one texel per model pixel,
 <img src="docs/atlas.png" alt="Texture atlas" width="100%"/>
 
 </details>
+
+## 💻 Works with computer mods
+
+If you also have one of these installed, Motorworks adds its own apps to them:
+
+| Mod | Where | What you can do |
+|---|---|---|
+| [Devices Mod](https://modrinth.com/mod/devices-mod) 0.8.4 (Fabric) | **Motorworks Dealer** and **CD Burner** apps on every laptop | Order any car in any year and colour; burn songs onto Blank CDs |
+| [MineDevice](https://www.curseforge.com/minecraft/mc-mods/phone-mc-device) 2.0 (Fabric) | **Motorworks** app in the phone's CatStore (install it once) | The same dealer and CD burner on your phone |
+
+Ordered cars cost emeralds (free in creative), and a few seconds later the car is parked right next to you. If
+there's no room, it goes in your inventory instead. Both mods are optional; Motorworks works fine without them.
 
 ## 🏷️ Brands and model years
 
@@ -100,13 +112,14 @@ Craft a kit and **right-click the car with it**. Upgrades stay with the car when
 
 ## 📱 Touchscreen and GPS
 
-The screen in the dash is live: a modern car's touchscreen shows a heading-up map of your roads, the route, the next
+The screen in the dash is live: a modern car's touchscreen shows a heading-up **satellite map** of the world around
+you (grass, sand, water by depth, rooftops and hills, built from the chunks you've loaded) with your roads drawn on top, the route, the next
 turn, your speed and gear, and what's playing. The cluster behind the wheel shows speed, gear and revs. Older cars'
 head units show the station or CD.
 
 Press <kbd>N</kbd> in any car to use it:
 
-- **Map** (modern): the roads you've mapped, your route and your position. **Click anywhere on the map to drive there.** Zoom with + and -.
+- **Map** (modern): the satellite view with the roads you've mapped, your route and your position. **Click anywhere on the map to drive there.** Zoom with + and -, and switch between **Sat** and **Plain**. Places you've driven past stay on the map for the session.
 - **Navigate** (modern): type X/Z coordinates, save a home and drive back to it, or clear the route.
 - **Radio**: every music disc as a station, **Play CD**, **Eject CD** and Off. The radio belongs to the car, so
   everyone riding (and anyone standing nearby) hears the same thing.
@@ -122,6 +135,9 @@ Press <kbd>N</kbd> in any car to use it:
    or ejecting gives the CD back. Music discs work too.
 4. The **CD Player** (`P P P` / `P J P` / `P R P`: planks, jukebox, redstone) plays CDs at home: right-click to insert,
    right-click again to eject.
+5. The **Portable CD Player** (a CD Player, an iron ingot and string, shapeless) goes with you. Hold a CD in your other
+   hand and right-click to put it in; right-click to play or stop; sneak + right-click to eject. You hear it in your
+   headphones from anywhere in your inventory, and players near you hear it while it's in your hand.
 
 Burned CDs play the file from each listener's own `motorworks_music` folder, so on a server everyone who wants to hear it
 needs the same file. Music discs play for everyone.
@@ -174,9 +190,9 @@ leaving the seat.
 |:-:|:-:|:-:|:-:|:-:|
 | `I G I`<br>`Y F Y`<br>`W R W` | `I L I`<br>`I F I`<br>`W R W` | `I G I`<br>`I F I`<br>`C R C` | `I I I`<br>`C F C`<br>`W R W` | `I G I`<br>`I F I`<br>`S R S` |
 
-| Volta Arc | Vantera Apex | Blank CD (×4) | CD Player |
-|:-:|:-:|:-:|:-:|
-| `I G I`<br>`K P K`<br>`W A W` | `D G D`<br>`N B N`<br>`W R W` | `_ n _`<br>`n p n`<br>`_ n _` | `O O O`<br>`O J O`<br>`O R O` |
+| Volta Arc | Vantera Apex | Blank CD (×4) | CD Player | Portable CD Player |
+|:-:|:-:|:-:|:-:|:-:|
+| `I G I`<br>`K P K`<br>`W A W` | `D G D`<br>`N B N`<br>`W R W` | `_ n _`<br>`n p n`<br>`_ n _` | `O O O`<br>`O J O`<br>`O R O` | CD Player + iron ingot + string |
 
 `K` copper block · `P` redstone block · `A` lightning rod · `N` netherite scrap · `B` blast furnace · `n` iron nugget · `p` glass pane · `O` oak planks · `J` jukebox
 
