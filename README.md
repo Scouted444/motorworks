@@ -77,6 +77,14 @@ If you also have one of these installed, Motorworks adds its own apps to them:
 | [Devices Mod](https://modrinth.com/mod/devices-mod) 0.8.4 (Fabric) | **Motorworks Dealer** and **CD Burner** apps on every laptop | Order any car in any year and colour; burn songs onto Blank CDs |
 | [MineDevice](https://www.curseforge.com/minecraft/mc-mods/phone-mc-device) 2.0 (Fabric) | **Motorworks** app in the phone's CatStore (install it once) | The same dealer and CD burner on your phone |
 
+**GitWeb is back.** The Devices Mod laptop's web browser loads its sites from old servers, and most of them have shut
+down: the community sites (`mine.craft`, `minenews.web`, `potion.wiki`, `supermarioworld.craft`, `thegreatwiki.official`
+and more) went missing, and missing pages showed up as the raw text "404: Not Found". With Motorworks installed, GitWeb
+loads every address from whichever archive still has it (MrCrayfish's original archive, Ultreon's and Jab125's), tries
+the others if a page has moved, and shows a proper "site not found" page otherwise. The homepage now has an
+**All Websites** directory, plus a `motorworks.app` site with the cars, CDs and recipes. The pages live in
+[`gitweb/`](gitweb/) in this repo.
+
 Ordered cars cost emeralds (free in creative), and a few seconds later the car is parked right next to you. If
 there's no room, it goes in your inventory instead. Both mods are optional; Motorworks works fine without them.
 
