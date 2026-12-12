@@ -91,7 +91,7 @@ public final class DashScreen {
                 double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
                 uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
             }
-            s.image(g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
+            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
         }
         s.layer = 2;
         for (long[] e : ClientRoads.EDGES) {
