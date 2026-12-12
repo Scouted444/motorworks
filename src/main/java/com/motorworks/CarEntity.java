@@ -289,13 +289,14 @@ public class CarEntity extends Entity {
             index = 0;
         }
         double[] seat = carType.seats[index];
-        double yawRad = Math.toRadians(getYaw());
-        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);   // forward
-        double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);  // right
-        positionUpdater.accept(passenger,
-                getX() + fx * seat[1] + rx * seat[0],
-                getY() + seat[2],
-                getZ() + fz * seat[1] + rz * seat[0]);
+        // The seat rides on the car body, which tilts to follow the ground (and eases up ledges): turn the seat offset
+        // the same way the renderer turns the body (roll, then pitch, then yaw) so riders move with their seats.
+        double lx = -seat[0], ly = seat[2], lz = seat[1];        // car space: x = left, y = up, z = forward
+        double r = Math.toRadians(groundRoll), p = Math.toRadians(groundPitch), yaw = Math.toRadians(-getYaw());
+        double x1 = lx * Math.cos(r) - ly * Math.sin(r), y1 = lx * Math.sin(r) + ly * Math.cos(r), z1 = lz;
+        double y2 = y1 * Math.cos(p) - z1 * Math.sin(p), z2 = y1 * Math.sin(p) + z1 * Math.cos(p);
+        double x3 = x1 * Math.cos(yaw) + z2 * Math.sin(yaw), z3 = -x1 * Math.sin(yaw) + z2 * Math.cos(yaw);
+        positionUpdater.accept(passenger, getX() + x3, getY() + stepOffset + y2, getZ() + z3);
 
         // Turn the rider's view with the car, like a boat does.
         passenger.setYaw(passenger.getYaw() + yawVelocity);
