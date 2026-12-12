@@ -1,0 +1,46 @@
+#header
+text=&f&lRadio and CDs
+scale=3
+padding=6
+
+#navigation
+color=-15584170
+item-link-1=motorworks.app
+item-label-1=Home
+item-icon-1=HOME
+item-link-2=motorworks.app/cars
+item-label-2=Cars
+item-icon-2=SHOP
+item-link-3=motorworks.app/music
+item-label-3=Radio and CDs
+item-icon-3=CD
+item-link-4=motorworks.app/recipes
+item-label-4=Recipes
+item-icon-4=WRENCH
+item-link-5=welcome.official
+item-label-5=GitWeb
+item-icon-5=EARTH
+
+#paragraph
+text=Every car has a radio: press N and pick a station (every music disc is one). The music belongs to the car, so everyone riding hears it.
+padding=10
+
+#header
+text=&f&lMake your own CDs
+scale=2
+align=left
+padding=10
+
+#paragraph
+text=1. Put .mp3 files in the &emotorworks_music&r folder inside .minecraft.\n2. Craft Blank CDs.\n3. Open the &eCD Burner&r app on this laptop and click a song.\n4. Right-click a car with the CD, put it in a CD Player, or take it with you in a Portable CD Player.
+padding=10
+
+#applink
+app=motorworks:cd_burner
+text=Open CD Burner
+
+#footer
+title=Motorworks
+sub-title=Cars for Minecraft
+home-page=motorworks.app
+color=-15584170
