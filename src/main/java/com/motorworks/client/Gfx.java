@@ -36,7 +36,10 @@ final class Gfx {
             CHECKER = 96, TAXI_SIGN = 97, WHITE = 98, BAR_RED = 99, BAR_BLUE = 100, BAR_OFF = 101, TREAD = 102,
             NEON_GLOW = 103, ROUND_LAMP = 104, LED_LAMP = 105, LED_TAIL = 106, SCREEN = 107,
             // not a tile: the dash centre screen, drawn as a plain display or (modern cars) the glowing touchscreen
-            CENTER_SCREEN = 108;
+            CENTER_SCREEN = 108,
+            HEAD_UNIT = 109, SCREEN_DARK = 110,
+            // not a tile: the instrument cluster (analogue dials, or a digital display in modern cars)
+            CLUSTER = 111;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -83,6 +86,28 @@ final class Gfx {
         return era;
     }
 
+    /** Where the live displays sit (model space + the transform they were built under), for DashScreen. */
+    Matrix4f screenMatrix, clusterMatrix;
+    float[] screenRect, clusterRect;            // {x0, y0, x1, y1, z} with the face looking towards -z (the driver)
+
+    void markScreen(float x0, float y0, float x1, float y1, float z) {
+        screenMatrix = new Matrix4f(ms.peek().getPositionMatrix());
+        screenRect = new float[]{x0, y0, x1, y1, z};
+    }
+
+    void markCluster(float x0, float y0, float x1, float y1, float z) {
+        clusterMatrix = new Matrix4f(ms.peek().getPositionMatrix());
+        clusterRect = new float[]{x0, y0, x1, y1, z};
+    }
+
+    VertexConsumerProvider consumers() {
+        return vcp;
+    }
+
+    Identifier texture() {
+        return texture;
+    }
+
     void setAnimation(float time, boolean beacons) {
         this.time = time;
         this.beacons = beacons;
@@ -92,6 +117,9 @@ final class Gfx {
     private int effective(int mat) {
         if (mat == CENTER_SCREEN) {
             return era == 2 ? SCREEN : GAUGE;
+        }
+        if (mat == CLUSTER) {
+            return era == 2 ? SCREEN_DARK : GAUGE;
         }
         // model years: classic cars get chrome trim and round sealed-beam lamps; modern ones blacked-out trim and LEDs
         if (era == 0) {
@@ -157,7 +185,7 @@ final class Gfx {
         boolean glow = mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
                 || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL) && lampsOn)
                 || ((mat == TAILLIGHT || mat == LED_TAIL) && (lampsOn || braking))
-                || mat == SCREEN
+                || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT
                 || (mat == RED_LENS && braking);
         return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
     }

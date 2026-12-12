@@ -17,7 +17,8 @@ import java.util.List;
  */
 public final class CarSpec {
     public static final int CLASSIC = 0, MID = 1, MODERN = 2;
-    public static final int DEFAULT = MID;
+    /** Crafted and creative cars are the modern version; body kits rebuild them as older ones. */
+    public static final int DEFAULT = MODERN;
     public static final String[] ERA_NAMES = {"Classic", "2000s", "Modern"};
     public static final String[] SUSPENSION_NAMES = {"Stock", "Sport (lowered)", "Lifted"};
     public static final String[] TINT_NAMES = {"None", "Light", "Limo"};

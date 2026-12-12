@@ -168,6 +168,21 @@ public final class Navigator {
         }
     }
 
+    /** Compact instruction for the dash display (pixel font): {"<" / ">" / "^", distance}. */
+    static String[] shortInstruction() {
+        ClientPlayerEntity p = MinecraftClient.getInstance().player;
+        if (p == null || destination == null) {
+            return new String[]{"", ""};
+        }
+        String[] full = instruction(p);
+        String a = full[0].equals("\u2190") ? "<" : full[0].equals("\u2192") ? ">" : full[0].equals("\u2193") ? "V" : "^";
+        String t = full[1];
+        int dot = t.indexOf(" \u00b7");
+        String head = dot > 0 ? t.substring(0, dot) : t;
+        String dist = head.replaceAll("^[^0-9]*", "");
+        return new String[]{a, dist.isEmpty() ? "GO" : dist};
+    }
+
     /** Next instruction: {arrow, text}. */
     private static String[] instruction(ClientPlayerEntity p) {
         double total = 0;

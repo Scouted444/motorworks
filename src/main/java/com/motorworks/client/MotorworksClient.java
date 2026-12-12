@@ -77,18 +77,12 @@ public class MotorworksClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (screenKey.wasPressed()) {
-                if (client.player != null && client.player.getVehicle() instanceof CarEntity car) {
-                    if (CarSpec.era(car.getSpec()) == CarSpec.MODERN) {
-                        client.setScreen(new CarScreen());
-                    } else {
-                        client.inGameHud.setOverlayMessage(Text.literal("This car has no touchscreen - fit a Modern Body Kit"), false);
-                    }
+                if (client.player != null && client.player.getVehicle() instanceof CarEntity) {
+                    client.setScreen(new CarScreen());
                 }
             }
             Navigator.tick(client);
-            if (Radio.station() >= 0 && (client.player == null || !(client.player.getVehicle() instanceof CarEntity))) {
-                Radio.stop();
-            }
+            CarAudio.tick(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {
@@ -113,6 +107,8 @@ public class MotorworksClient implements ClientModInitializer {
 
         // Car glass is drawn after every entity, so riders sitting behind the windows stay visible in third person.
         Gfx.deferGlassToWorldEnd = true;
+        com.motorworks.BlankCdItem.openBurner = hand -> MinecraftClient.getInstance().setScreen(new BurnScreen(hand));
+        com.motorworks.CdPlayerBlockEntity.clientTick = CarAudio::tickPlayer;
         WorldRenderEvents.START.register(context -> Gfx.clearQueuedGlass());
         WorldRenderEvents.AFTER_ENTITIES.register(context -> Gfx.flushQueuedGlass(context.consumers()));
     }

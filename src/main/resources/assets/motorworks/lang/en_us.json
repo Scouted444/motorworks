@@ -35,5 +35,12 @@
   "item.motorworks.2000s_body_kit": "2000s Body Kit",
   "item.motorworks.modern_body_kit": "Modern Body Kit",
   "item.motorworks.road_surveyor": "Road Surveyor",
-  "key.motorworks.screen": "Car touchscreen (modern cars)"
+  "key.motorworks.screen": "Car screen (radio, CD, map, GPS)",
+  "item.motorworks.blank_cd": "Blank CD",
+  "item.motorworks.cd": "CD",
+  "block.motorworks.cd_player": "CD Player",
+  "item.motorworks.arc": "Volta Arc",
+  "entity.motorworks.arc": "Volta Arc",
+  "item.motorworks.apex": "Vantera Apex",
+  "entity.motorworks.apex": "Vantera Apex"
 }

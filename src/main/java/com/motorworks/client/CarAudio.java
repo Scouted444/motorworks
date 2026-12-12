@@ -1,0 +1,156 @@
+package com.motorworks.client;
+
+import com.motorworks.CarEntity;
+import com.motorworks.CdItem;
+import com.motorworks.CdPlayerBlockEntity;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.sound.SoundInstance;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.MusicDiscItem;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
+
+/**
+ * All Motorworks music on this client:
+ * - the car you're sitting in: its radio station or the CD in its slot (the car decides, so everyone inside hears
+ *   the same thing), played inside the car on the Jukebox/Note Blocks volume;
+ * - CD Player blocks: positional, like a jukebox.
+ * Songs from burned CDs play from your own motorworks_music folder.
+ */
+@Environment(EnvType.CLIENT)
+public final class CarAudio {
+    public static final String[] STATIONS = {"13 FM", "Cat Radio", "Blocks 99", "Chirp", "Far Out", "Mall Music", "Mellohi",
+            "Stal Jazz", "Strad", "Ward", "Wait Up", "Pigstep", "Otherside", "Relic"};
+    private static final SoundEvent[] STATION_SOUNDS = {SoundEvents.MUSIC_DISC_13, SoundEvents.MUSIC_DISC_CAT,
+            SoundEvents.MUSIC_DISC_BLOCKS, SoundEvents.MUSIC_DISC_CHIRP, SoundEvents.MUSIC_DISC_FAR, SoundEvents.MUSIC_DISC_MALL,
+            SoundEvents.MUSIC_DISC_MELLOHI, SoundEvents.MUSIC_DISC_STAL, SoundEvents.MUSIC_DISC_STRAD, SoundEvents.MUSIC_DISC_WARD,
+            SoundEvents.MUSIC_DISC_WAIT, SoundEvents.MUSIC_DISC_PIGSTEP, SoundEvents.MUSIC_DISC_OTHERSIDE, SoundEvents.MUSIC_DISC_RELIC};
+
+    private static String carKey = "";
+    private static SoundInstance carSound;
+    private static final Map<BlockPos, Object[]> blockSounds = new HashMap<>();   // pos -> {key, instance}
+
+    private CarAudio() {
+    }
+
+    /** What a car is playing, for displays. */
+    public static String label(CarEntity car) {
+        int r = car.getRadio();
+        if (r == CarEntity.RADIO_CD) {
+            return car.getCd().isEmpty() ? "NO CD" : "CD " + CdItem.slotTitle(car.getCd());
+        }
+        if (r >= 0 && r < STATIONS.length) {
+            return STATIONS[r];
+        }
+        return car.getCd().isEmpty() ? "RADIO OFF" : "CD READY";
+    }
+
+    /** Whether a burned CD's song file exists in this player's music folder (null if the slot isn't a burned CD). */
+    public static Boolean fileAvailable(String slot) {
+        if (!slot.startsWith("file:")) {
+            return null;
+        }
+        return Files.isRegularFile(FileSoundInstance.musicFolder().resolve(slot.substring(5)));
+    }
+
+    private static SoundInstance create(String key, Vec3d pos) {
+        boolean positional = pos != null;
+        if (key.startsWith("station:")) {
+            int i = Integer.parseInt(key.substring(8));
+            return inCar(STATION_SOUNDS[i]);
+        }
+        String slot = key.substring(3);          // "cd:" + slot
+        if (slot.startsWith("disc:")) {
+            ItemStack stack = CdItem.fromSlot(slot);
+            if (stack.getItem() instanceof MusicDiscItem disc) {
+                return positional ? PositionedSoundInstance.record(disc.getSound(), pos) : inCar(disc.getSound());
+            }
+            return null;
+        }
+        if (slot.startsWith("file:")) {
+            Path file = FileSoundInstance.musicFolder().resolve(slot.substring(5));
+            if (!Files.isRegularFile(file)) {
+                return null;
+            }
+            return positional ? new FileSoundInstance(file, true, pos.x, pos.y, pos.z) : new FileSoundInstance(file, false, 0, 0, 0);
+        }
+        return null;
+    }
+
+    private static SoundInstance inCar(SoundEvent event) {
+        return new PositionedSoundInstance(event.getId(), SoundCategory.RECORDS, 1.0f, 1.0f, SoundInstance.createRandom(),
+                false, 0, SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true);
+    }
+
+    /** Every client tick: keep the car's music in step with the car you're in. */
+    static void tick(MinecraftClient client) {
+        String want = "";
+        if (client.player != null && client.player.getVehicle() instanceof CarEntity car) {
+            int r = car.getRadio();
+            if (r == CarEntity.RADIO_CD && !car.getCd().isEmpty()) {
+                want = "cd:" + car.getCd();
+            } else if (r >= 0 && r < STATIONS.length) {
+                want = "station:" + r;
+            }
+        }
+        boolean finished = carSound != null && !client.getSoundManager().isPlaying(carSound);
+        if (!want.equals(carKey) || (finished && !want.isEmpty())) {
+            if (carSound != null) {
+                client.getSoundManager().stop(carSound);
+            }
+            carSound = null;
+            carKey = want;
+            if (!want.isEmpty()) {
+                carSound = create(want, null);
+                if (carSound != null) {
+                    client.getMusicTracker().stop();
+                    client.getSoundManager().play(carSound);
+                }
+            }
+        }
+        // forget CD Players that have gone
+        for (Iterator<Map.Entry<BlockPos, Object[]>> it = blockSounds.entrySet().iterator(); it.hasNext(); ) {
+            Map.Entry<BlockPos, Object[]> e = it.next();
+            if (client.world == null || !(client.world.getBlockEntity(e.getKey()) instanceof CdPlayerBlockEntity)) {
+                client.getSoundManager().stop((SoundInstance) e.getValue()[1]);
+                it.remove();
+            }
+        }
+    }
+
+    /** Called from each CD Player's client ticker. */
+    static void tickPlayer(CdPlayerBlockEntity be) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        BlockPos pos = be.getPos().toImmutable();
+        String want = be.slot().isEmpty() ? "" : "cd:" + be.slot();
+        Object[] cur = blockSounds.get(pos);
+        String have = cur == null ? "" : (String) cur[0];
+        if (want.equals(have)) {
+            return;
+        }
+        if (cur != null) {
+            client.getSoundManager().stop((SoundInstance) cur[1]);
+            blockSounds.remove(pos);
+        }
+        if (!want.isEmpty()) {
+            SoundInstance s = create(want, Vec3d.ofCenter(pos));
+            if (s != null) {
+                client.getSoundManager().play(s);
+                blockSounds.put(pos, new Object[]{want, s});
+            }
+        }
+    }
+
+}

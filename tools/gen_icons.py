@@ -60,6 +60,14 @@ ART = {
            ".T....T...TGD...",".T....T...TGGD..","KKK...T...TGGGD.","KWK.DDDDDDDDDDDD",
            "KkKLLLLLLLLLLLLD","RPPPPPPPPPPPPPPY","DPKKKKKPPKKKKKPC",
            "DKKkkkKMMKkkkKKD","TKWwwWKTTKWwwWKT",".KwWWwK..KwWWwK.","..KKKK....KKKK..","................"],
+ "arc": ["................","................","................","................",
+           "................",".....TTTTTTT....","....DGGgNGGgD...","...DGGGgNGGGgD..",
+           ".DLLLLLLLLLLLLLD","RRPPPPPTPPPPTPPY","DPPKKKKPPPKKKKPD",
+           "DMKkkKMMMMKkkKMD",".DKTkKDDDDKTkKD.","..KkTK....KkTK..",W4,"................"],
+ "apex": ["................","................","................","................",
+           "................","................","TTTT..DDDDD.....",".TT.DDLLLLLDD...",
+           ".DPPPDGGgNGGgDDD","DLLLLLLLLLLLLLLL","RPPKKKKTTPKKKKPY",
+           "DPKkkKkTTTKkkKPD","DMKTkKMMMMKTkKMD",".TKkTKTTTTKkTKT.",W4,"................"],
 }
 def build(outdir):
     for name, rows in ART.items():

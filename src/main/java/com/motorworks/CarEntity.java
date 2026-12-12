@@ -39,6 +39,11 @@ public class CarEntity extends Entity {
     private static final TrackedData<Integer> COLOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** Model year and upgrades, packed by {@link CarSpec}. */
     private static final TrackedData<Integer> SPEC = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Car audio: -1 off, 0..n radio station, RADIO_CD = the CD in the slot. Everyone in the car hears it. */
+    private static final TrackedData<Integer> RADIO = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** The CD in the slot: "" empty, "file:<song file>" a burned CD, or "disc:<item id>" a music disc. */
+    private static final TrackedData<String> CD = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    public static final int RADIO_CD = 99;
     private static final double[] STEP_HEIGHTS = {0.3, 0.5, 0.75, 1.02};
 
     /** Set by the client initializer; starts the looping engine sound for a car that just got a driver. */
@@ -102,6 +107,8 @@ public class CarEntity extends Entity {
         // NOTE: runs from the Entity constructor, before our fields are assigned.
         this.dataTracker.startTracking(COLOR, 14);
         this.dataTracker.startTracking(SPEC, CarSpec.DEFAULT);
+        this.dataTracker.startTracking(RADIO, -1);
+        this.dataTracker.startTracking(CD, "");
     }
 
     @Override
@@ -112,12 +119,18 @@ public class CarEntity extends Entity {
         if (nbt.contains("Spec")) {
             setSpec(nbt.getInt("Spec"));
         }
+        if (nbt.contains("Radio")) {
+            setRadio(nbt.getInt("Radio"));
+        }
+        setCd(nbt.getString("Cd"));
     }
 
     @Override
     protected void writeCustomDataToNbt(NbtCompound nbt) {
         nbt.putInt("Color", getColor());
         nbt.putInt("Spec", getSpec());
+        nbt.putInt("Radio", getRadio());
+        nbt.putString("Cd", getCd());
     }
 
     public CarType getCarType() {
@@ -138,6 +151,34 @@ public class CarEntity extends Entity {
 
     public void setSpec(int spec) {
         this.dataTracker.set(SPEC, spec);
+    }
+
+    public int getRadio() {
+        return this.dataTracker.get(RADIO);
+    }
+
+    public void setRadio(int radio) {
+        this.dataTracker.set(RADIO, radio);
+    }
+
+    public String getCd() {
+        return this.dataTracker.get(CD);
+    }
+
+    public void setCd(String cd) {
+        this.dataTracker.set(CD, cd == null ? "" : cd);
+    }
+
+    /** Pops the CD out of the slot as an item next to the car. */
+    public void ejectCd() {
+        ItemStack stack = CdItem.fromSlot(getCd());
+        if (!stack.isEmpty() && !getWorld().isClient) {
+            dropStack(stack, 1.0f);
+        }
+        setCd("");
+        if (getRadio() == RADIO_CD) {
+            setRadio(-1);
+        }
     }
 
     public int getEra() {
@@ -197,6 +238,9 @@ public class CarEntity extends Entity {
     }
 
     public int gearCount() {
+        if (carType.electric) {
+            return 1;                                       // electric: single-speed
+        }
         return carType.maxSpeed > 1.3 ? 6 : carType.maxSpeed < 1.0 ? 4 : 5;   // by model, not upgrades
     }
 
@@ -264,7 +308,8 @@ public class CarEntity extends Entity {
 
         // Upgrade kits.
         if (held.getItem() instanceof UpgradeKitItem kit && carType.isPaintable()) {
-            UpgradeKitItem.Result result = kit.apply(getSpec());
+            boolean olderKit = kit.kind == UpgradeKitItem.Kind.CLASSIC || kit.kind == UpgradeKitItem.Kind.MID;
+            UpgradeKitItem.Result result = olderKit && carType.modernOnly ? null : kit.apply(getSpec());
             if (!getWorld().isClient) {
                 if (result == null) {
                     player.sendMessage(net.minecraft.text.Text.literal("This car already has that"), true);
@@ -289,6 +334,24 @@ public class CarEntity extends Entity {
                 }
                 player.sendMessage(net.minecraft.text.Text.literal("Neon: " + Palette.NAMES[neonDye.getColor().getId()]), true);
                 getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_DYE_USE, SoundCategory.NEUTRAL, 1.0f, 1.4f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        // CDs and music discs go in the car's CD slot.
+        String slot = CdItem.toSlot(held);
+        if (slot != null && !player.isSneaking()) {
+            if (!getWorld().isClient) {
+                if (!getCd().isEmpty()) {
+                    player.sendMessage(net.minecraft.text.Text.literal("There's already a CD in - eject it from the touchscreen (N)"), true);
+                } else {
+                    setCd(slot);
+                    setRadio(RADIO_CD);
+                    if (!player.getAbilities().creativeMode) {
+                        held.decrement(1);
+                    }
+                    player.sendMessage(net.minecraft.text.Text.literal("CD in: " + CdItem.slotTitle(slot)), true);
+                }
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -332,6 +395,7 @@ public class CarEntity extends Entity {
                 if (!player.getAbilities().creativeMode) {
                     dropStack(toStack());
                 }
+                ejectCd();
                 discard();
             }
             return true;

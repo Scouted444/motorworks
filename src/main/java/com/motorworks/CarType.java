@@ -62,7 +62,19 @@ public final class CarType {
             new double[][]{{-0.41, -0.05, 0.045}, {0.41, -0.05, 0.045}, {-0.41, -0.62, 0.045}, {0.41, -0.62, 0.045}},
             Render.PROCEDURAL, "car", 1.0f, true));
 
+    public static final CarType ARC = register(new CarType("arc", 1.28, 0.062, 0.075, 2.50, 0.36f, 1.95f, 1.75f, 0, 1.1f,
+            new double[][]{{-0.40, -0.05, -0.26}, {0.40, -0.05, -0.26}, {-0.40, -0.60, -0.26}, {0.40, -0.60, -0.26}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType APEX = register(new CarType("apex", 1.75, 0.070, 0.090, 2.56, 0.37f, 2.0f, 1.5f, 1, 1.2f,
+            new double[][]{{-0.36, -0.25, -0.38}, {0.36, -0.25, -0.38}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+
     static {
+        ARC.brand(Brand.VOLTA, 2025, 2025, 2025);
+        ARC.modernOnly = true;
+        ARC.electric = true;
+        APEX.brand(Brand.VANTERA, 2026, 2026, 2026);
+        APEX.modernOnly = true;
         SEDAN.brand(Brand.HALDEN, 1979, 2004, 2024);
         HATCH.brand(Brand.NORDVIK, 1983, 2006, 2025);
         SPORTS.brand(Brand.VANTERA, 1987, 2005, 2026);
@@ -99,7 +111,7 @@ public final class CarType {
 
     public enum Brand {
         NONE("", 0xD6D9DE), HALDEN("Halden", 0xD8B04A), NORDVIK("Nordvik", 0x4A86D8), VANTERA("Vantera", 0xD84A4A),
-        KESTREL("Kestrel", 0x4AA86A), IRONSIDE("Ironside", 0xB8BCC4);
+        KESTREL("Kestrel", 0x4AA86A), IRONSIDE("Ironside", 0xB8BCC4), VOLTA("Volta", 0x3FD8C8);
 
         public final String display;
         public final int badge;
@@ -109,6 +121,11 @@ public final class CarType {
             this.badge = badge;
         }
     }
+
+    /** Only built as a modern car (no classic / 2000s versions). */
+    public boolean modernOnly;
+    /** Electric: one gear, instant torque. */
+    public boolean electric;
 
     private CarType brand(Brand b, int classic, int mid, int modern) {
         this.brand = b;

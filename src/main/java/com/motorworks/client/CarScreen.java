@@ -38,7 +38,7 @@ public class CarScreen extends Screen {
     private TextFieldWidget xField, zField;
 
     public CarScreen() {
-        super(Text.literal("Touchscreen"));
+        super(Text.literal("Car screen"));
     }
 
     private static float scale() {
@@ -55,12 +55,20 @@ public class CarScreen extends Screen {
         left = (width - W) / 2;
         top = (height - H) / 2;
         String[] tabs = {"Map", "Navigate", "Radio", "Car"};
-        for (int i = 0; i < tabs.length; i++) {
+        boolean modern = modern();
+        if (!modern && tab < 2) {
+            tab = 2;
+        }
+        int slot = 0;
+        for (int i = modern ? 0 : 2; i < tabs.length; i++) {
             int t = i;
-            addDrawableChild(ButtonWidget.builder(Text.literal(tabs[i]), b -> {
+            ButtonWidget b = ButtonWidget.builder(Text.literal(tabs[i]), btn -> {
                 tab = t;
                 clearAndInit();
-            }).dimensions(left + 8 + i * 82, top + 8, 78, 18).build());
+            }).dimensions(left + 8 + slot * 82, top + 8, 78, 18).build();
+            b.active = tab != i;
+            addDrawableChild(b);
+            slot++;
         }
         int cx = left + 12, cy = top + 36;
         if (tab == 0) {
@@ -98,25 +106,45 @@ public class CarScreen extends Screen {
             }).dimensions(cx + 126, cy + 56, 100, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Clear route"), b -> Navigator.clear()).dimensions(cx, cy + 82, 120, 20).build());
         } else if (tab == 2) {
-            for (int i = 0; i < Radio.NAMES.length; i++) {
-                int s = i;
-                addDrawableChild(ButtonWidget.builder(Text.literal(Radio.NAMES[i]), b -> Radio.play(s))
-                        .dimensions(cx + (i % 4) * 80, cy + (i / 4) * 24, 76, 20).build());
+            CarEntity car = car();
+            for (int i = 0; i < CarAudio.STATIONS.length; i++) {
+                int st = i;
+                ButtonWidget b = ButtonWidget.builder(Text.literal(CarAudio.STATIONS[i]), btn -> setting(1, st))
+                        .dimensions(cx + (i % 4) * 80, cy + (i / 4) * 22, 76, 20).build();
+                b.active = car == null || car.getRadio() != i;
+                addDrawableChild(b);
             }
-            addDrawableChild(ButtonWidget.builder(Text.literal("Off"), b -> Radio.stop()).dimensions(cx + 240, cy + 96, 76, 20).build());
+            addDrawableChild(ButtonWidget.builder(Text.literal("Radio off"), b -> setting(1, -1)).dimensions(cx + 160, cy + 66, 76, 20).build());
+            if (car != null && !car.getCd().isEmpty()) {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Play CD"), b -> setting(1, CarEntity.RADIO_CD)).dimensions(cx, top + H - 30, 76, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Eject CD"), b -> {
+                    setting(2, 0);
+                    clearAndInit();
+                }).dimensions(cx + 80, top + H - 30, 76, 20).build());
+            }
         } else if (tab == 3) {
             CarEntity car = car();
             if (car != null && CarSpec.neon(car.getSpec()) >= 0) {
                 boolean off = CarSpec.neonOff(car.getSpec());
                 addDrawableChild(ButtonWidget.builder(Text.literal(off ? "Neon: OFF" : "Neon: ON"), b -> {
-                    PacketByteBuf buf = PacketByteBufs.create();
-                    buf.writeVarInt(0);
-                    buf.writeVarInt(off ? 1 : 0);
-                    ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+                    setting(0, off ? 1 : 0);
                     b.setMessage(Text.literal(off ? "Neon: ON" : "Neon: OFF"));
                 }).dimensions(cx, top + H - 30, 100, 20).build());
             }
         }
+    }
+
+    /** Sends a car setting to the server: 0 neon, 1 radio (-1 off / station / RADIO_CD), 2 eject CD. */
+    private static void setting(int id, int value) {
+        PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(id);
+        buf.writeVarInt(value);
+        ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+    }
+
+    private static boolean modern() {
+        CarEntity c = car();
+        return c != null && CarSpec.era(c.getSpec()) == CarSpec.MODERN;
     }
 
     private static CarEntity car() {
@@ -145,8 +173,19 @@ public class CarScreen extends Screen {
             ctx.drawText(textRenderer, ClientRoads.NODES.isEmpty() ? "No roads mapped here yet - use a Road Surveyor"
                     : ClientRoads.NODES.size() + " road points mapped in this dimension", left + 12, top + 160, 0xFF8090A8, false);
         } else if (tab == 2) {
-            ctx.drawText(textRenderer, Radio.station() < 0 ? "Radio off" : "Now playing: " + Radio.NAMES[Radio.station()],
-                    left + 12, top + H - 22, 0xFFFFFFFF, false);
+            CarEntity car = car();
+            if (car != null) {
+                ctx.drawText(textRenderer, "Now: " + CarAudio.label(car), left + 12, top + 130, 0xFFFFD27F, false);
+                String cd = car.getCd();
+                if (cd.isEmpty()) {
+                    ctx.drawText(textRenderer, "CD slot empty - right-click the car with a CD or music disc", left + 12, top + 146, 0xFF8090A8, false);
+                } else {
+                    ctx.drawText(textRenderer, "CD: " + com.motorworks.CdItem.slotTitle(cd), left + 12, top + 146, 0xFFFFFFFF, false);
+                    if (Boolean.FALSE.equals(CarAudio.fileAvailable(cd))) {
+                        ctx.drawText(textRenderer, "(that song isn't in your motorworks_music folder)", left + 12, top + 158, 0xFFFF8080, false);
+                    }
+                }
+            }
         } else {
             drawCarInfo(ctx);
         }

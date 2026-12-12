@@ -528,6 +528,26 @@ def screen(x, y):
     return c(18, 24, 34)
 
 
+@tile(109)
+def head_unit(x, y):
+    # Radio / CD head unit: dark face, teal display, CD slot, silver knobs.
+    if y in (5, 6) and 4 <= x <= 11:
+        return c(40, 200, 180)
+    if y == 9 and 3 <= x <= 12:
+        return c(8, 8, 10)
+    if (x, y) in ((1, 6), (14, 6), (1, 5), (14, 5)):
+        return c(200, 202, 208)
+    if y in (12, 13) and x % 3 == 1:
+        return c(120, 124, 132)
+    return c(30, 30, 34)
+
+
+@tile(110)
+def screen_dark(x, y):
+    # A display that's switched on but empty (live content is drawn over it).
+    return c(10, 14, 22)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4
