@@ -26,13 +26,16 @@ import java.util.regex.Pattern;
  * MrCrayfish's GitHub archive, which the current site list doesn't point at, some Ultreon/Jab125 servers are gone,
  * and GitWeb shows a raw "404: Not Found" when a page is missing.
  *
- * Motorworks fixes that on the client: it sends each address to the archive that still has it, tries every other
- * archive when a page isn't found, and shows a proper "site not found" page if nothing has it.
+ * Motorworks fixes that on the client. Every address is looked up on OmniNet first (Scouted444/OmniNet, a web ring
+ * anyone can add sites to), then in the archive that still has the classic sites, then in every other archive, and
+ * if nothing has the page, GitWeb shows a proper "site not found" page.
+ *
+ * The network can be changed in config/motorworks-gitweb.json, e.g. to point GitWeb at a server's own site repo.
  */
 @Environment(EnvType.CLIENT)
 public final class GitWebRevival {
-    /** Revived homepage, directory and the Motorworks site, kept in the Motorworks repo. */
-    public static final String MOTORWORKS = "https://raw.githubusercontent.com/Scouted444/motorworks/main/gitweb/";
+    /** OmniNet: the web ring GitWeb reads first (homepage, directory, .omni sites, motorworks.app). */
+    public static final String OMNINET = "https://raw.githubusercontent.com/Scouted444/OmniNet/main/";
     public static final String ULTREON = "https://raw.githubusercontent.com/Ultreon/gitweb-sites/main/";
     public static final String CRAYFISH = "https://raw.githubusercontent.com/MrCrayfish/GitWeb-Sites/master/";
     public static final String JAB125 = "https://raw.githubusercontent.com/Jab125/gitweb-sites/main/";
@@ -45,10 +48,16 @@ public final class GitWebRevival {
             {"https://ultreon.gitlab.io/gitweb/pages/", "https://ultreon.gitlab.io/gitweb/pages/"},
             {"https://jab125.com/gitweb/", "https://jab125.com/gitweb/"},
     };
-    private static final List<String> ARCHIVES = List.of(MOTORWORKS, ULTREON, CRAYFISH, JAB125);
+    private static final List<String> ARCHIVES = List.of(ULTREON, CRAYFISH, JAB125);
+    private static String network;
 
-    /** Pages served from the Motorworks repo (path without the trailing "/index"). */
-    private static final Set<String> OURS = Set.of("official/welcome", "official/welcome/websites", "official/index");
+    /** The site network GitWeb reads first (OmniNet unless config/motorworks-gitweb.json says otherwise). */
+    public static String network() {
+        if (network == null) {
+            network = GitWebConfig.load();
+        }
+        return network;
+    }
     /** Endings whose sites only survive in MrCrayfish's archive. */
     private static final Set<String> CRAYFISH_EXTENSIONS = Set.of("craft", "web", "wiki", "app");
 
@@ -61,9 +70,6 @@ public final class GitWebRevival {
 
     /** Where a page path ("craft/mine/agenda") is kept, or null to leave GitWeb's choice alone. */
     static String home(String path) {
-        if (OURS.contains(path) || path.equals("app/motorworks") || path.startsWith("app/motorworks/")) {
-            return MOTORWORKS;
-        }
         String ext = path.contains("/") ? path.substring(0, path.indexOf('/')) : path;
         if (CRAYFISH_EXTENSIONS.contains(ext) || path.startsWith("official/thegreatwiki")) {
             return CRAYFISH;
@@ -86,9 +92,7 @@ public final class GitWebRevival {
 
     /** Hook for SiteRegistration.getURL: the base URL GitWeb should load an address from. */
     public static String route(String website, String chosen) {
-        String p = path(website);
-        String h = p == null ? null : home(p);
-        return h != null ? h : normalise(chosen);
+        return path(website) != null ? network() : normalise(chosen);
     }
 
     private static String normalise(String base) {
@@ -109,7 +113,7 @@ public final class GitWebRevival {
     }
 
     private static String relative(String url) {
-        for (String base : ARCHIVES) {
+        for (String base : bases()) {
             if (url.startsWith(base)) {
                 return url.substring(base.length());
             }
@@ -132,7 +136,15 @@ public final class GitWebRevival {
         String rel = relative(first);
         List<String> tries = new ArrayList<>();
         tries.add(first);
-        for (String base : ARCHIVES) {
+        String page = rel.endsWith("/index") ? rel.substring(0, rel.length() - 6) : rel;
+        String archive = home(page);
+        List<String> order = new ArrayList<>();
+        order.add(network());
+        if (archive != null) {
+            order.add(archive);
+        }
+        order.addAll(ARCHIVES);
+        for (String base : order) {
             String u = base + rel;
             if (!tries.contains(u)) {
                 tries.add(u);
@@ -154,6 +166,13 @@ public final class GitWebRevival {
             }
             done.accept(notFound(rel));
         });
+    }
+
+    private static List<String> bases() {
+        List<String> all = new ArrayList<>();
+        all.add(network());
+        all.addAll(ARCHIVES);
+        return all;
     }
 
     private static String get(String url) {
