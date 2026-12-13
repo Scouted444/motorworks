@@ -37,7 +37,9 @@ blocky style that fits right into vanilla.
 | 🏷️ **Mock brands and model years**: classic, 2000s and modern versions of every car | 🔧 **Upgrade kits**: engine, tyres, suspension, neon underglow, window tint |
 | 📱 **Live touchscreen**: the dash screen shows the moving map, route, speed and what's playing | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
 | 💿 **Radio, CDs, a CD Player and a portable CD player**: burn your own MP3s and play them in the car, at home or on the go | 🙌 **Animated drivers**: hands follow the steering wheel and reach for the shifter on every gear change |
-| 🚨 **Working extras**: a police light bar that flashes red and blue, and a taxi sign that lights up at night | 🛰️ **Satellite GPS map** of the world around you, with roads you map yourself |
+| 🚨 **Police cars that work**: switchable light bar and siren, a two-way radio between police cars, and a laptop mount | 🛰️ **Satellite GPS map** of the world around you, with roads you map yourself |
+| 📹 **Backup camera** in modern cars: a live rear view with parking guide lines while you reverse | ↔️ **Indicators and hazards** that blink, tick, and switch themselves off after the turn |
+| 🔒 **Lock your car**: only you can drive it or pick it up | 🕺 **A real 70s model year**: vinyl roofs, whitewalls, wood trim, an AM/FM dial and a soft, wallowy ride |
 
 ## 🚙 The garage
 
@@ -86,17 +88,21 @@ there's no room, it goes in your inventory instead. Both mods are optional; Moto
 ## 🏷️ Brands and model years
 
 Five made-up car makers: **Halden** (gold badge), **Nordvik** (blue), **Vantera** (red), **Kestrel** (green) and
-**Ironside** (silver). Every car comes in three model years, e.g. the *1979*, *2004* and *2024 Halden Corsa*:
+**Ironside** (silver), plus **Volta** (electric). Every car comes in four model years, e.g. the *1973*, *1984*, *2004*
+and *2024 Halden Corsa*:
 
-| | Classic (1970s-80s) | 2000s | Modern (2020s) |
-|---|---|---|---|
-| Look | Chrome bumpers and trim, round sealed-beam lamps, steel wheels with hubcaps | As shown above | Blacked-out trim, LED lamps and light bars, dark 10-spoke alloys |
-| Feel | Slower, softer brakes, less grip | Baseline | Quicker, sharper, stronger brakes |
-| Cabin | Radio/cassette head unit | CD head unit with a display | Floating **touchscreen** with a live map, and a digital cluster |
+| | 70s | 80s | 2000s | Modern (2020s) |
+|---|---|---|---|---|
+| Look | Chrome everywhere, round lamps, body-coloured steel wheels with chrome caps and **whitewall tyres**, a **vinyl roof** on sedans, wagons, hatches, taxis and coupes | Chrome bumpers and trim, round sealed-beam lamps, steel wheels with hubcaps | As shown above | Blacked-out trim, LED lamps and light bars, dark 10-spoke alloys |
+| Feel | Slowest, softest: leans hard in corners, dives under braking, a deep slow V8 burble | Slower, softer brakes, less grip | Baseline | Quicker, sharper, stronger brakes |
+| Cabin | Woodgrain trim and a lit **AM/FM dial** whose needle slides to the station | Radio/cassette head unit | CD head unit with a display | Floating **touchscreen** with a live map, a digital cluster and a **backup camera** |
+
+<img src="docs/seventies.png" alt="70s cars next to an 80s sedan" width="100%"/>
 
 <img src="docs/eras.png" alt="Classic and modern versions" width="100%"/>
 
-Crafted cars are the 2000s version; body kits rebuild a car as another year. The creative tab has all three.
+Crafted cars are the modern version; body kits rebuild a car as another year. The creative tab has every year, and
+the 70s cars are the cheapest at the dealer.
 
 ## 🔧 Upgrades
 
@@ -111,7 +117,7 @@ Craft a kit and **right-click the car with it**. Upgrades stay with the car when
 | Stock Suspension Kit | Back to standard | `C` / `I` |
 | Neon Underglow Kit | Glowing underglow while driven. **Sneak + right-click the car with a dye** to recolour it | `D D D` / `G R G` (D = glowstone dust, G = glass pane) |
 | Window Tint Film | None, then light, then limo (cycles) | `P B P` (P = glass pane, B = black dye) |
-| Classic / 2000s / Modern Body Kit | Rebuilds the car as that model year | `G I G` / `I B I`, `I I I` / `I B I`, `R G R` / `I B I` (B = book) |
+| 70s / 80s / 2000s / Modern Body Kit | Rebuilds the car as that model year | `G I G` / `I L I` (L = leather), `G I G` / `I B I`, `I I I` / `I B I`, `R G R` / `I B I` (B = book) |
 
 ## 📱 Touchscreen and GPS
 
@@ -127,6 +133,23 @@ Press <kbd>N</kbd> in any car to use it:
 - **Radio**: every music disc as a station, **Play CD**, **Eject CD** and Off. The radio belongs to the car, so
   everyone riding (and anyone standing nearby) hears the same thing.
 - **Car**: speed, gear, model year and fitted upgrades; switch the neon on or off.
+
+## 🚓 Police cars
+
+- **Lights and siren:** <kbd>K</kbd> switches the light bar on, then the siren too (heard from about 48 blocks away), then off.
+- **Two-way radio:** press <kbd>R</kbd> (or the **Police** tab on the touchscreen). Everyone sitting in a police car
+  on the same channel (1-9) hears every call: type a message, tap a quick code (*10-4*, *En route*, *Need backup!*,
+  *In pursuit!*...) or **Share location**. Listeners can tap **Go there** to send a shared location to their GPS.
+- **Laptop mount:** with the [Devices Mod](https://modrinth.com/mod/devices-mod) installed, right-click a police car
+  holding a laptop to mount it over the centre console. Open it from the **Police** tab: it's the real Devices laptop
+  with its desktop and apps (including the Motorworks Dealer), and it remembers its settings and app data when you
+  take it back out. The laptop's file storage needs the laptop placed as a block, though.
+
+## 📹 Backup camera
+
+Modern cars have a camera on the boot lid. While you reverse, it shows a live, mirrored rear view on the dash
+touchscreen and at the top of your screen, with red, yellow and green parking guide lines. It's drawn every other frame
+at a third of your screen size, so it's light, and it switches itself off with Fabulous graphics or a shader mod.
 
 ## 💿 CDs and the CD Player
 
@@ -175,10 +198,16 @@ Craft one from `P C P` / `_ S _` / `_ S _` (paper, compass, sticks) and map your
 | <kbd>C</kbd> | Cruise control (above ~10 km/h; hold <kbd>W</kbd> to raise the set speed) |
 | <kbd>N</kbd> | Touchscreen: radio and car settings in every car, plus map and GPS in modern cars |
 | <kbd>H</kbd> | Horn |
+| <kbd>Z</kbd> / <kbd>X</kbd> | Left / right indicator (press again to cancel; they also cancel themselves after the turn) |
+| <kbd>B</kbd> | Hazard lights |
+| <kbd>K</kbd> | Police cars: lights, then lights and siren, then off |
+| <kbd>R</kbd> | Police cars: police radio |
 | <kbd>Shift</kbd> | Get out |
 
 All keys can be rebound in *Controls → Motorworks*. Right-click a car to get in, right-click it with a **dye** to
-repaint it, and punch an empty car to pick it up. Cruise control cancels on brake, handbrake, a crash, water or
+repaint it, and punch an empty car to pick it up. **Sneak + right-click with an empty hand** locks or unlocks your car
+(the indicators flash): locked cars can't be driven, ridden or picked up by anyone else. Switch between km/h and mph on
+the touchscreen's **Car** tab. Cruise control cancels on brake, handbrake, a crash, water or
 leaving the seat.
 
 ## 🛠️ Crafting
