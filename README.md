@@ -77,13 +77,8 @@ If you also have one of these installed, Motorworks adds its own apps to them:
 | [Devices Mod](https://modrinth.com/mod/devices-mod) 0.8.4 (Fabric) | **Motorworks Dealer** and **CD Burner** apps on every laptop | Order any car in any year and colour; burn songs onto Blank CDs |
 | [MineDevice](https://www.curseforge.com/minecraft/mc-mods/phone-mc-device) 2.0 (Fabric) | **Motorworks** app in the phone's CatStore (install it once) | The same dealer and CD burner on your phone |
 
-**GitWeb is back, with OmniNet.** The Devices Mod laptop's web browser loads its sites from old servers, and most of
-them have shut down. With Motorworks installed, GitWeb reads [**OmniNet**](https://github.com/Scouted444/OmniNet) first:
-a web ring anyone can add a site to (`.omni` addresses, a directory of every site, and Next/Previous/Random buttons
-that take you around the ring). Anything OmniNet doesn't have comes from whichever classic archive still has it
-(MrCrayfish's, Ultreon's, Jab125's), so `mine.craft`, `minenews.web`, `potion.wiki` and the rest work again. Missing
-pages show a proper "site not found" page instead of the raw "404: Not Found" text. To read a different site repo,
-change `network` in `config/motorworks-gitweb.json`.
+**Want GitWeb (the laptop's web browser) working again?** That's a separate tiny mod now:
+[**OmniNet**](https://github.com/Scouted444/OmniNet). It doesn't need Motorworks, and Motorworks doesn't need it.
 
 Ordered cars cost emeralds (free in creative), and a few seconds later the car is parked right next to you. If
 there's no room, it goes in your inventory instead. Both mods are optional; Motorworks works fine without them.
