@@ -183,7 +183,6 @@ public class Motorworks implements ModInitializer {
 
         Dealer.register();
         PoliceRadio.register();
-        });
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
             try {
                 com.motorworks.compat.MineDeviceCompat.registerCatalog();
