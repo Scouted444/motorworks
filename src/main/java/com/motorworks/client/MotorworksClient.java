@@ -191,6 +191,7 @@ public class MotorworksClient implements ClientModInitializer {
             return;
         }
         Navigator.renderHud(context);
+        RearCamera.renderHud(context);
         if (!(client.player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != client.player) {
             return;
         }

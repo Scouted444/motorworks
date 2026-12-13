@@ -6,6 +6,8 @@
   "client": [
     "client.BipedEntityModelMixin",
     "client.CameraMixin",
+    "client.GameRendererMixin",
+    "client.MinecraftClientAccessor",
     "client.HeldItemRendererMixin",
     "client.LivingEntityRendererMixin"
   ],

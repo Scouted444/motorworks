@@ -114,51 +114,59 @@ public final class DashScreen {
         double rx = -fz, rz = fx;                            // car right in world
         double ox = car.getX(), oz = car.getZ();
         float aspect = s.aspect();
-        if (SatMap.ready()) {                               // satellite picture, turning with the car
-            s.layer = 2;
-            float[][] uv = new float[4][];
-            float[][] corners = {{mx0, my0}, {mx1, my0}, {mx1, my1}, {mx0, my1}};
-            for (int i = 0; i < 4; i++) {
-                double right = (corners[i][0] - cx) / k, ahead = (cy - corners[i][1]) / (k * aspect);
-                double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
-                uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
-            }
-            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
-        }
-        s.layer = 2;
-        for (long[] e : ClientRoads.EDGES) {
-            BlockPos a = ClientRoads.NODES.get((int) e[0]), b = ClientRoads.NODES.get((int) e[1]);
-            if (a == null || b == null) continue;
-            float[] pa = mapPt(a.getX() + 0.5 - ox, a.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
-            float[] pb = mapPt(b.getX() + 0.5 - ox, b.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
-            s.layer = 3;
-            s.line(pa[0], pa[1], pb[0], pb[1], 0.012f, ROAD, mx0, my0, mx1, my1);
-        }
         boolean mine = MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.getVehicle() == car;
-        s.layer = 4;
-        if (mine && Navigator.active()) {
-            List<Integer> route = Navigator.route();
-            float[] prev = {cx, cy};
-            for (int id : route) {
-                BlockPos n = ClientRoads.NODES.get(id);
-                if (n == null) continue;
-                float[] pn = mapPt(n.getX() + 0.5 - ox, n.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
-                s.line(prev[0], prev[1], pn[0], pn[1], 0.02f, ROUTE, mx0, my0, mx1, my1);
-                prev = pn;
-            }
+        if (RearCamera.showing(car)) {                      // reversing: the backup camera fills the map area
+            s.layer = 2;
+            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(RearCamera.TEXTURE)), mx0, my0, mx1, my1,
+                    new float[][]{{1f, 1f}, {0f, 1f}, {0f, 0f}, {1f, 0f}});
             s.layer = 5;
-            float[] d = mapPt(Navigator.destination().x - ox, Navigator.destination().z - oz, fx, fz, rx, rz, cx, cy, k, aspect);
-            if (route.isEmpty()) {
-                s.line(cx, cy, d[0], d[1], 0.01f, ROUTE, mx0, my0, mx1, my1);
+            s.text("REAR", mx0 + 0.02f, my0 + 0.04f, 0.10f, 0xFFFFFFFF);
+        } else {
+            if (SatMap.ready()) {                               // satellite picture, turning with the car
+                s.layer = 2;
+                float[][] uv = new float[4][];
+                float[][] corners = {{mx0, my0}, {mx1, my0}, {mx1, my1}, {mx0, my1}};
+                for (int i = 0; i < 4; i++) {
+                    double right = (corners[i][0] - cx) / k, ahead = (cy - corners[i][1]) / (k * aspect);
+                    double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
+                    uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
+                }
+                s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
             }
-            if (d[0] > mx0 && d[0] < mx1 && d[1] > my0 && d[1] < my1) {
-                s.rect(d[0] - 0.015f, d[1] - 0.03f, d[0] + 0.015f, d[1] + 0.03f, 0xFFFF4040);
+            s.layer = 2;
+            for (long[] e : ClientRoads.EDGES) {
+                BlockPos a = ClientRoads.NODES.get((int) e[0]), b = ClientRoads.NODES.get((int) e[1]);
+                if (a == null || b == null) continue;
+                float[] pa = mapPt(a.getX() + 0.5 - ox, a.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
+                float[] pb = mapPt(b.getX() + 0.5 - ox, b.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
+                s.layer = 3;
+                s.line(pa[0], pa[1], pb[0], pb[1], 0.012f, ROAD, mx0, my0, mx1, my1);
             }
+            s.layer = 4;
+            if (mine && Navigator.active()) {
+                List<Integer> route = Navigator.route();
+                float[] prev = {cx, cy};
+                for (int id : route) {
+                    BlockPos n = ClientRoads.NODES.get(id);
+                    if (n == null) continue;
+                    float[] pn = mapPt(n.getX() + 0.5 - ox, n.getZ() + 0.5 - oz, fx, fz, rx, rz, cx, cy, k, aspect);
+                    s.line(prev[0], prev[1], pn[0], pn[1], 0.02f, ROUTE, mx0, my0, mx1, my1);
+                    prev = pn;
+                }
+                s.layer = 5;
+                float[] d = mapPt(Navigator.destination().x - ox, Navigator.destination().z - oz, fx, fz, rx, rz, cx, cy, k, aspect);
+                if (route.isEmpty()) {
+                    s.line(cx, cy, d[0], d[1], 0.01f, ROUTE, mx0, my0, mx1, my1);
+                }
+                if (d[0] > mx0 && d[0] < mx1 && d[1] > my0 && d[1] < my1) {
+                    s.rect(d[0] - 0.015f, d[1] - 0.03f, d[0] + 0.015f, d[1] + 0.03f, 0xFFFF4040);
+                }
+            }
+            // car marker: a small arrow pointing up (the way you're driving)
+            s.layer = 5;
+            s.rect(cx - 0.012f, cy - 0.02f, cx + 0.012f, cy + 0.04f, 0xFFFFFFFF);
+            s.rect(cx - 0.006f, cy - 0.05f, cx + 0.006f, cy - 0.02f, 0xFFFFFFFF);
         }
-        // car marker: a small arrow pointing up (the way you're driving)
-        s.layer = 5;
-        s.rect(cx - 0.012f, cy - 0.02f, cx + 0.012f, cy + 0.04f, 0xFFFFFFFF);
-        s.rect(cx - 0.006f, cy - 0.05f, cx + 0.006f, cy - 0.02f, 0xFFFFFFFF);
 
         // --- right panel: speed, gear, directions, music
         float px = 0.66f;

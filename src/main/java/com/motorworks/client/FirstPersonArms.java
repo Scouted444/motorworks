@@ -49,7 +49,7 @@ public final class FirstPersonArms {
 
     /** Called from CarRenderer inside the car body's transform (car model space: +x left, +y up, +z forward). */
     static void render(CarEntity car, MatrixStack ms, VertexConsumerProvider vcp, int light, float partial) {
-        if (!active() || MinecraftClient.getInstance().player.getVehicle() != car) {
+        if (!active() || RearCamera.isRendering() || MinecraftClient.getInstance().player.getVehicle() != car) {
             return;
         }
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
