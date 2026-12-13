@@ -33,8 +33,9 @@ import org.joml.Matrix4f;
  * back and down, into a small off-screen picture. That picture is shown on the dash touchscreen and on your screen,
  * mirrored like a real reversing camera, with parking guide lines.
  *
- * The extra view is drawn every other frame at a third of the screen's size, so it costs little. It switches itself off
- * with Fabulous graphics or a shader mod (both expect to draw the world once per frame), and if anything goes wrong.
+ * The extra view is drawn every other frame at a third of the screen's size, so it costs little. With a shader pack
+ * (Iris) or Fabulous graphics the game can't draw the world twice, so the camera switches to {@link SoftCamera}, its own
+ * built-in renderer, which works with any shaders.
  */
 @Environment(EnvType.CLIENT)
 public final class RearCamera {
@@ -54,20 +55,44 @@ public final class RearCamera {
 
     /** Whether this car's camera picture is live (reversing, or just stopped reversing). */
     public static boolean showing(CarEntity c) {
-        return ready && c == car && linger > 0 && !rendering;
+        return (soft() ? SoftCamera.ready() : ready) && c == car && linger > 0 && !rendering;
+    }
+
+    /** The texture the dash screen should show, and whether it's already mirrored and the right way up. */
+    public static Identifier texture() {
+        return soft() ? SoftCamera.TEXTURE : TEXTURE;
+    }
+
+    /** The built-in camera renderer is used instead of a second world render (shaders, Fabulous, or after an error). */
+    public static boolean soft() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        return broken || client.options.getGraphicsMode().getValue() == GraphicsMode.FABULOUS || shadersInUse();
+    }
+
+    private static long shaderCheckedAt;
+    private static boolean shaders;
+
+    /** Whether Iris (or OptiFine through OptiFabric) is drawing with a shader pack right now. */
+    private static boolean shadersInUse() {
+        long now = System.currentTimeMillis();
+        if (now - shaderCheckedAt < 1000) {
+            return shaders;
+        }
+        shaderCheckedAt = now;
+        shaders = FabricLoader.getInstance().isModLoaded("optifabric");
+        if (!shaders && FabricLoader.getInstance().isModLoaded("iris")) {
+            try {
+                Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                Object iris = api.getMethod("getInstance").invoke(null);
+                shaders = (Boolean) api.getMethod("isShaderPackInUse").invoke(iris);
+            } catch (Throwable t) {
+                shaders = true;                         // can't tell: play it safe
+            }
+        }
+        return shaders;
     }
 
     public static String unavailableReason() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (broken) {
-            return "Camera error";
-        }
-        if (client.options.getGraphicsMode().getValue() == GraphicsMode.FABULOUS) {
-            return "Camera off in Fabulous graphics";
-        }
-        if (FabricLoader.getInstance().isModLoaded("iris") || FabricLoader.getInstance().isModLoaded("optifabric")) {
-            return "Camera off with a shader mod";
-        }
         return null;
     }
 
@@ -87,10 +112,16 @@ public final class RearCamera {
             linger--;
         }
         car = c;
-        if (linger <= 0 || unavailableReason() != null || (frame++ & 1) != 0) {
+        if (linger <= 0) {
             return;
         }
-        capture(client, c, tickDelta);
+        if (soft()) {
+            SoftCamera.update(client, cameraPos(tickDelta), yaw(tickDelta), pitch());
+            return;
+        }
+        if ((frame++ & 1) == 0) {
+            capture(client, c, tickDelta);
+        }
     }
 
     private static void capture(MinecraftClient client, CarEntity c, float tickDelta) {
@@ -148,6 +179,10 @@ public final class RearCamera {
         if (!rendering || car == null) {
             return null;
         }
+        return cameraPos(tickDelta);
+    }
+
+    private static Vec3d cameraPos(float tickDelta) {
         float[] w = CarModels.wheelSpec(car.getCarType());
         double back = w[4] - w[0] - 0.62;               // just past the rear bumper
         Vec3d local = new Vec3d(0, 0.95 + car.rideOffset(), back);
@@ -176,9 +211,15 @@ public final class RearCamera {
         int sw = ctx.getScaledWindowWidth();
         int w = Math.min(200, sw / 3), h = w * 9 / 16, x = (sw - w) / 2, y = 6;
         ctx.fill(x - 2, y - 2, x + w + 2, y + h + 12, 0xE0101014);
-        String why = unavailableReason();
-        if (why != null || !ready) {
-            ctx.drawCenteredTextWithShadow(client.textRenderer, why != null ? why : "Starting camera...", sw / 2, y + h / 2 - 4, 0xFFAAAAAA);
+        if (soft()) {
+            if (SoftCamera.ready()) {
+                ctx.drawTexture(SoftCamera.TEXTURE, x, y, w, h, 0f, 0f, SoftCamera.W, SoftCamera.H, SoftCamera.W, SoftCamera.H);
+                guides(ctx, x, y, w, h);
+            } else {
+                ctx.drawCenteredTextWithShadow(client.textRenderer, "Starting camera...", sw / 2, y + h / 2 - 4, 0xFFAAAAAA);
+            }
+        } else if (!ready) {
+            ctx.drawCenteredTextWithShadow(client.textRenderer, "Starting camera...", sw / 2, y + h / 2 - 4, 0xFFAAAAAA);
         } else {
             drawPicture(ctx, x, y, w, h);
             guides(ctx, x, y, w, h);

@@ -63,6 +63,7 @@ public class Motorworks implements ModInitializer {
         Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, new Item.Settings()));
         CD_PLAYER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "cd_player"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(CdPlayerBlockEntity::new, CD_PLAYER).build());
+        Registry.register(Registries.RECIPE_SERIALIZER, new Identifier(MOD_ID, "police_laptop"), PoliceLaptopRecipe.SERIALIZER);
         POLICE_LAPTOP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "police_laptop"),
                 new PoliceLaptopItem(new Item.Settings().maxCount(1)));
         PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "portable_cd_player"),

@@ -142,8 +142,9 @@ Press <kbd>N</kbd> in any car to use it:
   *In pursuit!*...) or **Share location**. Listeners can tap **Go there** to send a shared location to their GPS.
 - **Police Laptop:** craft one by turning a [Devices Mod](https://modrinth.com/mod/devices-mod) laptop into a police
   laptop (any laptop + an iron ingot + blue dye), or without the Devices Mod from `I G I` / `I R I` / `B C B` (iron,
-  glass pane, redstone, blue dye, comparator). Right-click a police car with it to put it on a stand low over the centre
-  console, turned towards the driver. Open it with <kbd>R</kbd> or the **Police** tab. It's the car's mobile data terminal:
+  glass pane, redstone, blue dye, comparator). One made from a Devices laptop keeps that laptop's own model and colour;
+  the other is a rugged police model. Right-click a police car with it to put it on a **boom arm** over the centre
+  console: a pedestal beside the gear lever, a jointed arm, and a tray with a grab handle, turned towards the driver. Open it with <kbd>R</kbd> or the **Police** tab. It's the car's mobile data terminal:
   - **Dispatch:** the police radio, channel, lights and siren, quick codes and shared locations.
   - **Radar:** every vehicle within 96 blocks with its plate, model, speed (speeders in red), distance and driver.
     Click one to **run the plate**: registered owner, locked or not, and an alert if the driver isn't the owner.
@@ -154,7 +155,9 @@ Press <kbd>N</kbd> in any car to use it:
 
 Modern cars have a camera on the boot lid. While you reverse, it shows a live, mirrored rear view on the dash
 touchscreen and at the top of your screen, with red, yellow and green parking guide lines. It's drawn every other frame
-at a third of your screen size, so it's light, and it switches itself off with Fabulous graphics or a shader mod.
+at a third of your screen size, so it's light. With an **Iris shader pack** (or Fabulous graphics), where the game can't draw
+the world twice, it switches to its own built-in camera that traces the blocks and creatures behind you, so it keeps
+working with any shaders.
 
 ## 💿 CDs and the CD Player
 

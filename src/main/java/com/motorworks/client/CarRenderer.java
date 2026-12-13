@@ -37,6 +37,18 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         };
     }
 
+    /** The Devices Mod laptop a Police Laptop was made from (empty if it wasn't, or that mod isn't installed). */
+    private static net.minecraft.item.ItemStack laptopModel(net.minecraft.item.ItemStack police) {
+        if (police.getNbt() == null || !police.getNbt().contains("Model")) {
+            return net.minecraft.item.ItemStack.EMPTY;
+        }
+        Identifier id = Identifier.tryParse(police.getNbt().getString("Model"));
+        if (id == null || !net.minecraft.registry.Registries.ITEM.containsId(id)) {
+            return net.minecraft.item.ItemStack.EMPTY;
+        }
+        return new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(id));
+    }
+
     @Override
     public Identifier getTexture(CarEntity car) {
         return type.isMesh() ? meshTexture : TEXTURE;
@@ -90,7 +102,19 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
         CarModels.body(g, type, steer);
         if (type == CarType.POLICE && !car.getLaptop().isEmpty()) {
-            CarModels.policeLaptop(g);                               // the Police Laptop on its stand
+            net.minecraft.item.ItemStack model = laptopModel(car.getLaptop());
+            CarModels.policeLaptop(g, model.isEmpty());              // the boom arm, and the rugged laptop if it has no other
+            if (!model.isEmpty()) {                                  // the Devices Mod laptop it was made from, its own model
+                float[] t = CarModels.LAPTOP_TRAY;
+                ms.push();
+                ms.translate(t[0], t[1] - 0.02f, t[2]);
+                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t[3] + 180f));    // its keyboard towards the driver
+                ms.scale(0.26f, 0.26f, 0.26f);
+                ms.translate(0.0, 0.5, 0.0);                         // item models are centred: sit it on the tray
+                MinecraftClient.getInstance().getItemRenderer().renderItem(model, ModelTransformationMode.NONE,
+                        light, OverlayTexture.DEFAULT_UV, ms, vcp, car.getWorld(), car.getId());
+                ms.pop();
+            }
         }
         DashScreen.render(car, g, tickDelta);                        // live map / speed / music on the dash displays
         FirstPersonArms.render(car, ms, vcp, light, tickDelta);   // your own arms on the wheel in first person

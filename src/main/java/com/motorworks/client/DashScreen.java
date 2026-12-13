@@ -117,8 +117,9 @@ public final class DashScreen {
         boolean mine = MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.getVehicle() == car;
         if (RearCamera.showing(car)) {                      // reversing: the backup camera fills the map area
             s.layer = 2;
-            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(RearCamera.TEXTURE)), mx0, my0, mx1, my1,
-                    new float[][]{{1f, 1f}, {0f, 1f}, {0f, 0f}, {1f, 0f}});
+            boolean soft = RearCamera.soft();               // the built-in camera's picture is already mirrored and upright
+            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(RearCamera.texture())), mx0, my0, mx1, my1,
+                    soft ? new float[][]{{0f, 0f}, {1f, 0f}, {1f, 1f}, {0f, 1f}} : new float[][]{{1f, 1f}, {0f, 1f}, {0f, 0f}, {1f, 0f}});
             s.layer = 5;
             s.text("REAR", mx0 + 0.02f, my0 + 0.04f, 0.10f, 0xFFFFFFFF);
         } else {

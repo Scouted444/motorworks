@@ -132,39 +132,66 @@ final class CarModels {
         return new float[]{0.41f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};   // sedan family
     }
 
-    /**
-     * Police cars: the rugged Police Laptop on its stand, low over the centre console between the front seats (below the
-     * driver's view of the touchscreen and behind the gear lever), turned towards the driver. A floor pole rises to a
-     * swivel joint under the tray, and the laptop sits open on it.
-     */
-    static void policeLaptop(Gfx g) {
-        float x = -0.03f, z = 0.06f, trayY = 0.70f;
+    /** Police cars: the laptop tray's centre (x, y, z) and the way it turns to face the driver (degrees about +y). */
+    static final float[] LAPTOP_TRAY = {-0.01f, 0.69f, 0.03f, -30f};
+
+    /** A square rod from a to b (block units, car frame). */
+    private static void rod(Gfx g, float ax, float ay, float az, float bx, float by, float bz, float half, int mat) {
+        float dx = bx - ax, dy = by - ay, dz = bz - az;
+        float h = (float) Math.sqrt(dx * dx + dz * dz), len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
         net.minecraft.client.util.math.MatrixStack ms = g.stack();
-        g.box(-0.07f + x, 0.25f, -0.07f + z, 0.07f + x, 0.27f, 0.07f + z, GLOSS_BLACK);                       // floor plate
-        g.box(-0.016f + x, 0.27f, -0.016f + z, 0.016f + x, trayY - 0.06f, 0.016f + z, SILVER);                 // pole
-        g.box(-0.028f + x, trayY - 0.06f, -0.028f + z, 0.028f + x, trayY - 0.035f, 0.028f + z, GLOSS_BLACK);   // swivel
         ms.push();
-        ms.translate(x, trayY, z);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(-32f));   // turned to the driver (+x)
-        g.box(-0.125f, -0.035f, -0.095f, 0.125f, -0.02f, 0.095f, GLOSS_BLACK);                   // tray
-        g.box(-0.125f, -0.02f, -0.095f, 0.125f, 0.0f, -0.085f, GLOSS_BLACK);                     // tray lip (driver's side)
-        // the laptop: rugged dark body with rubber corner bumpers
-        g.box(-0.11f, -0.02f, -0.085f, 0.11f, -0.002f, 0.075f, DASHPAD);                         // base
-        for (int sx = -1; sx <= 1; sx += 2) {
-            for (int sz = -1; sz <= 1; sz += 2) {
-                float cx = sx * 0.105f, cz = sz > 0 ? 0.07f : -0.08f;
-                g.box(cx - 0.012f, -0.022f, cz - 0.012f, cx + 0.012f, 0.0f, cz + 0.012f, GLOSS_BLACK);
-            }
-        }
-        g.box(-0.09f, -0.002f, -0.025f, 0.09f, 0.0f, 0.06f, GRILLE);                             // keyboard
-        g.box(-0.03f, -0.002f, -0.07f, 0.03f, 0.0f, -0.04f, GLOSS_BLACK);                        // trackpad (driver's side)
-        ms.push();
-        ms.translate(0f, -0.002f, 0.075f);                                                       // hinge at the far edge
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(14f));      // lid leaned back
-        g.box(-0.11f, 0f, 0f, 0.11f, 0.135f, 0.016f, DASHPAD);                                   // lid
-        g.box(-0.095f, 0.012f, -0.002f, 0.095f, 0.123f, 0f, SCREEN);                              // screen, facing the driver
-        g.box(-0.02f, 0.11f, 0.016f, 0.02f, 0.125f, 0.0175f, BADGE);                             // badge on the back of the lid
+        ms.translate(ax, ay, az);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.toDegrees(Math.atan2(dx, dz))));
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees((float) Math.toDegrees(Math.atan2(h, dy))));
+        g.box(-half, 0f, -half, half, len, half, mat);
         ms.pop();
+    }
+
+    /**
+     * Police cars: a boom-arm laptop mount. A pedestal on the console beside the gear lever, a short post, two arm
+     * segments with knuckle joints that reach back over the console, and a tray with a grab handle on the driver's side
+     * for swinging it round. With {@code rugged}, the Police Laptop's own rugged model sits on the tray; otherwise the
+     * car renderer puts the Devices Mod laptop it was made from there.
+     */
+    static void policeLaptop(Gfx g, boolean rugged) {
+        float[] post = {-0.17f, 0.25f, 0.24f}, top = {-0.17f, 0.60f, 0.24f}, elbow = {-0.11f, 0.64f, 0.12f};
+        float[] t = LAPTOP_TRAY;
+        g.box(post[0] - 0.06f, post[1], post[2] - 0.06f, post[0] + 0.06f, post[1] + 0.025f, post[2] + 0.06f, GLOSS_BLACK);   // pedestal
+        rod(g, post[0], post[1] + 0.025f, post[2], top[0], top[1], top[2], 0.018f, SILVER);                                // post
+        g.box(top[0] - 0.026f, top[1] - 0.02f, top[2] - 0.026f, top[0] + 0.026f, top[1] + 0.02f, top[2] + 0.026f, GLOSS_BLACK);  // knuckle
+        rod(g, top[0], top[1], top[2], elbow[0], elbow[1], elbow[2], 0.015f, SILVER);                                    // boom
+        g.box(elbow[0] - 0.024f, elbow[1] - 0.02f, elbow[2] - 0.024f, elbow[0] + 0.024f, elbow[1] + 0.02f, elbow[2] + 0.024f, GLOSS_BLACK);  // elbow
+        rod(g, elbow[0], elbow[1], elbow[2], t[0], t[1] - 0.045f, t[2], 0.013f, SILVER);                              // forearm
+        g.box(t[0] - 0.02f, t[1] - 0.05f, t[2] - 0.02f, t[0] + 0.02f, t[1] - 0.035f, t[2] + 0.02f, GLOSS_BLACK);        // tilt head
+        net.minecraft.client.util.math.MatrixStack ms = g.stack();
+        ms.push();
+        ms.translate(t[0], t[1], t[2]);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(t[3]));
+        g.box(-0.13f, -0.035f, -0.10f, 0.13f, -0.02f, 0.10f, GLOSS_BLACK);                       // tray
+        g.box(-0.13f, -0.02f, -0.10f, 0.13f, -0.008f, -0.09f, GLOSS_BLACK);                      // tray lip (driver's side)
+        // grab handle sticking out of the tray's driver-side corner, for swinging the arm round
+        g.box(0.13f, -0.03f, -0.075f, 0.175f, -0.02f, -0.065f, SILVER);
+        g.box(0.13f, -0.03f, -0.015f, 0.175f, -0.02f, -0.005f, SILVER);
+        g.box(0.165f, -0.032f, -0.078f, 0.18f, -0.018f, -0.002f, GLOSS_BLACK);
+        if (rugged) {
+            g.box(-0.11f, -0.02f, -0.085f, 0.11f, -0.002f, 0.075f, DASHPAD);                     // base
+            for (int sx = -1; sx <= 1; sx += 2) {
+                for (int sz = -1; sz <= 1; sz += 2) {
+                    float cx = sx * 0.105f, cz = sz > 0 ? 0.07f : -0.08f;
+                    g.box(cx - 0.012f, -0.022f, cz - 0.012f, cx + 0.012f, 0.0f, cz + 0.012f, GLOSS_BLACK);
+                }
+            }
+            g.box(-0.09f, -0.002f, -0.025f, 0.09f, 0.0f, 0.06f, GRILLE);                         // keyboard
+            g.box(-0.03f, -0.002f, -0.07f, 0.03f, 0.0f, -0.04f, GLOSS_BLACK);                    // trackpad
+            ms.push();
+            ms.translate(0f, -0.002f, 0.075f);                                                   // hinge at the far edge
+            ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(14f));  // lid leaned back
+            g.box(-0.11f, 0f, 0f, 0.11f, 0.135f, 0.016f, DASHPAD);                               // lid
+            g.box(-0.095f, 0.012f, -0.002f, 0.095f, 0.123f, 0f, SCREEN);                          // screen, facing the driver
+            g.box(-0.02f, 0.11f, 0.016f, 0.02f, 0.125f, 0.0175f, BADGE);                         // badge on the back
+            ms.pop();
+        }
         ms.pop();
     }
 

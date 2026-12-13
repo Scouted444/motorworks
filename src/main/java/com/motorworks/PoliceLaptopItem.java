@@ -21,6 +21,10 @@ public class PoliceLaptopItem extends Item {
 
     @Override
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+        if (stack.getNbt() != null && stack.getNbt().contains("Model")) {
+            tooltip.add(Text.literal("Made from a ").append(Text.translatable(net.minecraft.registry.Registries.ITEM
+                    .get(new net.minecraft.util.Identifier(stack.getNbt().getString("Model"))).getTranslationKey())).formatted(Formatting.BLUE));
+        }
         tooltip.add(Text.literal("Right-click a police car to mount it").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Dispatch, radar, plate lookup, units, map").formatted(Formatting.DARK_GRAY));
     }
