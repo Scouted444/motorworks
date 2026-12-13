@@ -132,27 +132,21 @@ final class CarModels {
         return new float[]{0.41f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};   // sedan family
     }
 
+    /** Police cars: where the laptop mount's tray sits (x, y, z) and how far it turns towards the driver. */
+    static final float[] LAPTOP_MOUNT = {0.02f, controls(CarType.POLICE)[4] + 0.10f, controls(CarType.POLICE)[5] - 0.02f, 146f};
+
     /**
-     * Police cars: a laptop (from the Devices Mod) on a pole mount over the centre console, turned towards the driver,
-     * like a real patrol car's computer. Drawn only while one is mounted.
+     * Police cars: the pole and tray of the laptop mount over the centre console. The laptop itself is the Devices Mod's
+     * own model, drawn by the car renderer.
      */
-    static void policeLaptop(Gfx g) {
-        float[] c = controls(CarType.POLICE);
-        float y = c[4] + 0.10f, z = c[5] - 0.02f;
-        g.box(-0.015f, c[4] - 0.08f, z - 0.015f, 0.015f, y, z + 0.015f, GLOSS_BLACK);        // pole from the console
+    static void laptopMount(Gfx g) {
+        float x = LAPTOP_MOUNT[0], y = LAPTOP_MOUNT[1], z = LAPTOP_MOUNT[2];
+        g.box(-0.015f, controls(CarType.POLICE)[4] - 0.08f, z - 0.015f, 0.015f, y - 0.012f, z + 0.015f, GLOSS_BLACK);
         net.minecraft.client.util.math.MatrixStack ms = g.stack();
         ms.push();
-        ms.translate(0.02f, y, z);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(28f));   // turned to face the driver
-        g.box(-0.12f, 0f, -0.08f, 0.12f, 0.018f, 0.08f, GLOSS_BLACK);                         // base
-        g.box(-0.10f, 0.018f, -0.065f, 0.10f, 0.021f, 0.035f, GRILLE);                        // keyboard
-        g.box(-0.035f, 0.018f, 0.045f, 0.035f, 0.021f, 0.07f, DASHPAD);                       // trackpad
-        ms.push();
-        ms.translate(0f, 0.018f, 0.08f);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-12f));  // lid leaned back
-        g.box(-0.12f, 0f, -0.014f, 0.12f, 0.16f, 0f, GLOSS_BLACK);                            // lid
-        g.box(-0.105f, 0.014f, -0.0165f, 0.105f, 0.148f, -0.014f, SCREEN);                    // glowing screen
-        ms.pop();
+        ms.translate(x, y, z);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(LAPTOP_MOUNT[3]));
+        g.box(-0.13f, -0.012f, -0.11f, 0.13f, 0f, 0.11f, GLOSS_BLACK);                        // tray
         ms.pop();
     }
 

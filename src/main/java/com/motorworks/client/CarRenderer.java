@@ -11,6 +11,8 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import com.motorworks.Palette;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
@@ -88,7 +90,15 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
         CarModels.body(g, type, steer);
         if (type == CarType.POLICE && !car.getLaptop().isEmpty()) {
-            CarModels.policeLaptop(g);                               // the mounted laptop
+            CarModels.laptopMount(g);                                // the mount, then the Devices Mod's own laptop on it
+            ms.push();
+            ms.translate(CarModels.LAPTOP_MOUNT[0], CarModels.LAPTOP_MOUNT[1], CarModels.LAPTOP_MOUNT[2]);
+            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(CarModels.LAPTOP_MOUNT[3]));
+            ms.scale(0.30f, 0.30f, 0.30f);                           // a full-block laptop, shrunk to fit the console
+            ms.translate(0.0, 0.5, 0.0);                             // item models are centred: sit it on the tray
+            MinecraftClient.getInstance().getItemRenderer().renderItem(car.getLaptop(), ModelTransformationMode.NONE,
+                    light, OverlayTexture.DEFAULT_UV, ms, vcp, car.getWorld(), car.getId());
+            ms.pop();
         }
         DashScreen.render(car, g, tickDelta);                        // live map / speed / music on the dash displays
         FirstPersonArms.render(car, ms, vcp, light, tickDelta);   // your own arms on the wheel in first person

@@ -141,9 +141,10 @@ Press <kbd>N</kbd> in any car to use it:
   on the same channel (1-9) hears every call: type a message, tap a quick code (*10-4*, *En route*, *Need backup!*,
   *In pursuit!*...) or **Share location**. Listeners can tap **Go there** to send a shared location to their GPS.
 - **Laptop mount:** with the [Devices Mod](https://modrinth.com/mod/devices-mod) installed, right-click a police car
-  holding a laptop to mount it over the centre console. Open it from the **Police** tab: it's the real Devices laptop
+  holding a laptop to mount it over the centre console; it's drawn with the Devices Mod's own laptop model, in its colour. Open it from the **Police** tab: it's the real Devices laptop
   with its desktop and apps (including the Motorworks Dealer), and it remembers its settings and app data when you
-  take it back out. The laptop's file storage needs the laptop placed as a block, though.
+  take it back out. The laptop's file storage needs the laptop placed as a block, though. All of this only switches on
+  when the Devices Mod is installed; Motorworks never needs it.
 
 ## 📹 Backup camera
 
