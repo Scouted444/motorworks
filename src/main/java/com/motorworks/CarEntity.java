@@ -43,6 +43,21 @@ public class CarEntity extends Entity {
     private static final TrackedData<Integer> RADIO = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** The CD in the slot: "" empty, "file:<song file>" a burned CD, or "disc:<item id>" a music disc. */
     private static final TrackedData<String> CD = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    /** Indicators: 0 off, 1 left, 2 right, 3 hazards. */
+    private static final TrackedData<Integer> SIGNAL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Police cars: 0 off, 1 lights, 2 lights and siren. */
+    private static final TrackedData<Integer> POLICE_MODE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Police radio channel 1..9. */
+    private static final TrackedData<Integer> RADIO_CHANNEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** The laptop mounted in a police car (empty if none). */
+    private static final TrackedData<ItemStack> LAPTOP = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
+
+    /** Whoever placed (or bought) the car; only they can lock and unlock it. */
+    private java.util.UUID owner;
+    private boolean locked;
+    private float signalStartYaw;
+    private int lockFlash, signalBeforeFlash;
     public static final int RADIO_CD = 99;
     private static final double[] STEP_HEIGHTS = {0.3, 0.5, 0.75, 1.02};
 
@@ -109,6 +124,10 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(SPEC, CarSpec.DEFAULT);
         this.dataTracker.startTracking(RADIO, -1);
         this.dataTracker.startTracking(CD, "");
+        this.dataTracker.startTracking(SIGNAL, 0);
+        this.dataTracker.startTracking(POLICE_MODE, 0);
+        this.dataTracker.startTracking(RADIO_CHANNEL, 1);
+        this.dataTracker.startTracking(LAPTOP, ItemStack.EMPTY);
     }
 
     @Override
@@ -123,6 +142,14 @@ public class CarEntity extends Entity {
             setRadio(nbt.getInt("Radio"));
         }
         setCd(nbt.getString("Cd"));
+        if (nbt.containsUuid("Owner")) {
+            owner = nbt.getUuid("Owner");
+        }
+        locked = nbt.getBoolean("Locked");
+        if (nbt.contains("RadioChannel")) {
+            setRadioChannel(nbt.getInt("RadioChannel"));
+        }
+        setLaptop(nbt.contains("Laptop") ? ItemStack.fromNbt(nbt.getCompound("Laptop")) : ItemStack.EMPTY);
     }
 
     @Override
@@ -131,6 +158,82 @@ public class CarEntity extends Entity {
         nbt.putInt("Spec", getSpec());
         nbt.putInt("Radio", getRadio());
         nbt.putString("Cd", getCd());
+        if (owner != null) {
+            nbt.putUuid("Owner", owner);
+        }
+        nbt.putBoolean("Locked", locked);
+        nbt.putInt("RadioChannel", getRadioChannel());
+        if (!getLaptop().isEmpty()) {
+            nbt.put("Laptop", getLaptop().writeNbt(new NbtCompound()));
+        }
+    }
+
+    // ---------------------------------------------------------- signals, police, locks
+
+    public int getSignal() {
+        return this.dataTracker.get(SIGNAL);
+    }
+
+    /** Driver's indicator keys: pressing the same side again cancels it; hazards toggle. */
+    public void setSignal(int signal) {
+        int now = getSignal();
+        int next = signal == now ? SIGNAL_OFF : signal;
+        this.dataTracker.set(SIGNAL, MathHelper.clamp(next, 0, 3));
+        signalStartYaw = getYaw();
+    }
+
+    public int getPoliceMode() {
+        return this.dataTracker.get(POLICE_MODE);
+    }
+
+    public void setPoliceMode(int mode) {
+        this.dataTracker.set(POLICE_MODE, carType == CarType.POLICE ? Math.floorMod(mode, 3) : 0);
+    }
+
+    public int getRadioChannel() {
+        return this.dataTracker.get(RADIO_CHANNEL);
+    }
+
+    public void setRadioChannel(int ch) {
+        this.dataTracker.set(RADIO_CHANNEL, MathHelper.clamp(ch, 1, 9));
+    }
+
+    public ItemStack getLaptop() {
+        return this.dataTracker.get(LAPTOP);
+    }
+
+    public void setLaptop(ItemStack stack) {
+        this.dataTracker.set(LAPTOP, stack.copy());
+    }
+
+    public void setOwner(java.util.UUID owner) {
+        this.owner = owner;
+    }
+
+    public boolean isLocked() {
+        return locked;
+    }
+
+    /** Whether this player may use the car (it's unlocked, or it's theirs). */
+    public boolean allows(PlayerEntity player) {
+        return !locked || owner == null || owner.equals(player.getUuid()) || player.hasPermissionLevel(2) && player.isCreative();
+    }
+
+    /** Indicators switch themselves off once a turn is finished, like the real thing. */
+    private void tickSignals() {
+        if (lockFlash > 0) {
+            if (--lockFlash == 0) {
+                this.dataTracker.set(SIGNAL, signalBeforeFlash);
+            }
+            return;
+        }
+        int s = getSignal();
+        if (s == SIGNAL_LEFT || s == SIGNAL_RIGHT) {
+            float turned = MathHelper.wrapDegrees(getYaw() - signalStartYaw);
+            if (Math.abs(turned) > 50f && Math.abs(yawVelocity) < 0.8f) {
+                this.dataTracker.set(SIGNAL, SIGNAL_OFF);
+            }
+        }
     }
 
     public CarType getCarType() {
@@ -306,9 +409,51 @@ public class CarEntity extends Entity {
     public ActionResult interact(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
 
+        // Owner: sneak + right-click with an empty hand locks or unlocks the car.
+        if (player.isSneaking() && held.isEmpty() && hand == Hand.MAIN_HAND) {
+            if (!getWorld().isClient) {
+                if (owner == null) {
+                    owner = player.getUuid();
+                }
+                if (!owner.equals(player.getUuid())) {
+                    player.sendMessage(net.minecraft.text.Text.literal("This isn't your car"), true);
+                } else {
+                    locked = !locked;
+                    player.sendMessage(net.minecraft.text.Text.literal(locked ? "Locked" : "Unlocked"), true);
+                    getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 0.5f, locked ? 1.9f : 1.6f);
+                    if (lockFlash == 0) {
+                        signalBeforeFlash = getSignal();
+                    }
+                    this.dataTracker.set(SIGNAL, SIGNAL_HAZARD);        // the indicators flash to confirm
+                    lockFlash = locked ? 12 : 22;
+                }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        if (!allows(player)) {
+            if (!getWorld().isClient) {
+                player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.NEUTRAL, 0.4f, 1.6f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        // Police cars: a Devices Mod laptop goes on the dash mount.
+        if (carType == CarType.POLICE && isLaptop(held) && getLaptop().isEmpty()) {
+            if (!getWorld().isClient) {
+                setLaptop(held.copyWithCount(1));
+                if (!player.getAbilities().creativeMode) {
+                    held.decrement(1);
+                }
+                player.sendMessage(net.minecraft.text.Text.literal("Laptop mounted - open it from the touchscreen (N)"), true);
+                getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.NEUTRAL, 0.8f, 1.2f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
         // Upgrade kits.
         if (held.getItem() instanceof UpgradeKitItem kit && carType.isPaintable()) {
-            boolean olderKit = kit.kind == UpgradeKitItem.Kind.CLASSIC || kit.kind == UpgradeKitItem.Kind.MID;
+            boolean olderKit = kit.kind == UpgradeKitItem.Kind.SEVENTIES || kit.kind == UpgradeKitItem.Kind.CLASSIC || kit.kind == UpgradeKitItem.Kind.MID;
             UpgradeKitItem.Result result = olderKit && carType.modernOnly ? null : kit.apply(getSpec());
             if (!getWorld().isClient) {
                 if (result == null) {
@@ -391,7 +536,12 @@ public class CarEntity extends Entity {
             return true;
         }
         if (source.getAttacker() instanceof PlayerEntity player) {
+            if (!allows(player)) {
+                player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
+                return false;
+            }
             if (!hasPassengers()) {
+                ejectLaptop();
                 if (!player.getAbilities().creativeMode) {
                     dropStack(toStack());
                 }
@@ -401,6 +551,20 @@ public class CarEntity extends Entity {
             return true;
         }
         return false;
+    }
+
+    /** A Devices Mod laptop (any colour). */
+    public static boolean isLaptop(ItemStack stack) {
+        net.minecraft.util.Identifier id = net.minecraft.registry.Registries.ITEM.getId(stack.getItem());
+        return id.getNamespace().equals("devices") && id.getPath().endsWith("_laptop");
+    }
+
+    /** Takes the laptop off the mount and drops it (picking the car up, or "Take laptop"). */
+    public void ejectLaptop() {
+        if (!getLaptop().isEmpty() && !getWorld().isClient) {
+            dropStack(getLaptop());
+            setLaptop(ItemStack.EMPTY);
+        }
     }
 
     public void honk() {
@@ -518,6 +682,9 @@ public class CarEntity extends Entity {
         }
 
         updateVisualState();
+        if (!world.isClient) {
+            tickSignals();
+        }
 
         if (world.isClient) {
             if (hasPassengers()) {
@@ -578,12 +745,15 @@ public class CarEntity extends Entity {
         }
         wasGrounded = grounded;
         lastVy = getVelocity().y;
-        float targetRoll = MathHelper.clamp((float) (forward * -yawVelocity * 0.9), -4.0f, 4.0f);
-        float targetPitch = MathHelper.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0), -3.0f, 3.0f);
-        rollVel = rollVel * 0.62f + (targetRoll - bodyRoll) * 0.16f;
-        pitchVel = pitchVel * 0.62f + (targetPitch - bodyPitch) * 0.16f;
-        bodyRoll = MathHelper.clamp(bodyRoll + rollVel, -5.0f, 5.0f);
-        bodyPitch = MathHelper.clamp(bodyPitch + pitchVel, -4.0f, 4.0f);
+        // 70s cars ride soft: they lean further in corners, squat and dive more, and bounce a little longer
+        boolean soft = CarSpec.era(getSpec()) == CarSpec.SEVENTIES;
+        float lean = soft ? 1.7f : 1.0f, damp = soft ? 0.70f : 0.62f;
+        float targetRoll = MathHelper.clamp((float) (forward * -yawVelocity * 0.9 * lean), -4.0f * lean, 4.0f * lean);
+        float targetPitch = MathHelper.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0 * lean), -3.0f * lean, 3.0f * lean);
+        rollVel = rollVel * damp + (targetRoll - bodyRoll) * 0.16f;
+        pitchVel = pitchVel * damp + (targetPitch - bodyPitch) * 0.16f;
+        bodyRoll = MathHelper.clamp(bodyRoll + rollVel, -5.0f * lean, 5.0f * lean);
+        bodyPitch = MathHelper.clamp(bodyPitch + pitchVel, -4.0f * lean, 4.0f * lean);
 
         updateGroundTilt(grounded, forward);
     }

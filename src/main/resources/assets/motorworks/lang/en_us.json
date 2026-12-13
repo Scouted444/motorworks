@@ -31,7 +31,7 @@
   "item.motorworks.stock_suspension_kit": "Stock Suspension Kit",
   "item.motorworks.neon_kit": "Neon Underglow Kit",
   "item.motorworks.window_tint": "Window Tint Film",
-  "item.motorworks.classic_body_kit": "Classic Body Kit",
+  "item.motorworks.classic_body_kit": "80s Body Kit",
   "item.motorworks.2000s_body_kit": "2000s Body Kit",
   "item.motorworks.modern_body_kit": "Modern Body Kit",
   "item.motorworks.road_surveyor": "Road Surveyor",
@@ -50,5 +50,13 @@
   "catstore.minedevice.app.motorworks.feature.1": "Every Motorworks car in every year and colour",
   "catstore.minedevice.app.motorworks.feature.2": "Delivered right next to you",
   "catstore.minedevice.app.motorworks.feature.3": "Burn your own MP3s onto CDs",
-  "catstore.minedevice.app.motorworks.feature.4": "Works with the car radio and CD players"
+  "catstore.minedevice.app.motorworks.feature.4": "Works with the car radio and CD players",
+  "item.motorworks.70s_body_kit": "70s Body Kit",
+  "key.motorworks.signal_left": "Left indicator",
+  "key.motorworks.signal_right": "Right indicator",
+  "key.motorworks.hazards": "Hazard lights",
+  "key.motorworks.police_lights": "Police lights / siren",
+  "key.motorworks.police_radio": "Police radio",
+  "subtitles.motorworks.siren": "Police siren wails",
+  "subtitles.motorworks.radio": "Police radio chirps"
 }

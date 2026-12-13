@@ -20,5 +20,20 @@
         "stream": true
       }
     ]
+  },
+  "siren": {
+    "subtitle": "subtitles.motorworks.siren",
+    "sounds": [
+      {
+        "name": "motorworks:siren",
+        "stream": false
+      }
+    ]
+  },
+  "radio_chirp": {
+    "subtitle": "subtitles.motorworks.radio",
+    "sounds": [
+      "motorworks:radio_chirp"
+    ]
   }
 }

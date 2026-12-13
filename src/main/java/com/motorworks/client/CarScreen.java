@@ -36,7 +36,7 @@ public class CarScreen extends Screen {
     private static int zoom = 2;
     private static boolean satellite = true;                 // pixels per 8 blocks... see scale()
     private int left, top;
-    private TextFieldWidget xField, zField;
+    private TextFieldWidget xField, zField, radioField;
 
     public CarScreen() {
         super(Text.literal("Car screen"));
@@ -55,18 +55,26 @@ public class CarScreen extends Screen {
     protected void init() {
         left = (width - W) / 2;
         top = (height - H) / 2;
-        String[] tabs = {"Map", "Navigate", "Radio", "Car"};
-        boolean modern = modern();
+        String[] tabs = {"Map", "Navigate", "Radio", "Car", "Police"};
+        boolean modern = modern(), police = police();
         if (!modern && tab < 2) {
             tab = 2;
         }
+        if (!police && tab == 4) {
+            tab = 3;
+        }
+        int count = tabs.length - (modern ? 0 : 2) - (police ? 0 : 1);
+        int tabW = (W - 16) / count;
         int slot = 0;
         for (int i = modern ? 0 : 2; i < tabs.length; i++) {
+            if (i == 4 && !police) {
+                continue;
+            }
             int t = i;
             ButtonWidget b = ButtonWidget.builder(Text.literal(tabs[i]), btn -> {
                 tab = t;
                 clearAndInit();
-            }).dimensions(left + 8 + slot * 82, top + 8, 78, 18).build();
+            }).dimensions(left + 8 + slot * tabW, top + 8, tabW - 4, 18).build();
             b.active = tab != i;
             addDrawableChild(b);
             slot++;
@@ -127,7 +135,47 @@ public class CarScreen extends Screen {
                     clearAndInit();
                 }).dimensions(cx + 80, top + H - 30, 76, 20).build());
             }
+        } else if (tab == 4) {
+            CarEntity car = car();
+            if (car != null) {
+                String[] modes = {"Lights: OFF", "Lights: ON", "Lights + SIREN"};
+                addDrawableChild(ButtonWidget.builder(Text.literal(modes[car.getPoliceMode()]), b -> {
+                    setting(4, car.getPoliceMode() + 1);
+                }).dimensions(cx, cy, 104, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> setting(5, car.getRadioChannel() - 1)).dimensions(cx + 112, cy, 20, 20).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> setting(5, car.getRadioChannel() + 1)).dimensions(cx + 190, cy, 20, 20).build());
+                radioField = new TextFieldWidget(textRenderer, cx, cy + 26, 250, 18, Text.literal("Message"));
+                radioField.setMaxLength(com.motorworks.PoliceRadio.MAX_LENGTH);
+                radioField.setPlaceholder(Text.literal("Type a radio call...").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+                addDrawableChild(radioField);
+                addDrawableChild(ButtonWidget.builder(Text.literal("Send"), b -> sendRadio()).dimensions(cx + 256, cy + 25, 60, 20).build());
+                for (int i = 0; i < PoliceRadioClient.CODES.length; i++) {
+                    String code = PoliceRadioClient.CODES[i];
+                    addDrawableChild(ButtonWidget.builder(Text.literal(code), b -> PoliceRadioClient.send(code))
+                            .dimensions(cx + (i % 3) * 82, cy + 50 + (i / 3) * 22, 78, 20).build());
+                }
+                addDrawableChild(ButtonWidget.builder(Text.literal("Share location"), b -> PoliceRadioClient.shareLocation())
+                        .dimensions(cx + 246, cy + 50, 70, 20).build());
+                if (PoliceRadioClient.lastLocation() != null) {
+                    addDrawableChild(ButtonWidget.builder(Text.literal("Go there"), b -> {
+                        BlockPos p = PoliceRadioClient.lastLocation();
+                        Navigator.navigateTo(p.getX() + 0.5, p.getZ() + 0.5);
+                    }).dimensions(cx + 246, cy + 72, 70, 20).build());
+                }
+                if (!car.getLaptop().isEmpty()) {
+                    addDrawableChild(ButtonWidget.builder(Text.literal("Open laptop"), b -> LaptopMount.open(car))
+                            .dimensions(cx, top + H - 28, 100, 20).build()).active = LaptopMount.available();
+                    addDrawableChild(ButtonWidget.builder(Text.literal("Take laptop"), b -> {
+                        setting(6, 0);
+                        close();
+                    }).dimensions(cx + 106, top + H - 28, 90, 20).build());
+                }
+            }
         } else if (tab == 3) {
+            addDrawableChild(ButtonWidget.builder(Text.literal("Units: " + ClientPrefs.unit()), b -> {
+                ClientPrefs.toggleMph();
+                b.setMessage(Text.literal("Units: " + ClientPrefs.unit()));
+            }).dimensions(left + W - 112, top + H - 30, 100, 20).build());
             CarEntity car = car();
             if (car != null && CarSpec.neon(car.getSpec()) >= 0) {
                 boolean off = CarSpec.neonOff(car.getSpec());
@@ -145,6 +193,62 @@ public class CarScreen extends Screen {
         buf.writeVarInt(id);
         buf.writeVarInt(value);
         ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+    }
+
+    private void sendRadio() {
+        if (radioField != null && !radioField.getText().isBlank()) {
+            PoliceRadioClient.send(radioField.getText());
+            radioField.setText("");
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (tab == 4 && radioField != null && radioField.isFocused() && (keyCode == 257 || keyCode == 335)) {   // Enter sends
+            sendRadio();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private static boolean police() {
+        CarEntity c = car();
+        return c != null && c.getCarType() == com.motorworks.CarType.POLICE;
+    }
+
+    /** Opens the touchscreen straight on the Police tab (the police radio key). */
+    public static CarScreen openPolice() {
+        tab = 4;
+        return new CarScreen();
+    }
+
+    private int shownMode = -1, shownChannel = -1, shownLog = -1;
+    private boolean shownLaptop;
+
+    @Override
+    public void tick() {
+        super.tick();
+        CarEntity car = car();
+        if (car == null) {
+            close();
+            return;
+        }
+        if (tab == 4) {             // refresh the buttons when the lights, channel, laptop or last location change
+            boolean lap = !car.getLaptop().isEmpty();
+            int logSize = PoliceRadioClient.LOG.size() + (PoliceRadioClient.lastLocation() != null ? 1000 : 0);
+            if (shownMode >= 0 && (car.getPoliceMode() != shownMode || car.getRadioChannel() != shownChannel
+                    || lap != shownLaptop || logSize != shownLog)) {
+                String typed = radioField != null ? radioField.getText() : "";
+                clearAndInit();
+                if (radioField != null) {
+                    radioField.setText(typed);
+                }
+            }
+            shownMode = car.getPoliceMode();
+            shownChannel = car.getRadioChannel();
+            shownLaptop = lap;
+            shownLog = logSize;
+        }
     }
 
     private static boolean modern() {
@@ -191,10 +295,37 @@ public class CarScreen extends Screen {
                     }
                 }
             }
+        } else if (tab == 4) {
+            drawPolice(ctx);
         } else {
             drawCarInfo(ctx);
         }
         super.render(ctx, mouseX, mouseY, delta);
+    }
+
+    private void drawPolice(DrawContext ctx) {
+        CarEntity car = car();
+        if (car == null) {
+            return;
+        }
+        ctx.drawCenteredTextWithShadow(textRenderer, "Ch " + car.getRadioChannel(), left + 12 + 161, top + 42, 0xFF7FD0FF);
+        int y = top + 36 + 98;
+        ctx.drawText(textRenderer, "Radio (everyone in a police car on channel " + car.getRadioChannel() + "):", left + 12, y - 12, 0xFF8090A8, false);
+        List<String> log = PoliceRadioClient.LOG;
+        int shown = Math.min(log.size(), 3);
+        for (int i = 0; i < shown; i++) {
+            String line = log.get(log.size() - shown + i);
+            ctx.drawText(textRenderer, textRenderer.trimToWidth(line, W - 24), left + 12, y + i * 10, 0xFFFFFFFF, false);
+        }
+        if (log.isEmpty()) {
+            ctx.drawText(textRenderer, "No calls yet", left + 12, y, 0xFF606A7A, false);
+        }
+        if (car.getLaptop().isEmpty()) {
+            ctx.drawText(textRenderer, LaptopMount.available() ? "Laptop mount: right-click the car holding a laptop"
+                    : "Laptop mount: needs the Devices Mod", left + 12, top + H - 22, 0xFF606A7A, false);
+        } else if (!LaptopMount.available()) {
+            ctx.drawText(textRenderer, "(the Devices Mod isn't installed)", left + 206, top + H - 22, 0xFF606A7A, false);
+        }
     }
 
     private void drawCarInfo(DrawContext ctx) {
@@ -207,7 +338,7 @@ public class CarScreen extends Screen {
         String name = car.getCarType().year(CarSpec.era(spec)) + " " + car.getCarType().brand.display + " "
                 + Text.translatable("item.motorworks." + car.getCarType().id).getString().replaceFirst("^" + car.getCarType().brand.display + " ", "");
         ctx.drawText(textRenderer, name, left + 12, y, 0xFFFFFFFF, false);
-        ctx.drawText(textRenderer, Math.round(car.getMeasuredSpeed() * 20 * 3.6) + " km/h   gear " + (car.getGear() < 0 ? "R" : car.getGear() == 0 ? "N" : String.valueOf(car.getGear())),
+        ctx.drawText(textRenderer, ClientPrefs.speed(car.getMeasuredSpeed()) + " " + ClientPrefs.unit() + "   gear " + (car.getGear() < 0 ? "R" : car.getGear() == 0 ? "N" : String.valueOf(car.getGear())),
                 left + 12, y + 14, 0xFF7FD0FF, false);
         ctx.drawText(textRenderer, "Paint: " + Palette.NAMES[car.getColor()], left + 12, y + 30, 0xFFB0C4E0, false);
         List<Text> lines = CarSpec.describe(spec);

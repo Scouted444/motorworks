@@ -69,9 +69,14 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         // Brake lights glow while the car is slowing down (or reversing against the throttle).
         boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
-        g.setAnimation(car.age + tickDelta, car.getControllingPassenger() != null);   // police light bar runs while driven
+        g.setAnimation(car.age + tickDelta, car.getPoliceMode() > 0);   // police light bar: switched with the lights key
+        g.setSignals(car.getSignal(), ((car.getWorld().getTime() / 8) & 1) == 0);
         int spec = car.getSpec();
         g.setSpec(com.motorworks.CarSpec.era(spec), com.motorworks.CarSpec.tint(spec), type.brand.badge);
+        boolean seventies = com.motorworks.CarSpec.era(spec) == com.motorworks.CarSpec.SEVENTIES;
+        g.setSeventies(seventies && (type == CarType.SEDAN || type == CarType.TAXI || type == CarType.WAGON
+                        || type == CarType.SPORTS || type == CarType.HATCH),
+                seventies && type != CarType.OFFROAD);
 
         // Wheels stay planted; only the body leans on its suspension.
         CarModels.wheels(g, type, steer, spin);
@@ -82,6 +87,9 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
         ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
         CarModels.body(g, type, steer);
+        if (type == CarType.POLICE && !car.getLaptop().isEmpty()) {
+            CarModels.policeLaptop(g);                               // the mounted laptop
+        }
         DashScreen.render(car, g, tickDelta);                        // live map / speed / music on the dash displays
         FirstPersonArms.render(car, ms, vcp, light, tickDelta);   // your own arms on the wheel in first person
         ms.pop();

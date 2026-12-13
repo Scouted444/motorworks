@@ -41,6 +41,8 @@ public final class DashScreen {
             if (g.clusterRect != null) {
                 cluster(car, p.on(g.clusterMatrix, g.clusterRect));
             }
+        } else if (g.era() == com.motorworks.CarSpec.SEVENTIES && g.screenRect != null) {
+            amFmDial(car, p.on(g.screenMatrix, g.screenRect));
         } else if (g.screenRect != null) {
             Painter s = p.on(g.screenMatrix, g.screenRect);
             s.rect(0, 0, 1, 1, 0xFF0A2A2A);
@@ -51,13 +53,43 @@ public final class DashScreen {
 
     // ------------------------------------------------------------------ layouts
 
+    /** 70s radio: a lit cream AM/FM dial with a red needle that slides to the station. */
+    private static void amFmDial(CarEntity car, Painter s) {
+        s.layer = 0;
+        s.rect(0, 0, 1, 1, 0xFFE9DCB0);
+        s.layer = 1;
+        for (int i = 0; i <= 20; i++) {
+            float u = 0.06f + 0.88f * i / 20f;
+            boolean big = i % 4 == 0;
+            s.rect(u - 0.003f, big ? 0.58f : 0.70f, u + 0.003f, 0.86f, 0xFF3A2A18);
+        }
+        String[] mhz = {"88", "92", "96", "100", "104", "108"};
+        for (int i = 0; i < mhz.length; i++) {
+            float u = 0.06f + 0.88f * i / 5f - 0.02f * mhz[i].length();
+            s.text(mhz[i], Math.max(0.01f, u), 0.14f, 0.34f, 0xFF3A2A18);
+        }
+        int r = car.getRadio();
+        s.layer = 3;
+        if (r == CarEntity.RADIO_CD) {
+            s.text("TAPE", 0.80f, 0.14f, 0.34f, 0xFFB02020);
+        } else if (r >= 0) {
+            float target = 0.06f + 0.88f * r / Math.max(1f, CarAudio.STATIONS.length - 1);
+            needle = needle < 0 ? target : needle + (target - needle) * 0.15f;     // slides across like a real dial
+            s.rect(needle - 0.006f, 0.06f, needle + 0.006f, 0.94f, 0xFFD02020);
+        } else {
+            needle = -1;
+        }
+    }
+
+    private static float needle = -1;
+
     private static void cluster(CarEntity car, Painter s) {
         s.layer = 0;
         s.rect(0, 0, 1, 1, BG);
         s.layer = 5;
-        int kmh = (int) Math.round(Math.abs(car.getMeasuredSpeed()) * 20 * 3.6);
+        int kmh = ClientPrefs.speed(car.getMeasuredSpeed());
         s.text(String.valueOf(kmh), 0.36f, 0.18f, 0.42f, TEXT);
-        s.text("KM/H", 0.40f, 0.68f, 0.16f, DIM);
+        s.text(ClientPrefs.unit().toUpperCase(), 0.40f, 0.68f, 0.16f, DIM);
         int gear = car.getGear();
         s.text(gear < 0 ? "R" : gear == 0 ? "N" : "D" + gear, 0.80f, 0.30f, 0.26f, ACCENT);
         // rpm bar along the bottom
@@ -130,9 +162,9 @@ public final class DashScreen {
 
         // --- right panel: speed, gear, directions, music
         float px = 0.66f;
-        int kmh = (int) Math.round(Math.abs(car.getMeasuredSpeed()) * 20 * 3.6);
+        int kmh = ClientPrefs.speed(car.getMeasuredSpeed());
         s.text(String.valueOf(kmh), px, 0.06f, 0.20f, TEXT);
-        s.text("KM/H", px + 0.17f, 0.12f, 0.09f, DIM);
+        s.text(ClientPrefs.unit().toUpperCase(), px + 0.17f, 0.12f, 0.09f, DIM);
         int gear = car.getGear();
         s.text(gear < 0 ? "R" : gear == 0 ? "N" : "D" + gear, px, 0.30f, 0.11f, ACCENT);
         if (mine && Navigator.active()) {

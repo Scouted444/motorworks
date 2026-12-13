@@ -29,6 +29,56 @@ public class MotorworksClient implements ClientModInitializer {
     private static KeyBinding hornKey;
     private static KeyBinding cruiseKey;
     private static KeyBinding screenKey;
+    private static KeyBinding leftKey, rightKey, hazardKey, policeKey, radioKey;
+    private static boolean lastBlink;
+    private static int helpTicks;
+
+    /** Indicator and police keys, and the tick-tock of the indicators for whoever's in the car. */
+    private static void tickSignalsAndPolice(MinecraftClient client) {
+        CarEntity car = client.player != null && client.player.getVehicle() instanceof CarEntity c ? c : null;
+        boolean driver = car != null && car.getControllingPassenger() == client.player;
+        while (leftKey.wasPressed()) {
+            if (driver) {
+                sendSetting(3, CarEntity.SIGNAL_LEFT);
+            }
+        }
+        while (rightKey.wasPressed()) {
+            if (driver) {
+                sendSetting(3, CarEntity.SIGNAL_RIGHT);
+            }
+        }
+        while (hazardKey.wasPressed()) {
+            if (driver) {
+                sendSetting(3, CarEntity.SIGNAL_HAZARD);
+            }
+        }
+        while (policeKey.wasPressed()) {
+            if (driver && car.getCarType() == CarType.POLICE) {
+                int next = (car.getPoliceMode() + 1) % 3;
+                sendSetting(4, next);
+                client.inGameHud.setOverlayMessage(Text.literal(new String[]{"Lights off", "Lights on", "Lights and siren"}[next]), false);
+            }
+        }
+        while (radioKey.wasPressed()) {
+            if (car != null && car.getCarType() == CarType.POLICE) {
+                client.setScreen(CarScreen.openPolice());
+            }
+        }
+        // the relay clicking in time with the indicators
+        boolean blink = client.world != null && ((client.world.getTime() / 8) & 1) == 0;
+        if (car != null && car.getSignal() != CarEntity.SIGNAL_OFF && blink != lastBlink) {
+            client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(
+                    net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, blink ? 1.9f : 1.6f, 0.25f));
+        }
+        lastBlink = blink;
+    }
+
+    private static void sendSetting(int id, int value) {
+        net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+        buf.writeVarInt(id);
+        buf.writeVarInt(value);
+        ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+    }
 
     @Override
     public void onInitializeClient() {
@@ -63,6 +113,17 @@ public class MotorworksClient implements ClientModInitializer {
 
         screenKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.screen", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.motorworks"));
+        leftKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.signal_left", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.motorworks"));
+        rightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.signal_right", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.motorworks"));
+        hazardKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.hazards", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.motorworks"));
+        policeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.police_lights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.motorworks"));
+        radioKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.police_radio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.motorworks"));
+        PoliceRadioClient.register();
 
         // road map for navigation and the Road Surveyor overlay
         ClientPlayNetworking.registerGlobalReceiver(com.motorworks.RoadNetwork.SYNC_PACKET, (client, handler, buf, responseSender) -> {
@@ -91,13 +152,16 @@ public class MotorworksClient implements ClientModInitializer {
             Navigator.tick(client);
             CarAudio.tick(client);
             SatMap.tick(client);
+            SirenSound.tickAll(client);
+            LaptopMount.tick(client);
+            tickSignalsAndPolice(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {
                     boolean wasOn = car.isCruising();
                     if (car.toggleCruise()) {
                         client.inGameHud.setOverlayMessage(Text.literal(wasOn ? "Cruise control off"
-                                : "Cruise control set to " + Math.round(car.getCruiseSpeed() * 20.0 * 3.6) + " km/h"), false);
+                                : "Cruise control set to " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), false);
                     } else {
                         client.inGameHud.setOverlayMessage(Text.literal("Cruise control needs forward speed"), false);
                     }
@@ -131,8 +195,7 @@ public class MotorworksClient implements ClientModInitializer {
             return;
         }
 
-        double speed = Math.abs(car.getMeasuredSpeed());
-        int kmh = (int) Math.round(speed * 20.0 * 3.6);
+        int shownSpeed = ClientPrefs.speed(car.getMeasuredSpeed());
         float rpm = car.getRpm();
         int gear = car.getGear();
 
@@ -148,15 +211,36 @@ public class MotorworksClient implements ClientModInitializer {
         context.fill(x0, y + 12, x0 + fill, y + 15, color);
 
         String gearText = gear < 0 ? "R" : gear == 0 ? "N" : Integer.toString(gear);
-        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(kmh + " km/h"), cx, y, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(shownSpeed + " " + ClientPrefs.unit()), cx, y, 0xFFFFFF);
+        // indicator arrows either side of the speed, flashing with the lamps
+        int sig = car.getSignal();
+        boolean on = client.world != null && ((client.world.getTime() / 8) & 1) == 0;
+        if (on && (sig == CarEntity.SIGNAL_LEFT || sig == CarEntity.SIGNAL_HAZARD)) {
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("<<"), cx - 40, y, 0x55FF55);
+        }
+        if (on && (sig == CarEntity.SIGNAL_RIGHT || sig == CarEntity.SIGNAL_HAZARD)) {
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(">>"), cx + 40, y, 0x55FF55);
+        }
+        if (car.getCarType() == CarType.POLICE && car.getPoliceMode() > 0) {
+            boolean red = ((client.world.getTime() / 5) & 1) == 0;
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.getPoliceMode() == 2 ? "SIREN" : "LIGHTS"),
+                    cx + 62, y + 9, red ? 0xFF5555 : 0x5599FF);
+        }
         context.drawTextWithShadow(client.textRenderer, Text.literal(gearText), x0 + barW + 5, y + 9, 0xFFD040);
         if (car.isCruising()) {
-            int setKmh = (int) Math.round(car.getCruiseSpeed() * 20.0 * 3.6);
-            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + setKmh + " km/h"), cx, y - 11, 0x55FF55);
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), cx, y - 11, 0x55FF55);
         }
-        context.drawCenteredTextWithShadow(client.textRenderer,
-                Text.literal("W/S drive  A/D steer  Space handbrake  ").append(cruiseKey.getBoundKeyLocalizedText())
-                        .append(Text.literal(" cruise  ")).append(hornKey.getBoundKeyLocalizedText()).append(Text.literal(" horn")),
-                cx, y + 19, 0xAAAAAA);
+        Text help = Text.literal("W/S drive  A/D steer  Space brake  ").append(cruiseKey.getBoundKeyLocalizedText())
+                .append(Text.literal(" cruise  ")).append(hornKey.getBoundKeyLocalizedText()).append(Text.literal(" horn  "))
+                .append(leftKey.getBoundKeyLocalizedText()).append(Text.literal("/")).append(rightKey.getBoundKeyLocalizedText())
+                .append(Text.literal(" signal  ")).append(hazardKey.getBoundKeyLocalizedText()).append(Text.literal(" hazards"));
+        if (car.getCarType() == CarType.POLICE) {
+            help = help.copy().append(Text.literal("  ")).append(policeKey.getBoundKeyLocalizedText()).append(Text.literal(" lights  "))
+                    .append(radioKey.getBoundKeyLocalizedText()).append(Text.literal(" radio"));
+        }
+        if (helpTicks < 20 * 30) {                  // the controls line goes away once you've been driving a little while
+            helpTicks++;
+            context.drawCenteredTextWithShadow(client.textRenderer, help, cx, y + 19, 0xAAAAAA);
+        }
     }
 }

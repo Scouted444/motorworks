@@ -39,7 +39,11 @@ final class Gfx {
             CENTER_SCREEN = 108,
             HEAD_UNIT = 109, SCREEN_DARK = 110,
             // not a tile: the instrument cluster (analogue dials, or a digital display in modern cars)
-            CLUSTER = 111;
+            CLUSTER = 111,
+            // 70s: padded vinyl roof covering, AM/FM radio face
+            VINYL = 112, RADIO_DIAL = 113,
+            // a lit indicator lens
+            AMBER_LIT = 114;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -75,6 +79,47 @@ final class Gfx {
 
     /** Model year (CarSpec era), window tint level and brand badge colour for this car. */
     private int era = 1, tintLevel, badgeRgb = 0xD6D9DE;
+
+    /** 70s: a vinyl roof (on the body styles that had one) and whitewall tyres. */
+    private boolean vinylRoof, whitewalls;
+
+    /** Indicators: which side is flashing (CarEntity.SIGNAL_*), and whether this is the "on" half of the blink. */
+    private int signal;
+    private boolean blinkOn, forceGlow;
+    private Matrix4f carFrameInverse;
+
+    /** Call while the matrix stack is in the car's own frame (before the body leans), so lamps know their side. */
+    void setSignals(int signal, boolean blinkOn) {
+        this.signal = signal;
+        this.blinkOn = blinkOn;
+        this.carFrameInverse = signal != 0 ? new Matrix4f(ms.peek().getPositionMatrix()).invert() : null;
+    }
+
+    /** Whether a lamp quad is on a side whose indicator is lit right now. */
+    private boolean signalLit(Matrix4f pos, float[][] v) {
+        if (signal == 0 || !blinkOn || carFrameInverse == null) {
+            return false;
+        }
+        if (signal == 3) {
+            return true;
+        }
+        float x = 0, y = 0, z = 0;
+        for (float[] p : v) {
+            x += p[0];
+            y += p[1];
+            z += p[2];
+        }
+        org.joml.Vector4f c = new org.joml.Vector4f(x / v.length, y / v.length, z / v.length, 1f);
+        pos.transform(c);
+        carFrameInverse.transform(c);
+        boolean left = c.x > 0;                             // +x is the car's left
+        return signal == 1 ? left : !left;
+    }
+
+    void setSeventies(boolean vinylRoof, boolean whitewalls) {
+        this.vinylRoof = vinylRoof;
+        this.whitewalls = whitewalls;
+    }
 
     void setSpec(int era, int tintLevel, int badgeRgb) {
         this.era = era;
@@ -121,8 +166,12 @@ final class Gfx {
         if (mat == CLUSTER) {
             return era == 2 ? SCREEN_DARK : GAUGE;
         }
-        // model years: classic cars get chrome trim and round sealed-beam lamps; modern ones blacked-out trim and LEDs
-        if (era == 0) {
+        // model years: 70s and 80s cars get chrome trim and round sealed-beam lamps; modern ones blacked-out trim and LEDs
+        if (era == 3) {
+            if (mat == TRIM || mat == DRL || mat == SILVER) return CHROME;
+            if (mat == HEADLIGHT) return ROUND_LAMP;
+            if (mat == HEAD_UNIT) return RADIO_DIAL;
+        } else if (era == 0) {
             if (mat == TRIM || mat == DRL) return CHROME;
             if (mat == HEADLIGHT) return ROUND_LAMP;
         } else if (era == 2) {
@@ -182,10 +231,10 @@ final class Gfx {
     }
 
     private int lightFor(int mat) {
-        boolean glow = mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
+        boolean glow = forceGlow || mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
                 || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL) && lampsOn)
                 || ((mat == TAILLIGHT || mat == LED_TAIL) && (lampsOn || braking))
-                || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT
+                || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT || mat == RADIO_DIAL
                 || (mat == RED_LENS && braking);
         return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
     }
@@ -200,7 +249,27 @@ final class Gfx {
             deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});
             return;
         }
-        put(solid, effective(mat), entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
+        if (vinylRoof && mat == PAINT && isRoof(v)) {
+            mat = VINYL;
+        }
+        int eff = effective(mat);
+        if ((eff == AMBER || eff == TAILLIGHT || eff == LED_TAIL) && signalLit(entry.getPositionMatrix(), v)) {
+            eff = eff == AMBER ? AMBER_LIT : eff;
+            forceGlow = true;
+        }
+        put(solid, eff, entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
+        forceGlow = false;
+    }
+
+    /** An upward-facing panel above the belt line: the roof (bonnets, boots and wings are all lower). */
+    private static boolean isRoof(float[][] v) {
+        for (float[] p : v) {
+            if (p[1] < 1.30f) {
+                return false;
+            }
+        }
+        float[] nn = newell(v);
+        return nn != null && nn[1] > 0.55f;
     }
 
     /**
@@ -524,7 +593,8 @@ final class Gfx {
         ms.push();
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.5f));   // flat face down
         boolean[] sharp = {true, true, true, true};
-        revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{SIDEWALL, TIRE, SIDEWALL}, sharp, 8, (rin + R) / 2f);
+        int wall = whitewalls ? WHITE : SIDEWALL;
+        revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{wall, TIRE, wall}, sharp, 8, (rin + R) / 2f);
         float face = s * (hw - 0.5f * PX);
         revolve(new float[][]{{rin, face}, {rin, s * hw}}, new int[]{rimMat}, new boolean[]{true, true}, 8, rin * 2f);
         disc(face, rin, side, rimMat, 8);

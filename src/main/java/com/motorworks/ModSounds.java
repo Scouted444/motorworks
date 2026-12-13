@@ -8,6 +8,8 @@ import net.minecraft.util.Identifier;
 public final class ModSounds {
     public static SoundEvent HORN;
     public static SoundEvent ENGINE;
+    public static SoundEvent SIREN;
+    public static SoundEvent RADIO_CHIRP;
 
     private ModSounds() {
     }
@@ -15,6 +17,8 @@ public final class ModSounds {
     public static void register() {
         HORN = register("car_horn");
         ENGINE = register("car_engine");
+        SIREN = register("siren");
+        RADIO_CHIRP = register("radio_chirp");
     }
 
     private static SoundEvent register(String name) {

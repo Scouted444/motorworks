@@ -95,6 +95,9 @@ public class CarItem extends Item {
         car.refreshPositionAndAngles(target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw(), 0.0f);
         car.setColor(colorOf(stack));
         car.setSpec(specOf(stack));
+        if (context.getPlayer() != null) {
+            car.setOwner(context.getPlayer().getUuid());
+        }
         if (stack.hasCustomName()) {
             car.setCustomName(stack.getName());
         }

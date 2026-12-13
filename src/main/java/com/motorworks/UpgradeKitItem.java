@@ -19,7 +19,8 @@ public class UpgradeKitItem extends Item {
         STOCK_SUSPENSION("stock_suspension_kit", "Back to stock suspension"),
         NEON("neon_kit", "Neon underglow. Sneak + right-click the car with a dye to change its colour"),
         TINT("window_tint", "Window tint: none, light, limo (cycles)"),
-        CLASSIC("classic_body_kit", "Rebuilds the car as its classic model year"),
+        SEVENTIES("70s_body_kit", "Rebuilds the car as its 70s model year: chrome, whitewalls, vinyl roof, AM/FM radio"),
+        CLASSIC("classic_body_kit", "Rebuilds the car as its 80s model year"),
         MID("2000s_body_kit", "Rebuilds the car as its 2000s model year"),
         MODERN("modern_body_kit", "Rebuilds the car as its modern model year (touchscreen + navigation)");
 
@@ -54,7 +55,8 @@ public class UpgradeKitItem extends Item {
                 int t = (CarSpec.tint(spec) + 1) % 3;
                 yield new Result(CarSpec.withTint(spec, t), "Window tint: " + CarSpec.TINT_NAMES[t]);
             }
-            case CLASSIC -> CarSpec.era(spec) == CarSpec.CLASSIC ? null : new Result(CarSpec.withEra(spec, CarSpec.CLASSIC), "Rebuilt as the classic model");
+            case SEVENTIES -> CarSpec.era(spec) == CarSpec.SEVENTIES ? null : new Result(CarSpec.withEra(spec, CarSpec.SEVENTIES), "Rebuilt as the 70s model");
+            case CLASSIC -> CarSpec.era(spec) == CarSpec.CLASSIC ? null : new Result(CarSpec.withEra(spec, CarSpec.CLASSIC), "Rebuilt as the 80s model");
             case MID -> CarSpec.era(spec) == CarSpec.MID ? null : new Result(CarSpec.withEra(spec, CarSpec.MID), "Rebuilt as the 2000s model");
             case MODERN -> CarSpec.era(spec) == CarSpec.MODERN ? null : new Result(CarSpec.withEra(spec, CarSpec.MODERN), "Rebuilt as the modern model");
         };

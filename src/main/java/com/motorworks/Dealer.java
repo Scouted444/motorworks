@@ -51,12 +51,13 @@ public final class Dealer {
 
     /** The model years a car comes in (CarSpec eras). */
     public static int[] eras(CarType type) {
-        return type.modernOnly ? new int[]{CarSpec.MODERN} : new int[]{CarSpec.CLASSIC, CarSpec.MID, CarSpec.MODERN};
+        return type.modernOnly ? new int[]{CarSpec.MODERN} : CarSpec.ORDER.clone();
     }
 
     /** Price in emeralds: quicker and newer cars cost more. */
     public static int price(CarType type, int era) {
-        return (int) Math.round(type.maxSpeed * 12) + era * 4 + (type.electric ? 6 : 0);
+        int age = new int[]{1, 2, 3, 0}[era];          // 70s cars are the cheapest
+        return (int) Math.round(type.maxSpeed * 12) + age * 4 + (type.electric ? 6 : 0);
     }
 
     public static void register() {
@@ -133,6 +134,7 @@ public final class Dealer {
         if (car != null) {
             car.setColor(p.color);
             car.setSpec(p.spec);
+            car.setOwner(player.getUuid());
             // try spots in front of the player, then around them
             Vec3d look = player.getRotationVector().multiply(1, 0, 1);
             if (look.lengthSquared() < 1e-4) {

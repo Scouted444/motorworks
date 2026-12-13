@@ -31,6 +31,7 @@ public class Motorworks implements ModInitializer {
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
     /** Burn a song onto the blank CD in a hand: (hand ordinal, file name). */
     public static final Identifier BURN_PACKET = new Identifier(MOD_ID, "burn_cd");
+    public static final Identifier LAPTOP_SAVE_PACKET = new Identifier(MOD_ID, "laptop_save");
 
     @Override
     public void onInitialize() {
@@ -81,8 +82,8 @@ public class Motorworks implements ModInitializer {
                             entries.add(stack);
                             continue;
                         }
-                        // each model in its three model years, then the 2000s version in every colour
-                        for (int era = type.modernOnly ? 2 : 0; era < 3; era++) {
+                        // each model in its model years (oldest first), then the modern version in every colour
+                        for (int era : Dealer.eras(type)) {
                             entries.add(CarItem.create(type, type.defaultColor, CarSpec.withEra(CarSpec.DEFAULT, era)));
                         }
                         for (int color = 0; color < Palette.NAMES.length; color++) {
@@ -115,6 +116,20 @@ public class Motorworks implements ModInitializer {
                     car.setRadio(value == CarEntity.RADIO_CD ? (car.getCd().isEmpty() ? -1 : value) : Math.max(-1, Math.min(31, value)));
                 } else if (setting == 2) {                      // eject CD
                     car.ejectCd();
+                } else if (setting == 3 && car.getControllingPassenger() == player) {   // indicators / hazards
+                    car.setSignal(value);
+                } else if (setting == 4 && car.getControllingPassenger() == player) {   // police lights / siren
+                    car.setPoliceMode(value);
+                } else if (setting == 5) {                      // police radio channel
+                    car.setRadioChannel(value);
+                } else if (setting == 6) {                      // take the laptop off the mount
+                    if (!car.getLaptop().isEmpty()) {
+                        ItemStack lap = car.getLaptop();
+                        car.setLaptop(ItemStack.EMPTY);
+                        if (!player.getInventory().insertStack(lap)) {
+                            player.dropItem(lap, false);
+                        }
+                    }
                 }
             });
         });
@@ -164,6 +179,20 @@ public class Motorworks implements ModInitializer {
         });
 
         Dealer.register();
+        PoliceRadio.register();
+        ServerPlayNetworking.registerGlobalReceiver(LAPTOP_SAVE_PACKET, (server, player, handler, buf, responseSender) -> {
+            int carId = buf.readVarInt();
+            net.minecraft.nbt.NbtCompound data = buf.readNbt();
+            server.execute(() -> {
+                if (data == null || !(player.getVehicle() instanceof CarEntity car) || car.getId() != carId || car.getLaptop().isEmpty()) {
+                    return;
+                }
+                ItemStack lap = car.getLaptop().copy();
+                data.remove("open");
+                lap.getOrCreateNbt().put("BlockEntityTag", data);
+                car.setLaptop(lap);
+            });
+        });
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
             try {
                 com.motorworks.compat.MineDeviceCompat.registerCatalog();

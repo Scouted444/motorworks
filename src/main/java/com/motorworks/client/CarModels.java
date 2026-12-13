@@ -58,7 +58,10 @@ final class CarModels {
             ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(spin));
             // model years: classic steel wheels with plain hubcaps, modern dark ten-spoke alloys
             int spokes = (int) w[5], rimMat = (int) w[6];
-            if (g.era() == 0 && type != CarType.OFFROAD) {
+            if (g.era() == 3 && type != CarType.OFFROAD) {
+                spokes = 0;
+                rimMat = PAINT;                         // 70s: body-coloured steel wheels, chrome cap, whitewalls
+            } else if (g.era() == 0 && type != CarType.OFFROAD) {
                 spokes = 0;
                 rimMat = SILVER;
             } else if (g.era() == 2 && type != CarType.OFFROAD) {
@@ -127,6 +130,30 @@ final class CarModels {
             return new float[]{0.41f, 1.14f, 0.34f, 28f, 0.46f + 0.41f, 0.78f - 0.54f};
         }
         return new float[]{0.41f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};   // sedan family
+    }
+
+    /**
+     * Police cars: a laptop (from the Devices Mod) on a pole mount over the centre console, turned towards the driver,
+     * like a real patrol car's computer. Drawn only while one is mounted.
+     */
+    static void policeLaptop(Gfx g) {
+        float[] c = controls(CarType.POLICE);
+        float y = c[4] + 0.10f, z = c[5] - 0.02f;
+        g.box(-0.015f, c[4] - 0.08f, z - 0.015f, 0.015f, y, z + 0.015f, GLOSS_BLACK);        // pole from the console
+        net.minecraft.client.util.math.MatrixStack ms = g.stack();
+        ms.push();
+        ms.translate(0.02f, y, z);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(28f));   // turned to face the driver
+        g.box(-0.12f, 0f, -0.08f, 0.12f, 0.018f, 0.08f, GLOSS_BLACK);                         // base
+        g.box(-0.10f, 0.018f, -0.065f, 0.10f, 0.021f, 0.035f, GRILLE);                        // keyboard
+        g.box(-0.035f, 0.018f, 0.045f, 0.035f, 0.021f, 0.07f, DASHPAD);                       // trackpad
+        ms.push();
+        ms.translate(0f, 0.018f, 0.08f);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-12f));  // lid leaned back
+        g.box(-0.12f, 0f, -0.014f, 0.12f, 0.16f, 0f, GLOSS_BLACK);                            // lid
+        g.box(-0.105f, 0.014f, -0.0165f, 0.105f, 0.148f, -0.014f, SCREEN);                    // glowing screen
+        ms.pop();
+        ms.pop();
     }
 
     private static void steering(Gfx g, CarType type, float steer) {
@@ -401,6 +428,9 @@ final class CarModels {
     }
 
     private static void cabin(Gfx g, Cab c) {
+        if (g.era() == 3) {
+            c.accent = WOOD;                            // 70s: woodgrain trim across the dash and doors
+        }
         float w = c.w;
         // door cards, armrests, door-top trim, speaker grilles
         g.boxM(w - 0.06f, c.yFloor + 0.04f, c.z0 + 0.06f, w, c.yBelt - 0.05f, c.z1 - 0.10f, DOORCARD);

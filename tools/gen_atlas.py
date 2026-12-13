@@ -548,6 +548,38 @@ def screen_dark(x, y):
     return c(10, 14, 22)
 
 
+@tile(112)
+def vinyl(x, y):
+    # 70s padded vinyl roof: dark, with faint stitched seams running front to back.
+    if x in (0, 8):
+        return c(26, 24, 22)
+    if x in (1, 9) and y % 2 == 0:
+        return c(70, 66, 60)
+    return c(46, 43, 40)
+
+
+@tile(113)
+def radio_dial(x, y):
+    # 70s AM/FM radio: brushed chrome face with a wide dial window and two big knobs.
+    if 3 <= x <= 12 and 4 <= y <= 8:
+        return c(233, 220, 176)
+    if (x in (1, 14)) and y in (5, 6, 7):
+        return c(232, 232, 236)
+    if (x in (1, 14)) and y in (4, 8):
+        return c(150, 152, 158)
+    if y in (11, 12) and 4 <= x <= 11 and x % 2 == 0:
+        return c(30, 30, 34)
+    return c(196, 198, 204) if y % 2 else c(176, 178, 186)
+
+
+@tile(114)
+def amber_lit(x, y):
+    # An indicator mid-flash: bright amber with a hot centre.
+    if 5 <= x <= 10 and 5 <= y <= 10:
+        return c(255, 236, 160)
+    return c(255, 176, 40) if (x + y) % 4 else c(255, 200, 90)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

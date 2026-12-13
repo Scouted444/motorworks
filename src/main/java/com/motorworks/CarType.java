@@ -70,21 +70,21 @@ public final class CarType {
             Render.PROCEDURAL, "car", 1.0f, true));
 
     static {
-        ARC.brand(Brand.VOLTA, 2025, 2025, 2025);
+        ARC.brand(Brand.VOLTA, 2025, 2025, 2025, 2025);
         ARC.modernOnly = true;
         ARC.electric = true;
-        APEX.brand(Brand.VANTERA, 2026, 2026, 2026);
+        APEX.brand(Brand.VANTERA, 2026, 2026, 2026, 2026);
         APEX.modernOnly = true;
-        SEDAN.brand(Brand.HALDEN, 1979, 2004, 2024);
-        HATCH.brand(Brand.NORDVIK, 1983, 2006, 2025);
-        SPORTS.brand(Brand.VANTERA, 1987, 2005, 2026);
-        SUV.brand(Brand.KESTREL, 1985, 2007, 2024);
-        PICKUP.brand(Brand.IRONSIDE, 1976, 2003, 2025);
-        TAXI.brand(Brand.HALDEN, 1979, 2004, 2024);
-        POLICE.brand(Brand.HALDEN, 1981, 2005, 2024);
-        WAGON.brand(Brand.NORDVIK, 1978, 2004, 2023);
-        VAN.brand(Brand.IRONSIDE, 1977, 2005, 2024);
-        OFFROAD.brand(Brand.KESTREL, 1984, 2006, 2025);
+        SEDAN.brand(Brand.HALDEN, 1973, 1984, 2004, 2024);
+        HATCH.brand(Brand.NORDVIK, 1975, 1986, 2006, 2025);
+        SPORTS.brand(Brand.VANTERA, 1972, 1988, 2005, 2026);
+        SUV.brand(Brand.KESTREL, 1974, 1987, 2007, 2024);
+        PICKUP.brand(Brand.IRONSIDE, 1971, 1985, 2003, 2025);
+        TAXI.brand(Brand.HALDEN, 1973, 1984, 2004, 2024);
+        POLICE.brand(Brand.HALDEN, 1974, 1983, 2005, 2024);
+        WAGON.brand(Brand.NORDVIK, 1972, 1982, 2004, 2023);
+        VAN.brand(Brand.IRONSIDE, 1970, 1985, 2005, 2024);
+        OFFROAD.brand(Brand.KESTREL, 1975, 1984, 2006, 2025);
     }
 
     public final String id;
@@ -107,7 +107,8 @@ public final class CarType {
     public final boolean paintable;
     /** Mock brand (badge colour, name) and model years for the classic, 2000s and modern versions. */
     public Brand brand = Brand.NONE;
-    public int[] years = {1980, 2004, 2024};
+    /** Indexed by CarSpec era: 80s, 2000s, modern, 70s. */
+    public int[] years = {1984, 2004, 2024, 1974};
 
     public enum Brand {
         NONE("", 0xD6D9DE), HALDEN("Halden", 0xD8B04A), NORDVIK("Nordvik", 0x4A86D8), VANTERA("Vantera", 0xD84A4A),
@@ -127,15 +128,15 @@ public final class CarType {
     /** Electric: one gear, instant torque. */
     public boolean electric;
 
-    private CarType brand(Brand b, int classic, int mid, int modern) {
+    private CarType brand(Brand b, int seventies, int eighties, int mid, int modern) {
         this.brand = b;
-        this.years = new int[]{classic, mid, modern};
+        this.years = new int[]{eighties, mid, modern, seventies};
         return this;
     }
 
     /** Model year for an era (0 classic, 1 2000s, 2 modern). */
     public int year(int era) {
-        return years[Math.max(0, Math.min(2, era))];
+        return years[Math.max(0, Math.min(3, era))];
     }
 
     /** Filled in during registration. */
