@@ -28,10 +28,10 @@ public class Motorworks implements ModInitializer {
     public static Item BLANK_CD, CD;
     public static net.minecraft.block.Block CD_PLAYER;
     public static Item PORTABLE_CD_PLAYER;
+    public static Item POLICE_LAPTOP;
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
     /** Burn a song onto the blank CD in a hand: (hand ordinal, file name). */
     public static final Identifier BURN_PACKET = new Identifier(MOD_ID, "burn_cd");
-    public static final Identifier LAPTOP_SAVE_PACKET = new Identifier(MOD_ID, "laptop_save");
 
     @Override
     public void onInitialize() {
@@ -63,6 +63,8 @@ public class Motorworks implements ModInitializer {
         Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, new Item.Settings()));
         CD_PLAYER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "cd_player"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(CdPlayerBlockEntity::new, CD_PLAYER).build());
+        POLICE_LAPTOP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "police_laptop"),
+                new PoliceLaptopItem(new Item.Settings().maxCount(1)));
         PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "portable_cd_player"),
                 new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
         ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
@@ -99,6 +101,7 @@ public class Motorworks implements ModInitializer {
                     entries.add(BLANK_CD);
                     entries.add(CD_PLAYER);
                     entries.add(PORTABLE_CD_PLAYER);
+                    entries.add(POLICE_LAPTOP);
                 })
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);
@@ -180,18 +183,6 @@ public class Motorworks implements ModInitializer {
 
         Dealer.register();
         PoliceRadio.register();
-        ServerPlayNetworking.registerGlobalReceiver(LAPTOP_SAVE_PACKET, (server, player, handler, buf, responseSender) -> {
-            int carId = buf.readVarInt();
-            net.minecraft.nbt.NbtCompound data = buf.readNbt();
-            server.execute(() -> {
-                if (data == null || !(player.getVehicle() instanceof CarEntity car) || car.getId() != carId || car.getLaptop().isEmpty()) {
-                    return;
-                }
-                ItemStack lap = car.getLaptop().copy();
-                data.remove("open");
-                lap.getOrCreateNbt().put("BlockEntityTag", data);
-                car.setLaptop(lap);
-            });
         });
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
             try {

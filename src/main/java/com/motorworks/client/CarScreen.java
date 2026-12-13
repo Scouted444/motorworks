@@ -163,8 +163,8 @@ public class CarScreen extends Screen {
                     }).dimensions(cx + 246, cy + 72, 70, 20).build());
                 }
                 if (!car.getLaptop().isEmpty()) {
-                    addDrawableChild(ButtonWidget.builder(Text.literal("Open laptop"), b -> LaptopMount.open(car))
-                            .dimensions(cx, top + H - 28, 100, 20).build()).active = LaptopMount.available();
+                    addDrawableChild(ButtonWidget.builder(Text.literal("Open laptop"), b -> client.setScreen(new MdtScreen()))
+                            .dimensions(cx, top + H - 28, 100, 20).build());
                     addDrawableChild(ButtonWidget.builder(Text.literal("Take laptop"), b -> {
                         setting(6, 0);
                         close();
@@ -321,10 +321,7 @@ public class CarScreen extends Screen {
             ctx.drawText(textRenderer, "No calls yet", left + 12, y, 0xFF606A7A, false);
         }
         if (car.getLaptop().isEmpty()) {
-            ctx.drawText(textRenderer, LaptopMount.available() ? "Laptop mount: right-click the car holding a laptop"
-                    : "Laptop mount: needs the Devices Mod", left + 12, top + H - 22, 0xFF606A7A, false);
-        } else if (!LaptopMount.available()) {
-            ctx.drawText(textRenderer, "(the Devices Mod isn't installed)", left + 206, top + H - 22, 0xFF606A7A, false);
+            ctx.drawText(textRenderer, "Laptop stand: right-click the car holding a Police Laptop", left + 12, top + H - 22, 0xFF606A7A, false);
         }
     }
 

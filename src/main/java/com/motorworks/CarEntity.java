@@ -210,6 +210,10 @@ public class CarEntity extends Entity {
         this.owner = owner;
     }
 
+    public java.util.UUID getOwner() {
+        return owner;
+    }
+
     public boolean isLocked() {
         return locked;
     }
@@ -438,14 +442,14 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
-        // Police cars: a Devices Mod laptop goes on the dash mount.
-        if (carType == CarType.POLICE && isLaptop(held) && getLaptop().isEmpty()) {
+        // Police cars: a Police Laptop goes on the stand over the centre console.
+        if (carType == CarType.POLICE && held.isOf(Motorworks.POLICE_LAPTOP) && getLaptop().isEmpty()) {
             if (!getWorld().isClient) {
                 setLaptop(held.copyWithCount(1));
                 if (!player.getAbilities().creativeMode) {
                     held.decrement(1);
                 }
-                player.sendMessage(net.minecraft.text.Text.literal("Laptop mounted - open it from the touchscreen (N)"), true);
+                player.sendMessage(net.minecraft.text.Text.literal("Laptop mounted - open it with the police radio key or the touchscreen"), true);
                 getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.NEUTRAL, 0.8f, 1.2f);
             }
             return ActionResult.success(getWorld().isClient);
@@ -551,12 +555,6 @@ public class CarEntity extends Entity {
             return true;
         }
         return false;
-    }
-
-    /** A Devices Mod laptop (any colour). */
-    public static boolean isLaptop(ItemStack stack) {
-        net.minecraft.util.Identifier id = net.minecraft.registry.Registries.ITEM.getId(stack.getItem());
-        return id.getNamespace().equals("devices") && id.getPath().endsWith("_laptop");
     }
 
     /** Takes the laptop off the mount and drops it (picking the car up, or "Take laptop"). */

@@ -140,11 +140,15 @@ Press <kbd>N</kbd> in any car to use it:
 - **Two-way radio:** press <kbd>R</kbd> (or the **Police** tab on the touchscreen). Everyone sitting in a police car
   on the same channel (1-9) hears every call: type a message, tap a quick code (*10-4*, *En route*, *Need backup!*,
   *In pursuit!*...) or **Share location**. Listeners can tap **Go there** to send a shared location to their GPS.
-- **Laptop mount:** with the [Devices Mod](https://modrinth.com/mod/devices-mod) installed, right-click a police car
-  holding a laptop to mount it over the centre console; it's drawn with the Devices Mod's own laptop model, in its colour. Open it from the **Police** tab: it's the real Devices laptop
-  with its desktop and apps (including the Motorworks Dealer), and it remembers its settings and app data when you
-  take it back out. The laptop's file storage needs the laptop placed as a block, though. All of this only switches on
-  when the Devices Mod is installed; Motorworks never needs it.
+- **Police Laptop:** craft one by turning a [Devices Mod](https://modrinth.com/mod/devices-mod) laptop into a police
+  laptop (any laptop + an iron ingot + blue dye), or without the Devices Mod from `I G I` / `I R I` / `B C B` (iron,
+  glass pane, redstone, blue dye, comparator). Right-click a police car with it to put it on a stand low over the centre
+  console, turned towards the driver. Open it with <kbd>R</kbd> or the **Police** tab. It's the car's mobile data terminal:
+  - **Dispatch:** the police radio, channel, lights and siren, quick codes and shared locations.
+  - **Radar:** every vehicle within 96 blocks with its plate, model, speed (speeders in red), distance and driver.
+    Click one to **run the plate**: registered owner, locked or not, and an alert if the driver isn't the owner.
+  - **Units:** every police car out there, its channel and whether it's running lights or siren. Click one to drive to it.
+  - **Map:** the satellite map with every unit and the last shared location.
 
 ## 📹 Backup camera
 

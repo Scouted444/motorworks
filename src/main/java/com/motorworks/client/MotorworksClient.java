@@ -61,7 +61,7 @@ public class MotorworksClient implements ClientModInitializer {
         }
         while (radioKey.wasPressed()) {
             if (car != null && car.getCarType() == CarType.POLICE) {
-                client.setScreen(CarScreen.openPolice());
+                client.setScreen(car.getLaptop().isEmpty() ? CarScreen.openPolice() : new MdtScreen());
             }
         }
         // the relay clicking in time with the indicators
@@ -124,6 +124,7 @@ public class MotorworksClient implements ClientModInitializer {
         radioKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.police_radio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.motorworks"));
         PoliceRadioClient.register();
+        MdtScreen.register();
 
         // road map for navigation and the Road Surveyor overlay
         ClientPlayNetworking.registerGlobalReceiver(com.motorworks.RoadNetwork.SYNC_PACKET, (client, handler, buf, responseSender) -> {
@@ -153,7 +154,6 @@ public class MotorworksClient implements ClientModInitializer {
             CarAudio.tick(client);
             SatMap.tick(client);
             SirenSound.tickAll(client);
-            LaptopMount.tick(client);
             tickSignalsAndPolice(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car

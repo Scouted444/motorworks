@@ -58,5 +58,6 @@
   "key.motorworks.police_lights": "Police lights / siren",
   "key.motorworks.police_radio": "Police radio",
   "subtitles.motorworks.siren": "Police siren wails",
-  "subtitles.motorworks.radio": "Police radio chirps"
+  "subtitles.motorworks.radio": "Police radio chirps",
+  "item.motorworks.police_laptop": "Police Laptop"
 }
