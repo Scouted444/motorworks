@@ -165,18 +165,18 @@ public final class CarType {
 
     /**
      * Where the fuel filler sits, in the car's model space (+x left, +y up, +z forward): on the right-hand rear quarter
-     * panel above the back wheel, flush with the body (measured off each model).
+     * panel just ahead of the back wheel, flush with the body (measured off each model).
      */
     public float[] fuelCap() {
         switch (id) {
-            case "hatchback": return new float[]{-0.9375f, 0.84f, -0.9875f};
-            case "wagon": return new float[]{-0.9375f, 0.84f, -1.3625f};
-            case "sports": return new float[]{-0.947f, 0.82f, -1.25f};
-            case "arc": return new float[]{-0.947f, 0.82f, -1.27f};
-            case "apex": return new float[]{-0.948f, 0.84f, -1.30f};
-            case "offroader": return new float[]{-1.0f, 1.24f, -1.425f};
-            case "pickup": case "suv": case "van": return new float[]{-1.0f, 1.12f, -1.425f};
-            default: return new float[]{-0.9375f, 0.90f, -1.3625f};   // sedan, taxi, police
+            case "hatchback": return new float[]{-0.9375f, 0.84f, -0.5675f};
+            case "wagon": return new float[]{-0.9375f, 0.84f, -0.9425f};
+            case "sports": return new float[]{-0.9375f, 0.78f, -0.75f};
+            case "arc": return new float[]{-0.9375f, 0.78f, -0.77f};
+            case "apex": return new float[]{-0.9375f, 0.80f, -0.84f};
+            case "offroader": return new float[]{-1.0f, 1.24f, -1.005f};
+            case "pickup": case "suv": case "van": return new float[]{-1.0f, 1.12f, -1.005f};
+            default: return new float[]{-0.9375f, 0.90f, -0.9825f};   // sedan, taxi, police
         }
     }
 
