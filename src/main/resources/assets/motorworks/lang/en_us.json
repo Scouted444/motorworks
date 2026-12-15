@@ -66,5 +66,12 @@
   "item.motorworks.gas_pump": "Gas Pump",
   "item.motorworks.gas_can": "Gas Can",
   "item.motorworks.fuel_line_tool": "Fuel Line Tool",
-  "item.motorworks.fuel_nozzle": "Fuel Nozzle"
+  "item.motorworks.fuel_nozzle": "Fuel Nozzle",
+  "block.motorworks.plain_gas_pump": "Gas Pump (No Window)",
+  "item.motorworks.plain_gas_pump": "Gas Pump (No Window)",
+  "block.motorworks.fuel_hatch": "Fuel Hatch",
+  "block.motorworks.fuel_ore": "Fuel Ore",
+  "block.motorworks.deepslate_fuel_ore": "Deepslate Fuel Ore",
+  "block.motorworks.fuel_block": "Block of Fuel",
+  "item.motorworks.crude_fuel": "Crude Fuel"
 }

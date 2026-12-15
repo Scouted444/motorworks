@@ -127,9 +127,10 @@ final class FuelRenderers {
             ms.translate(0.5, 0.0, 0.5);
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
             float level = (float) be.level();
-            if (level > 0.005f) {
+            boolean windowed = be.getCachedState().getBlock() instanceof GasPumpBlock gp && gp.windowed;
+            if (windowed && level > 0.005f) {
                 // a block of fuel sitting in the cavity behind the glass, its height following the tanks
-                Gfx liquid = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 5, false, false);
+                Gfx liquid = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 1, false, false);   // amber gasoline
                 liquid.setSpec(1, 0, 0xFFFFFF);
                 float y0 = 3f / 16f, top = (3f + 11f * level) / 16f;
                 float x0 = 4.05f / 16f - 0.5f, x1 = 11.95f / 16f - 0.5f, z0 = 3.05f / 16f - 0.5f, z1 = 12.95f / 16f - 0.5f;
@@ -158,8 +159,9 @@ final class FuelRenderers {
             ms.scale(1f / 190f, -1f / 190f, 1f / 190f);
             text.draw(small, -text.getWidth(small) / 2f, 0, 0xFF7CDC5A, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
-            ms.scale(1.8f, 1.8f, 1.8f);
-            text.draw(big, -text.getWidth(big) / 2f, 6.0f, bigColor, false, ms.peek().getPositionMatrix(), vcp,
+            float fit = Math.min(1.5f, 82f / Math.max(1, text.getWidth(big)));   // stay inside the screen
+            ms.scale(fit, fit, fit);
+            text.draw(big, -text.getWidth(big) / 2f, 11f / fit, bigColor, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
             ms.pop();
             ms.push();

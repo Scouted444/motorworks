@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "motorworks:fuel_block"
+  }
+ ],
+ "result": {
+  "item": "motorworks:crude_fuel",
+  "count": 9
+ }
+}

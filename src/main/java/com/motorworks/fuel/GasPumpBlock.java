@@ -44,8 +44,12 @@ public class GasPumpBlock extends BlockWithEntity {
     private static final VoxelShape LOWER_SHAPE = Block.createCuboidShape(1, 0, 1, 15, 16, 15);
     private static final VoxelShape UPPER_SHAPE = Block.createCuboidShape(1, 0, 1, 15, 15, 15);
 
-    public GasPumpBlock(Settings settings) {
+    /** The tall pump with a glass fuel window, or the plain one without. */
+    public final boolean windowed;
+
+    public GasPumpBlock(Settings settings, boolean windowed) {
         super(settings);
+        this.windowed = windowed;
         setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(UPPER, false).with(FUELING, false));
     }
 
@@ -81,7 +85,7 @@ public class GasPumpBlock extends BlockWithEntity {
     @Override
     public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && !player.getAbilities().creativeMode) {
-            Block.dropStack(world, pos, new ItemStack(Motorworks.GAS_PUMP));
+            Block.dropStack(world, pos, new ItemStack(asItem()));
         }
         super.onBreak(world, pos, state, player);
     }

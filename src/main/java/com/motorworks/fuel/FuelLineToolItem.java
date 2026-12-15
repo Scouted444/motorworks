@@ -45,7 +45,7 @@ public class FuelLineToolItem extends Item {
         BlockState state = world.getBlockState(pos);
         PlayerEntity player = ctx.getPlayer();
         ItemStack stack = ctx.getStack();
-        boolean tank = state.isOf(Motorworks.FUEL_TANK_BLOCK), pump = state.isOf(Motorworks.GAS_PUMP_BLOCK);
+        boolean tank = state.isOf(Motorworks.FUEL_TANK_BLOCK), pump = state.getBlock() instanceof GasPumpBlock;
         if (!tank && !pump) {
             if (selection(stack) != null) {
                 clear(stack);

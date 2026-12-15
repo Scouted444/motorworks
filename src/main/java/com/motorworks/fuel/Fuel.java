@@ -1,17 +1,24 @@
 package com.motorworks.fuel;
 
-import net.fabricmc.fabric.api.registry.FuelRegistry;
+import com.motorworks.Motorworks;
 import net.minecraft.item.ItemStack;
 
-/** Fuel units: litres. Anything that burns in a furnace can be turned into fuel in a Fuel Tank. */
+/** Fuel units: litres. Only Crude Fuel (mined from Fuel Ore) and Blocks of Fuel go into a Fuel Tank. */
 public final class Fuel {
-    /** Burn time to litres: coal (1600 ticks) makes 16 L, a coal block 160 L, a lava bucket 200 L. */
+    public static final double PER_CRUDE = 5.0;
+    public static final double PER_BLOCK = 45.0;
+
     public static double litres(ItemStack stack) {
         if (stack.isEmpty()) {
             return 0;
         }
-        Integer ticks = FuelRegistry.INSTANCE.get(stack.getItem());
-        return ticks == null || ticks <= 0 ? 0 : ticks / 100.0;
+        if (stack.isOf(Motorworks.CRUDE_FUEL)) {
+            return PER_CRUDE;
+        }
+        if (stack.isOf(Motorworks.FUEL_BLOCK_ITEM)) {
+            return PER_BLOCK;
+        }
+        return 0;
     }
 
     public static String format(double litres) {

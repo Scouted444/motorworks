@@ -50,7 +50,14 @@ public class FuelNozzleItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (!world.isClient && world.getTime() % 10 == 0 && entity instanceof PlayerEntity player && pumpFor(world, stack, player) == null) {
+        if (world.isClient || !(entity instanceof PlayerEntity player)) {
+            return;
+        }
+        GasPumpBlockEntity pump = pumpFor(world, stack, player);
+        if (pump == null) {
+            stack.setCount(0);
+        } else if (!selected && player.getOffHandStack() != stack) {
+            pump.putBack();                  // you stopped holding it: it springs back onto the pump
             stack.setCount(0);
         }
     }

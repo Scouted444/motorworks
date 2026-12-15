@@ -24,7 +24,7 @@ public class FuelTankItem extends BlockItem {
     public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
         tooltip.add(Text.literal("A big 2x2x2 fuel tank: " + Fuel.format(fuel(stack)) + " / " + (int) FuelTankBlockEntity.CAPACITY + " L")
                 .formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Fill it with coal, charcoal, lava or anything that burns").formatted(Formatting.DARK_GRAY));
+        tooltip.add(Text.literal("Fill it with Crude Fuel or Blocks of Fuel").formatted(Formatting.DARK_GRAY));
         tooltip.add(Text.literal("Connect it to gas pumps with a Fuel Line Tool").formatted(Formatting.DARK_GRAY));
     }
 

@@ -154,7 +154,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
             }
         }
         player.sendMessage(Text.literal("Fuel tank: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY
-                + " L   (feed it coal, charcoal, lava or anything that burns)"), true);
+                + " L   (fill it with Crude Fuel or Blocks of Fuel)"), true);
         return ActionResult.SUCCESS;
     }
 

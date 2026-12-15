@@ -31,6 +31,15 @@ public class Motorworks implements ModInitializer {
     public static Item POLICE_LAPTOP;
     public static com.motorworks.fuel.FuelTankBlock FUEL_TANK_BLOCK;
     public static com.motorworks.fuel.GasPumpBlock GAS_PUMP_BLOCK;
+    public static com.motorworks.fuel.GasPumpBlock PLAIN_GAS_PUMP_BLOCK;
+    public static Item PLAIN_GAS_PUMP;
+    public static net.minecraft.block.Block FUEL_HATCH_BLOCK;
+    public static Item FUEL_HATCH;
+    public static net.minecraft.block.Block FUEL_ORE;
+    public static net.minecraft.block.Block DEEPSLATE_FUEL_ORE;
+    public static net.minecraft.block.Block FUEL_BLOCK;
+    public static Item FUEL_BLOCK_ITEM;
+    public static Item CRUDE_FUEL;
     public static Item FUEL_TANK;
     public static Item GAS_PUMP;
     public static Item GAS_CAN;
@@ -47,7 +56,27 @@ public class Motorworks implements ModInitializer {
                 .mapColor(net.minecraft.block.MapColor.IRON_GRAY).strength(2.5f, 6.0f)
                 .sounds(net.minecraft.sound.BlockSoundGroup.METAL).nonOpaque();
         FUEL_TANK_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_tank"), new com.motorworks.fuel.FuelTankBlock(metal));
-        GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal));
+        GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal, true));
+        PLAIN_GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "plain_gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal, false));
+        PLAIN_GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "plain_gas_pump"), new net.minecraft.item.BlockItem(PLAIN_GAS_PUMP_BLOCK, new Item.Settings()));
+        FUEL_HATCH_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_hatch"),
+                new com.motorworks.fuel.FuelHatchBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.IRON_TRAPDOOR)));
+        FUEL_HATCH = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_hatch"), new net.minecraft.item.BlockItem(FUEL_HATCH_BLOCK, new Item.Settings()));
+        FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
+                net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
+        DEEPSLATE_FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "deepslate_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
+                net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
+        FUEL_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_block"),
+                new net.minecraft.block.Block(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_BLOCK)));
+        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_ore"), new net.minecraft.item.BlockItem(FUEL_ORE, new Item.Settings()));
+        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "deepslate_fuel_ore"), new net.minecraft.item.BlockItem(DEEPSLATE_FUEL_ORE, new Item.Settings()));
+        FUEL_BLOCK_ITEM = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_block"), new net.minecraft.item.BlockItem(FUEL_BLOCK, new Item.Settings()));
+        CRUDE_FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "crude_fuel"), new Item(new Item.Settings()));
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(CRUDE_FUEL, 2000);
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL_BLOCK_ITEM, 20000);
+        net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
+                net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_ORES,
+                net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "fuel_ore")));
         FUEL_TANK = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_tank"), new com.motorworks.fuel.FuelTankItem(FUEL_TANK_BLOCK, new Item.Settings().maxCount(1)));
         GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
         GAS_CAN = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
@@ -56,7 +85,7 @@ public class Motorworks implements ModInitializer {
         FUEL_TANK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "fuel_tank"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.FuelTankBlockEntity::new, FUEL_TANK_BLOCK).build());
         GAS_PUMP_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "gas_pump"),
-                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.GasPumpBlockEntity::new, GAS_PUMP_BLOCK).build());
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.GasPumpBlockEntity::new, GAS_PUMP_BLOCK, PLAIN_GAS_PUMP_BLOCK).build());
     }
 
     @Override
@@ -132,6 +161,12 @@ public class Motorworks implements ModInitializer {
                     entries.add(POLICE_LAPTOP);
                     entries.add(FUEL_TANK);
                     entries.add(GAS_PUMP);
+                    entries.add(PLAIN_GAS_PUMP);
+                    entries.add(FUEL_HATCH);
+                    entries.add(FUEL_ORE);
+                    entries.add(DEEPSLATE_FUEL_ORE);
+                    entries.add(CRUDE_FUEL);
+                    entries.add(FUEL_BLOCK_ITEM);
                     entries.add(FUEL_LINE_TOOL);
                     entries.add(GAS_CAN);
                     ItemStack fullCan = new ItemStack(GAS_CAN);

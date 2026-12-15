@@ -156,12 +156,10 @@ public class GasPumpBlockEntity extends BlockEntity {
 
     /** Hands the nozzle to a player. Returns a message. */
     public String take(PlayerEntity player, net.minecraft.util.Hand hand) {
-        ItemStack nozzle = FuelNozzleItem.create(pos);
-        if (player.getStackInHand(hand).isEmpty()) {
-            player.setStackInHand(hand, nozzle);
-        } else if (!player.getInventory().insertStack(nozzle)) {
-            return "Your hands are full";
+        if (!player.getStackInHand(hand).isEmpty()) {
+            return "Empty your hand to take the nozzle";
         }
+        player.setStackInHand(hand, FuelNozzleItem.create(pos));
         holder = player.getUuid();
         car = null;
         pumping = false;
@@ -184,7 +182,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         pumping = available() > 0.05;
         world.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.5f);
         sync();
-        return pumping ? "Filling up... right-click the pump to hang the nozzle back up" : "The fuel tanks are empty: feed them coal, lava or anything that burns";
+        return pumping ? "Filling up... right-click the pump to hang the nozzle back up" : "The fuel tanks are empty: fill them with Crude Fuel or Blocks of Fuel";
     }
 
     /** Hangs the nozzle back on the pump. */
@@ -193,6 +191,12 @@ public class GasPumpBlockEntity extends BlockEntity {
             PlayerEntity p = sw.getPlayerByUuid(holder);
             if (p != null) {
                 removeNozzleItems(p);
+            }
+        }
+        if (world != null && !world.isClient) {
+            for (net.minecraft.entity.ItemEntity e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                    new net.minecraft.util.math.Box(pos).expand(HOSE_REACH + 4), e -> FuelNozzleItem.belongsTo(e.getStack(), pos))) {
+                e.discard();
             }
         }
         boolean wasOut = isNozzleOut();
@@ -207,6 +211,12 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     private void removeNozzleItems(PlayerEntity player) {
+        if (world != null) {
+            for (net.minecraft.entity.ItemEntity e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                    new net.minecraft.util.math.Box(pos).expand(HOSE_REACH + 4), e -> FuelNozzleItem.belongsTo(e.getStack(), pos))) {
+                e.discard();
+            }
+        }
         PlayerInventory inv = player.getInventory();
         for (int i = 0; i < inv.size(); i++) {
             if (FuelNozzleItem.belongsTo(inv.getStack(i), pos)) {
@@ -215,21 +225,16 @@ public class GasPumpBlockEntity extends BlockEntity {
         }
     }
 
+    /** The nozzle has to stay in your hand: switch away from it, drop it or stash it and it goes back. */
     private static boolean hasNozzle(PlayerEntity player, BlockPos pump) {
-        PlayerInventory inv = player.getInventory();
-        for (int i = 0; i < inv.size(); i++) {
-            if (FuelNozzleItem.belongsTo(inv.getStack(i), pump)) {
-                return true;
-            }
-        }
-        return false;
+        return FuelNozzleItem.belongsTo(player.getMainHandStack(), pump) || FuelNozzleItem.belongsTo(player.getOffHandStack(), pump);
     }
 
     /** Shows or hides the nozzle hanging on the pump's side (the upper half's model). */
     private void nozzleState(boolean out) {
         for (BlockPos p : new BlockPos[]{pos, pos.up()}) {
             BlockState s = world.getBlockState(p);
-            if (s.isOf(Motorworks.GAS_PUMP_BLOCK) && s.get(GasPumpBlock.FUELING) != out) {
+            if (s.getBlock() instanceof GasPumpBlock && s.get(GasPumpBlock.FUELING) != out) {
                 world.setBlockState(p, s.with(GasPumpBlock.FUELING, out), 3);
             }
         }

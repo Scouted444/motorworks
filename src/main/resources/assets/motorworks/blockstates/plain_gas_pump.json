@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=south,fueling=false,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower"
+  },
+  "facing=south,fueling=false,upper=true": {
+   "model": "motorworks:block/gas_pump_upper"
+  },
+  "facing=south,fueling=true,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower"
+  },
+  "facing=south,fueling=true,upper=true": {
+   "model": "motorworks:block/gas_pump_upper"
+  },
+  "facing=west,fueling=false,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 90
+  },
+  "facing=west,fueling=false,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 90
+  },
+  "facing=west,fueling=true,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 90
+  },
+  "facing=west,fueling=true,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 90
+  },
+  "facing=north,fueling=false,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 180
+  },
+  "facing=north,fueling=false,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 180
+  },
+  "facing=north,fueling=true,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 180
+  },
+  "facing=north,fueling=true,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 180
+  },
+  "facing=east,fueling=false,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 270
+  },
+  "facing=east,fueling=false,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 270
+  },
+  "facing=east,fueling=true,upper=false": {
+   "model": "motorworks:block/plain_gas_pump_lower",
+   "y": 270
+  },
+  "facing=east,fueling=true,upper=true": {
+   "model": "motorworks:block/gas_pump_upper",
+   "y": 270
+  }
+ }
+}

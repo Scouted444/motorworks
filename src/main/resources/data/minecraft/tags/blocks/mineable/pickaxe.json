@@ -1,7 +1,12 @@
 {
-  "replace": false,
-  "values": [
-    "motorworks:fuel_tank",
-    "motorworks:gas_pump"
-  ]
+ "replace": false,
+ "values": [
+  "motorworks:fuel_tank",
+  "motorworks:gas_pump",
+  "motorworks:plain_gas_pump",
+  "motorworks:fuel_hatch",
+  "motorworks:fuel_ore",
+  "motorworks:deepslate_fuel_ore",
+  "motorworks:fuel_block"
+ ]
 }

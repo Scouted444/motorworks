@@ -215,9 +215,9 @@ public class CarEntity extends Entity {
             return;
         }
         double moving = Math.abs(measuredSpeed);
-        double use = 0.0003                                           // idling
-                + moving * 0.010                                      // per block travelled
-                + Math.max(0f, driver.forwardSpeed) * 0.0006;         // foot on the gas
+        double use = 0.0005                                           // idling
+                + moving * 0.016                                      // per block travelled
+                + Math.max(0f, driver.forwardSpeed) * 0.001;          // foot on the gas
         int spec = getSpec();
         if (CarSpec.era(spec) == CarSpec.SEVENTIES) {
             use *= 1.4;                                               // thirsty old V8s
