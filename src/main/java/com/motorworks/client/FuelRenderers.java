@@ -128,11 +128,12 @@ final class FuelRenderers {
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
             float level = (float) be.level();
             if (level > 0.005f) {
-                Gfx liquid = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 1, false, false);
+                // a block of fuel sitting in the cavity behind the glass, its height following the tanks
+                Gfx liquid = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 5, false, false);
                 liquid.setSpec(1, 0, 0xFFFFFF);
-                float top = 0.25f + 0.5f * level;
-                liquid.box(-0.25f, 0.25f, 0.3125f, 0.25f, top, 0.3140f, Gfx.PAINT);
-                liquid.box(-0.25f, Math.max(0.25f, top - 0.03f), 0.3140f, 0.25f, top, 0.3146f, Gfx.PAINT_LIGHT);
+                float y0 = 3f / 16f, top = (3f + 10f * level) / 16f;
+                liquid.box(-3.9f / 16f, y0, 0.5f - 7.45f / 16f, 3.9f / 16f, top, 0.5f - 3.9f / 16f, Gfx.PAINT);
+                liquid.box(-3.9f / 16f, top - 0.01f, 0.5f - 7.45f / 16f, 3.9f / 16f, top + 0.001f, 0.5f - 3.9f / 16f, Gfx.PAINT_LIGHT);
                 liquid.finish();
             }
             String big, small;
@@ -152,17 +153,17 @@ final class FuelRenderers {
                 }
             }
             ms.push();
-            ms.translate(0.0, 1.612, 0.3135);
-            ms.scale(1f / 180f, -1f / 180f, 1f / 180f);
+            ms.translate(0.0, 1.615, 0.3135);
+            ms.scale(1f / 200f, -1f / 200f, 1f / 200f);
             text.draw(small, -text.getWidth(small) / 2f, 0, 0xFF7CDC5A, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
-            ms.scale(1.7f, 1.7f, 1.7f);
-            text.draw(big, -text.getWidth(big) / 2f, 6.5f, bigColor, false, ms.peek().getPositionMatrix(), vcp,
+            ms.scale(1.8f, 1.8f, 1.8f);
+            text.draw(big, -text.getWidth(big) / 2f, 6.0f, bigColor, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
             ms.pop();
             ms.push();
-            ms.translate(0.0, 1.868, 0.3135);
-            ms.scale(1f / 260f, -1f / 260f, 1f / 260f);
+            ms.translate(0.0, 1.79, 0.2832);
+            ms.scale(1f / 230f, -1f / 230f, 1f / 230f);
             String brand = "MOTORWORKS";
             text.draw(brand, -text.getWidth(brand) / 2f, 0, 0xFFFFFFFF, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
@@ -171,7 +172,7 @@ final class FuelRenderers {
 
             // ---- the hose, from the pump's side to wherever the nozzle is
             Vec3d base = Vec3d.of(bp);
-            Vec3d outlet = base.add(0.5, 0, 0.5).add(local(facing, 0.47, 0.62, -0.24));
+            Vec3d outlet = base.add(0.5, 0, 0.5).add(local(facing, 0.43, 1.25, -0.05));
             Vec3d out = local(facing, 1, 0, 0);
             Vec3d end;
             Vec3d endDir = null;
@@ -189,10 +190,10 @@ final class FuelRenderers {
                 ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
                 nozzle(g);
                 ms.pop();
-            } else if (be.getHolder() != null && mc.world != null && mc.world.getPlayerByUuid(be.getHolder()) instanceof PlayerEntity p) {
-                end = hand(mc, p, tickDelta);
+            } else if (be.getHolder() != null && mc.world != null && mc.world.getPlayerByUuid(be.getHolder()) != null) {
+                end = hand(mc, mc.world.getPlayerByUuid(be.getHolder()), tickDelta);
             } else if (be.getHolder() == null) {
-                end = base.add(0.5, 0, 0.5).add(local(facing, 0.594, 1.035, 0.0));
+                end = base.add(0.5, 0, 0.5).add(local(facing, 0.53, 1.07, 0.0));
                 endDir = out;
             } else {
                 end = null;

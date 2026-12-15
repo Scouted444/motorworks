@@ -47,3 +47,23 @@ steel = img(STEEL); bevel(steel, 0, 0, 15, 15, STEEL_HI, STEEL_LO); steel.save(f
 # nozzle: glossy red grip, rubber, metal spout
 red = img(RED); bevel(red, 0, 0, 15, 15, RED_HI, RED_LO); red.save(f"{OUT}/fuel_nozzle_red.png")
 print("ok")
+
+# ---- v2 (the tall cabinet with a real glass fuel window)
+GL_A = 70
+glass = Image.new("RGBA", (16, 16), (196, 222, 232, GL_A))
+for (x, y) in [(2, 5), (3, 4), (4, 3), (5, 2), (6, 1), (3, 6), (4, 5), (5, 4), (6, 3), (7, 2), (8, 1),
+               (5, 7), (6, 6), (7, 5), (8, 4), (9, 3)]:
+    glass.putpixel((x, y), (255, 255, 255, 170))
+for (x, y) in [(10, 12), (11, 11), (12, 10), (11, 13), (12, 12), (13, 11)]:
+    glass.putpixel((x, y), (255, 255, 255, 110))
+glass.save(f"{OUT}/gas_pump_glass.png")
+inner = img((150, 152, 158)); bevel(inner, 0, 0, 15, 15, (170, 172, 178), (118, 120, 128)); inner.save(f"{OUT}/gas_pump_inner.png")
+frame = img(GR); bevel(frame, 0, 0, 15, 15, GR_HI, GR_LO); frame.save(f"{OUT}/gas_pump_frame.png")
+redp = img(RED); redp.save(f"{OUT}/gas_pump_red.png")
+whp = img(WH); whp.save(f"{OUT}/gas_pump_white.png")
+# screen face (uv 0..9 x 0..7): grey bezel, black glass
+scr = img(GR); bevel(scr, 0, 0, 7, 5, GR_HI, GR_LO)
+r(scr, 1, 1, 6, 4, BLK); r(scr, 1, 1, 6, 1, (30, 34, 38))
+scr.save(f"{OUT}/gas_pump_display.png")
+holster = img((70, 72, 78)); bevel(holster, 0, 0, 15, 15, (96, 98, 106), (48, 50, 56)); holster.save(f"{OUT}/gas_pump_holster.png")
+print("v2 ok")

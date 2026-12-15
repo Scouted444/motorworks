@@ -146,6 +146,8 @@ public class MotorworksClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.FUEL_TANK_ENTITY, FuelRenderers.Tank::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,
+                net.minecraft.client.render.RenderLayer.getTranslucent());   // the fuel window is real glass
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (screenKey.wasPressed()) {

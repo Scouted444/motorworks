@@ -4,7 +4,7 @@
   "particle": "motorworks:block/fuel_nozzle_red",
   "red": "motorworks:block/fuel_nozzle_red",
   "steel": "motorworks:block/gas_pump_steel",
-  "dark": "motorworks:block/gas_pump_base"
+  "dark": "motorworks:block/gas_pump_holster"
  },
  "elements": [
   {

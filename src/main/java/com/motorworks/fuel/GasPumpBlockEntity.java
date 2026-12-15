@@ -189,8 +189,11 @@ public class GasPumpBlockEntity extends BlockEntity {
 
     /** Hangs the nozzle back on the pump. */
     public void putBack() {
-        if (world instanceof ServerWorld sw && holder != null && sw.getPlayerByUuid(holder) instanceof PlayerEntity p) {
-            removeNozzleItems(p);
+        if (world instanceof ServerWorld sw && holder != null) {
+            PlayerEntity p = sw.getPlayerByUuid(holder);
+            if (p != null) {
+                removeNozzleItems(p);
+            }
         }
         boolean wasOut = isNozzleOut();
         holder = null;
