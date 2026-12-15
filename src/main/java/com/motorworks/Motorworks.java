@@ -41,7 +41,6 @@ public class Motorworks implements ModInitializer {
     /** Burn a song onto the blank CD in a hand: (hand ordinal, file name). */
     public static final Identifier BURN_PACKET = new Identifier(MOD_ID, "burn_cd");
 
-    @Override
     private static void registerFuel() {
         net.minecraft.block.AbstractBlock.Settings metal = net.minecraft.block.AbstractBlock.Settings.create()
                 .mapColor(net.minecraft.block.MapColor.IRON_GRAY).strength(2.5f, 6.0f)
@@ -58,6 +57,7 @@ public class Motorworks implements ModInitializer {
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.GasPumpBlockEntity::new, GAS_PUMP_BLOCK).build());
     }
 
+    @Override
     public void onInitialize() {
         ModSounds.register();
         ImportedCars.load();
