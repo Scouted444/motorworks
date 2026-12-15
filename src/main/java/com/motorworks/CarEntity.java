@@ -710,6 +710,19 @@ public class CarEntity extends Entity {
         passenger.setHeadYaw(passenger.getYaw());
     }
 
+    /** Getting out of the driver's seat parks the car right there: no rolling on, no drifting off. */
+    @Override
+    protected void removePassenger(Entity passenger) {
+        boolean wasDriver = passenger == getControllingPassenger();
+        super.removePassenger(passenger);
+        if (wasDriver) {
+            Vec3d v = getVelocity();
+            setVelocity(0.0, Math.min(0.0, v.y), 0.0);
+            cruiseSpeed = 0.0;
+            velocityModified = true;
+        }
+    }
+
     /** Let people step out beside the car instead of on the roof. */
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
@@ -1037,8 +1050,8 @@ public class CarEntity extends Entity {
                     speed *= 0.988;   // engine braking
                 }
             } else {
-                speed *= 0.90;        // parked
-                slide *= 0.5;
+                speed = 0.0;          // parked: the handbrake's on
+                slide = 0.0;
             }
             if (handbrake) {
                 speed = speed > 0 ? Math.max(0.0, speed - brake() * 0.3 * grip) : Math.min(0.0, speed + brake() * 0.3 * grip);

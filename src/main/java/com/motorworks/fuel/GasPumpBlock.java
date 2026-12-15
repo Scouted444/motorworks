@@ -41,17 +41,19 @@ import java.util.List;
 public class GasPumpBlock extends BlockWithEntity {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty UPPER = BooleanProperty.of("upper");
+    /** The nozzle is out of its holster, filling a car (the lower half's model hides it). */
+    public static final BooleanProperty FUELING = BooleanProperty.of("fueling");
     private static final VoxelShape LOWER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 16, 14);
     private static final VoxelShape UPPER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 14, 14);
 
     public GasPumpBlock(Settings settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(UPPER, false));
+        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(UPPER, false).with(FUELING, false));
     }
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING, UPPER);
+        builder.add(FACING, UPPER, FUELING);
     }
 
     public static BlockPos lower(BlockPos pos, BlockState state) {
@@ -150,7 +152,7 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.INVISIBLE;
+        return BlockRenderType.MODEL;
     }
 
     @Override

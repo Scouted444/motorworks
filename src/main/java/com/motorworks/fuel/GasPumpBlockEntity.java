@@ -115,8 +115,16 @@ public class GasPumpBlockEntity extends BlockEntity {
         return got;
     }
 
+    private void nozzle(boolean out) {
+        BlockState state = world.getBlockState(pos);
+        if (state.isOf(Motorworks.GAS_PUMP_BLOCK) && state.get(GasPumpBlock.FUELING) != out) {
+            world.setBlockState(pos, state.with(GasPumpBlock.FUELING, out), 3);
+        }
+    }
+
     public void start(CarEntity car) {
         carId = car.getId();
+        nozzle(true);
         pumped = 0;
         world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.4f);
         sync();
@@ -127,6 +135,9 @@ public class GasPumpBlockEntity extends BlockEntity {
             world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.7f, 1.4f);
         }
         carId = -1;
+        if (world != null && !world.isClient) {
+            nozzle(false);
+        }
         sync();
     }
 

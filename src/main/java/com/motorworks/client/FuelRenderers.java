@@ -68,31 +68,6 @@ final class FuelRenderers {
                 {-e, y1, -a}, {e, y1, -a}, {a, y1, -e}, {-a, y1, -e}}, mat);
     }
 
-    /** Gas pump model facing +z, centred on x = z = 0, 2 blocks tall. */
-    static void pump(Gfx g, boolean nozzleOut) {
-        g.box(-0.44f, 0f, -0.38f, 0.44f, 0.10f, 0.38f, Gfx.UNDER);             // concrete plinth
-        g.box(-0.36f, 0.10f, -0.28f, 0.36f, 1.50f, 0.28f, Gfx.PAINT);           // body
-        g.box(-0.37f, 0.10f, -0.29f, 0.37f, 0.22f, 0.29f, Gfx.PAINT_DARK);      // kick plate
-        g.box(-0.26f, 0.30f, 0.28f, 0.26f, 0.86f, 0.295f, Gfx.PAINT_DARK);      // service door
-        g.box(0.16f, 0.56f, 0.295f, 0.22f, 0.62f, 0.31f, Gfx.CHROME);           // its latch
-        // display panel
-        g.box(-0.30f, 0.98f, 0.28f, 0.30f, 1.44f, 0.30f, Gfx.TRIM);
-        g.box(-0.25f, 1.12f, 0.30f, 0.25f, 1.38f, 0.31f, Gfx.SCREEN_DARK);
-        g.box(-0.25f, 1.02f, 0.30f, -0.15f, 1.08f, 0.31f, Gfx.AMBER);           // grade buttons
-        g.box(-0.05f, 1.02f, 0.30f, 0.05f, 1.08f, 0.31f, Gfx.AMBER);
-        g.box(0.15f, 1.02f, 0.30f, 0.25f, 1.08f, 0.31f, Gfx.AMBER);
-        // head with the lit sign band
-        g.box(-0.40f, 1.50f, -0.32f, 0.40f, 1.86f, 0.32f, Gfx.WHITE);
-        g.box(-0.41f, 1.62f, -0.33f, 0.41f, 1.76f, 0.33f, Gfx.PAINT);
-        g.box(-0.36f, 1.86f, -0.28f, 0.36f, 1.90f, 0.28f, Gfx.TRIM);
-        // holster on the right side (+x), with the nozzle hanging in it
-        g.box(0.36f, 0.84f, -0.10f, 0.44f, 1.08f, 0.10f, Gfx.TRIM);
-        if (!nozzleOut) {
-            g.box(0.44f, 0.90f, -0.05f, 0.50f, 1.12f, 0.05f, Gfx.GLOSS_BLACK);
-            g.box(0.40f, 0.80f, -0.03f, 0.46f, 0.90f, 0.03f, Gfx.CHROME);
-        }
-    }
-
     static final class Tank implements BlockEntityRenderer<FuelTankBlockEntity> {
         Tank(BlockEntityRendererFactory.Context ctx) {
         }
@@ -131,15 +106,10 @@ final class FuelRenderers {
             ms.push();
             ms.translate(0.5, 0.0, 0.5);
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-be.getCachedState().get(GasPumpBlock.FACING).asRotation()));
-            Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 14, false, false);
-            g.setSpec(1, 0, 0xFFFFFF);
-            pump(g, be.isPumping());
-            g.finish();
-
             // the display: litres pumped (or what's in the linked tanks), drawn just in front of the dark screen
             ms.push();
-            ms.translate(0.0, 1.36, 0.3125);
-            float s = 1f / 220f;
+            ms.translate(0.0, 1.37, 0.3135);            // just in front of the screen on the block model
+            float s = 1f / 170f;
             ms.scale(s, -s, s);
             int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             String top, bottom;
@@ -153,10 +123,10 @@ final class FuelRenderers {
                 top = "READY";
                 bottom = Fuel.format(be.available()) + " L in tank";
             }
-            text.draw(top, -text.getWidth(top) / 2f, 2, 0xFFE8A33C, false, ms.peek().getPositionMatrix(), vcp,
+            text.draw(top, -text.getWidth(top) / 2f, 1, 0xFFE8A33C, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
             ms.scale(0.6f, 0.6f, 0.6f);
-            text.draw(bottom, -text.getWidth(bottom) / 2f, 26, 0xFF8FA0A8, false, ms.peek().getPositionMatrix(), vcp,
+            text.draw(bottom, -text.getWidth(bottom) / 2f, 19, 0xFF8FA0A8, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
             ms.pop();
             ms.pop();

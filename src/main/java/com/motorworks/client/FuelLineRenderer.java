@@ -69,7 +69,7 @@ final class FuelLineRenderer {
             }
             // the hose, while filling a car
             if (pump.isPumping() && mc.world.getEntityById(pump.getCarId()) instanceof CarEntity car) {
-                Vec3d holster = new Vec3d(pp.getX() + 0.5, pp.getY() + 1.0, pp.getZ() + 0.5)
+                Vec3d holster = new Vec3d(pp.getX() + 0.5, pp.getY() + 0.62, pp.getZ() + 0.5)
                         .add(Vec3d.of(facing.rotateYClockwise().getVector()).multiply(-0.47));
                 hose(lines, pos, nrm, holster, filler(car, delta));
             }
