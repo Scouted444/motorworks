@@ -738,9 +738,12 @@ public class CarEntity extends Entity {
                 if (localDriverExit != null) {
                     localDriverExit.accept(this, passenger);     // tell the server where that was
                 }
-            } else if (passenger instanceof PlayerEntity p) {
-                parkDriver = p.getUuid();
-                parkTime = getWorld().getTime();
+            } else {
+                if (passenger instanceof PlayerEntity p) {
+                    parkDriver = p.getUuid();
+                    parkTime = getWorld().getTime();
+                }
+                syncPositionExactly();
             }
         }
     }
@@ -748,6 +751,13 @@ public class CarEntity extends Entity {
     // The driver's game runs the car, so the server is always a moment behind it. When they get out, their game sends
     // the car's final spot and the server parks it there, instead of the car (and driver) snapping back.
     public static java.util.function.BiConsumer<CarEntity, Entity> localDriverExit;
+
+    /** Server: send everyone the car's exact position (not a relative nudge), so every client's base is right again. */
+    private void syncPositionExactly() {
+        if (getWorld() instanceof net.minecraft.server.world.ServerWorld sw) {
+            sw.getChunkManager().sendToNearbyPlayers(this, new net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket(this));
+        }
+    }
     private java.util.UUID parkDriver;
     private long parkTime;
 
@@ -762,7 +772,8 @@ public class CarEntity extends Entity {
         refreshPositionAndAngles(x, y, z, yaw, getPitch());
         setVelocity(0.0, 0.0, 0.0);
         velocityModified = true;
-        if (player.getVehicle() == null && player.squaredDistanceTo(this) < 16 * 16) {
+        syncPositionExactly();
+        if (dx * dx + dy * dy + dz * dz > 0.01 && player.getVehicle() == null && player.squaredDistanceTo(this) < 16 * 16) {
             player.networkHandler.requestTeleport(player.getX() + dx, player.getY() + dy, player.getZ() + dz, player.getYaw(), player.getPitch());
         }
     }
@@ -809,6 +820,12 @@ public class CarEntity extends Entity {
         if (simulatedHere) {
             lerpSteps = 0;
             drive();
+            if (world.isClient) {
+                // The server's small position updates are relative to this tracked base. The game ignores them while
+                // we drive, so keep the base where the car really is: otherwise, the moment we get out, the next
+                // update lands on an old base and the car jumps back to where the drive started.
+                updateTrackedPosition(getX(), getY(), getZ());
+            }
         } else if (world.isClient && lerpSteps > 0) {
             double k = 1.0 / lerpSteps;
             double nx = getX() + (lerpX - getX()) * k;
