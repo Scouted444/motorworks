@@ -5,8 +5,8 @@
   "motorworks:gas_pump",
   "motorworks:plain_gas_pump",
   "motorworks:fuel_hatch",
-  "motorworks:fuel_ore",
-  "motorworks:deepslate_fuel_ore",
+  "motorworks:fossil_fuel_ore",
+  "motorworks:deepslate_fossil_fuel_ore",
   "motorworks:fuel_block"
  ]
 }

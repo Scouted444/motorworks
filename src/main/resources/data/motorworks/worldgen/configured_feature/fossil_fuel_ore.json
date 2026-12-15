@@ -10,7 +10,7 @@
      "tag": "minecraft:stone_ore_replaceables"
     },
     "state": {
-     "Name": "motorworks:fuel_ore"
+     "Name": "motorworks:fossil_fuel_ore"
     }
    },
    {
@@ -19,7 +19,7 @@
      "tag": "minecraft:deepslate_ore_replaceables"
     },
     "state": {
-     "Name": "motorworks:deepslate_fuel_ore"
+     "Name": "motorworks:deepslate_fossil_fuel_ore"
     }
    }
   ]

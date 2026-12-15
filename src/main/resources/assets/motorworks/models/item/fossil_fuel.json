@@ -1,6 +1,6 @@
 {
  "parent": "minecraft:item/generated",
  "textures": {
-  "layer0": "motorworks:item/crude_fuel"
+  "layer0": "motorworks:item/fossil_fuel"
  }
 }

@@ -70,8 +70,9 @@
   "block.motorworks.plain_gas_pump": "Gas Pump (No Window)",
   "item.motorworks.plain_gas_pump": "Gas Pump (No Window)",
   "block.motorworks.fuel_hatch": "Fuel Hatch",
-  "block.motorworks.fuel_ore": "Fuel Ore",
-  "block.motorworks.deepslate_fuel_ore": "Deepslate Fuel Ore",
+  "block.motorworks.fossil_fuel_ore": "Fossil Fuel Ore",
+  "block.motorworks.deepslate_fossil_fuel_ore": "Deepslate Fossil Fuel Ore",
   "block.motorworks.fuel_block": "Block of Fuel",
-  "item.motorworks.crude_fuel": "Crude Fuel"
+  "item.motorworks.fossil_fuel": "Fossil Fuel",
+  "item.motorworks.fuel": "Fuel"
 }

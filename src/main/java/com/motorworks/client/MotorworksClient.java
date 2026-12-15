@@ -149,7 +149,7 @@ public class MotorworksClient implements ClientModInitializer {
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,
                 net.minecraft.client.render.RenderLayer.getTranslucent());   // the fuel window is real glass
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutout(),
-                Motorworks.FUEL_ORE, Motorworks.DEEPSLATE_FUEL_ORE, Motorworks.FUEL_HATCH_BLOCK);
+                Motorworks.FOSSIL_FUEL_ORE, Motorworks.DEEPSLATE_FOSSIL_FUEL_ORE, Motorworks.FUEL_HATCH_BLOCK);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (screenKey.wasPressed()) {

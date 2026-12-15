@@ -35,11 +35,12 @@ public class Motorworks implements ModInitializer {
     public static Item PLAIN_GAS_PUMP;
     public static net.minecraft.block.Block FUEL_HATCH_BLOCK;
     public static Item FUEL_HATCH;
-    public static net.minecraft.block.Block FUEL_ORE;
-    public static net.minecraft.block.Block DEEPSLATE_FUEL_ORE;
+    public static net.minecraft.block.Block FOSSIL_FUEL_ORE;
+    public static net.minecraft.block.Block DEEPSLATE_FOSSIL_FUEL_ORE;
     public static net.minecraft.block.Block FUEL_BLOCK;
     public static Item FUEL_BLOCK_ITEM;
-    public static Item CRUDE_FUEL;
+    public static Item FOSSIL_FUEL;
+    public static Item FUEL;
     public static Item FUEL_TANK;
     public static Item GAS_PUMP;
     public static Item GAS_CAN;
@@ -62,21 +63,23 @@ public class Motorworks implements ModInitializer {
         FUEL_HATCH_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_hatch"),
                 new com.motorworks.fuel.FuelHatchBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.IRON_TRAPDOOR)));
         FUEL_HATCH = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_hatch"), new net.minecraft.item.BlockItem(FUEL_HATCH_BLOCK, new Item.Settings()));
-        FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
+        FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
                 net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
-        DEEPSLATE_FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "deepslate_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
+        DEEPSLATE_FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "deepslate_fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
                 net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
         FUEL_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_block"),
                 new net.minecraft.block.Block(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_BLOCK)));
-        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_ore"), new net.minecraft.item.BlockItem(FUEL_ORE, new Item.Settings()));
-        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "deepslate_fuel_ore"), new net.minecraft.item.BlockItem(DEEPSLATE_FUEL_ORE, new Item.Settings()));
+        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fossil_fuel_ore"), new net.minecraft.item.BlockItem(FOSSIL_FUEL_ORE, new Item.Settings()));
+        Registry.register(Registries.ITEM, new Identifier(MOD_ID, "deepslate_fossil_fuel_ore"), new net.minecraft.item.BlockItem(DEEPSLATE_FOSSIL_FUEL_ORE, new Item.Settings()));
         FUEL_BLOCK_ITEM = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_block"), new net.minecraft.item.BlockItem(FUEL_BLOCK, new Item.Settings()));
-        CRUDE_FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "crude_fuel"), new Item(new Item.Settings()));
-        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(CRUDE_FUEL, 2000);
+        FOSSIL_FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fossil_fuel"), new Item(new Item.Settings()));
+        FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel"), new Item(new Item.Settings()));
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FOSSIL_FUEL, 1600);
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL, 2400);
         net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL_BLOCK_ITEM, 20000);
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
                 net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_ORES,
-                net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "fuel_ore")));
+                net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, new Identifier(MOD_ID, "fossil_fuel_ore")));
         FUEL_TANK = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_tank"), new com.motorworks.fuel.FuelTankItem(FUEL_TANK_BLOCK, new Item.Settings().maxCount(1)));
         GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
         GAS_CAN = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
@@ -163,9 +166,10 @@ public class Motorworks implements ModInitializer {
                     entries.add(GAS_PUMP);
                     entries.add(PLAIN_GAS_PUMP);
                     entries.add(FUEL_HATCH);
-                    entries.add(FUEL_ORE);
-                    entries.add(DEEPSLATE_FUEL_ORE);
-                    entries.add(CRUDE_FUEL);
+                    entries.add(FOSSIL_FUEL_ORE);
+                    entries.add(DEEPSLATE_FOSSIL_FUEL_ORE);
+                    entries.add(FOSSIL_FUEL);
+                    entries.add(FUEL);
                     entries.add(FUEL_BLOCK_ITEM);
                     entries.add(FUEL_LINE_TOOL);
                     entries.add(GAS_CAN);

@@ -18,7 +18,7 @@ import net.minecraft.world.event.GameEvent;
 
 /**
  * A steel access hatch, like the ones over a gas station's underground tanks. Open it by hand to climb down to the
- * tank room. Holding Crude Fuel or a Block of Fuel, right-click it to pour straight into a Fuel Tank below it.
+ * tank room. Holding Fuel or a Block of Fuel, right-click it to pour straight into a Fuel Tank below it.
  */
 public class FuelHatchBlock extends TrapdoorBlock {
     public FuelHatchBlock(Settings settings) {

@@ -17,7 +17,7 @@ for cx, cy in clusters:
     px(ov, [(cx + 1, cy)], AMB)
     px(ov, [(cx, cy)], AMB_HI)
     px(ov, [(cx + 2, cy + 1)], OIL2)
-ov.save(f"{B}/block/fuel_ore_overlay.png")
+ov.save(f"{B}/block/fossil_fuel_ore_overlay.png")
 
 # block of fuel: dark, glossy, with amber seams like vanilla storage blocks
 fb = Image.new("RGBA", (16, 16), OIL2 + (255,))
@@ -49,7 +49,7 @@ for y, row in enumerate(shape):                       # soft dark rim on the low
         if ch == "#" and (x + 1 >= 16 or row[x + 1] == ".") and y > 6:
             cf.putpixel((x, y + 1), (22, 16, 12, 255))
 os.makedirs(f"{B}/item", exist_ok=True)
-cf.save(f"{B}/item/crude_fuel.png")
+cf.save(f"{B}/item/fossil_fuel.png")
 
 # fuel hatch: steel tread plate with a yellow-striped fill cap and bolts
 ST = (150, 152, 158); ST_HI = (190, 192, 198); ST_LO = (104, 106, 114)

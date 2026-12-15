@@ -1,10 +1,10 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "particle": "minecraft:block/stone",
-  "side": "minecraft:block/stone",
-  "top": "minecraft:block/stone",
-  "overlay": "motorworks:block/fuel_ore_overlay"
+  "particle": "minecraft:block/deepslate",
+  "side": "minecraft:block/deepslate",
+  "top": "minecraft:block/deepslate_top",
+  "overlay": "motorworks:block/fossil_fuel_ore_overlay"
  },
  "elements": [
   {

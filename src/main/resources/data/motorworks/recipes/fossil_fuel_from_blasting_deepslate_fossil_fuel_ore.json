@@ -1,9 +1,9 @@
 {
  "type": "minecraft:blasting",
  "ingredient": {
-  "item": "motorworks:deepslate_fuel_ore"
+  "item": "motorworks:deepslate_fossil_fuel_ore"
  },
- "result": "motorworks:crude_fuel",
+ "result": "motorworks:fossil_fuel",
  "experience": 0.1,
  "cookingtime": 100
 }

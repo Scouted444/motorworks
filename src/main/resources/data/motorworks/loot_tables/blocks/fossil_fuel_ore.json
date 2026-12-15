@@ -9,7 +9,7 @@
      "children": [
       {
        "type": "minecraft:item",
-       "name": "motorworks:deepslate_fuel_ore",
+       "name": "motorworks:fossil_fuel_ore",
        "conditions": [
         {
          "condition": "minecraft:match_tool",
@@ -28,7 +28,7 @@
       },
       {
        "type": "minecraft:item",
-       "name": "motorworks:crude_fuel",
+       "name": "motorworks:fossil_fuel",
        "functions": [
         {
          "function": "minecraft:set_count",

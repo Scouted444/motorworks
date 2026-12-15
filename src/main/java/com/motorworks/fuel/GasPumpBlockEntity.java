@@ -182,7 +182,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         pumping = available() > 0.05;
         world.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.5f);
         sync();
-        return pumping ? "Filling up... right-click the pump to hang the nozzle back up" : "The fuel tanks are empty: fill them with Crude Fuel or Blocks of Fuel";
+        return pumping ? "Filling up... right-click the pump to hang the nozzle back up" : "The fuel tanks are empty: fill them with Fuel or Blocks of Fuel";
     }
 
     /** Hangs the nozzle back on the pump. */
