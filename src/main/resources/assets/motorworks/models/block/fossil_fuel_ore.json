@@ -1,9 +1,9 @@
 {
  "parent": "minecraft:block/block",
  "textures": {
-  "particle": "motorworks:block/fossil_fuel_ore_stone",
-  "side": "motorworks:block/fossil_fuel_ore_stone",
-  "top": "motorworks:block/fossil_fuel_ore_stone",
+  "particle": "minecraft:block/stone",
+  "side": "minecraft:block/stone",
+  "top": "minecraft:block/stone",
   "overlay": "motorworks:block/fossil_fuel_ore_overlay"
  },
  "elements": [
