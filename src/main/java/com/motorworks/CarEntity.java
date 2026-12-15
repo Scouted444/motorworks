@@ -229,14 +229,21 @@ public class CarEntity extends Entity {
         return toWorldOffset(new Vec3d(c[0] - 0.02, c[1] + rideOffset(), c[2]), yaw, 0f, 0f);
     }
 
-    /** Is this player looking right at the fuel filler (within reach)? */
+    /** How close you have to stand to the fuel filler to reach it: about an arm's length and a half. */
+    public static final double FUEL_CAP_REACH = 1.5;
+
+    /** Is this player standing by the fuel filler and looking right at it? */
     public boolean lookingAtFuelCap(PlayerEntity player) {
         Vec3d eye = player.getCameraPosVec(1f);
         Vec3d dir = player.getRotationVec(1f);
         Vec3d cap = getPos().add(fuelCapOffset(getYaw()));
+        double dx = cap.x - player.getX(), dz = cap.z - player.getZ();
+        if (dx * dx + dz * dz > FUEL_CAP_REACH * FUEL_CAP_REACH) {
+            return false;                                // too far away: walk up to it
+        }
         Vec3d rel = cap.subtract(eye);
         double t = rel.dotProduct(dir);
-        if (t < 0.2 || t > 5.0) {
+        if (t < 0.1 || t > 2.6) {
             return false;
         }
         return rel.subtract(dir.multiply(t)).length() < 0.32;
@@ -608,8 +615,8 @@ public class CarEntity extends Entity {
         }
         if (nozzle) {
             if (!getWorld().isClient) {
-                player.sendMessage(net.minecraft.text.Text.literal(isFuelDoorOpen() ? "Aim the nozzle at the open filler"
-                        : "The filler's on the right-hand rear side: look at it and right-click to open it"), true);
+                player.sendMessage(net.minecraft.text.Text.literal(isFuelDoorOpen() ? "Stand by the open filler and aim the nozzle at it"
+                        : "The filler's on the right-hand side, just ahead of the back wheel: walk up to it and right-click to open it"), true);
             }
             return ActionResult.success(getWorld().isClient);
         }

@@ -100,7 +100,7 @@ public final class FirstPersonFuel {
         }
 
         Vector3f dir = new Vector3f(target).sub(shoulder);
-        float length = dir.length();
+        float length = Math.min(dir.length(), 1.1f);                    // an arm, not a pole
         if (length < 1e-4f) {
             return;
         }
