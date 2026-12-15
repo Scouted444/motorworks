@@ -5,6 +5,9 @@ import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
@@ -12,30 +15,43 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
- * A gas pump: which Fuel Tanks it's linked to (with the Fuel Line Tool), and the car it's filling right now. Fuel flows
- * at 10 litres a second until the car is full, the tanks run dry or the car drives off.
+ * A gas pump: the Fuel Tanks it's linked to (with the Fuel Line Tool) and where its nozzle is. The nozzle hangs on the
+ * side until someone takes it; they carry it (on its hose) to a car and right-click the car to put it in the filler,
+ * and fuel flows at 10 litres a second until the car is full or the tanks run dry. Right-clicking the pump puts the
+ * nozzle back. Walk or drive too far and the hose pulls the nozzle back to the pump.
  */
 public class GasPumpBlockEntity extends BlockEntity {
     public static final int MAX_LINKS = 6;
     public static final double MAX_DISTANCE = 32;
     public static final double RATE = 0.5;          // litres per tick
-    /** Pumps loaded on this client (to draw fuel lines and hoses). */
+    /** How far the hose reaches from the pump. */
+    public static final double HOSE_REACH = 7.0;
+    /** Pumps loaded on this client (to draw fuel lines). */
     public static final Set<GasPumpBlockEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
 
     private final List<BlockPos> tanks = new ArrayList<>();
-    private int carId = -1;
+    /** Whoever is holding the nozzle, or null. */
+    private UUID holder;
+    /** The car the nozzle is in, or null; carNetId is its entity id for clients. */
+    private UUID car;
+    private int carNetId = -1;
+    private boolean pumping;
     private double pumped;
 
     public GasPumpBlockEntity(BlockPos pos, BlockState state) {
@@ -46,8 +62,13 @@ public class GasPumpBlockEntity extends BlockEntity {
         return tanks;
     }
 
+    public UUID getHolder() {
+        return holder;
+    }
+
+    /** Entity id of the car the nozzle is in (-1 if it isn't in a car). */
     public int getCarId() {
-        return carId;
+        return car != null ? carNetId : -1;
     }
 
     public double getPumped() {
@@ -55,7 +76,12 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     public boolean isPumping() {
-        return carId >= 0;
+        return pumping && car != null;
+    }
+
+    /** The nozzle is off its hook (in someone's hand or in a car). */
+    public boolean isNozzleOut() {
+        return holder != null || car != null;
     }
 
     /** Links or unlinks a tank (its part-0 position). Returns a message for the player. */
@@ -89,12 +115,19 @@ public class GasPumpBlockEntity extends BlockEntity {
         return sum;
     }
 
+    /** How full the linked tanks are, 0..1. */
+    public double level() {
+        return tanks.isEmpty() ? 0.0 : Math.min(1.0, available() / (tanks.size() * FuelTankBlockEntity.CAPACITY));
+    }
+
     private List<FuelTankBlockEntity> linked() {
         List<FuelTankBlockEntity> out = new ArrayList<>();
         if (world == null) {
             return out;
         }
-        tanks.removeIf(p -> world.isChunkLoaded(p) && !(world.getBlockEntity(p) instanceof FuelTankBlockEntity));
+        if (!world.isClient) {
+            tanks.removeIf(p -> world.isChunkLoaded(p) && !(world.getBlockEntity(p) instanceof FuelTankBlockEntity));
+        }
         for (BlockPos p : tanks) {
             if (world.isChunkLoaded(p) && world.getBlockEntity(p) instanceof FuelTankBlockEntity t) {
                 out.add(t);
@@ -115,55 +148,128 @@ public class GasPumpBlockEntity extends BlockEntity {
         return got;
     }
 
-    private void nozzle(boolean out) {
-        BlockState state = world.getBlockState(pos);
-        if (state.isOf(Motorworks.GAS_PUMP_BLOCK) && state.get(GasPumpBlock.FUELING) != out) {
-            world.setBlockState(pos, state.with(GasPumpBlock.FUELING, out), 3);
-        }
+    // ---------------------------------------------------------------- the nozzle
+
+    private Vec3d center() {
+        return Vec3d.ofBottomCenter(pos).add(0, 1, 0);
     }
 
-    public void start(CarEntity car) {
-        carId = car.getId();
-        nozzle(true);
+    /** Hands the nozzle to a player. Returns a message. */
+    public String take(PlayerEntity player, net.minecraft.util.Hand hand) {
+        ItemStack nozzle = FuelNozzleItem.create(pos);
+        if (player.getStackInHand(hand).isEmpty()) {
+            player.setStackInHand(hand, nozzle);
+        } else if (!player.getInventory().insertStack(nozzle)) {
+            return "Your hands are full";
+        }
+        holder = player.getUuid();
+        car = null;
+        pumping = false;
+        nozzleState(true);
+        world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 1.2f);
+        sync();
+        return "Picked up the nozzle: right-click a car to fill it up";
+    }
+
+    /** Puts the nozzle in a car's filler (from the holder's hand). Returns a message. */
+    public String insert(PlayerEntity player, CarEntity target) {
+        if (target.getFuel() >= target.fuelCapacity() - 0.05) {
+            return "That car's tank is already full";
+        }
+        removeNozzleItems(player);
+        holder = null;
+        car = target.getUuid();
+        carNetId = target.getId();
         pumped = 0;
-        world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.4f);
+        pumping = available() > 0.05;
+        world.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.5f);
+        sync();
+        return pumping ? "Filling up... right-click the pump to hang the nozzle back up" : "The fuel tanks are empty: feed them coal, lava or anything that burns";
+    }
+
+    /** Hangs the nozzle back on the pump. */
+    public void putBack() {
+        if (world instanceof ServerWorld sw && holder != null && sw.getPlayerByUuid(holder) instanceof PlayerEntity p) {
+            removeNozzleItems(p);
+        }
+        boolean wasOut = isNozzleOut();
+        holder = null;
+        car = null;
+        pumping = false;
+        nozzleState(false);
+        if (wasOut) {
+            world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 0.9f);
+        }
         sync();
     }
 
-    public void stop() {
-        if (carId >= 0 && world != null) {
-            world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.7f, 1.4f);
+    private void removeNozzleItems(PlayerEntity player) {
+        PlayerInventory inv = player.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            if (FuelNozzleItem.belongsTo(inv.getStack(i), pos)) {
+                inv.setStack(i, ItemStack.EMPTY);
+            }
         }
-        carId = -1;
-        if (world != null && !world.isClient) {
-            nozzle(false);
+    }
+
+    private static boolean hasNozzle(PlayerEntity player, BlockPos pump) {
+        PlayerInventory inv = player.getInventory();
+        for (int i = 0; i < inv.size(); i++) {
+            if (FuelNozzleItem.belongsTo(inv.getStack(i), pump)) {
+                return true;
+            }
         }
-        sync();
+        return false;
+    }
+
+    /** Shows or hides the nozzle hanging on the pump's side (the upper half's model). */
+    private void nozzleState(boolean out) {
+        for (BlockPos p : new BlockPos[]{pos, pos.up()}) {
+            BlockState s = world.getBlockState(p);
+            if (s.isOf(Motorworks.GAS_PUMP_BLOCK) && s.get(GasPumpBlock.FUELING) != out) {
+                world.setBlockState(p, s.with(GasPumpBlock.FUELING, out), 3);
+            }
+        }
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, GasPumpBlockEntity be) {
-        if (world.isClient) {
+        if (world.isClient || !(world instanceof ServerWorld sw)) {
             return;
         }
-        if (be.carId >= 0) {
-            Entity e = world.getEntityById(be.carId);
-            if (!(e instanceof CarEntity car) || !car.isAlive() || car.squaredDistanceTo(pos.toCenterPos()) > 7 * 7) {
-                be.stop();                                       // the car drove off
+        if (be.holder != null) {
+            PlayerEntity p = sw.getPlayerByUuid(be.holder);
+            if (p == null || !p.isAlive() || !hasNozzle(p, pos)) {
+                be.putBack();
+            } else if (p.getPos().distanceTo(be.center()) > HOSE_REACH + 1.0) {
+                p.sendMessage(Text.literal("The hose won't reach that far: the nozzle went back on the pump"), true);
+                be.putBack();
+            }
+        } else if (be.car != null) {
+            Entity e = sw.getEntity(be.car);
+            if (!(e instanceof CarEntity c) || !c.isAlive() || c.getPos().distanceTo(be.center()) > HOSE_REACH + 1.5) {
+                be.putBack();                                    // the car drove off with it: it springs back
             } else {
-                double want = Math.min(RATE, car.fuelCapacity() - car.getFuel());
-                double got = want > 0.001 ? be.draw(want) : 0;
-                car.setFuel(car.getFuel() + got);
-                be.pumped += got;
-                if (got < 0.001) {
-                    be.stop();                                   // full, or the tanks ran dry
-                } else if (world.getTime() % 10 == 0) {
-                    world.playSound(null, pos, SoundEvents.BLOCK_WATER_AMBIENT, SoundCategory.BLOCKS, 0.25f, 1.6f);
+                if (be.carNetId != c.getId()) {
+                    be.carNetId = c.getId();
+                    be.sync();
+                }
+                if (be.pumping) {
+                    double want = Math.min(RATE, c.fuelCapacity() - c.getFuel());
+                    double got = want > 0.001 ? be.draw(want) : 0;
+                    c.setFuel(c.getFuel() + got);
+                    be.pumped += got;
+                    if (got < 0.001) {
+                        be.pumping = false;                      // full, or the tanks ran dry: the pump clicks off
+                        world.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.BLOCK_LEVER_CLICK, SoundCategory.BLOCKS, 0.8f, 1.3f);
+                        be.sync();
+                    } else if (world.getTime() % 10 == 0) {
+                        world.playSound(null, c.getX(), c.getY(), c.getZ(), SoundEvents.BLOCK_WATER_AMBIENT, SoundCategory.BLOCKS, 0.25f, 1.6f);
+                    }
+                    if (world.getTime() % 5 == 0) {
+                        be.sync();                               // keep the counter on the screen moving
+                    }
                 }
             }
-        }
-        if (be.carId >= 0 && world.getTime() % 5 == 0) {          // keep the pump's display counting up for everyone
-            be.markDirty();
-            world.updateListeners(pos, state, state, 3);
         }
     }
 
@@ -196,7 +302,14 @@ public class GasPumpBlockEntity extends BlockEntity {
             list.add(NbtHelper.fromBlockPos(p));
         }
         nbt.put("Tanks", list);
-        nbt.putInt("Car", carId);
+        if (holder != null) {
+            nbt.putUuid("Holder", holder);
+        }
+        if (car != null) {
+            nbt.putUuid("Car", car);
+            nbt.putInt("CarId", carNetId);
+        }
+        nbt.putBoolean("Pumping", pumping);
         nbt.putDouble("Pumped", pumped);
     }
 
@@ -208,7 +321,10 @@ public class GasPumpBlockEntity extends BlockEntity {
         for (int i = 0; i < list.size(); i++) {
             tanks.add(NbtHelper.toBlockPos(list.getCompound(i)));
         }
-        carId = nbt.contains("Car") ? nbt.getInt("Car") : -1;
+        holder = nbt.containsUuid("Holder") ? nbt.getUuid("Holder") : null;
+        car = nbt.containsUuid("Car") ? nbt.getUuid("Car") : null;
+        carNetId = nbt.contains("CarId") ? nbt.getInt("CarId") : -1;
+        pumping = nbt.getBoolean("Pumping");
         pumped = nbt.getDouble("Pumped");
     }
 

@@ -1,0 +1,63 @@
+package com.motorworks.fuel;
+
+import com.motorworks.Motorworks;
+import net.minecraft.client.item.TooltipContext;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import java.util.List;
+
+/**
+ * A gas pump's nozzle while someone is carrying it on its hose. It belongs to one pump; if the pump no longer thinks
+ * you're holding it (you put it in a car, wandered too far, or the pump was broken) it disappears from your inventory.
+ */
+public class FuelNozzleItem extends Item {
+    public FuelNozzleItem(Settings settings) {
+        super(settings);
+    }
+
+    public static ItemStack create(BlockPos pump) {
+        ItemStack stack = new ItemStack(Motorworks.FUEL_NOZZLE);
+        stack.getOrCreateNbt().putLong("Pump", pump.asLong());
+        return stack;
+    }
+
+    public static BlockPos pump(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null && nbt.contains("Pump") ? BlockPos.fromLong(nbt.getLong("Pump")) : null;
+    }
+
+    public static boolean belongsTo(ItemStack stack, BlockPos pump) {
+        return stack.isOf(Motorworks.FUEL_NOZZLE) && pump.equals(pump(stack));
+    }
+
+    /** The pump this nozzle hangs from, if it's still there and still lent to this player. */
+    public static GasPumpBlockEntity pumpFor(World world, ItemStack stack, PlayerEntity player) {
+        BlockPos p = pump(stack);
+        if (p != null && world.isChunkLoaded(p) && world.getBlockEntity(p) instanceof GasPumpBlockEntity be
+                && player.getUuid().equals(be.getHolder())) {
+            return be;
+        }
+        return null;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
+        if (!world.isClient && world.getTime() % 10 == 0 && entity instanceof PlayerEntity player && pumpFor(world, stack, player) == null) {
+            stack.setCount(0);
+        }
+    }
+
+    @Override
+    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+        tooltip.add(Text.literal("Right-click a car to fill it up").formatted(Formatting.GRAY));
+        tooltip.add(Text.literal("Right-click the pump to hang it back up").formatted(Formatting.DARK_GRAY));
+    }
+}

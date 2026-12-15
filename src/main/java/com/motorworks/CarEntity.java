@@ -509,6 +509,19 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
+        // A gas pump's nozzle goes into the filler.
+        if (held.getItem() instanceof com.motorworks.fuel.FuelNozzleItem) {
+            if (!getWorld().isClient) {
+                com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.FuelNozzleItem.pumpFor(getWorld(), held, player);
+                if (pump == null) {
+                    held.setCount(0);
+                } else {
+                    player.sendMessage(net.minecraft.text.Text.literal(pump.insert(player, this)), true);
+                }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
         // A gas can pours into the tank.
         if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && com.motorworks.fuel.GasCanItem.fuel(held) > 0.0) {
             if (!getWorld().isClient) {

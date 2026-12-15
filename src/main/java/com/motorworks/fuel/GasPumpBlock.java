@@ -31,8 +31,6 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
-import java.util.Comparator;
-import java.util.List;
 
 /**
  * A two-block-tall gas pump. Link it to Fuel Tanks with the Fuel Line Tool, park a car next to it and right-click the
@@ -43,8 +41,8 @@ public class GasPumpBlock extends BlockWithEntity {
     public static final BooleanProperty UPPER = BooleanProperty.of("upper");
     /** The nozzle is out of its holster, filling a car (the lower half's model hides it). */
     public static final BooleanProperty FUELING = BooleanProperty.of("fueling");
-    private static final VoxelShape LOWER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 16, 14);
-    private static final VoxelShape UPPER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 14, 14);
+    private static final VoxelShape LOWER_SHAPE = Block.createCuboidShape(1, 0, 1, 15, 16, 15);
+    private static final VoxelShape UPPER_SHAPE = Block.createCuboidShape(1, 0, 1, 15, 15, 15);
 
     public GasPumpBlock(Settings settings) {
         super(settings);
@@ -114,34 +112,29 @@ public class GasPumpBlock extends BlockWithEntity {
         if (!(world.getBlockEntity(base) instanceof GasPumpBlockEntity pump)) {
             return ActionResult.PASS;
         }
-        if (pump.getTanks().isEmpty()) {
+        if (pump.getTanks().isEmpty() && !pump.isNozzleOut()) {
             player.sendMessage(Text.literal("This pump isn't connected to a Fuel Tank yet: link them with a Fuel Line Tool"), true);
             return ActionResult.SUCCESS;
         }
-        if (held.getItem() instanceof GasCanItem) {                    // fill a gas can
+        if (held.getItem() instanceof GasCanItem && !pump.isNozzleOut()) {                    // fill a gas can
             double got = pump.draw(GasCanItem.CAPACITY - GasCanItem.fuel(held));
             GasCanItem.setFuel(held, GasCanItem.fuel(held) + got);
             player.sendMessage(Text.literal(got > 0 ? "Gas can: " + Fuel.format(GasCanItem.fuel(held)) + " L" : "The tanks are empty"), true);
             world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 0.8f, 0.9f);
             return ActionResult.SUCCESS;
         }
-        if (pump.isPumping()) {
-            player.sendMessage(Text.literal("Stopped: " + Fuel.format(pump.getPumped()) + " L"), true);
-            pump.stop();
+        if (pump.isNozzleOut()) {
+            if (pump.getHolder() != null && !pump.getHolder().equals(player.getUuid())) {
+                player.sendMessage(Text.literal("Someone else is using this pump"), true);
+                return ActionResult.SUCCESS;
+            }
+            if (pump.getCarId() >= 0) {
+                player.sendMessage(Text.literal("Nozzle hung up: " + Fuel.format(pump.getPumped()) + " L pumped"), true);
+            }
+            pump.putBack();
             return ActionResult.SUCCESS;
         }
-        List<CarEntity> cars = world.getEntitiesByClass(CarEntity.class, new Box(base).expand(5, 2, 5), c -> c.isAlive());
-        cars.sort(Comparator.comparingDouble(c -> c.squaredDistanceTo(base.toCenterPos())));
-        if (cars.isEmpty()) {
-            player.sendMessage(Text.literal("Park a car next to the pump first"), true);
-        } else if (cars.get(0).getFuel() >= cars.get(0).fuelCapacity() - 0.05) {
-            player.sendMessage(Text.literal("That car's tank is already full"), true);
-        } else if (pump.available() < 0.05) {
-            player.sendMessage(Text.literal("The fuel tanks are empty: feed them coal, lava or anything that burns"), true);
-        } else {
-            pump.start(cars.get(0));
-            player.sendMessage(Text.literal("Filling up... (right-click the pump to stop)"), true);
-        }
+        player.sendMessage(Text.literal(pump.take(player, hand)), true);
         return ActionResult.SUCCESS;
     }
 

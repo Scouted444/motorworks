@@ -59,19 +59,12 @@ final class FuelLineRenderer {
             if (pp.getSquaredDistance(player.getBlockPos()) > 96 * 96) {
                 continue;
             }
-            Direction facing = pump.getCachedState().get(GasPumpBlock.FACING);
             if (!tool.isEmpty()) {
                 Vec3d from = new Vec3d(pp.getX() + 0.5, pp.getY() + 0.6, pp.getZ() + 0.5);
                 for (BlockPos t : pump.getTanks()) {
                     Vec3d to = new Vec3d(t.getX() + 1.0, t.getY() + 0.3, t.getZ() + 1.0);
                     sagLine(lines, pos, nrm, from, to, 1f, 0.66f * pulse, 0.15f);
                 }
-            }
-            // the hose, while filling a car
-            if (pump.isPumping() && mc.world.getEntityById(pump.getCarId()) instanceof CarEntity car) {
-                Vec3d holster = new Vec3d(pp.getX() + 0.5, pp.getY() + 0.62, pp.getZ() + 0.5)
-                        .add(Vec3d.of(facing.rotateYClockwise().getVector()).multiply(-0.47));
-                hose(lines, pos, nrm, holster, filler(car, delta));
             }
         }
 
@@ -89,17 +82,6 @@ final class FuelLineRenderer {
             }
         }
         ms.pop();
-    }
-
-    /** Where the fuel filler is: rear quarter on the car's right side, at about wheel-arch height. */
-    private static Vec3d filler(CarEntity car, float delta) {
-        float yaw = MathHelper.lerp(delta, car.prevYaw, car.getYaw());
-        double r = Math.toRadians(yaw);
-        double fx = -Math.sin(r), fz = Math.cos(r);           // forward
-        double rx = -Math.cos(r), rz = -Math.sin(r);          // right
-        double half = car.getWidth() / 2.0;
-        Vec3d c = car.getLerpedPos(delta);
-        return new Vec3d(c.x + rx * half - fx * car.getCarType().wheelbase * 0.38, c.y + 0.75, c.z + rz * half - fz * car.getCarType().wheelbase * 0.38);
     }
 
     /** A line that droops a little in the middle, like a slack hose. Fuel lines run along the ground so they sag less. */

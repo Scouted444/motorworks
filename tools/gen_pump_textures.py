@@ -1,77 +1,49 @@
-"""Vanilla-style 16x16 block textures for the Gas Pump: flat colour fields, one-pixel bevels and seams, no noise."""
+"""Vanilla-style 16x16 textures for the Gas Pump and its nozzle: flat colour, one-pixel bevels, no noise."""
 from PIL import Image
 import os, sys
 OUT = sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/assets/motorworks/textures/block"
 os.makedirs(OUT, exist_ok=True)
+RED = (196, 40, 36); RED_HI = (222, 62, 54); RED_LO = (150, 28, 28)
+WH = (234, 232, 226); WH_HI = (248, 247, 243); WH_LO = (204, 202, 196); WH_LO2 = (184, 182, 176)
+GR = (116, 118, 124); GR_HI = (156, 158, 164); GR_LO = (80, 82, 88)
+BLK = (18, 20, 24); GLASS = (150, 178, 190); GLASS_HI = (214, 232, 238); GLASS_LO = (120, 146, 158)
+DK = (58, 60, 66); DK_HI = (84, 86, 94); DK_LO = (40, 42, 46)
+STEEL = (176, 178, 184); STEEL_HI = (214, 216, 220); STEEL_LO = (128, 130, 138)
 
-RED = (178, 44, 38); RED_HI = (204, 62, 52); RED_LO = (138, 32, 30); RED_SEAM = (116, 26, 26)
-WHITE = (232, 230, 224); WHITE_LO = (200, 198, 192); WHITE_HI = (246, 245, 240)
-STEEL = (170, 172, 178); STEEL_HI = (206, 208, 212); STEEL_LO = (122, 124, 132)
-DARK = (34, 36, 42); DARK_HI = (58, 62, 70); GLASS = (20, 30, 34); GLASS_HI = (40, 62, 66)
-AMBER = (232, 166, 60); LIME = (110, 190, 70); YEL = (240, 200, 60)
-
-def img(fill):
-    return Image.new("RGBA", (16, 16), fill + (255,))
-
+def img(c): return Image.new("RGBA", (16, 16), c + (255,))
 def r(im, x0, y0, x1, y1, c):
     for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            im.putpixel((x, y), c + (255,))
-
+        for x in range(x0, x1 + 1): im.putpixel((x, y), c + (255,))
 def bevel(im, x0, y0, x1, y1, hi, lo):
-    r(im, x0, y0, x1, y0, hi); r(im, x0, y0, x0, y1, hi)
-    r(im, x0, y1, x1, y1, lo); r(im, x1, y0, x1, y1, lo)
+    r(im, x0, y0, x1, y0, hi); r(im, x0, y0, x0, y1, hi); r(im, x0, y1, x1, y1, lo); r(im, x1, y0, x1, y1, lo)
 
-# side panels: red sheet metal with a seam and corner rivets
-side = img(RED)
-bevel(side, 0, 0, 15, 15, RED_HI, RED_LO)
-r(side, 0, 7, 15, 7, RED_SEAM); r(side, 0, 8, 15, 8, RED_HI)
-for x, y in [(4, 3), (11, 3), (4, 12), (11, 12)]:
-    r(side, x, y, x, y, STEEL_HI)
+# white cabinet sides and back
+side = img(WH)
+r(side, 0, 0, 0, 15, WH_HI); r(side, 15, 0, 15, 15, WH_LO)      # no top/bottom edge, so the two halves join seamlessly
 side.save(f"{OUT}/gas_pump_side.png")
-
-# lower front: a service door with a handle and a little warning label
-front = img(RED)
-bevel(front, 0, 0, 15, 15, RED_HI, RED_LO)
-r(front, 3, 2, 12, 13, RED_LO)
-r(front, 4, 3, 11, 12, RED)
-bevel(front, 4, 3, 11, 12, RED_HI, RED_SEAM)
-r(front, 10, 7, 10, 8, STEEL_HI)
-r(front, 5, 4, 7, 5, YEL); r(front, 6, 4, 6, 4, DARK)
-front.save(f"{OUT}/gas_pump_front.png")
-
-# upper front (face is 12 x 7, uv x 2..13, y 0..6): bezel, dark screen, three grade buttons, red below
-screen = img(RED)
-r(screen, 2, 0, 13, 6, DARK)
-r(screen, 3, 1, 12, 4, GLASS)
-r(screen, 3, 1, 12, 1, GLASS_HI); r(screen, 3, 1, 3, 4, GLASS_HI)
-r(screen, 3, 5, 12, 6, DARK_HI)
-r(screen, 4, 5, 5, 5, AMBER); r(screen, 7, 5, 8, 5, LIME); r(screen, 10, 5, 11, 5, RED_HI)
-r(screen, 2, 7, 13, 7, RED_SEAM)
-bevel(screen, 0, 0, 15, 15, RED_HI, RED_LO)
-r(screen, 2, 0, 13, 0, DARK_HI)
-screen.save(f"{OUT}/gas_pump_screen.png")
-
-# head sign (faces 12-14 x 6, uv y 0..5): white box with a red stripe
-head = img(WHITE)
-r(head, 0, 0, 15, 0, WHITE_HI)
-r(head, 0, 2, 15, 3, RED)
-r(head, 0, 2, 15, 2, RED_HI)
-r(head, 0, 4, 15, 4, WHITE_LO)
-r(head, 0, 5, 15, 5, WHITE_LO)
-for x in (1, 14):
-    r(head, x, 0, x, 5, WHITE_LO)
-head.save(f"{OUT}/gas_pump_head.png")
-
-# top and underside of the head: brushed steel plate
-top = img(STEEL)
-bevel(top, 0, 0, 15, 15, STEEL_HI, STEEL_LO)
-bevel(top, 3, 3, 12, 12, STEEL_LO, STEEL_HI)
+top = img(WH); bevel(top, 0, 0, 15, 15, WH_HI, WH_LO); bevel(top, 3, 4, 12, 11, WH_LO, WH_HI)
 top.save(f"{OUT}/gas_pump_top.png")
 
-# nozzle: black rubber grip with a steel band
-noz = img(DARK)
-r(noz, 0, 0, 15, 0, DARK_HI); r(noz, 0, 0, 0, 15, DARK_HI)
-r(noz, 0, 6, 15, 7, STEEL); r(noz, 0, 6, 15, 6, STEEL_HI)
-noz.save(f"{OUT}/gas_pump_nozzle.png")
+# lower red panel (uv x 2..13, y 0..14 = model y 16..1): the fuel window
+low = img(RED); r(low, 2, 0, 2, 14, RED_HI); r(low, 13, 0, 13, 14, RED_LO); r(low, 2, 14, 13, 14, RED_LO)
+r(low, 3, 3, 12, 12, GR); bevel(low, 3, 3, 12, 12, GR_HI, GR_LO)
+r(low, 4, 4, 11, 11, GLASS)
+r(low, 4, 4, 11, 4, GLASS_LO); r(low, 4, 4, 4, 11, GLASS_LO)
+for (x, y) in [(5, 9), (6, 8), (7, 7), (8, 6), (9, 5), (7, 9), (8, 8), (9, 7), (10, 6), (11, 5)]:
+    r(low, x, y, x, y, GLASS_HI)
+low.save(f"{OUT}/gas_pump_front.png")
+
+# upper red panel (uv x 2..13, y 2..15 = model y 14..1): screen with a grey bezel
+up = img(RED); r(up, 2, 2, 13, 2, RED_HI); r(up, 2, 2, 2, 15, RED_HI); r(up, 13, 2, 13, 15, RED_LO)
+r(up, 3, 5, 12, 12, GR); bevel(up, 3, 5, 12, 12, GR_HI, GR_LO)
+r(up, 4, 6, 11, 11, BLK)
+r(up, 2, 4, 13, 4, RED_LO)                      # line under the brand band
+up.save(f"{OUT}/gas_pump_screen.png")
+
+# base plinth and holster bracket
+base = img(DK); bevel(base, 0, 0, 15, 15, DK_HI, DK_LO); base.save(f"{OUT}/gas_pump_base.png")
+steel = img(STEEL); bevel(steel, 0, 0, 15, 15, STEEL_HI, STEEL_LO); steel.save(f"{OUT}/gas_pump_steel.png")
+
+# nozzle: glossy red grip, rubber, metal spout
+red = img(RED); bevel(red, 0, 0, 15, 15, RED_HI, RED_LO); red.save(f"{OUT}/fuel_nozzle_red.png")
 print("ok")

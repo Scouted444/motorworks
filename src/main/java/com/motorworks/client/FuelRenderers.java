@@ -1,5 +1,13 @@
 package com.motorworks.client;
 
+import com.motorworks.CarEntity;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.Vec3i;
 import com.motorworks.fuel.Fuel;
 import com.motorworks.fuel.FuelTankBlockEntity;
 import com.motorworks.fuel.GasPumpBlock;
@@ -101,40 +109,196 @@ final class FuelRenderers {
             this.text = ctx.getTextRenderer();
         }
 
+        /** World direction of the pump's local +x (its right-hand side, where the nozzle hangs) and +z (front). */
+        private static Vec3d local(Direction facing, double x, double y, double z) {
+            Vec3i f = facing.getVector(), cw = facing.rotateYClockwise().getVector();
+            return new Vec3d(f.getX() * z - cw.getX() * x, y, f.getZ() * z - cw.getZ() * x);
+        }
+
         @Override
         public void render(GasPumpBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            Direction facing = be.getCachedState().get(GasPumpBlock.FACING);
+            BlockPos bp = be.getPos();
+            int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+
+            // ---- front: fuel window, screen, brand
             ms.push();
             ms.translate(0.5, 0.0, 0.5);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-be.getCachedState().get(GasPumpBlock.FACING).asRotation()));
-            // the display: litres pumped (or what's in the linked tanks), drawn just in front of the dark screen
-            ms.push();
-            ms.translate(0.0, 1.37, 0.3135);            // just in front of the screen on the block model
-            float s = 1f / 170f;
-            ms.scale(s, -s, s);
-            int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-            String top, bottom;
-            if (be.getTanks().isEmpty()) {
-                top = "NO LINE";
-                bottom = "connect a tank";
-            } else if (be.isPumping()) {
-                top = Fuel.format(be.getPumped()) + " L";
-                bottom = "PUMPING";
-            } else {
-                top = "READY";
-                bottom = Fuel.format(be.available()) + " L in tank";
+            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
+            float level = (float) be.level();
+            if (level > 0.005f) {
+                Gfx liquid = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 1, false, false);
+                liquid.setSpec(1, 0, 0xFFFFFF);
+                float top = 0.25f + 0.5f * level;
+                liquid.box(-0.25f, 0.25f, 0.3125f, 0.25f, top, 0.3140f, Gfx.PAINT);
+                liquid.box(-0.25f, Math.max(0.25f, top - 0.03f), 0.3140f, 0.25f, top, 0.3146f, Gfx.PAINT_LIGHT);
+                liquid.finish();
             }
-            text.draw(top, -text.getWidth(top) / 2f, 1, 0xFFE8A33C, false, ms.peek().getPositionMatrix(), vcp,
+            String big, small;
+            int bigColor = 0xFFE8E8E8;
+            if (be.getTanks().isEmpty()) {
+                small = "No fuel line";
+                big = "--";
+            } else if (be.getCarId() >= 0) {
+                small = be.isPumping() ? "Pumping" : "Done";
+                big = Fuel.format(be.getPumped()) + "L";
+                bigColor = be.isPumping() ? 0xFFE8E8E8 : 0xFF7CDC5A;
+            } else {
+                small = "Fuel";
+                big = level <= 0.0005f ? "EMPTY" : Math.round(level * 100) + "%";
+                if (level <= 0.0005f) {
+                    bigColor = 0xFFFF6050;
+                }
+            }
+            ms.push();
+            ms.translate(0.0, 1.612, 0.3135);
+            ms.scale(1f / 180f, -1f / 180f, 1f / 180f);
+            text.draw(small, -text.getWidth(small) / 2f, 0, 0xFF7CDC5A, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
-            ms.scale(0.6f, 0.6f, 0.6f);
-            text.draw(bottom, -text.getWidth(bottom) / 2f, 19, 0xFF8FA0A8, false, ms.peek().getPositionMatrix(), vcp,
+            ms.scale(1.7f, 1.7f, 1.7f);
+            text.draw(big, -text.getWidth(big) / 2f, 6.5f, bigColor, false, ms.peek().getPositionMatrix(), vcp,
                     TextRenderer.TextLayerType.POLYGON_OFFSET, 0, full);
             ms.pop();
+            ms.push();
+            ms.translate(0.0, 1.868, 0.3135);
+            ms.scale(1f / 260f, -1f / 260f, 1f / 260f);
+            String brand = "MOTORWORKS";
+            text.draw(brand, -text.getWidth(brand) / 2f, 0, 0xFFFFFFFF, false, ms.peek().getPositionMatrix(), vcp,
+                    TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
             ms.pop();
+            ms.pop();
+
+            // ---- the hose, from the pump's side to wherever the nozzle is
+            Vec3d base = Vec3d.of(bp);
+            Vec3d outlet = base.add(0.5, 0, 0.5).add(local(facing, 0.47, 0.62, -0.24));
+            Vec3d out = local(facing, 1, 0, 0);
+            Vec3d end;
+            Vec3d endDir = null;
+            Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 14, false, false);
+            g.setSpec(1, 0, 0xFFFFFF);
+            if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
+                float yaw = MathHelper.lerp(tickDelta, car.prevYaw, car.getYaw());
+                Vec3d filler = filler(car, yaw, tickDelta);
+                double r = Math.toRadians(yaw);
+                Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r));
+                end = filler.subtract(left.multiply(0.16));
+                endDir = left.multiply(-1);
+                ms.push();
+                ms.translate(filler.x - base.x, filler.y - base.y, filler.z - base.z);
+                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+                nozzle(g);
+                ms.pop();
+            } else if (be.getHolder() != null && mc.world != null && mc.world.getPlayerByUuid(be.getHolder()) instanceof PlayerEntity p) {
+                end = hand(mc, p, tickDelta);
+            } else if (be.getHolder() == null) {
+                end = base.add(0.5, 0, 0.5).add(local(facing, 0.594, 1.035, 0.0));
+                endDir = out;
+            } else {
+                end = null;
+            }
+            if (end != null) {
+                hose(g, base, outlet, out, end, endDir, bp.getY() + 0.04);
+            }
+            g.finish();
+        }
+
+        /** A pump nozzle sitting in a car's filler, in the car's frame (+x points into the car). */
+        private static void nozzle(Gfx g) {
+            g.box(-0.02f, -0.022f, -0.022f, 0.14f, 0.022f, 0.022f, Gfx.CHROME);
+            g.box(-0.17f, -0.05f, -0.045f, -0.02f, 0.05f, 0.045f, Gfx.PAINT);
+            g.box(-0.16f, -0.18f, -0.035f, -0.08f, -0.05f, 0.035f, Gfx.PAINT);
+            g.box(-0.08f, -0.13f, -0.02f, -0.03f, -0.11f, 0.02f, Gfx.GLOSS_BLACK);
         }
 
         @Override
         public boolean rendersOutsideBoundingBox(GasPumpBlockEntity be) {
             return true;
         }
+
+        @Override
+        public int getRenderDistance() {
+            return 96;
+        }
+    }
+
+    /** Where a car's fuel filler is: the rear quarter on its right-hand side. */
+    static Vec3d filler(CarEntity car, float yaw, float delta) {
+        double r = Math.toRadians(yaw);
+        double fx = -Math.sin(r), fz = Math.cos(r);           // forward
+        double rx = -Math.cos(r), rz = -Math.sin(r);          // right
+        double half = car.getWidth() / 2.0 - 0.04;
+        double back = car.getCarType().wheelbase * 0.38;
+        Vec3d c = car.getLerpedPos(delta);
+        return new Vec3d(c.x + rx * half - fx * back, c.y + 0.78, c.z + rz * half - fz * back);
+    }
+
+    /** Roughly where a player's main hand is, holding something out in front. */
+    static Vec3d hand(MinecraftClient mc, PlayerEntity p, float delta) {
+        boolean left = p.getMainArm() == net.minecraft.util.Arm.LEFT;
+        double side = left ? -1 : 1;
+        if (p == mc.player && mc.options.getPerspective().isFirstPerson()) {
+            Vec3d eye = p.getCameraPosVec(delta);
+            Vec3d fwd = p.getRotationVec(delta);
+            double yaw = Math.toRadians(MathHelper.lerp(delta, p.prevYaw, p.getYaw()));
+            Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
+            return eye.add(fwd.multiply(0.55)).add(right.multiply(0.32 * side)).add(0, -0.32, 0);
+        }
+        double yaw = Math.toRadians(MathHelper.lerp(delta, p.prevBodyYaw, p.bodyYaw));
+        Vec3d fwd = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
+        Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
+        return p.getLerpedPos(delta).add(0, p.isInSneakingPose() ? 0.55 : 0.72, 0)
+                .add(right.multiply(0.36 * side)).add(fwd.multiply(0.32));
+    }
+
+    /**
+     * The hose: a square rubber tube that leaves the pump's side, droops under its own weight (lying along the ground
+     * when there's slack) and rises to the nozzle. Built from short straight sections, like everything else here.
+     */
+    static void hose(Gfx g, Vec3d origin, Vec3d a, Vec3d aDir, Vec3d b, Vec3d bDir, double ground) {
+        double dist = a.distanceTo(b);
+        double slack = MathHelper.clamp(1.0 - dist / GasPumpBlockEntity.HOSE_REACH, 0.0, 1.0);
+        double k = 0.55 + 0.75 * slack;
+        Vec3d p1 = a.add(aDir.multiply(0.3)).add(0, -(a.y - ground) * k, 0);
+        Vec3d p2 = b.add(0, -(b.y - ground) * k, 0);
+        if (bDir != null) {
+            p2 = p2.add(bDir.multiply(0.25));
+        }
+        int n = 28;
+        Vec3d[] pts = new Vec3d[n + 1];
+        for (int i = 0; i <= n; i++) {
+            double t = i / (double) n, u = 1 - t;
+            Vec3d p = a.multiply(u * u * u).add(p1.multiply(3 * u * u * t)).add(p2.multiply(3 * u * t * t)).add(b.multiply(t * t * t));
+            if (i > 0 && i < n) {
+                p = new Vec3d(p.x, Math.max(p.y, ground + 0.045), p.z);   // it lies on the floor rather than sinking into it
+            }
+            pts[i] = p.subtract(origin);
+        }
+        final double r = 0.042;
+        float[][] prev = null;
+        for (int i = 0; i <= n; i++) {
+            Vec3d t = pts[Math.min(n, i + 1)].subtract(pts[Math.max(0, i - 1)]);
+            if (t.lengthSquared() < 1e-9) {
+                t = new Vec3d(0, 1, 0);
+            }
+            t = t.normalize();
+            Vec3d side = t.crossProduct(new Vec3d(0, 1, 0));
+            if (side.lengthSquared() < 1e-6) {
+                side = t.crossProduct(new Vec3d(1, 0, 0));
+            }
+            side = side.normalize().multiply(r);
+            Vec3d up = side.crossProduct(t).normalize().multiply(r);
+            Vec3d c = pts[i];
+            float[][] ring = {
+                    f(c.add(side).add(up)), f(c.subtract(side).add(up)), f(c.subtract(side).subtract(up)), f(c.add(side).subtract(up))};
+            if (prev != null) {
+                g.hull(new float[][]{prev[0], prev[1], prev[2], prev[3], ring[0], ring[1], ring[2], ring[3]}, Gfx.GLOSS_BLACK);
+            }
+            prev = ring;
+        }
+    }
+
+    private static float[] f(Vec3d v) {
+        return new float[]{(float) v.x, (float) v.y, (float) v.z};
     }
 }

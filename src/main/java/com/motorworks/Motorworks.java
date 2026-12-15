@@ -35,6 +35,7 @@ public class Motorworks implements ModInitializer {
     public static Item GAS_PUMP;
     public static Item GAS_CAN;
     public static Item FUEL_LINE_TOOL;
+    public static Item FUEL_NOZZLE;
     public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.FuelTankBlockEntity> FUEL_TANK_ENTITY;
     public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.GasPumpBlockEntity> GAS_PUMP_ENTITY;
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
@@ -51,6 +52,7 @@ public class Motorworks implements ModInitializer {
         GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
         GAS_CAN = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
         FUEL_LINE_TOOL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_line_tool"), new com.motorworks.fuel.FuelLineToolItem(new Item.Settings().maxCount(1)));
+        FUEL_NOZZLE = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_nozzle"), new com.motorworks.fuel.FuelNozzleItem(new Item.Settings().maxCount(1)));
         FUEL_TANK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "fuel_tank"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.FuelTankBlockEntity::new, FUEL_TANK_BLOCK).build());
         GAS_PUMP_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "gas_pump"),
