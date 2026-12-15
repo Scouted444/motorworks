@@ -17,7 +17,7 @@ public abstract class HeldItemRendererMixin {
             at = @At("HEAD"), cancellable = true)
     private void motorworks$hideHandsInCar(float tickDelta, MatrixStack matrices, VertexConsumerProvider.Immediate vertexConsumers,
                                            ClientPlayerEntity player, int light, CallbackInfo ci) {
-        if (FirstPersonArms.active()) {
+        if (FirstPersonArms.active() || com.motorworks.client.FirstPersonFuel.active()) {
             ci.cancel();
         }
     }

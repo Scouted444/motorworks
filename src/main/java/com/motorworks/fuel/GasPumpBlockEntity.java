@@ -44,6 +44,38 @@ public class GasPumpBlockEntity extends BlockEntity {
     public static final double HOSE_REACH = 7.0;
     /** Pumps loaded on this client (to draw fuel lines). */
     public static final Set<GasPumpBlockEntity> CLIENT = Collections.newSetFromMap(new WeakHashMap<>());
+    /** Pumps loaded on the server (to find the one whose nozzle is in a car). */
+    private static final Set<GasPumpBlockEntity> SERVER = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** Server: the pump whose nozzle is in this car, if any. */
+    public static GasPumpBlockEntity dockedIn(CarEntity target) {
+        for (GasPumpBlockEntity p : new ArrayList<>(SERVER)) {
+            if (!p.isRemoved() && p.world == target.getWorld() && target.getUuid().equals(p.car)) {
+                return p;
+            }
+        }
+        return null;
+    }
+
+    /** Pulls the nozzle back out of the car into the player's hand. */
+    public String takeFromCar(PlayerEntity player, net.minecraft.util.Hand hand) {
+        if (!player.getStackInHand(hand).isEmpty()) {
+            return "Empty your hand to take the nozzle";
+        }
+        markCar(false);
+        player.setStackInHand(hand, FuelNozzleItem.create(pos));
+        holder = player.getUuid();
+        car = null;
+        pumping = false;
+        sync();
+        return "Nozzle out: " + Fuel.format(pumped) + " L pumped";
+    }
+
+    private void markCar(boolean in) {
+        if (car != null && world instanceof ServerWorld sw && sw.getEntity(car) instanceof CarEntity c) {
+            c.setNozzleIn(in);
+        }
+    }
 
     private final List<BlockPos> tanks = new ArrayList<>();
     /** Whoever is holding the nozzle, or null. */
@@ -178,6 +210,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         holder = null;
         car = target.getUuid();
         carNetId = target.getId();
+        target.setNozzleIn(true);
         pumped = 0;
         pumping = available() > 0.05;
         world.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.7f, 1.5f);
@@ -200,6 +233,7 @@ public class GasPumpBlockEntity extends BlockEntity {
             }
         }
         boolean wasOut = isNozzleOut();
+        markCar(false);
         holder = null;
         car = null;
         pumping = false;
@@ -293,6 +327,8 @@ public class GasPumpBlockEntity extends BlockEntity {
         super.setWorld(world);
         if (world.isClient) {
             CLIENT.add(this);
+        } else {
+            SERVER.add(this);
         }
     }
 
@@ -300,6 +336,7 @@ public class GasPumpBlockEntity extends BlockEntity {
     public void markRemoved() {
         super.markRemoved();
         CLIENT.remove(this);
+        SERVER.remove(this);
     }
 
     @Override

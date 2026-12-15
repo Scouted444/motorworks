@@ -101,6 +101,9 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
         ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
         CarModels.body(g, type, steer);
+        if (!type.isBike()) {
+            CarModels.fuelCap(g, type, MathHelper.lerp(tickDelta, car.prevFuelDoorAnim, car.fuelDoorAnim), car.isNozzleIn());
+        }
         if (type == CarType.POLICE && !car.getLaptop().isEmpty()) {
             net.minecraft.item.ItemStack model = laptopModel(car.getLaptop());
             CarModels.policeLaptop(g, model.isEmpty());              // the boom arm, and the rugged laptop if it has no other

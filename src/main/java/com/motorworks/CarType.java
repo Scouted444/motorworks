@@ -163,6 +163,37 @@ public final class CarType {
         this.paintable = paintable;
     }
 
+    /**
+     * Where the fuel filler sits, in the car's model space (+x left, +y up, +z forward): on the right-hand rear quarter
+     * panel above the back wheel, flush with the body (measured off each model).
+     */
+    public float[] fuelCap() {
+        switch (id) {
+            case "hatchback": return new float[]{-0.9375f, 0.84f, -0.9875f};
+            case "wagon": return new float[]{-0.9375f, 0.84f, -1.3625f};
+            case "sports": return new float[]{-0.947f, 0.82f, -1.25f};
+            case "arc": return new float[]{-0.947f, 0.82f, -1.27f};
+            case "apex": return new float[]{-0.948f, 0.84f, -1.30f};
+            case "offroader": return new float[]{-1.0f, 1.24f, -1.425f};
+            case "pickup": case "suv": case "van": return new float[]{-1.0f, 1.12f, -1.425f};
+            default: return new float[]{-0.9375f, 0.90f, -1.3625f};   // sedan, taxi, police
+        }
+    }
+
+    /** How thirsty the engine is, compared with the sedan. */
+    public double fuelUse() {
+        switch (id) {
+            case "hatchback": return 0.8;
+            case "arc": return 0.85;
+            case "wagon": case "taxi": return 1.05;
+            case "police": case "sports": return 1.3;
+            case "suv": case "van": return 1.4;
+            case "pickup": case "offroader": return 1.5;
+            case "apex": return 1.6;
+            default: return isBike() ? 0.5 : 1.0;
+        }
+    }
+
     /** Litres the tank holds (for the electric Arc: charge, still filled at a pump). */
     public double fuelCapacity() {
         switch (id) {

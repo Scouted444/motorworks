@@ -43,6 +43,27 @@ final class CarModels {
         return new float[]{0.44f, 6 * U, 13 * U, 23 * U, -22 * U, 6, SILVER, UNDER};   // pickup, SUV
     }
 
+    /**
+     * The fuel filler door on the right-hand rear quarter: a small painted flap with a dark seam, hinged at its front
+     * edge. Open (0..1) swings it out to show the black filler cap (hidden while a pump nozzle is in it).
+     */
+    static void fuelCap(Gfx g, CarType type, float open, boolean nozzleIn) {
+        float[] c = type.fuelCap();
+        float sx = c[0], y = c[1], z = c[2], h = 0.07f;
+        g.box(sx - 0.004f, y - h - 0.01f, z - h - 0.01f, sx, y + h + 0.01f, z + h + 0.01f, Gfx.TRIM);       // seam / recess
+        if (open > 0.25f && !nozzleIn) {
+            g.box(sx - 0.022f, y - 0.035f, z - 0.035f, sx - 0.004f, y + 0.035f, z + 0.035f, Gfx.GLOSS_BLACK);  // filler cap
+            g.box(sx - 0.026f, y - 0.008f, z - 0.03f, sx - 0.022f, y + 0.008f, z + 0.03f, Gfx.TRIM);           // its grip
+        }
+        net.minecraft.client.util.math.MatrixStack ms = g.stack();
+        ms.push();
+        ms.translate(sx - 0.0085f, y, z + h);
+        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(open * 105f));
+        g.box(-0.0035f, -h, -2 * h, 0.0035f, h, 0f, Gfx.PAINT);                                            // the door
+        g.box(-0.0055f, -0.012f, -2 * h + 0.012f, -0.0035f, 0.012f, -2 * h + 0.03f, Gfx.TRIM);              // finger notch
+        ms.pop();
+    }
+
     static void wheels(Gfx g, CarType type, float steer, float spin) {
         float[] w = wheelSpec(type);
         for (int k = 0; k < 4; k++) {

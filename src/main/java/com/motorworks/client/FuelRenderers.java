@@ -241,13 +241,7 @@ final class FuelRenderers {
 
     /** Where a car's fuel filler is: the rear quarter on its right-hand side. */
     static Vec3d filler(CarEntity car, float yaw, float delta) {
-        double r = Math.toRadians(yaw);
-        double fx = -Math.sin(r), fz = Math.cos(r);           // forward
-        double rx = -Math.cos(r), rz = -Math.sin(r);          // right
-        double half = car.getWidth() / 2.0 - 0.04;
-        double back = car.getCarType().wheelbase * 0.38;
-        Vec3d c = car.getLerpedPos(delta);
-        return new Vec3d(c.x + rx * half - fx * back, c.y + 0.78, c.z + rz * half - fz * back);
+        return car.getLerpedPos(delta).add(0, MathHelper.lerp(delta, car.prevStepOffset, car.stepOffset), 0).add(car.fuelCapOffset(yaw));
     }
 
     /** Roughly where a player's main hand is, holding something out in front. */

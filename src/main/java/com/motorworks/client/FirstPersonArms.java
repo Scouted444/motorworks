@@ -105,7 +105,7 @@ public final class FirstPersonArms {
     }
 
     /** Renders a part at the current transform, ignoring its own pivot and angles for this one draw. */
-    private static void drawPart(MatrixStack ms, VertexConsumer vc, int light, ModelPart part) {
+    static void drawPart(MatrixStack ms, VertexConsumer vc, int light, ModelPart part) {
         float px = part.pivotX, py = part.pivotY, pz = part.pivotZ, rx = part.pitch, ry = part.yaw, rz = part.roll;
         boolean visible = part.visible;
         part.pivotX = 0f;

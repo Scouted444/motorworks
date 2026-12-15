@@ -53,6 +53,9 @@ public class CarEntity extends Entity {
     private static final TrackedData<ItemStack> LAPTOP = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
     /** Litres in the tank; -1 = never set (a brand new car comes full). */
     private static final TrackedData<Float> FUEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    /** The fuel filler door is open; a pump's nozzle is in the filler. */
+    private static final TrackedData<Boolean> FUEL_DOOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> NOZZLE_IN = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -131,6 +134,8 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(RADIO_CHANNEL, 1);
         this.dataTracker.startTracking(LAPTOP, ItemStack.EMPTY);
         this.dataTracker.startTracking(FUEL, -1f);
+        this.dataTracker.startTracking(FUEL_DOOR, false);
+        this.dataTracker.startTracking(NOZZLE_IN, false);
     }
 
     @Override
@@ -198,12 +203,59 @@ public class CarEntity extends Entity {
         return carType.electric;
     }
 
+    public boolean isFuelDoorOpen() {
+        return this.dataTracker.get(FUEL_DOOR);
+    }
+
+    public void setFuelDoorOpen(boolean open) {
+        if (open != isFuelDoorOpen()) {
+            this.dataTracker.set(FUEL_DOOR, open);
+            getWorld().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN : SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE,
+                    SoundCategory.NEUTRAL, 0.35f, 1.9f);
+        }
+    }
+
+    public boolean isNozzleIn() {
+        return this.dataTracker.get(NOZZLE_IN);
+    }
+
+    public void setNozzleIn(boolean in) {
+        this.dataTracker.set(NOZZLE_IN, in);
+    }
+
+    /** The fuel filler in world space (relative to the car's position), at the given yaw. */
+    public Vec3d fuelCapOffset(float yaw) {
+        float[] c = carType.fuelCap();
+        return toWorldOffset(new Vec3d(c[0] - 0.02, c[1] + rideOffset(), c[2]), yaw, 0f, 0f);
+    }
+
+    /** Is this player looking right at the fuel filler (within reach)? */
+    public boolean lookingAtFuelCap(PlayerEntity player) {
+        Vec3d eye = player.getCameraPosVec(1f);
+        Vec3d dir = player.getRotationVec(1f);
+        Vec3d cap = getPos().add(fuelCapOffset(getYaw()));
+        Vec3d rel = cap.subtract(eye);
+        double t = rel.dotProduct(dir);
+        if (t < 0.2 || t > 5.0) {
+            return false;
+        }
+        return rel.subtract(dir.multiply(t)).length() < 0.32;
+    }
+
+    /** Client: fuel door swing for the renderer, 0 shut .. 1 open. */
+    public float prevFuelDoorAnim, fuelDoorAnim;
+    /** Client: plays the first-person arm animation for opening the filler (0), putting the nozzle in (1), or closing it (2). */
+    public static java.util.function.BiConsumer<CarEntity, Integer> localFuelAnim;
+
     private int outOfGasNag;
 
     /** Server: burns fuel while someone is driving. Roughly 3-5 km of driving on a full tank. */
     private void tickFuel() {
-        if (!(getControllingPassenger() instanceof PlayerEntity driver) || driver.getAbilities().creativeMode) {
+        if (!(getControllingPassenger() instanceof PlayerEntity driver)) {
             return;
+        }
+        if (isFuelDoorOpen() && !isNozzleIn() && Math.abs(measuredSpeed) > 0.08) {
+            setFuelDoorOpen(false);                                  // it swings shut once you drive off
         }
         double fuel = getFuel();
         if (fuel <= 0.0) {
@@ -215,9 +267,10 @@ public class CarEntity extends Entity {
             return;
         }
         double moving = Math.abs(measuredSpeed);
-        double use = 0.0005                                           // idling
-                + moving * 0.016                                      // per block travelled
-                + Math.max(0f, driver.forwardSpeed) * 0.001;          // foot on the gas
+        double use = (0.0008                                          // idling
+                + moving * 0.022                                      // per block travelled
+                + Math.max(0f, driver.forwardSpeed) * 0.0014)         // foot on the gas
+                * carType.fuelUse();                                  // and how thirsty this car is
         int spec = getSpec();
         if (CarSpec.era(spec) == CarSpec.SEVENTIES) {
             use *= 1.4;                                               // thirsty old V8s
@@ -509,21 +562,60 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
-        // A gas pump's nozzle goes into the filler.
-        if (held.getItem() instanceof com.motorworks.fuel.FuelNozzleItem) {
-            if (!getWorld().isClient) {
-                com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.FuelNozzleItem.pumpFor(getWorld(), held, player);
-                if (pump == null) {
-                    held.setCount(0);
-                } else {
-                    player.sendMessage(net.minecraft.text.Text.literal(pump.insert(player, this)), true);
+        // The fuel filler on the right-hand rear quarter: open its door with your other hand, then put the nozzle in.
+        boolean nozzle = held.getItem() instanceof com.motorworks.fuel.FuelNozzleItem;
+        boolean atCap = lookingAtFuelCap(player);
+        if (atCap && (nozzle || held.isEmpty() || held.getItem() instanceof com.motorworks.fuel.GasCanItem) && !carType.isBike()) {
+            boolean open = isFuelDoorOpen();
+            int anim = -1;
+            if (!open) {
+                anim = 0;
+                if (!getWorld().isClient) {
+                    setFuelDoorOpen(true);
                 }
+            } else if (nozzle) {
+                anim = 1;
+                if (!getWorld().isClient) {
+                    com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.FuelNozzleItem.pumpFor(getWorld(), held, player);
+                    if (pump == null) {
+                        held.setCount(0);
+                    } else {
+                        player.sendMessage(net.minecraft.text.Text.literal(pump.insert(player, this)), true);
+                    }
+                }
+            } else if (held.isEmpty() && isNozzleIn()) {
+                anim = 1;                                            // take the nozzle back out into your hand
+                if (!getWorld().isClient) {
+                    com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.GasPumpBlockEntity.dockedIn(this);
+                    if (pump != null) {
+                        player.sendMessage(net.minecraft.text.Text.literal(pump.takeFromCar(player, hand)), true);
+                    } else {
+                        setNozzleIn(false);
+                    }
+                }
+            } else if (held.isEmpty()) {
+                anim = 2;
+                if (!getWorld().isClient) {
+                    setFuelDoorOpen(false);
+                }
+            }
+            if (anim >= 0) {
+                if (getWorld().isClient && localFuelAnim != null) {
+                    localFuelAnim.accept(this, anim);
+                }
+                return ActionResult.success(getWorld().isClient);
+            }
+        }
+        if (nozzle) {
+            if (!getWorld().isClient) {
+                player.sendMessage(net.minecraft.text.Text.literal(isFuelDoorOpen() ? "Aim the nozzle at the open filler"
+                        : "The filler's on the right-hand rear side: look at it and right-click to open it"), true);
             }
             return ActionResult.success(getWorld().isClient);
         }
 
         // A gas can pours into the tank.
-        if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && com.motorworks.fuel.GasCanItem.fuel(held) > 0.0) {
+        if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && com.motorworks.fuel.GasCanItem.fuel(held) > 0.0 && isFuelDoorOpen()) {
             if (!getWorld().isClient) {
                 double space = fuelCapacity() - getFuel();
                 double poured = Math.min(space, com.motorworks.fuel.GasCanItem.fuel(held));
@@ -536,6 +628,13 @@ public class CarEntity extends Entity {
                             + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L)"), true);
                     getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.NEUTRAL, 0.8f, 0.9f);
                 }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && !isFuelDoorOpen()) {
+            if (!getWorld().isClient) {
+                player.sendMessage(net.minecraft.text.Text.literal("Open the filler first: it's on the right-hand rear side"), true);
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -860,6 +959,9 @@ public class CarEntity extends Entity {
 
     /** Derives wheel spin, steering, gear/RPM, suspension and terrain tilt from how the car actually moved this tick. */
     private void updateVisualState() {
+        prevFuelDoorAnim = fuelDoorAnim;
+        float doorTarget = isFuelDoorOpen() ? 1f : 0f;
+        fuelDoorAnim += MathHelper.clamp(doorTarget - fuelDoorAnim, -0.2f, 0.2f);
         yawVelocity = MathHelper.wrapDegrees(getYaw() - prevYaw);
         double dx = getX() - prevX;
         double dz = getZ() - prevZ;
