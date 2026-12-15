@@ -21,6 +21,8 @@ public class Motorworks implements ModInitializer {
     public static final String MOD_ID = "motorworks";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final Identifier HORN_PACKET = new Identifier(MOD_ID, "horn");
+    /** Client to server: "I just got out of this car, and it was here". */
+    public static final Identifier PARK_PACKET = new Identifier(MOD_ID, "park");
     /** Touchscreen setting from the driver: (setting id, value). 0 = neon on/off. */
     public static final Identifier CAR_SETTING_PACKET = new Identifier(MOD_ID, "car_setting");
     public static final java.util.List<UpgradeKitItem> KITS = new java.util.ArrayList<>();
@@ -285,6 +287,16 @@ public class Motorworks implements ModInitializer {
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 RoadNetwork.syncTo(newPlayer));
 
+        ServerPlayNetworking.registerGlobalReceiver(PARK_PACKET, (server, player, handler, buf, responseSender) -> {
+            int id = buf.readVarInt();
+            double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
+            float yaw = buf.readFloat();
+            server.execute(() -> {
+                if (player.getWorld().getEntityById(id) instanceof CarEntity car) {
+                    car.parkAt(player, x, y, z, yaw);
+                }
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(HORN_PACKET, (server, player, handler, buf, responseSender) ->
                 server.execute(() -> {
                     if (player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {

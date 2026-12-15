@@ -144,6 +144,17 @@ public class MotorworksClient implements ClientModInitializer {
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadRenderer::render);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
+        CarEntity.localDriverExit = (car, passenger) -> {
+            if (passenger == MinecraftClient.getInstance().player) {
+                net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                buf.writeVarInt(car.getId());
+                buf.writeDouble(car.getX());
+                buf.writeDouble(car.getY());
+                buf.writeDouble(car.getZ());
+                buf.writeFloat(car.getYaw());
+                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(Motorworks.PARK_PACKET, buf);
+            }
+        };
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.FUEL_TANK_ENTITY, FuelRenderers.Tank::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,

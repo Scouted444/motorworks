@@ -733,6 +733,37 @@ public class CarEntity extends Entity {
             setVelocity(0.0, Math.min(0.0, v.y), 0.0);
             cruiseSpeed = 0.0;
             velocityModified = true;
+            if (getWorld().isClient) {
+                lerpSteps = 0;                                   // stay exactly where we were driving it
+                if (localDriverExit != null) {
+                    localDriverExit.accept(this, passenger);     // tell the server where that was
+                }
+            } else if (passenger instanceof PlayerEntity p) {
+                parkDriver = p.getUuid();
+                parkTime = getWorld().getTime();
+            }
+        }
+    }
+
+    // The driver's game runs the car, so the server is always a moment behind it. When they get out, their game sends
+    // the car's final spot and the server parks it there, instead of the car (and driver) snapping back.
+    public static java.util.function.BiConsumer<CarEntity, Entity> localDriverExit;
+    private java.util.UUID parkDriver;
+    private long parkTime;
+
+    /** Server: park the car where its last driver's game had it. */
+    public void parkAt(net.minecraft.server.network.ServerPlayerEntity player, double x, double y, double z, float yaw) {
+        if (parkDriver == null || !parkDriver.equals(player.getUuid()) || getWorld().getTime() - parkTime > 60
+                || getControllingPassenger() != null || squaredDistanceTo(x, y, z) > 12 * 12) {
+            return;
+        }
+        parkDriver = null;
+        double dx = x - getX(), dy = y - getY(), dz = z - getZ();
+        refreshPositionAndAngles(x, y, z, yaw, getPitch());
+        setVelocity(0.0, 0.0, 0.0);
+        velocityModified = true;
+        if (player.getVehicle() == null && player.squaredDistanceTo(this) < 16 * 16) {
+            player.networkHandler.requestTeleport(player.getX() + dx, player.getY() + dy, player.getZ() + dz, player.getYaw(), player.getPitch());
         }
     }
 
