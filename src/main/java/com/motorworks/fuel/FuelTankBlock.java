@@ -130,7 +130,18 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
         if (!(world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity tank)) {
             return ActionResult.PASS;
         }
-        if (held.getItem() instanceof GasCanItem) {         // pour a can in
+        if (held.isOf(net.minecraft.item.Items.BUCKET)) {    // draw a bucket of gasoline
+            if (tank.getFuel() < Fuel.PER_BUCKET) {
+                player.sendMessage(Text.literal("Not enough fuel in the tank for a bucket (" + (int) Fuel.PER_BUCKET + " L)"), true);
+                return ActionResult.SUCCESS;
+            }
+            tank.drain(Fuel.PER_BUCKET);
+            if (!player.getAbilities().creativeMode) {
+                held.decrement(1);
+            }
+            player.getInventory().offerOrDrop(new ItemStack(Motorworks.GASOLINE_BUCKET));
+            world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 0.8f, 0.9f);
+        } else if (held.getItem() instanceof GasCanItem) {         // pour a can in
             double poured = tank.fill(GasCanItem.fuel(held));
             GasCanItem.setFuel(held, GasCanItem.fuel(held) - poured);
             world.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 0.8f, 0.9f);
@@ -154,7 +165,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
             }
         }
         player.sendMessage(Text.literal("Fuel tank: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY
-                + " L   (fill it with Fuel or Blocks of Fuel)"), true);
+                + " L   (fill it with Fuel, Blocks of Fuel or Gasoline)"), true);
         return ActionResult.SUCCESS;
     }
 

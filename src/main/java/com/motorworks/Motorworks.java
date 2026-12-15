@@ -41,6 +41,10 @@ public class Motorworks implements ModInitializer {
     public static Item FUEL_BLOCK_ITEM;
     public static Item FOSSIL_FUEL;
     public static Item FUEL;
+    public static net.minecraft.fluid.FlowableFluid GASOLINE;
+    public static net.minecraft.fluid.FlowableFluid FLOWING_GASOLINE;
+    public static net.minecraft.block.Block GASOLINE_BLOCK;
+    public static Item GASOLINE_BUCKET;
     public static Item FUEL_TANK;
     public static Item GAS_PUMP;
     public static Item GAS_CAN;
@@ -74,6 +78,13 @@ public class Motorworks implements ModInitializer {
         FUEL_BLOCK_ITEM = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_block"), new net.minecraft.item.BlockItem(FUEL_BLOCK, new Item.Settings()));
         FOSSIL_FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fossil_fuel"), new Item(new Item.Settings()));
         FUEL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel"), new Item(new Item.Settings()));
+        GASOLINE = Registry.register(Registries.FLUID, new Identifier(MOD_ID, "gasoline"), new com.motorworks.fuel.GasolineFluid.Still());
+        FLOWING_GASOLINE = Registry.register(Registries.FLUID, new Identifier(MOD_ID, "flowing_gasoline"), new com.motorworks.fuel.GasolineFluid.Flowing());
+        GASOLINE_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "gasoline"),
+                new net.minecraft.block.FluidBlock(GASOLINE, net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.WATER)
+                        .mapColor(net.minecraft.block.MapColor.ORANGE)) { });
+        GASOLINE_BUCKET = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gasoline_bucket"),
+                new net.minecraft.item.BucketItem(GASOLINE, new Item.Settings().recipeRemainder(net.minecraft.item.Items.BUCKET).maxCount(1)));
         net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FOSSIL_FUEL, 1600);
         net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL, 2400);
         net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL_BLOCK_ITEM, 20000);
@@ -170,6 +181,7 @@ public class Motorworks implements ModInitializer {
                     entries.add(DEEPSLATE_FOSSIL_FUEL_ORE);
                     entries.add(FOSSIL_FUEL);
                     entries.add(FUEL);
+                    entries.add(GASOLINE_BUCKET);
                     entries.add(FUEL_BLOCK_ITEM);
                     entries.add(FUEL_LINE_TOOL);
                     entries.add(GAS_CAN);

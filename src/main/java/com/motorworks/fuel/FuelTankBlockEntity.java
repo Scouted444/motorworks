@@ -111,7 +111,7 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory {
     @Override
     public boolean isValid(int slot, ItemStack stack) {
         double l = Fuel.litres(stack);
-        return l > 0 && space() >= l;
+        return l > 0 && space() >= l && !stack.isOf(com.motorworks.Motorworks.GASOLINE_BUCKET);   // hoppers would eat the bucket
     }
 
     @Override

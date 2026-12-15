@@ -74,5 +74,7 @@
   "block.motorworks.deepslate_fossil_fuel_ore": "Deepslate Fossil Fuel Ore",
   "block.motorworks.fuel_block": "Block of Fuel",
   "item.motorworks.fossil_fuel": "Fossil Fuel",
-  "item.motorworks.fuel": "Fuel"
+  "item.motorworks.fuel": "Fuel",
+  "block.motorworks.gasoline": "Gasoline",
+  "item.motorworks.gasoline_bucket": "Bucket of Gasoline"
 }

@@ -49,7 +49,11 @@ public class FuelHatchBlock extends TrapdoorBlock {
                 }
                 tank.fill(each * n);
                 if (!player.getAbilities().creativeMode) {
+                    net.minecraft.item.Item rest = held.getItem().getRecipeRemainder();   // a gasoline bucket leaves a bucket
                     held.decrement(n);
+                    if (rest != null) {
+                        player.getInventory().offerOrDrop(new ItemStack(rest, n));
+                    }
                 }
             }
             world.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 0.8f, 0.8f);

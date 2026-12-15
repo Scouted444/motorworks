@@ -7,6 +7,8 @@ import net.minecraft.item.ItemStack;
 public final class Fuel {
     public static final double PER_FUEL = 5.0;
     public static final double PER_BLOCK = 45.0;
+    /** A bucket of Gasoline: four Fuel and a bucket, or drawn from a tank. */
+    public static final double PER_BUCKET = 20.0;
 
     public static double litres(ItemStack stack) {
         if (stack.isEmpty()) {
@@ -14,6 +16,9 @@ public final class Fuel {
         }
         if (stack.isOf(Motorworks.FUEL)) {
             return PER_FUEL;
+        }
+        if (stack.isOf(Motorworks.GASOLINE_BUCKET)) {
+            return PER_BUCKET;
         }
         if (stack.isOf(Motorworks.FUEL_BLOCK_ITEM)) {
             return PER_BLOCK;
