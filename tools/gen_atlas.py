@@ -56,17 +56,17 @@ def top_line(light, second=None):
 
 
 # ------------------------------------------------------------------ paint (tinted)
-# Mostly one clean shade, a 1-texel highlight along each panel's top edge, and a sparse diagonal clear-coat glint.
-PAINT_BASE, PAINT_GLINT, PAINT_HI = 226, 236, 255
+# One clean shade with a few faint metallic flecks (scattered, never in lines), and a soft three-step highlight
+# along each panel's top edge where the light catches it.
+PAINT_BASE, PAINT_FLAKE, PAINT_HI = 224, 230, 255
+FLAKES = {(2, 3), (9, 1), (13, 6), (5, 10), (11, 13), (0, 8), (7, 6), (14, 11), (3, 14), (10, 9)}
 
 
 def paint(x, y):
-    if (x + y) % 16 in (5, 6):
-        return grey(PAINT_GLINT)
-    return grey(PAINT_BASE)
+    return grey(PAINT_FLAKE) if (x, y) in FLAKES else grey(PAINT_BASE)
 
 
-TILES[0] = (paint, top_line(grey(PAINT_HI), grey(236)))
+TILES[0] = (paint, lambda x, y: grey((PAINT_HI, 240, 232)[y]) if y < 3 else None)
 
 # ------------------------------------------------------------------ row 1 materials (16..31)
 GLASS_C = (128, 176, 205)
@@ -140,7 +140,8 @@ def taillight(x, y):
 
 @tile(21, top_line(c(60, 60, 66)))
 def trim(x, y):
-    return c(34, 34, 38) if (x + 2 * y) % 8 else c(40, 40, 45)
+    # Satin black plastic: flat, a faint lighter row every 8 texels like a moulded ridge.
+    return c(38, 38, 43) if y % 8 == 4 else c(34, 34, 38)
 
 
 @tile(22, top_line(c(250, 252, 255), c(230, 234, 240)))
@@ -148,14 +149,13 @@ def chrome(x, y):
     # Polished chrome: horizontal reflection bands (sky above, ground below), like vanilla iron.
     ramp = [214, 206, 198, 188, 176, 164, 150, 156, 170, 184, 196, 204, 196, 186, 176, 168]
     v = ramp[y]
-    if (x + y) % 16 == 2:
-        v = min(255, v + 34)
     return c(v, v + 3, v + 8)
 
 
 @tile(23)
 def interior(x, y):
-    return c(64, 64, 70) if (x % 4, y % 4) in ((0, 0), (2, 2)) else c(58, 58, 64)
+    # Smooth cabin plastic with a fine moulded grain every fourth row.
+    return c(63, 63, 69) if y % 4 == 0 else c(58, 58, 64)
 
 
 def quilt(x, y, base, hi, lo, stitch):
@@ -170,7 +170,15 @@ def quilt(x, y, base, hi, lo, stitch):
 
 @tile(24)
 def seat(x, y):
-    return quilt(x, y, c(78, 66, 60), c(92, 80, 72), c(58, 48, 44), c(120, 106, 92))
+    # Fabric seat: 4-texel vertical pleats (lit edge, cloth, cloth, seam) crossed by a stitched band every 8 rows.
+    if y % 8 == 7:
+        return c(112, 108, 104) if x % 2 == 0 else c(52, 50, 54)
+    col = x % 4
+    if col == 3:
+        return c(48, 46, 50)
+    if col == 0:
+        return c(88, 86, 90)
+    return c(74, 72, 76) if (x + y) % 2 else c(71, 69, 73)
 
 
 @tile(25)
@@ -214,7 +222,7 @@ def liner(x, y):
 
 @tile(30, top_line(c(100, 102, 110)))
 def dash(x, y):
-    return c(86, 88, 96) if (x + y) % 4 == 0 and y % 2 == 0 else c(82, 84, 92)
+    return c(84, 86, 94) if y % 4 == 0 else c(80, 82, 90)
 
 
 @tile(31)
@@ -226,14 +234,14 @@ def steer(x, y):
 # ------------------------------------------------------------------ row 4: interior (64..71)
 @tile(64)
 def headliner(x, y):
-    # Perforated cloth.
-    return c(150, 146, 136) if x % 3 == 1 and y % 3 == 1 else c(176, 172, 162)
+    # Fine woven cloth: a one-texel weave, light and soft.
+    return c(180, 176, 166) if (x + y) % 2 else c(174, 170, 160)
 
 
 @tile(65)
 def carpet(x, y):
-    # Woven twill.
-    return c(84, 84, 90) if (x + y) % 4 < 2 else c(68, 68, 74)
+    # Loop pile: small 2x2 tufts in two shades.
+    return c(74, 74, 80) if (x // 2 + y // 2) % 2 else c(66, 66, 72)
 
 
 @tile(66, top_line(c(126, 122, 118), c(118, 114, 110)))
@@ -250,18 +258,19 @@ def doorcard(x, y):
 
 @tile(67)
 def leather(x, y):
-    # Diamond quilting with light stitch points.
-    a, b = (x + y) % 6, (x - y) % 6
-    if a == 0 or b == 0:
-        return c(178, 152, 120) if (x + y) % 2 == 0 else c(98, 78, 60)
-    if a == 1 or b == 1:
-        return c(146, 120, 96)
-    return c(132, 108, 86)
+    # Stitched leather pleats: a lit top, smooth hide, a stitched seam at the bottom of each 4-texel pleat.
+    r = y % 4
+    if r == 3:
+        return c(188, 164, 132) if x % 2 == 0 else c(100, 80, 62)
+    if r == 0:
+        return c(156, 128, 102)
+    return c(138, 112, 88)
 
 
 @tile(68, top_line(c(78, 78, 86)))
 def dashpad(x, y):
-    return c(62, 62, 68) if (x % 4 == 0 and y % 4 == 2) or (x % 4 == 2 and y % 4 == 0) else c(58, 58, 64)
+    # Soft-touch dash top: smooth.
+    return c(58, 58, 64)
 
 
 @tile(69)
@@ -356,10 +365,7 @@ def reverse(x, y):
 
 @tile(88, top_line(c(54, 56, 62)))
 def gloss_black(x, y):
-    d = (x + y) % 16
-    if d == 5:
-        return c(44, 46, 52)
-    return c(12, 12, 14)
+    return c(16, 16, 19) if (x, y) in FLAKES else c(12, 12, 14)
 
 
 @tile(89)
@@ -436,8 +442,8 @@ def taxi_sign(x, y):
 
 @tile(98, top_line(c(255, 255, 255)))
 def white(x, y):
-    # Livery white (police doors): clean, with the same sparse glint as paint.
-    return c(246, 246, 244) if (x + y) % 16 in (5, 6) else c(234, 236, 238)
+    # Livery white (police doors): clean, with the same faint flecks as paint.
+    return c(240, 241, 243) if (x, y) in FLAKES else c(234, 236, 238)
 
 
 def bar_cells(x, y, hi, mid, lo):

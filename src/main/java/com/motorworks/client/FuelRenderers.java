@@ -187,7 +187,9 @@ final class FuelRenderers {
                 double r = Math.toRadians(yaw);
                 Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r));
                 endDir = left.multiply(-1);
-                Vec3d at = filler.subtract(left.multiply(0.3));
+                // the nozzle model's spout tip is 0.34 in front of and 0.12 below its centre (at this scale):
+                // put the centre so the tip goes just inside the open filler
+                Vec3d at = filler.subtract(left.multiply(0.31)).add(0, 0.118, 0);
                 end = at.subtract(left.multiply(0.35)).add(0, -0.044, 0);
                 ms.push();
                 ms.translate(at.x - base.x, at.y - base.y, at.z - base.z);
