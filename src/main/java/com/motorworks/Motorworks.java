@@ -29,11 +29,35 @@ public class Motorworks implements ModInitializer {
     public static net.minecraft.block.Block CD_PLAYER;
     public static Item PORTABLE_CD_PLAYER;
     public static Item POLICE_LAPTOP;
+    public static com.motorworks.fuel.FuelTankBlock FUEL_TANK_BLOCK;
+    public static com.motorworks.fuel.GasPumpBlock GAS_PUMP_BLOCK;
+    public static Item FUEL_TANK;
+    public static Item GAS_PUMP;
+    public static Item GAS_CAN;
+    public static Item FUEL_LINE_TOOL;
+    public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.FuelTankBlockEntity> FUEL_TANK_ENTITY;
+    public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.GasPumpBlockEntity> GAS_PUMP_ENTITY;
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
     /** Burn a song onto the blank CD in a hand: (hand ordinal, file name). */
     public static final Identifier BURN_PACKET = new Identifier(MOD_ID, "burn_cd");
 
     @Override
+    private static void registerFuel() {
+        net.minecraft.block.AbstractBlock.Settings metal = net.minecraft.block.AbstractBlock.Settings.create()
+                .mapColor(net.minecraft.block.MapColor.IRON_GRAY).strength(2.5f, 6.0f)
+                .sounds(net.minecraft.sound.BlockSoundGroup.METAL).nonOpaque();
+        FUEL_TANK_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "fuel_tank"), new com.motorworks.fuel.FuelTankBlock(metal));
+        GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal));
+        FUEL_TANK = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_tank"), new com.motorworks.fuel.FuelTankItem(FUEL_TANK_BLOCK, new Item.Settings().maxCount(1)));
+        GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
+        GAS_CAN = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
+        FUEL_LINE_TOOL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_line_tool"), new com.motorworks.fuel.FuelLineToolItem(new Item.Settings().maxCount(1)));
+        FUEL_TANK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "fuel_tank"),
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.FuelTankBlockEntity::new, FUEL_TANK_BLOCK).build());
+        GAS_PUMP_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "gas_pump"),
+                net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.GasPumpBlockEntity::new, GAS_PUMP_BLOCK).build());
+    }
+
     public void onInitialize() {
         ModSounds.register();
         ImportedCars.load();
@@ -68,6 +92,7 @@ public class Motorworks implements ModInitializer {
                 new PoliceLaptopItem(new Item.Settings().maxCount(1)));
         PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "portable_cd_player"),
                 new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
+        registerFuel();
         ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
 
         ItemGroup group = FabricItemGroup.builder()
@@ -103,6 +128,13 @@ public class Motorworks implements ModInitializer {
                     entries.add(CD_PLAYER);
                     entries.add(PORTABLE_CD_PLAYER);
                     entries.add(POLICE_LAPTOP);
+                    entries.add(FUEL_TANK);
+                    entries.add(GAS_PUMP);
+                    entries.add(FUEL_LINE_TOOL);
+                    entries.add(GAS_CAN);
+                    ItemStack fullCan = new ItemStack(GAS_CAN);
+                    com.motorworks.fuel.GasCanItem.setFuel(fullCan, com.motorworks.fuel.GasCanItem.CAPACITY);
+                    entries.add(fullCan);
                 })
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);

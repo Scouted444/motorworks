@@ -51,6 +51,8 @@ public class CarEntity extends Entity {
     private static final TrackedData<Integer> RADIO_CHANNEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** The laptop mounted in a police car (empty if none). */
     private static final TrackedData<ItemStack> LAPTOP = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    /** Litres in the tank; -1 = never set (a brand new car comes full). */
+    private static final TrackedData<Float> FUEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.FLOAT);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -128,6 +130,7 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(POLICE_MODE, 0);
         this.dataTracker.startTracking(RADIO_CHANNEL, 1);
         this.dataTracker.startTracking(LAPTOP, ItemStack.EMPTY);
+        this.dataTracker.startTracking(FUEL, -1f);
     }
 
     @Override
@@ -150,6 +153,9 @@ public class CarEntity extends Entity {
             setRadioChannel(nbt.getInt("RadioChannel"));
         }
         setLaptop(nbt.contains("Laptop") ? ItemStack.fromNbt(nbt.getCompound("Laptop")) : ItemStack.EMPTY);
+        if (nbt.contains("Fuel")) {
+            setFuel(nbt.getDouble("Fuel"));
+        }
     }
 
     @Override
@@ -165,6 +171,66 @@ public class CarEntity extends Entity {
         nbt.putInt("RadioChannel", getRadioChannel());
         if (!getLaptop().isEmpty()) {
             nbt.put("Laptop", getLaptop().writeNbt(new NbtCompound()));
+        }
+        nbt.putDouble("Fuel", getFuel());
+    }
+
+    // ------------------------------------------------------------------ fuel
+
+    public double fuelCapacity() {
+        return carType.fuelCapacity();
+    }
+
+    public double getFuel() {
+        float f = this.dataTracker.get(FUEL);
+        return f < 0f ? fuelCapacity() : f;
+    }
+
+    public void setFuel(double litres) {
+        this.dataTracker.set(FUEL, (float) MathHelper.clamp(litres, 0.0, fuelCapacity()));
+    }
+
+    public boolean hasFuel() {
+        return getFuel() > 0.0;
+    }
+
+    public boolean isElectric() {
+        return carType.electric;
+    }
+
+    private int outOfGasNag;
+
+    /** Server: burns fuel while someone is driving. Roughly 3-5 km of driving on a full tank. */
+    private void tickFuel() {
+        if (!(getControllingPassenger() instanceof PlayerEntity driver) || driver.getAbilities().creativeMode) {
+            return;
+        }
+        double fuel = getFuel();
+        if (fuel <= 0.0) {
+            if (driver.forwardSpeed != 0f && outOfGasNag-- <= 0) {
+                driver.sendMessage(net.minecraft.text.Text.literal(isElectric() ? "Battery flat! Charge up at a gas pump"
+                        : "Out of gas! Fill up at a gas pump or pour in a gas can"), true);
+                outOfGasNag = 40;
+            }
+            return;
+        }
+        double moving = Math.abs(measuredSpeed);
+        double use = 0.0003                                           // idling
+                + moving * 0.010                                      // per block travelled
+                + Math.max(0f, driver.forwardSpeed) * 0.0006;         // foot on the gas
+        int spec = getSpec();
+        if (CarSpec.era(spec) == CarSpec.SEVENTIES) {
+            use *= 1.4;                                               // thirsty old V8s
+        } else if (CarSpec.era(spec) == CarSpec.MODERN) {
+            use *= 0.8;
+        }
+        use *= 1.0 + 0.1 * CarSpec.engine(spec);
+        if (isElectric()) {
+            use *= 0.7;
+        }
+        setFuel(fuel - use);
+        if (fuel - use <= 0.0) {
+            outOfGasNag = 0;
         }
     }
 
@@ -379,6 +445,7 @@ public class CarEntity extends Entity {
         ItemStack stack = new ItemStack(carType.item);
         stack.getOrCreateNbt().putInt("Color", getColor());
         stack.getOrCreateNbt().putInt("Spec", getSpec());
+        stack.getOrCreateNbt().putDouble("Fuel", getFuel());
         if (hasCustomName()) {
             stack.setCustomName(getCustomName());
         }
@@ -438,6 +505,24 @@ public class CarEntity extends Entity {
             if (!getWorld().isClient) {
                 player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
                 getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.NEUTRAL, 0.4f, 1.6f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        // A gas can pours into the tank.
+        if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && com.motorworks.fuel.GasCanItem.fuel(held) > 0.0) {
+            if (!getWorld().isClient) {
+                double space = fuelCapacity() - getFuel();
+                double poured = Math.min(space, com.motorworks.fuel.GasCanItem.fuel(held));
+                if (poured < 0.05) {
+                    player.sendMessage(net.minecraft.text.Text.literal("The tank is already full"), true);
+                } else {
+                    setFuel(getFuel() + poured);
+                    com.motorworks.fuel.GasCanItem.setFuel(held, com.motorworks.fuel.GasCanItem.fuel(held) - poured);
+                    player.sendMessage(net.minecraft.text.Text.literal("Poured in " + com.motorworks.fuel.Fuel.format(poured) + " L  ("
+                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L)"), true);
+                    getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.NEUTRAL, 0.8f, 0.9f);
+                }
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -682,6 +767,7 @@ public class CarEntity extends Entity {
         updateVisualState();
         if (!world.isClient) {
             tickSignals();
+            tickFuel();
         }
 
         if (world.isClient) {
@@ -903,6 +989,14 @@ public class CarEntity extends Entity {
         double speed = vel.x * fx + vel.z * fz;
         double slide = vel.x * lx + vel.z * lz;
         final double speedBefore = speed;
+
+        // ---- out of fuel: the engine is dead. You can still brake and coast, but not accelerate or reverse.
+        if (driver != null && !hasFuel() && !(driver instanceof PlayerEntity p && p.getAbilities().creativeMode)) {
+            cruiseSpeed = 0.0;
+            if (throttle > 0f || (throttle < 0f && speed <= 0.005)) {
+                throttle = 0f;
+            }
+        }
 
         // ---- cruise control: holds a set speed. Brake, handbrake, a crash, water or leaving the seat cancel it; W raises it.
         if (cruiseSpeed > 0.0) {

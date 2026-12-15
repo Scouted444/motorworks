@@ -59,5 +59,11 @@
   "key.motorworks.police_radio": "Police radio",
   "subtitles.motorworks.siren": "Police siren wails",
   "subtitles.motorworks.radio": "Police radio chirps",
-  "item.motorworks.police_laptop": "Police Laptop"
+  "item.motorworks.police_laptop": "Police Laptop",
+  "block.motorworks.fuel_tank": "Fuel Tank",
+  "block.motorworks.gas_pump": "Gas Pump",
+  "item.motorworks.fuel_tank": "Fuel Tank",
+  "item.motorworks.gas_pump": "Gas Pump",
+  "item.motorworks.gas_can": "Gas Can",
+  "item.motorworks.fuel_line_tool": "Fuel Line Tool"
 }

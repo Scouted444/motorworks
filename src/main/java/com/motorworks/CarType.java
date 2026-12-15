@@ -163,6 +163,23 @@ public final class CarType {
         this.paintable = paintable;
     }
 
+    /** Litres the tank holds (for the electric Arc: charge, still filled at a pump). */
+    public double fuelCapacity() {
+        switch (id) {
+            case "hatchback": return 40;
+            case "sports": return 55;
+            case "suv": return 70;
+            case "pickup": return 80;
+            case "police": return 60;
+            case "wagon": return 55;
+            case "van": return 75;
+            case "offroader": return 70;
+            case "apex": return 65;
+            case "arc": return 60;
+            default: return isBike() ? 15 : 50;
+        }
+    }
+
     public boolean isMesh() {
         return render != Render.PROCEDURAL;
     }

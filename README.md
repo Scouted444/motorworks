@@ -40,6 +40,7 @@ blocky style that fits right into vanilla.
 | 🚨 **Police cars that work**: switchable light bar and siren, a two-way radio between police cars, and a laptop mount | 🛰️ **Satellite GPS map** of the world around you, with roads you map yourself |
 | 📹 **Backup camera** in modern cars: a live rear view with parking guide lines while you reverse | ↔️ **Indicators and hazards** that blink, tick, and switch themselves off after the turn |
 | 🔒 **Lock your car**: only you can drive it or pick it up | 🕺 **A real 70s model year**: vinyl roofs, whitewalls, wood trim, an AM/FM dial and a soft, wallowy ride |
+| ⛽ **Gas that matters**: cars burn fuel, and you build gas stations with big Fuel Tanks, Gas Pumps and fuel lines | 🛢️ **Gas Cans**: carry 20 L for when you run dry far from a pump |
 
 ## 🚙 The garage
 
@@ -159,6 +160,15 @@ at a third of your screen size, so it's light. With an **Iris shader pack** (or 
 the world twice, it switches to its own built-in camera that traces the blocks and creatures behind you, so it keeps
 working with any shaders.
 
+## ⛽ Gas, pumps and fuel tanks
+
+Every car has a fuel tank now (40 L for a hatchback up to 80 L for a pickup) and burns gas while you drive: a little when idling, more the faster and harder you go. 70s cars are thirsty, modern ones are thrifty, and engine upgrades cost fuel. Run dry and the engine dies: you can still steer, brake and coast, but not accelerate. The HUD shows a fuel gauge with a flashing LOW FUEL warning. New cars come full, and a car keeps its fuel when you pick it up. The Volta Arc is electric, but it charges at the same pumps.
+
+- **Fuel Tank**: a big 2×2×2 tank. Fill it by right-clicking with coal, charcoal, logs, a lava bucket or anything else that burns (or feed it with a hopper). It holds 2,000 L and shows its level in the sight glass on the front. Break it and it keeps its fuel.
+- **Gas Pump**: a two-block-tall pump. Park next to it and right-click the pump to start filling the nearest car; a hose runs to the car's filler. Right-click again to stop. The screen shows the litres pumped.
+- **Fuel Line Tool**: click a Fuel Tank, then a Gas Pump, to connect them. Do it again to disconnect, and sneak-click a pump to clear all its lines. Fuel lines aren't blocks and nothing gets in the way: you only see them, as glowing lines, while you hold the tool. A pump can draw from up to 6 tanks within 32 blocks.
+- **Gas Can**: holds 20 L. Fill it at a pump, then right-click a car (or a tank) to pour it in. Handy when you run dry far from home.
+
 ## 💿 CDs and the CD Player
 
 1. Put `.mp3` files in the **`motorworks_music`** folder inside your `.minecraft` folder (it's created the first time you
@@ -233,6 +243,12 @@ leaving the seat.
 | Volta Arc | Vantera Apex | Blank CD (×4) | CD Player | Portable CD Player |
 |:-:|:-:|:-:|:-:|:-:|
 | `I G I`<br>`K P K`<br>`W A W` | `D G D`<br>`N B N`<br>`W R W` | `_ n _`<br>`n p n`<br>`_ n _` | `O O O`<br>`O J O`<br>`O R O` | CD Player + iron ingot + string |
+
+| Fuel Tank | Gas Pump | Fuel Line Tool | Gas Can |
+|:-:|:-:|:-:|:-:|
+| `I I I`<br>`I U I`<br>`I I I` | `I p I`<br>`I R I`<br>`I H I` | `_ _ c`<br>`_ s _`<br>`s _ _` | `I y I`<br>`I U I`<br>`I I I` |
+
+`U` bucket · `H` hopper · `c` copper ingot · `s` stick · `y` red dye
 
 `K` copper block · `P` redstone block · `A` lightning rod · `N` netherite scrap · `B` blast furnace · `n` iron nugget · `p` glass pane · `O` oak planks · `J` jukebox
 

@@ -22,7 +22,7 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class CarRenderer extends EntityRenderer<CarEntity> {
-    private static final Identifier TEXTURE = new Identifier(Motorworks.MOD_ID, "textures/entity/car_atlas.png");
+    static final Identifier TEXTURE = new Identifier(Motorworks.MOD_ID, "textures/entity/car_atlas.png");
 
     private final CarType type;
     private final Identifier meshTexture;

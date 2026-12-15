@@ -1,0 +1,160 @@
+package com.motorworks.fuel;
+
+import com.motorworks.CarEntity;
+import com.motorworks.Motorworks;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.ShapeContext;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
+
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * A two-block-tall gas pump. Link it to Fuel Tanks with the Fuel Line Tool, park a car next to it and right-click the
+ * pump to start filling up (right-click again to stop). It also fills Gas Cans.
+ */
+public class GasPumpBlock extends BlockWithEntity {
+    public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+    public static final BooleanProperty UPPER = BooleanProperty.of("upper");
+    private static final VoxelShape LOWER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 16, 14);
+    private static final VoxelShape UPPER_SHAPE = Block.createCuboidShape(2, 0, 2, 14, 14, 14);
+
+    public GasPumpBlock(Settings settings) {
+        super(settings);
+        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(UPPER, false));
+    }
+
+    @Override
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        builder.add(FACING, UPPER);
+    }
+
+    public static BlockPos lower(BlockPos pos, BlockState state) {
+        return state.get(UPPER) ? pos.down() : pos;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+        return state.get(UPPER) ? UPPER_SHAPE : LOWER_SHAPE;
+    }
+
+    @Override
+    public BlockState getPlacementState(ItemPlacementContext ctx) {
+        BlockPos pos = ctx.getBlockPos();
+        if (!ctx.getWorld().isInBuildLimit(pos.up()) || !ctx.getWorld().getBlockState(pos.up()).canReplace(ctx)) {
+            return null;
+        }
+        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    }
+
+    @Override
+    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        world.setBlockState(pos.up(), state.with(UPPER, true), Block.NOTIFY_ALL);
+    }
+
+    @Override
+    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        if (!world.isClient && !player.getAbilities().creativeMode) {
+            Block.dropStack(world, pos, new ItemStack(Motorworks.GAS_PUMP));
+        }
+        super.onBreak(world, pos, state, player);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.isOf(newState.getBlock())) {
+            BlockPos other = state.get(UPPER) ? pos.down() : pos.up();
+            if (world.getBlockState(other).isOf(this) && world.getBlockState(other).get(UPPER) != state.get(UPPER)) {
+                world.removeBlock(other, false);
+            }
+        }
+        super.onStateReplaced(state, world, pos, newState, moved);
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        ItemStack held = player.getStackInHand(hand);
+        if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
+            return ActionResult.PASS;
+        }
+        if (world.isClient) {
+            return ActionResult.SUCCESS;
+        }
+        BlockPos base = lower(pos, state);
+        if (!(world.getBlockEntity(base) instanceof GasPumpBlockEntity pump)) {
+            return ActionResult.PASS;
+        }
+        if (pump.getTanks().isEmpty()) {
+            player.sendMessage(Text.literal("This pump isn't connected to a Fuel Tank yet: link them with a Fuel Line Tool"), true);
+            return ActionResult.SUCCESS;
+        }
+        if (held.getItem() instanceof GasCanItem) {                    // fill a gas can
+            double got = pump.draw(GasCanItem.CAPACITY - GasCanItem.fuel(held));
+            GasCanItem.setFuel(held, GasCanItem.fuel(held) + got);
+            player.sendMessage(Text.literal(got > 0 ? "Gas can: " + Fuel.format(GasCanItem.fuel(held)) + " L" : "The tanks are empty"), true);
+            world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 0.8f, 0.9f);
+            return ActionResult.SUCCESS;
+        }
+        if (pump.isPumping()) {
+            player.sendMessage(Text.literal("Stopped: " + Fuel.format(pump.getPumped()) + " L"), true);
+            pump.stop();
+            return ActionResult.SUCCESS;
+        }
+        List<CarEntity> cars = world.getEntitiesByClass(CarEntity.class, new Box(base).expand(5, 2, 5), c -> c.isAlive());
+        cars.sort(Comparator.comparingDouble(c -> c.squaredDistanceTo(base.toCenterPos())));
+        if (cars.isEmpty()) {
+            player.sendMessage(Text.literal("Park a car next to the pump first"), true);
+        } else if (cars.get(0).getFuel() >= cars.get(0).fuelCapacity() - 0.05) {
+            player.sendMessage(Text.literal("That car's tank is already full"), true);
+        } else if (pump.available() < 0.05) {
+            player.sendMessage(Text.literal("The fuel tanks are empty: feed them coal, lava or anything that burns"), true);
+        } else {
+            pump.start(cars.get(0));
+            player.sendMessage(Text.literal("Filling up... (right-click the pump to stop)"), true);
+        }
+        return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+        return state.get(UPPER) ? null : new GasPumpBlockEntity(pos, state);
+    }
+
+    @Override
+    public BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.INVISIBLE;
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+        return checkType(type, Motorworks.GAS_PUMP_ENTITY, GasPumpBlockEntity::tick);
+    }
+}

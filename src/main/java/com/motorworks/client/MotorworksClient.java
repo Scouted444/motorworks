@@ -143,6 +143,9 @@ public class MotorworksClient implements ClientModInitializer {
             client.execute(() -> ClientRoads.apply(nodes, edges));
         });
         WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadRenderer::render);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.FUEL_TANK_ENTITY, FuelRenderers.Tank::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (screenKey.wasPressed()) {
@@ -228,6 +231,19 @@ public class MotorworksClient implements ClientModInitializer {
                     cx + 62, y + 9, red ? 0xFF5555 : 0x5599FF);
         }
         context.drawTextWithShadow(client.textRenderer, Text.literal(gearText), x0 + barW + 5, y + 9, 0xFFD040);
+        // fuel gauge: a short bar left of the tacho, with E/F marks; flashes when low
+        double fuelFrac = car.getFuel() / car.fuelCapacity();
+        int fx0 = x0 - 34, fw = 26;
+        boolean low = fuelFrac < 0.15;
+        boolean flash = low && client.world != null && ((client.world.getTime() / 10) & 1) == 0;
+        context.fill(fx0 - 1, y + 11, fx0 + fw + 1, y + 16, 0xA0000000);
+        context.fill(fx0, y + 12, fx0 + (int) Math.round(fw * fuelFrac), y + 15, low ? (flash ? 0xFFFF5555 : 0xFF992222) : 0xFFE8A33C);
+        context.drawTextWithShadow(client.textRenderer, Text.literal("E"), fx0 - 8, y + 9, low ? 0xFF5555 : 0xAAAAAA);
+        if (fuelFrac <= 0.0) {
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "BATTERY FLAT" : "OUT OF GAS"), cx, y - 22, flash ? 0xFF5555 : 0xFFAA00);
+        } else if (low) {
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "LOW BATTERY" : "LOW FUEL"), cx, y - 22, flash ? 0xFF5555 : 0xFFAA00);
+        }
         if (car.isCruising()) {
             context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), cx, y - 11, 0x55FF55);
         }
