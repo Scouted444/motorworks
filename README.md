@@ -295,4 +295,4 @@ Handling numbers live in `CarType` (speeds are in blocks per tick; ×20 for bloc
 
 ## 📜 License
 
-[MIT](LICENSE). The built-in vehicles, textures and sounds are original work. See [CREDITS.md](CREDITS.md).
+[GPL-3.0](LICENSE). The gas pump and fuel nozzle models come from [MrCrayfish's Vehicle Mod](https://github.com/MrCrayfish/MrCrayfishVehicleMod) (GPL-3.0). Everything else is original work. See [CREDITS.md](CREDITS.md).

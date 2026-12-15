@@ -1,595 +1,657 @@
 {
+ "__comment": "Gas pump model from MrCrayfish's Vehicle Mod (https://github.com/MrCrayfish/MrCrayfishVehicleMod), GPL-3.0; logo removed",
  "textures": {
-  "particle": "motorworks:block/gas_pump_red",
-  "red": "motorworks:block/gas_pump_red",
-  "white": "motorworks:block/gas_pump_white",
-  "frame": "motorworks:block/gas_pump_frame",
-  "inner": "motorworks:block/gas_pump_inner",
-  "glass": "motorworks:block/gas_pump_glass",
-  "dark": "motorworks:block/gas_pump_holster",
-  "display": "motorworks:block/gas_pump_display",
-  "nozzle": "motorworks:block/fuel_nozzle_red",
-  "steel": "motorworks:block/gas_pump_steel"
+  "particle": "minecraft:block/red_concrete",
+  "0": "minecraft:block/iron_block",
+  "1": "minecraft:block/red_concrete",
+  "3": "minecraft:block/anvil",
+  "4": "minecraft:block/black_concrete"
  },
  "elements": [
   {
+   "name": "base_2",
    "from": [
-    2,
+    0,
     0,
     4
    ],
    "to": [
-    14,
-    13.5,
+    16,
+    13,
     12
    ],
    "faces": {
-    "east": {
-     "texture": "#white",
+    "north": {
+     "texture": "#0",
      "uv": [
-      4,
-      2.5,
-      12,
-      16
+      1,
+      1,
+      15,
+      13
      ]
     },
-    "west": {
-     "texture": "#white",
+    "east": {
+     "texture": "#0",
      "uv": [
-      4,
-      2.5,
-      12,
-      16
+      1,
+      1,
+      9,
+      13
      ]
     },
     "south": {
-     "texture": "#white",
+     "texture": "#0",
      "uv": [
-      2,
-      2.5,
-      14,
-      16
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    2,
-    0,
-    3.5
-   ],
-   "to": [
-    3,
-    13.5,
-    4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#white",
-     "uv": [
-      13,
-      2.5,
-      14,
-      16
+      1,
+      1,
+      15,
+      13
      ]
     },
     "west": {
-     "texture": "#white",
+     "texture": "#0",
      "uv": [
-      3.5,
-      2.5,
-      4,
-      16
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    13,
-    0,
-    3.5
-   ],
-   "to": [
-    14,
-    13.5,
-    4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#white",
-     "uv": [
-      2,
-      2.5,
-      3,
-      16
-     ]
-    },
-    "east": {
-     "texture": "#white",
-     "uv": [
-      12,
-      2.5,
-      12.5,
-      16
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    3,
-    0,
-    3.5
-   ],
-   "to": [
-    13,
-    13.5,
-    4
-   ],
-   "faces": {
-    "north": {
-     "texture": "#red",
-     "uv": [
-      3,
-      2.5,
-      13,
-      16
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    1.5,
-    13.5,
-    3
-   ],
-   "to": [
-    14.5,
-    15,
-    12.5
-   ],
-   "faces": {
-    "north": {
-     "texture": "#white",
-     "uv": [
-      1.5,
       1,
-      14.5,
-      2.5
-     ]
-    },
-    "south": {
-     "texture": "#white",
-     "uv": [
-      1.5,
       1,
-      14.5,
-      2.5
-     ]
-    },
-    "east": {
-     "texture": "#white",
-     "uv": [
-      3.5,
-      1,
-      13,
-      2.5
-     ]
-    },
-    "west": {
-     "texture": "#white",
-     "uv": [
-      3,
-      1,
-      12.5,
-      2.5
+      9,
+      13
      ]
     },
     "up": {
-     "texture": "#white",
+     "texture": "#0",
      "uv": [
-      1.5,
-      3,
-      14.5,
-      12.5
-     ]
-    },
-    "down": {
-     "texture": "#white",
-     "uv": [
-      1.5,
-      3,
-      14.5,
-      12.5
+      1,
+      1,
+      15,
+      9
      ]
     }
    }
   },
   {
+   "name": "base_4",
+   "from": [
+    2,
+    0,
+    3
+   ],
+   "to": [
+    14,
+    15,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#1",
+     "uv": [
+      0,
+      0,
+      12,
+      15
+     ]
+    },
+    "east": {
+     "texture": "#1",
+     "uv": [
+      0,
+      0,
+      10,
+      15
+     ]
+    },
+    "south": {
+     "texture": "#1",
+     "uv": [
+      0,
+      0,
+      12,
+      15
+     ]
+    },
+    "west": {
+     "texture": "#1",
+     "uv": [
+      0,
+      0,
+      10,
+      15
+     ]
+    },
+    "up": {
+     "texture": "#1",
+     "uv": [
+      0,
+      0,
+      12,
+      10
+     ]
+    }
+   }
+  },
+  {
+   "name": "screen_border_1",
+   "from": [
+    3,
+    11,
+    13
+   ],
+   "to": [
+    13,
+    12,
+    13.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      0.3
+     ]
+    },
+    "down": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "name": "screen_border_2",
+   "from": [
+    3,
+    5,
+    13
+   ],
+   "to": [
+    13,
+    6,
+    13.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      0.3
+     ]
+    },
+    "down": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      10,
+      0.3
+     ]
+    }
+   }
+  },
+  {
+   "name": "screen_border_3",
+   "from": [
+    3,
+    6,
+    13
+   ],
+   "to": [
+    4,
+    11,
+    13.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      1,
+      0,
+      2,
+      5
+     ]
+    },
+    "west": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "name": "screen_border_4",
+   "from": [
+    12,
+    6,
+    13
+   ],
+   "to": [
+    13,
+    11,
+    13.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      5
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      11,
+      1,
+      12,
+      6
+     ]
+    },
+    "west": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      0.3,
+      5
+     ]
+    }
+   }
+  },
+  {
+   "name": "screen",
    "from": [
     4,
-    5,
-    3
+    6,
+    13
    ],
    "to": [
     12,
     11,
-    3.5
+    13.1
    ],
    "faces": {
-    "north": {
-     "texture": "#display",
+    "south": {
+     "texture": "#4",
      "uv": [
       0,
       0,
       8,
-      6
+      5
      ]
     }
    }
   },
   {
+   "name": "valve_1",
    "from": [
-    4,
-    5,
-    3
+    16,
+    10.5,
+    5
    ],
    "to": [
+    18,
     12,
-    11,
-    3.5
-   ],
-   "faces": {
-    "east": {
-     "texture": "#frame",
-     "uv": [
-      12.5,
-      5,
-      13,
-      11
-     ]
-    },
-    "west": {
-     "texture": "#frame",
-     "uv": [
-      3,
-      5,
-      3.5,
-      11
-     ]
-    },
-    "up": {
-     "texture": "#frame",
-     "uv": [
-      4,
-      3,
-      12,
-      3.5
-     ]
-    },
-    "down": {
-     "texture": "#frame",
-     "uv": [
-      4,
-      3,
-      12,
-      3.5
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    0.5,
-    4,
-    6
-   ],
-   "to": [
-    2,
-    9,
-    10
-   ],
-   "faces": {
-    "north": {
-     "texture": "#dark",
-     "uv": [
-      14,
-      7,
-      15.5,
-      12
-     ]
-    },
-    "south": {
-     "texture": "#dark",
-     "uv": [
-      0.5,
-      7,
-      2,
-      12
-     ]
-    },
-    "west": {
-     "texture": "#dark",
-     "uv": [
-      6,
-      7,
-      10,
-      12
-     ]
-    },
-    "up": {
-     "texture": "#dark",
-     "uv": [
-      0.5,
-      6,
-      2,
-      10
-     ]
-    },
-    "down": {
-     "texture": "#dark",
-     "uv": [
-      0.5,
-      6,
-      2,
-      10
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    0,
-    8,
     6.5
    ],
-   "to": [
-    0.5,
-    9,
-    9.5
-   ],
    "faces": {
     "north": {
-     "texture": "#dark",
-     "uv": [
-      15.5,
-      7,
-      16,
-      8
-     ]
-    },
-    "south": {
-     "texture": "#dark",
+     "texture": "#3",
      "uv": [
       0,
-      7,
-      0.5,
-      8
-     ]
-    },
-    "west": {
-     "texture": "#dark",
-     "uv": [
-      6.5,
-      7,
-      9.5,
-      8
-     ]
-    },
-    "up": {
-     "texture": "#dark",
-     "uv": [
       0,
-      6.5,
-      0.5,
-      9.5
-     ]
-    },
-    "down": {
-     "texture": "#dark",
-     "uv": [
-      0,
-      6.5,
-      0.5,
-      9.5
-     ]
-    }
-   }
-  },
-  {
-   "from": [
-    -1.5,
-    1,
-    7
-   ],
-   "to": [
-    0.5,
-    5.5,
-    9
-   ],
-   "faces": {
-    "north": {
-     "texture": "#nozzle",
-     "uv": [
-      15.5,
-      10.5,
-      16,
-      15
-     ]
-    },
-    "south": {
-     "texture": "#nozzle",
-     "uv": [
-      0,
-      10.5,
-      0.5,
-      15
+      2,
+      1.5
      ]
     },
     "east": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
-      7,
-      10.5,
-      9,
-      15
+      0,
+      0,
+      1.5,
+      1.5
      ]
     },
-    "west": {
-     "texture": "#nozzle",
+    "south": {
+     "texture": "#3",
      "uv": [
-      7,
-      10.5,
-      9,
-      15
+      0,
+      0,
+      2,
+      1.5
      ]
     },
     "up": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
       0,
-      7,
-      0.5,
-      9
+      0,
+      2,
+      1.5
      ]
     },
     "down": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
       0,
-      7,
-      0.5,
-      9
+      0,
+      2,
+      1.5
      ]
     }
    }
   },
   {
+   "name": "valve_2",
    "from": [
-    -1.5,
-    5.5,
+    16.5,
+    9.5,
+    5
+   ],
+   "to": [
+    18,
+    10.5,
     6.5
    ],
-   "to": [
-    0.5,
-    7.5,
-    9.5
-   ],
    "faces": {
     "north": {
-     "texture": "#nozzle",
-     "uv": [
-      15.5,
-      8.5,
-      16,
-      10.5
-     ]
-    },
-    "south": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
       0,
-      8.5,
-      0.5,
-      10.5
+      0,
+      1.5,
+      1
      ]
     },
     "east": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
-      6.5,
-      8.5,
-      9.5,
-      10.5
+      0,
+      0,
+      1.5,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1.5,
+      1
      ]
     },
     "west": {
-     "texture": "#nozzle",
-     "uv": [
-      6.5,
-      8.5,
-      9.5,
-      10.5
-     ]
-    },
-    "up": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
       0,
-      6.5,
-      0.5,
-      9.5
+      0,
+      1.5,
+      1
      ]
     },
     "down": {
-     "texture": "#nozzle",
+     "texture": "#3",
      "uv": [
       0,
-      6.5,
-      0.5,
-      9.5
+      0,
+      1.5,
+      1.5
      ]
     }
    }
   },
   {
+   "name": "nozzle_mount_1",
    "from": [
-    -0.75,
-    7.5,
-    7.5
+    16,
+    5.4,
+    7.6
    ],
    "to": [
-    0.25,
-    8.5,
-    8.5
+    18,
+    6.4,
+    9.6
    ],
    "faces": {
     "north": {
-     "texture": "#steel",
-     "uv": [
-      15.75,
-      7.5,
-      16,
-      8.5
-     ]
-    },
-    "south": {
-     "texture": "#steel",
+     "texture": "#3",
      "uv": [
       0,
-      7.5,
-      0.25,
-      8.5
+      0,
+      2,
+      1
      ]
     },
     "east": {
-     "texture": "#steel",
+     "texture": "#3",
      "uv": [
-      7.5,
-      7.5,
-      8.5,
-      8.5
+      0,
+      0,
+      2,
+      1
      ]
     },
-    "west": {
-     "texture": "#steel",
+    "south": {
+     "texture": "#3",
      "uv": [
-      7.5,
-      7.5,
-      8.5,
-      8.5
+      0,
+      0,
+      2,
+      1
      ]
     },
     "up": {
-     "texture": "#steel",
+     "texture": "#3",
      "uv": [
       0,
-      7.5,
-      0.25,
-      8.5
+      0,
+      2,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "nozzle_mount_2",
+   "from": [
+    18,
+    6.4,
+    7.6
+   ],
+   "to": [
+    19,
+    7.4,
+    9.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      2,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      2,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1,
+      2
+     ]
+    }
+   }
+  },
+  {
+   "name": "nozzle_mount_3",
+   "from": [
+    18,
+    5.4,
+    7.6
+   ],
+   "to": [
+    19.415,
+    6.4,
+    9.6
+   ],
+   "rotation": {
+    "origin": [
+     18,
+     5.4,
+     8
+    ],
+    "axis": "z",
+    "angle": 45.0
+   },
+   "faces": {
+    "north": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1.415,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1.415,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1.415,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#3",
+     "uv": [
+      0,
+      0,
+      1.415,
+      2
      ]
     }
    }
