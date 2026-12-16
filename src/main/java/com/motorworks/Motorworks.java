@@ -23,6 +23,8 @@ public class Motorworks implements ModInitializer {
     public static final Identifier HORN_PACKET = new Identifier(MOD_ID, "horn");
     /** Client to server: "I just got out of this car, and it was here". */
     public static final Identifier PARK_PACKET = new Identifier(MOD_ID, "park");
+    /** Client to server: set this car's number plate. */
+    public static final Identifier PLATE_PACKET = new Identifier(MOD_ID, "plate");
     /** Touchscreen setting from the driver: (setting id, value). 0 = neon on/off. */
     public static final Identifier CAR_SETTING_PACKET = new Identifier(MOD_ID, "car_setting");
     public static final java.util.List<UpgradeKitItem> KITS = new java.util.ArrayList<>();
@@ -287,6 +289,15 @@ public class Motorworks implements ModInitializer {
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 RoadNetwork.syncTo(newPlayer));
 
+        ServerPlayNetworking.registerGlobalReceiver(PLATE_PACKET, (server, player, handler, buf, responseSender) -> {
+            int id = buf.readVarInt();
+            String text = buf.readString(32);
+            server.execute(() -> {
+                if (player.getWorld().getEntityById(id) instanceof CarEntity car && car.squaredDistanceTo(player) < 10 * 10 && car.allows(player)) {
+                    car.setPlate(text);
+                }
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(PARK_PACKET, (server, player, handler, buf, responseSender) -> {
             int id = buf.readVarInt();
             double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();

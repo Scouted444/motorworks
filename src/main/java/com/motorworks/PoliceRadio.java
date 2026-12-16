@@ -127,15 +127,7 @@ public final class PoliceRadio {
 
     /** A licence plate made from the car's id: stable for that car, three letters and three digits. */
     public static String plate(CarEntity c) {
-        long h = c.getUuid().getLeastSignificantBits() ^ c.getUuid().getMostSignificantBits();
-        h = Math.abs(h);
-        String letters = "ABCDEFGHJKLMNPRSTUVWXYZ";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < 3; i++) {
-            sb.append(letters.charAt((int) (h % letters.length())));
-            h /= letters.length();
-        }
-        return sb.append('-').append(String.format("%03d", h % 1000)).toString();
+        return c.getPlate();
     }
 
     private static String ownerName(net.minecraft.server.MinecraftServer server, UUID owner) {

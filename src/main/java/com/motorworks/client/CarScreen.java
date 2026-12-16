@@ -36,7 +36,7 @@ public class CarScreen extends Screen {
     private static int zoom = 2;
     private static boolean satellite = true;                 // pixels per 8 blocks... see scale()
     private int left, top;
-    private TextFieldWidget xField, zField, radioField;
+    private TextFieldWidget xField, zField, radioField, plateField;
 
     public CarScreen() {
         super(Text.literal("Car screen"));
@@ -172,6 +172,19 @@ public class CarScreen extends Screen {
                 }
             }
         } else if (tab == 3) {
+            CarEntity plateCar = car();
+            if (plateCar != null) {
+                plateField = new TextFieldWidget(textRenderer, left + W - 206, top + H - 56, 120, 18, Text.literal("Plate"));
+                plateField.setMaxLength(CarEntity.PLATE_MAX);
+                plateField.setText(plateCar.getPlate());
+                addDrawableChild(plateField);
+                addDrawableChild(ButtonWidget.builder(Text.literal("Set plate"), b -> {
+                    net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                    buf.writeVarInt(plateCar.getId());
+                    buf.writeString(CarEntity.cleanPlate(plateField.getText()));
+                    ClientPlayNetworking.send(Motorworks.PLATE_PACKET, buf);
+                }).dimensions(left + W - 82, top + H - 56, 70, 18).build());
+            }
             addDrawableChild(ButtonWidget.builder(Text.literal("Units: " + ClientPrefs.unit()), b -> {
                 ClientPrefs.toggleMph();
                 b.setMessage(Text.literal("Units: " + ClientPrefs.unit()));

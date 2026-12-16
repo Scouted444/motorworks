@@ -470,37 +470,101 @@ final class CarModels {
         int seatMat = LEATHER, accent = SILVER;
     }
 
-    private static void seat(Gfx g, Cab c, float x, float z) {
+    /** The space a seat may use: kept clear of the floor, headliner, bulkhead, the seat in front, doors and console. */
+    private static final class SeatBox {
+        float x, sign, kOut, kIn, yMin, yMax, zMin, zMax;
+    }
+
+    /** One seat part: x offsets are from the seat centre (scaled to fit), y and z absolute; clamped into the seat's space. */
+    private static void sp(Gfx g, SeatBox b, float o0, float y0, float z0, float o1, float y1, float z1, int mat) {
+        float a = b.x + o0 * (o0 * b.sign > 0 ? b.kOut : b.kIn), d = b.x + o1 * (o1 * b.sign > 0 ? b.kOut : b.kIn);
+        y0 = Math.max(y0, b.yMin);
+        y1 = Math.min(y1, b.yMax);
+        z0 = Math.max(z0, b.zMin);
+        z1 = Math.min(z1, b.zMax);
+        if (y1 - y0 < 0.004f || z1 - z0 < 0.004f || Math.abs(d - a) < 0.004f) {
+            return;
+        }
+        g.box(Math.min(a, d), y0, z0, Math.max(a, d), y1, z1, mat);
+    }
+
+    private static void seat(Gfx g, Cab c, float x, float z, float zFront, boolean rear) {
+        int partBefore = harnessPart;
+        harnessPart = 2 + (harnessSeat++);
         // A seated player's thighs rest just above cushionTop, so the cushion surface is lifted a little to meet them.
         float top = c.cushionTop + 0.03f;
         int m = c.seatMat;
-        g.box(x - 0.21f, top - 0.10f, z - 0.16f, x + 0.21f, top - 0.01f, z + 0.40f, m);              // cushion
-        g.box(x - 0.15f, top - 0.01f, z - 0.12f, x + 0.15f, top, z + 0.36f, DOORCARD);                // centre insert
-        g.box(x - 0.255f, top - 0.08f, z - 0.16f, x - 0.21f, top + 0.05f, z + 0.38f, m);              // bolsters
-        g.box(x + 0.21f, top - 0.08f, z - 0.16f, x + 0.255f, top + 0.05f, z + 0.38f, m);
-        g.box(x - 0.21f, top, z - 0.25f, x + 0.21f, top + 0.60f, z - 0.15f, m);                       // back
-        g.box(x - 0.15f, top + 0.06f, z - 0.15f, x + 0.15f, top + 0.52f, z - 0.14f, DOORCARD);        // back insert
-        g.box(x - 0.255f, top, z - 0.25f, x - 0.21f, top + 0.55f, z - 0.12f, m);                     // back bolsters
-        g.box(x + 0.21f, top, z - 0.25f, x + 0.255f, top + 0.55f, z - 0.12f, m);
-        g.box(x - 0.11f, top + 0.66f, z - 0.24f, x + 0.11f, top + 0.84f, z - 0.16f, m);              // headrest
-        g.box(x - 0.02f, top + 0.60f, z - 0.22f, x + 0.02f, top + 0.66f, z - 0.19f, SILVER);          // headrest post
-        g.box(x - 0.14f, top - 0.16f, z - 0.08f, x + 0.14f, top - 0.10f, z + 0.34f, TRIM);            // slide rail
+        SeatBox b = new SeatBox();
+        b.x = x;
+        b.sign = x >= 0 ? 1f : -1f;
+        float ax = Math.abs(x);
+        float outer = rear ? Math.min(c.w - 0.105f, 0.615f) : c.w - 0.105f;     // the armrest; rear seats sit between the wheel arches
+        b.kOut = Math.min(1f, Math.max(0.3f, (outer - ax) / 0.255f));
+        b.kIn = Math.min(1f, Math.max(0.3f, (ax - 0.135f) / 0.255f));          // clear of the console
+        b.yMin = c.yFloor + 0.001f;
+        b.yMax = c.yHead > 0 ? c.yHead - 0.02f : 99f;
+        b.zMin = c.z0 + 0.045f;                                                  // the rear bulkhead
+        b.zMax = zFront;                                                         // the seat in front, or the dash
+        sp(g, b, -0.21f, top - 0.10f, z - 0.16f, 0.21f, top - 0.01f, z + 0.40f, m);             // cushion
+        sp(g, b, -0.15f, top - 0.01f, z - 0.12f, 0.15f, top, z + 0.36f, DOORCARD);               // centre insert
+        sp(g, b, -0.255f, top - 0.08f, z - 0.16f, -0.21f, top + 0.05f, z + 0.38f, m);           // bolsters
+        sp(g, b, 0.21f, top - 0.08f, z - 0.16f, 0.255f, top + 0.05f, z + 0.38f, m);
+        sp(g, b, -0.21f, top, z - 0.25f, 0.21f, top + 0.60f, z - 0.15f, m);                      // back
+        sp(g, b, -0.15f, top + 0.06f, z - 0.15f, 0.15f, top + 0.52f, z - 0.14f, DOORCARD);       // back insert
+        sp(g, b, -0.255f, top, z - 0.25f, -0.21f, top + 0.55f, z - 0.12f, m);                    // back bolsters
+        sp(g, b, 0.21f, top, z - 0.25f, 0.255f, top + 0.55f, z - 0.12f, m);
+        sp(g, b, -0.11f, top + 0.66f, z - 0.24f, 0.11f, top + 0.84f, z - 0.16f, m);              // headrest
+        sp(g, b, -0.02f, top + 0.60f, z - 0.22f, 0.02f, top + 0.66f, z - 0.19f, SILVER);         // headrest post
+        if (top - 0.10f > c.yFloor + 0.01f) {
+            sp(g, b, -0.14f, top - 0.16f, z - 0.08f, 0.14f, top - 0.10f, z + 0.34f, TRIM);       // slide rail
+        }
+        harnessPart = partBefore;
     }
 
+    /** Test harness only: draw the shell without the cabin (always false in game). */
+    static boolean harnessNoCabin;
+    /** Test harness only: 0 outside the cabin, 1 cabin, 2 a seat. */
+    static int harnessPart, harnessSeat;
+
     private static void cabin(Gfx g, Cab c) {
+        if (harnessNoCabin) {
+            return;
+        }
+        harnessPart = 1;
         if (g.era() == 3) {
             c.accent = WOOD;                            // 70s: woodgrain trim across the dash and doors
         }
         float w = c.w;
         // door cards, armrests, door-top trim, speaker grilles
         g.boxM(w - 0.06f, c.yFloor + 0.04f, c.z0 + 0.06f, w, c.yBelt - 0.05f, c.z1 - 0.10f, DOORCARD);
-        g.boxM(w - 0.14f, c.yBelt - 0.30f, c.z0 + 0.20f, w - 0.06f, c.yBelt - 0.24f, c.z1 - 0.55f, DASHPAD);
+        g.boxM(w - 0.10f, c.yBelt - 0.30f, c.z0 + 0.20f, w - 0.06f, c.yBelt - 0.24f, c.z1 - 0.55f, DASHPAD);
         g.boxM(w - 0.09f, c.yBelt - 0.11f, c.z0 + 0.10f, w - 0.06f, c.yBelt - 0.05f, c.z1 - 0.18f, c.accent);
         g.boxM(w - 0.065f, c.yFloor + 0.10f, c.z1 - 0.48f, w - 0.06f, c.yFloor + 0.24f, c.z1 - 0.30f, MESH);
 
         // floor, tunnel, console, shifter
         g.box(-w, c.yFloor - 0.08f, c.z0 + 0.006f, w, c.yFloor - 0.02f, c.z1 - 0.006f, UNDER);
         g.box(-w, c.yFloor - 0.02f, c.z0 + 0.006f, w, c.yFloor, c.z1 - 0.006f, CARPET);
+        // rubber floor mats in each footwell, clear of the tunnel and the door sills
+        for (int r = 0; r < c.seatRows.length; r++) {
+            float row = c.seatRows[r];
+            float mz1 = c.z1 - 0.08f;
+            for (float other : c.seatRows) {
+                if (other > row + 0.01f) {
+                    mz1 = Math.min(mz1, other - 0.28f);
+                }
+            }
+            float mz0 = row + 0.42f;
+            if (mz1 - mz0 < 0.08f) {
+                continue;
+            }
+            for (float sx : c.seatX) {
+                float a = Math.abs(sx), xi = Math.max(a - 0.19f, 0.145f), xo = Math.min(a + 0.19f, w - 0.07f);
+                if (xo - xi > 0.08f) {
+                    float s = Math.signum(sx);
+                    g.box(Math.min(s * xi, s * xo), c.yFloor, mz0, Math.max(s * xi, s * xo), c.yFloor + 0.008f, mz1, FLOOR_MAT);
+                }
+            }
+        }
         float cz0 = c.seatRows[0] - 0.05f, cz1 = c.z1 - 0.40f;
         g.box(-0.13f, c.yFloor, c.z0 + 0.04f, 0.13f, c.yFloor + 0.09f, c.z1 - 0.20f, CARPET);
         g.box(-0.11f, c.yFloor + 0.09f, cz0, 0.11f, c.yFloor + 0.17f, cz1, DOORCARD);
@@ -557,10 +621,19 @@ final class CarModels {
         g.box(c.steerX - 0.028f, c.steerY - 0.15f, c.steerZ + 0.02f, c.steerX + 0.028f, c.steerY - 0.03f, c.steerZ + 0.26f, STEER);
 
         for (float row : c.seatRows) {
+            // a rear cushion stops short of the back of the seat in front; the front row stops at the knee panel
+            float zFront = c.z1 - 0.37f;
+            for (float other : c.seatRows) {
+                if (other > row + 0.01f) {
+                    zFront = Math.min(zFront, other - 0.256f);
+                }
+            }
+            boolean rear = row < c.seatRows[0] - 0.01f;
             for (float sx : c.seatX) {
-                seat(g, c, sx, row);
+                seat(g, c, sx, row, zFront, rear);
             }
         }
+        harnessPart = 0;
     }
 
     // ====================================================================== sedan

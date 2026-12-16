@@ -43,7 +43,9 @@ final class Gfx {
             // 70s: padded vinyl roof covering, AM/FM radio face
             VINYL = 112, RADIO_DIAL = 113,
             // a lit indicator lens
-            AMBER_LIT = 114;
+            AMBER_LIT = 114,
+            // a rubber floor mat
+            FLOOR_MAT = 115;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -120,6 +122,9 @@ final class Gfx {
         this.vinylRoof = vinylRoof;
         this.whitewalls = whitewalls;
     }
+
+    /** Test harness only: sees every box drawn (always null in game). */
+    static java.util.function.Consumer<float[]> harnessLog;
 
     void setSpec(int era, int tintLevel, int badgeRgb) {
         this.era = era;
@@ -240,11 +245,17 @@ final class Gfx {
     }
 
     /** Quad with one normal per vertex. */
+    /** Number plates drawn so far: {position matrix, corners, facing (+1 front / -1 back)}; the renderer letters them. */
+    final java.util.List<Object[]> plates = new java.util.ArrayList<>();
+
     void quadN(int mat, float[][] v, float[][] n) {
-        if (mat == NONE) {
-            return;
+        if (mat == NONE || mat == PLATE_TEXT) {
+            return;                                     // the plate's characters are real text now (see CarRenderer)
         }
         MatrixStack.Entry entry = ms.peek();
+        if (mat == PLATE) {
+            plates.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
+        }
         if (mat == GLASS) {
             deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});
             return;
@@ -481,6 +492,9 @@ final class Gfx {
     // ------------------------------------------------------------ primitives
 
     void box(float x0, float y0, float z0, float x1, float y1, float z1, int mat) {
+        if (harnessLog != null) {
+            harnessLog.accept(new float[]{x0, y0, z0, x1, y1, z1, mat});
+        }
         hull(new float[][]{
                 {x0, y0, z0}, {x1, y0, z0}, {x1, y1, z0}, {x0, y1, z0},
                 {x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}, {x0, y1, z1}}, mat);

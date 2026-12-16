@@ -131,9 +131,37 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                     0.17f + car.rideOffset());
         }
         g.finish();   // glass last
+        letterPlates(g, car.getPlate(), vcp, light);
 
         ms.pop();
         super.render(car, entityYaw, tickDelta, ms, vcp, light);
+    }
+
+    /** Writes the car's registration across every number plate the model drew, in dark letters, sized to fit. */
+    private static void letterPlates(Gfx g, String plate, VertexConsumerProvider vcp, int light) {
+        net.minecraft.client.font.TextRenderer tr = MinecraftClient.getInstance().textRenderer;
+        int tw = Math.max(1, tr.getWidth(plate));
+        for (Object[] p : g.plates) {
+            float[][] v = (float[][]) p[1];
+            int dir = (Integer) p[2];
+            float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE, z = 0;
+            for (float[] q : v) {
+                x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]);
+                y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]);
+                z = q[2];
+            }
+            float w = x1 - x0, h = y1 - y0;
+            float s = Math.min(w * 0.86f / tw, h * 0.62f / 7f);
+            MatrixStack ts = new MatrixStack();
+            ts.multiplyPositionMatrix((org.joml.Matrix4f) p[0]);
+            ts.translate((x0 + x1) / 2f, (y0 + y1) / 2f - h * 0.06f, z + dir * 0.0015f);
+            if (dir < 0) {
+                ts.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
+            }
+            ts.scale(s, -s, s);
+            tr.draw(plate, -tw / 2f, -3.5f, 0xFF1C2238, false, ts.peek().getPositionMatrix(), vcp,
+                    net.minecraft.client.font.TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
+        }
     }
 
     /** Baked imported models: body leans on its suspension, wheels spin and steer; bikes lean as a whole. */

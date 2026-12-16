@@ -193,15 +193,10 @@ def amber(x, y):
 
 @tile(26)
 def plate(x, y):
-    # Number plate: white, a dark border row on top, and blocky "characters" across the middle rows.
+    # Number plate: a blue band along the top, the rest clean white (the registration is drawn on in real text).
     if y == 0:
-        return c(40, 52, 96)
-    glyphs = ["###.#.#.###.##..", "#.#.#.#...#.#.#.", "###.###.###.##..", "#.#...#.#...#.#.", "#.#...#.###.##.."]
-    if 1 <= y <= 5:
-        row = glyphs[y - 1]
-        if row[x] == "#":
-            return c(30, 34, 52)
-    return c(232, 232, 226)
+        return c(40, 62, 132)
+    return c(236, 236, 230) if y % 8 else c(226, 226, 220)
 
 
 @tile(27, top_line(c(150, 150, 156)))
@@ -240,8 +235,10 @@ def headliner(x, y):
 
 @tile(65)
 def carpet(x, y):
-    # Loop pile: small 2x2 tufts in two shades.
-    return c(74, 74, 80) if (x // 2 + y // 2) % 2 else c(66, 66, 72)
+    # Loop pile: small 2x2 tufts in two shades, with a lighter loop catching the light every fourth texel.
+    if x % 4 == 1 and y % 4 == 1:
+        return c(86, 84, 90)
+    return c(74, 72, 78) if (x // 2 + y // 2) % 2 else c(65, 63, 69)
 
 
 @tile(66, top_line(c(126, 122, 118), c(118, 114, 110)))
@@ -584,6 +581,19 @@ def amber_lit(x, y):
     if 5 <= x <= 10 and 5 <= y <= 10:
         return c(255, 236, 160)
     return c(255, 176, 40) if (x + y) % 4 else c(255, 200, 90)
+
+
+@tile(115)
+def floor_mat(x, y):
+    # Rubber floor mat: raised ribs (lit top, face, groove) running across, with a smooth heel pad strip.
+    if 6 <= x <= 9 and y % 8 in (2, 3, 4, 5):
+        return c(40, 40, 44)
+    r = y % 3
+    if r == 0:
+        return c(54, 54, 60)
+    if r == 1:
+        return c(36, 36, 40)
+    return c(22, 22, 25)
 
 
 # ------------------------------------------------------------------ write

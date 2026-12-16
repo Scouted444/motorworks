@@ -56,6 +56,8 @@ public class CarEntity extends Entity {
     /** The fuel filler door is open; a pump's nozzle is in the filler. */
     private static final TrackedData<Boolean> FUEL_DOOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> NOZZLE_IN = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** The number plate; empty = the car's own registration, made from its id. */
+    private static final TrackedData<String> PLATE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -136,6 +138,7 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(FUEL, -1f);
         this.dataTracker.startTracking(FUEL_DOOR, false);
         this.dataTracker.startTracking(NOZZLE_IN, false);
+        this.dataTracker.startTracking(PLATE, "");
     }
 
     @Override
@@ -161,6 +164,7 @@ public class CarEntity extends Entity {
         if (nbt.contains("Fuel")) {
             setFuel(nbt.getDouble("Fuel"));
         }
+        setPlate(nbt.getString("Plate"));
     }
 
     @Override
@@ -178,6 +182,9 @@ public class CarEntity extends Entity {
             nbt.put("Laptop", getLaptop().writeNbt(new NbtCompound()));
         }
         nbt.putDouble("Fuel", getFuel());
+        if (!this.dataTracker.get(PLATE).isEmpty()) {
+            nbt.putString("Plate", this.dataTracker.get(PLATE));
+        }
     }
 
     // ------------------------------------------------------------------ fuel
@@ -201,6 +208,43 @@ public class CarEntity extends Entity {
 
     public boolean isElectric() {
         return carType.electric;
+    }
+
+    /** Longest number plate, and the characters a plate may have. */
+    public static final int PLATE_MAX = 8;
+
+    /** Cleans up typed plate text: upper case, letters, digits, spaces and dashes, at most PLATE_MAX long. */
+    public static String cleanPlate(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (char ch : s.toUpperCase(java.util.Locale.ROOT).toCharArray()) {
+            if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ' ' || ch == '-') {
+                sb.append(ch);
+            }
+            if (sb.length() >= PLATE_MAX) {
+                break;
+            }
+        }
+        return sb.toString().trim();
+    }
+
+    /** What's on the number plates: the owner's choice, or a registration made from the car's id (like ABC-123). */
+    public String getPlate() {
+        String p = this.dataTracker.get(PLATE);
+        if (!p.isEmpty()) {
+            return p;
+        }
+        long h = Math.abs(getUuid().getLeastSignificantBits() ^ getUuid().getMostSignificantBits());
+        String letters = "ABCDEFGHJKLMNPRSTUVWXYZ";
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 3; i++) {
+            sb.append(letters.charAt((int) (h % letters.length())));
+            h /= letters.length();
+        }
+        return sb.append('-').append(String.format(java.util.Locale.ROOT, "%03d", h % 1000)).toString();
+    }
+
+    public void setPlate(String plate) {
+        this.dataTracker.set(PLATE, cleanPlate(plate == null ? "" : plate));
     }
 
     public boolean isFuelDoorOpen() {
@@ -229,8 +273,8 @@ public class CarEntity extends Entity {
         return toWorldOffset(new Vec3d(c[0] - 0.02, c[1] + rideOffset(), c[2]), yaw, 0f, 0f);
     }
 
-    /** How close you have to stand to the fuel filler to reach it: about an arm's length and a half. */
-    public static final double FUEL_CAP_REACH = 1.5;
+    /** How close you have to stand to the fuel filler to reach it: one block. */
+    public static final double FUEL_CAP_REACH = 1.0;
 
     /** Is this player standing by the fuel filler and looking right at it? */
     public boolean lookingAtFuelCap(PlayerEntity player) {
@@ -506,6 +550,9 @@ public class CarEntity extends Entity {
         stack.getOrCreateNbt().putInt("Color", getColor());
         stack.getOrCreateNbt().putInt("Spec", getSpec());
         stack.getOrCreateNbt().putDouble("Fuel", getFuel());
+        if (!this.dataTracker.get(PLATE).isEmpty()) {
+            stack.getOrCreateNbt().putString("Plate", this.dataTracker.get(PLATE));
+        }
         if (hasCustomName()) {
             stack.setCustomName(getCustomName());
         }
