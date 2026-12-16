@@ -45,7 +45,9 @@ final class Gfx {
             // a lit indicator lens
             AMBER_LIT = 114,
             // a rubber floor mat
-            FLOOR_MAT = 115;
+            FLOOR_MAT = 115,
+            // number plate styles 1-4 (style 0 is PLATE)
+            PLATE_YELLOW = 116, PLATE_BLACK = 117, PLATE_BLUE = 118, PLATE_GREEN = 119;
 
     /** Material code meaning "draw nothing". */
     static final int NONE = Integer.MIN_VALUE;
@@ -247,6 +249,8 @@ final class Gfx {
     /** Quad with one normal per vertex. */
     /** Number plates drawn so far: {position matrix, corners, facing (+1 front / -1 back)}; the renderer letters them. */
     final java.util.List<Object[]> plates = new java.util.ArrayList<>();
+    /** The car's number plate style (0 classic .. 4 green). */
+    int plateStyle;
 
     void quadN(int mat, float[][] v, float[][] n) {
         if (mat == NONE || mat == PLATE_TEXT) {
@@ -255,6 +259,9 @@ final class Gfx {
         MatrixStack.Entry entry = ms.peek();
         if (mat == PLATE) {
             plates.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
+            if (plateStyle > 0) {
+                mat = new int[]{PLATE, PLATE_YELLOW, PLATE_BLACK, PLATE_BLUE, PLATE_GREEN}[Math.min(4, plateStyle)];
+            }
         }
         if (mat == GLASS) {
             deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});

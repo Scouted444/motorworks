@@ -146,6 +146,7 @@ public class MotorworksClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
         WorldRenderEvents.AFTER_ENTITIES.register(FirstPersonFuel::render);
         CarEntity.localFuelAnim = FirstPersonFuel::start;
+        com.motorworks.LicensePlateItem.openEditor = hand -> MinecraftClient.getInstance().setScreen(new PlateScreen(hand));
         CarEntity.localDriverExit = (car, passenger) -> {
             if (passenger == MinecraftClient.getInstance().player) {
                 net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();

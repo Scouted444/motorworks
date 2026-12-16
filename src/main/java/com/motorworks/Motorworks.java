@@ -25,6 +25,8 @@ public class Motorworks implements ModInitializer {
     public static final Identifier PARK_PACKET = new Identifier(MOD_ID, "park");
     /** Client to server: set this car's number plate. */
     public static final Identifier PLATE_PACKET = new Identifier(MOD_ID, "plate");
+    /** Client to server: stamp the License Plate item in this hand. */
+    public static final Identifier PLATE_ITEM_PACKET = new Identifier(MOD_ID, "plate_item");
     /** Touchscreen setting from the driver: (setting id, value). 0 = neon on/off. */
     public static final Identifier CAR_SETTING_PACKET = new Identifier(MOD_ID, "car_setting");
     public static final java.util.List<UpgradeKitItem> KITS = new java.util.ArrayList<>();
@@ -54,6 +56,7 @@ public class Motorworks implements ModInitializer {
     public static Item GAS_CAN;
     public static Item FUEL_LINE_TOOL;
     public static Item FUEL_NOZZLE;
+    public static Item LICENSE_PLATE;
     public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.FuelTankBlockEntity> FUEL_TANK_ENTITY;
     public static net.minecraft.block.entity.BlockEntityType<com.motorworks.fuel.GasPumpBlockEntity> GAS_PUMP_ENTITY;
     public static net.minecraft.block.entity.BlockEntityType<CdPlayerBlockEntity> CD_PLAYER_ENTITY;
@@ -99,6 +102,7 @@ public class Motorworks implements ModInitializer {
         GAS_PUMP = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
         GAS_CAN = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
         FUEL_LINE_TOOL = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_line_tool"), new com.motorworks.fuel.FuelLineToolItem(new Item.Settings().maxCount(1)));
+        LICENSE_PLATE = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "license_plate"), new LicensePlateItem(new Item.Settings().maxCount(16)));
         FUEL_NOZZLE = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fuel_nozzle"), new com.motorworks.fuel.FuelNozzleItem(new Item.Settings().maxCount(1)));
         FUEL_TANK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "fuel_tank"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.FuelTankBlockEntity::new, FUEL_TANK_BLOCK).build());
@@ -188,6 +192,7 @@ public class Motorworks implements ModInitializer {
                     entries.add(GASOLINE_BUCKET);
                     entries.add(FUEL_BLOCK_ITEM);
                     entries.add(FUEL_LINE_TOOL);
+                    entries.add(LICENSE_PLATE);
                     entries.add(GAS_CAN);
                     ItemStack fullCan = new ItemStack(GAS_CAN);
                     com.motorworks.fuel.GasCanItem.setFuel(fullCan, com.motorworks.fuel.GasCanItem.CAPACITY);
@@ -289,12 +294,25 @@ public class Motorworks implements ModInitializer {
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->
                 RoadNetwork.syncTo(newPlayer));
 
+        ServerPlayNetworking.registerGlobalReceiver(PLATE_ITEM_PACKET, (server, player, handler, buf, responseSender) -> {
+            boolean off = buf.readBoolean();
+            String text = buf.readString(32);
+            int style = buf.readVarInt();
+            server.execute(() -> {
+                net.minecraft.item.ItemStack s = player.getStackInHand(off ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND);
+                if (s.getItem() instanceof LicensePlateItem) {
+                    LicensePlateItem.set(s, text, style);
+                }
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(PLATE_PACKET, (server, player, handler, buf, responseSender) -> {
             int id = buf.readVarInt();
             String text = buf.readString(32);
+            int style = buf.readVarInt();
             server.execute(() -> {
                 if (player.getWorld().getEntityById(id) instanceof CarEntity car && car.squaredDistanceTo(player) < 10 * 10 && car.allows(player)) {
                     car.setPlate(text);
+                    car.setPlateStyle(style);
                 }
             });
         });

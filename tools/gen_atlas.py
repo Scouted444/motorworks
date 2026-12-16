@@ -596,6 +596,20 @@ def floor_mat(x, y):
     return c(22, 22, 25)
 
 
+def plate_style(bg, band, alt):
+    def f(x, y):
+        if y == 0:
+            return band
+        return bg if y % 8 else alt
+    return f
+
+
+TILES[116] = (plate_style(c(242, 200, 30), c(242, 200, 30), c(232, 190, 26)), None)    # yellow
+TILES[117] = (plate_style(c(26, 26, 28), c(26, 26, 28), c(34, 34, 36)), None)         # black
+TILES[118] = (plate_style(c(32, 72, 168), c(24, 56, 136), c(30, 66, 158)), None)       # blue
+TILES[119] = (plate_style(c(236, 236, 230), c(46, 138, 58), c(226, 226, 220)), None)   # green
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

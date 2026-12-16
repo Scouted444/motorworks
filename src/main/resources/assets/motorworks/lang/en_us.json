@@ -76,5 +76,6 @@
   "item.motorworks.fossil_fuel": "Fossil Fuel",
   "item.motorworks.fuel": "Fuel",
   "block.motorworks.gasoline": "Gasoline",
-  "item.motorworks.gasoline_bucket": "Bucket of Gasoline"
+  "item.motorworks.gasoline_bucket": "Bucket of Gasoline",
+  "item.motorworks.license_plate": "License Plates"
 }

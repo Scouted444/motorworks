@@ -101,6 +101,9 @@ public class CarItem extends Item {
         if (stack.getNbt() != null && stack.getNbt().contains("Plate")) {
             car.setPlate(stack.getNbt().getString("Plate"));
         }
+        if (stack.getNbt() != null) {
+            car.setPlateStyle(stack.getNbt().getInt("PlateStyle"));
+        }
         if (context.getPlayer() != null) {
             car.setOwner(context.getPlayer().getUuid());
         }

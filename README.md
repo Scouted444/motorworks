@@ -162,7 +162,7 @@ working with any shaders.
 
 ## 🔢 Number plates
 
-Every car wears a real registration on its front and rear plates (like `KTR-482`), made up when the car is built. Change it on the touchscreen's **Car** tab: type up to 8 letters, numbers, spaces or dashes and press **Set plate**. Only the owner (or anyone, if the car's unlocked) can change it, the plate stays with the car when you pick it up, and police MDTs look cars up by it.
+Every car wears a real registration on its front and rear plates (like `KTR-482`), made up when the car is built. Change it on the touchscreen's **Car** tab: type up to 8 letters, numbers, spaces or dashes and press **Set plate**. You can also swap the plates themselves: craft **License Plates** (iron ingot, paper and black dye), right-click to stamp them with your text and pick a style (Classic, Yellow, Black, Blue or Green), then right-click a car to fit them. You get the car's old plates back. Blank plates keep the car's registration and just change the style; the touchscreen has a style button too. Only the owner (or anyone, if the car's unlocked) can change plates, the plate stays with the car when you pick it up, and police MDTs look cars up by it.
 
 ## ⛽ Gas, pumps and fuel tanks
 

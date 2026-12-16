@@ -58,6 +58,8 @@ public class CarEntity extends Entity {
     private static final TrackedData<Boolean> NOZZLE_IN = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     /** The number plate; empty = the car's own registration, made from its id. */
     private static final TrackedData<String> PLATE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    /** Number plate style: 0 classic, 1 yellow, 2 black, 3 blue, 4 green. */
+    private static final TrackedData<Integer> PLATE_STYLE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -139,6 +141,7 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(FUEL_DOOR, false);
         this.dataTracker.startTracking(NOZZLE_IN, false);
         this.dataTracker.startTracking(PLATE, "");
+        this.dataTracker.startTracking(PLATE_STYLE, 0);
     }
 
     @Override
@@ -165,6 +168,7 @@ public class CarEntity extends Entity {
             setFuel(nbt.getDouble("Fuel"));
         }
         setPlate(nbt.getString("Plate"));
+        setPlateStyle(nbt.getInt("PlateStyle"));
     }
 
     @Override
@@ -185,6 +189,7 @@ public class CarEntity extends Entity {
         if (!this.dataTracker.get(PLATE).isEmpty()) {
             nbt.putString("Plate", this.dataTracker.get(PLATE));
         }
+        nbt.putInt("PlateStyle", getPlateStyle());
     }
 
     // ------------------------------------------------------------------ fuel
@@ -245,6 +250,16 @@ public class CarEntity extends Entity {
 
     public void setPlate(String plate) {
         this.dataTracker.set(PLATE, cleanPlate(plate == null ? "" : plate));
+    }
+
+    public static final String[] PLATE_STYLES = {"Classic", "Yellow", "Black", "Blue", "Green"};
+
+    public int getPlateStyle() {
+        return this.dataTracker.get(PLATE_STYLE);
+    }
+
+    public void setPlateStyle(int style) {
+        this.dataTracker.set(PLATE_STYLE, Math.floorMod(style, PLATE_STYLES.length));
     }
 
     public boolean isFuelDoorOpen() {
@@ -553,6 +568,9 @@ public class CarEntity extends Entity {
         if (!this.dataTracker.get(PLATE).isEmpty()) {
             stack.getOrCreateNbt().putString("Plate", this.dataTracker.get(PLATE));
         }
+        if (getPlateStyle() != 0) {
+            stack.getOrCreateNbt().putInt("PlateStyle", getPlateStyle());
+        }
         if (hasCustomName()) {
             stack.setCustomName(getCustomName());
         }
@@ -612,6 +630,30 @@ public class CarEntity extends Entity {
             if (!getWorld().isClient) {
                 player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
                 getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.NEUTRAL, 0.4f, 1.6f);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+
+        // A License Plate item: swap it onto the car, and get the old plates back.
+        if (held.getItem() instanceof LicensePlateItem) {
+            if (!getWorld().isClient) {
+                if (!allows(player)) {
+                    player.sendMessage(net.minecraft.text.Text.literal("This car is locked: only its owner can change the plates"), true);
+                } else {
+                    String text = LicensePlateItem.text(held);
+                    int style = LicensePlateItem.style(held);
+                    ItemStack old = LicensePlateItem.create(getPlate(), getPlateStyle());
+                    if (!text.isEmpty()) {
+                        setPlate(text);
+                    }
+                    setPlateStyle(style);
+                    if (!player.getAbilities().creativeMode) {
+                        held.decrement(1);
+                        player.getInventory().offerOrDrop(old);
+                    }
+                    getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.NEUTRAL, 0.8f, 1.3f);
+                    player.sendMessage(net.minecraft.text.Text.literal("New plates fitted: " + getPlate()), true);
+                }
             }
             return ActionResult.success(getWorld().isClient);
         }

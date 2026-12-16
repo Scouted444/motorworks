@@ -83,6 +83,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         // Brake lights glow while the car is slowing down (or reversing against the throttle).
         boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
+        g.plateStyle = car.getPlateStyle();
         g.setAnimation(car.age + tickDelta, car.getPoliceMode() > 0);   // police light bar: switched with the lights key
         g.setSignals(car.getSignal(), ((car.getWorld().getTime() / 8) & 1) == 0);
         int spec = car.getSpec();
@@ -131,14 +132,14 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                     0.17f + car.rideOffset());
         }
         g.finish();   // glass last
-        letterPlates(g, car.getPlate(), vcp, light);
+        letterPlates(g, car.getPlate(), PlateScreen.STYLE_COLORS[Math.min(4, car.getPlateStyle())][2], vcp, light);
 
         ms.pop();
         super.render(car, entityYaw, tickDelta, ms, vcp, light);
     }
 
     /** Writes the car's registration across every number plate the model drew, in dark letters, sized to fit. */
-    private static void letterPlates(Gfx g, String plate, VertexConsumerProvider vcp, int light) {
+    private static void letterPlates(Gfx g, String plate, int ink, VertexConsumerProvider vcp, int light) {
         net.minecraft.client.font.TextRenderer tr = MinecraftClient.getInstance().textRenderer;
         int tw = Math.max(1, tr.getWidth(plate));
         for (Object[] p : g.plates) {
@@ -159,7 +160,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                 ts.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
             }
             ts.scale(s, -s, s);
-            tr.draw(plate, -tw / 2f, -3.5f, 0xFF1C2238, false, ts.peek().getPositionMatrix(), vcp,
+            tr.draw(plate, -tw / 2f, -3.5f, ink, false, ts.peek().getPositionMatrix(), vcp,
                     net.minecraft.client.font.TextRenderer.TextLayerType.POLYGON_OFFSET, 0, light);
         }
     }

@@ -182,8 +182,18 @@ public class CarScreen extends Screen {
                     net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
                     buf.writeVarInt(plateCar.getId());
                     buf.writeString(CarEntity.cleanPlate(plateField.getText()));
+                    buf.writeVarInt(plateCar.getPlateStyle());
                     ClientPlayNetworking.send(Motorworks.PLATE_PACKET, buf);
                 }).dimensions(left + W - 82, top + H - 56, 70, 18).build());
+                addDrawableChild(ButtonWidget.builder(Text.literal("Style: " + CarEntity.PLATE_STYLES[plateCar.getPlateStyle()]), b -> {
+                    int next = (plateCar.getPlateStyle() + 1) % CarEntity.PLATE_STYLES.length;
+                    net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                    buf.writeVarInt(plateCar.getId());
+                    buf.writeString(plateCar.getPlate());
+                    buf.writeVarInt(next);
+                    ClientPlayNetworking.send(Motorworks.PLATE_PACKET, buf);
+                    b.setMessage(Text.literal("Style: " + CarEntity.PLATE_STYLES[next]));
+                }).dimensions(left + W - 206, top + H - 80, 120, 18).build());
             }
             addDrawableChild(ButtonWidget.builder(Text.literal("Units: " + ClientPrefs.unit()), b -> {
                 ClientPrefs.toggleMph();
