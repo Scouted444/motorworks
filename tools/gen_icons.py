@@ -90,6 +90,19 @@ ART["rv"] = ["................","XXXXXXXXXXXXX...","XXXXXXXXXXXXXXX.","XTTXXXXTT
            "XXXTTXXXXXXXLLLD","XXXTTXXXXXXXPPPY","RXXTTXXXXXXXPPPA","TKKKKTTTTTTKKKKD",
            ".KkkkK....KkkkK.",".KWwwK....KWwwK.","..KwK......KwK..","................"]
 
+ART["utility_trailer"] = ["................","................","................","................",
+           "................","................","................","................",
+           "LLLLLLLLLL......","PooooooooP......","PPPPPPPPPP......","PPPPPPPPPP......",
+           "RTTTKKKTTTTTTTTT","...KkkkK.....TT.","...KWwWK.....TT.","....KKK.....TTTT"]
+ART["camper_trailer"] = ["................","................","................","XXXXXXXXXXXX....",
+           "XXXXXXXXXXXXX...","XGgXXXXXXGgXX...","XGgXXXXXXGgXX...","XXXXXXXXXXXXX...",
+           "PPPPPPPPPPPPP...","XXXXXXXXXXXXXX..","XXXXXXXXXXXXXX..","XXXXXXXXXXXXXX..",
+           "RXXXKKKXXXXXXTTT","TTTKkkkKTTT..TT.","...KWwWK.....TT.","....KKK.....TTTT"]
+ART["car_hauler"] = ["................","................","................","................",
+           "................","................","................","..............L.",
+           "C.............P.","C.............P.","LLLLLLLLLLLLLLL.","PooooooooooooooT",
+           "RTKKKTTKKKTTTTTT","..KkkK.KkkK..TT.","..KWwK.KWwK..TT.","...KK...KK..TTTT"]
+
 def build(outdir):
     for name, rows in ART.items():
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])

@@ -1325,7 +1325,8 @@ public class CarEntity extends Entity {
             hornCooldown--;
         }
 
-        final boolean simulatedHere = isLogicalSideForUpdatingMovement();
+        // strapped down on a car hauler: the trailer carries it, nothing to drive
+        final boolean simulatedHere = isLogicalSideForUpdatingMovement() && !(getVehicle() instanceof TrailerEntity);
         if (simulatedHere) {
             lerpSteps = 0;
             drive();

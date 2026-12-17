@@ -89,5 +89,11 @@
   "item.motorworks.rv": "Kestrel Wanderer",
   "entity.motorworks.rv": "Kestrel Wanderer",
   "message.motorworks.open_door": "Open a door to get in: look at one and right-click",
-  "message.motorworks.no_seat": "No free seat by this door"
+  "message.motorworks.no_seat": "No free seat by this door",
+  "item.motorworks.utility_trailer": "Utility Trailer",
+  "entity.motorworks.utility_trailer": "Utility Trailer",
+  "item.motorworks.camper_trailer": "Camper Trailer",
+  "entity.motorworks.camper_trailer": "Camper Trailer",
+  "item.motorworks.car_hauler": "Car Hauler",
+  "entity.motorworks.car_hauler": "Car Hauler"
 }

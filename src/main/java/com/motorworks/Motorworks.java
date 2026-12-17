@@ -130,6 +130,18 @@ public class Motorworks implements ModInitializer {
             type.item = Registry.register(Registries.ITEM, id, new CarItem(new Item.Settings().maxCount(1), type));
         }
 
+        for (TrailerType tt : TrailerType.values()) {
+            Identifier id = new Identifier(MOD_ID, tt.id);
+            tt.entityType = Registry.register(Registries.ENTITY_TYPE, id,
+                    FabricEntityTypeBuilder.<TrailerEntity>create(SpawnGroup.MISC, (t, w) -> new TrailerEntity(t, w, tt))
+                            .dimensions(EntityDimensions.fixed(tt.halfWidth * 2f, Math.min(tt.height, 2.0f)))
+                            .trackRangeBlocks(128)
+                            .trackedUpdateRate(1)
+                            .fireImmune()
+                            .build());
+            tt.item = Registry.register(Registries.ITEM, id, new TrailerItem(new Item.Settings().maxCount(1), tt));
+        }
+
         for (UpgradeKitItem.Kind kind : UpgradeKitItem.Kind.values()) {
             KITS.add(Registry.register(Registries.ITEM, new Identifier(MOD_ID, kind.id), new UpgradeKitItem(new Item.Settings().maxCount(16), kind)));
         }
@@ -175,6 +187,9 @@ public class Motorworks implements ModInitializer {
                     }
                     for (UpgradeKitItem kit : KITS) {
                         entries.add(kit);
+                    }
+                    for (TrailerType tt : TrailerType.values()) {
+                        entries.add(tt.item);
                     }
                     entries.add(ROAD_SURVEYOR);
                     entries.add(BLANK_CD);

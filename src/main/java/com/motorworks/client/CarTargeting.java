@@ -26,10 +26,10 @@ public final class CarTargeting {
         double reach = Math.min(4.5, mc.interactionManager.getReachDistance());
         double cur = mc.crosshairTarget == null || mc.crosshairTarget.getType() == HitResult.Type.MISS
                 ? reach : Math.min(reach, mc.crosshairTarget.getPos().distanceTo(eye));
-        CarEntity best = null;
-        for (CarEntity car : mc.world.getEntitiesByClass(CarEntity.class, cam.getBoundingBox().expand(10),
-                c -> c != cam.getVehicle() && !c.isRemoved())) {
-            float[] ext = car.getCarType().extent();
+        Entity best = null;
+        for (Entity car : mc.world.getOtherEntities(cam, cam.getBoundingBox().expand(10),
+                c -> (c instanceof CarEntity || c instanceof com.motorworks.TrailerEntity) && c != cam.getVehicle() && !c.isRemoved())) {
+            float[] ext = car instanceof CarEntity ce ? ce.getCarType().extent() : ((com.motorworks.TrailerEntity) car).extent();
             double r = Math.toRadians(car.getYaw(td));
             Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
             Vec3d e = eye.subtract(car.getLerpedPos(td));

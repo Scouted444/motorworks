@@ -92,6 +92,9 @@ public class MotorworksClient implements ClientModInitializer {
         for (CarType type : CarType.values()) {
             EntityRendererRegistry.register(type.entityType, context -> new CarRenderer(context, type));
         }
+        for (com.motorworks.TrailerType tt : com.motorworks.TrailerType.values()) {
+            EntityRendererRegistry.register(tt.entityType, TrailerRenderer::new);
+        }
 
         // Inventory icons: layer 0 is the paint mask, tinted with the car's colour.
         for (CarType type : CarType.values()) {
@@ -100,6 +103,11 @@ public class MotorworksClient implements ClientModInitializer {
                         (stack, tintIndex) -> tintIndex == 0 ? Palette.rgb(CarItem.colorOf(stack)) : 0xFFFFFF,
                         type.item);
             }
+        }
+
+        for (com.motorworks.TrailerType tt : com.motorworks.TrailerType.values()) {
+            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex != 0 ? 0xFFFFFF
+                    : Palette.rgb(stack.getNbt() != null && stack.getNbt().contains("Color") ? Palette.clamp(stack.getNbt().getInt("Color")) : tt.defaultColor), tt.item);
         }
 
         CarEntity.engineSoundHook = car -> MinecraftClient.getInstance().getSoundManager().play(new CarEngineSound(car));
