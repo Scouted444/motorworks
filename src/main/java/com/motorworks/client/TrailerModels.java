@@ -71,8 +71,8 @@ public final class TrailerModels {
     // Open box 28 x 32 px on one axle, wooden floor, painted 7 px sides, drop tailgate, fenders over the wheels.
 
     private static void utility(Gfx g) {
-        b(g, -12, 6.5f, -17.6f, 12, 8, 14.4f, UNDER);                                  // chassis
-        b(g, -13, 8, -17.6f, 13, 9.5f, 14.4f, WOOD);                                   // floor
+        b(g, -12, 6.5f, -17.1f, 12, 7.9f, 13.9f, UNDER);                                  // chassis
+        b(g, -13, 8, -16.2f, 13, 9.5f, 13, WOOD);                                   // floor
         bm(g, 13, 8, -17.6f, 14.5f, 16.5f, 14.4f, PAINT);                              // sides
         bm(g, 13, 16.5f, -17.6f, 14.8f, 17.3f, 14.4f, PAINT_DARK);                     // top rails
         b(g, -13, 8, 13, 13, 16.5f, 14.4f, PAINT);                                     // front wall
@@ -83,7 +83,7 @@ public final class TrailerModels {
         bm(g, 14.5f, 6.8f, 5.2f, 18.2f, 9.8f, 6, PAINT_DARK);
         bm(g, 14.5f, 6.8f, -6, 18.2f, 9.8f, -5.2f, PAINT_DARK);
         tailLights(g, -17.6f, 10, 12.5f);
-        tongue(g, 14.4f, 30.4f, 6.5f, 11);
+        tongue(g, 14.4f, 30.4f, 6.4f, 11);
     }
 
     // ===================================================================== camper trailer
@@ -192,9 +192,9 @@ public final class TrailerModels {
 
     private static void hauler(Gfx g) {
         float r = -48, f = 25.6f;
-        b(g, -13, 7, r, 13, 9.5f, f, UNDER);                                           // chassis
+        b(g, -13, 7, r + 0.5f, 13, 9.4f, f - 0.5f, UNDER);                                           // chassis
         bm(g, 15.4f, 9.5f, r, 18.4f, 12, f, PAINT);                                    // frame rails
-        b(g, -15.4f, 9.5f, r, 15.4f, 11.5f, f, WOOD);                                  // deck boards
+        b(g, -15.4f, 9.5f, r + 2, 15.4f, 11.5f, f - 2, WOOD);                                  // deck boards
         b(g, -18.4f, 9.5f, r, 18.4f, 12, r + 2, PAINT);                                // rear cross rail
         b(g, -18.4f, 9.5f, f - 2, 18.4f, 12, f, PAINT);
         b(g, -18.4f, 12, f - 1.6f, 18.4f, 22, f, PAINT);                               // headboard
@@ -203,6 +203,6 @@ public final class TrailerModels {
         bm(g, 8, 23, r + 1.5f, 14, 24, r + 2.5f, SILVER);
         bm(g, 15.4f, 8, -2, 18.4f, 9.5f, 2, PAINT_DARK);                            // spring hangers over the tandem
         tailLights(g, r, 9.8f, 18);
-        tongue(g, f, 41.6f, 7, 13);
+        tongue(g, f, 41.6f, 6.9f, 12.5f);
     }
 }

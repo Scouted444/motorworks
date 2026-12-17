@@ -381,26 +381,26 @@ final class BigModels {
         archTrimM(g, 20, -34, 10, 3, 10, 18.5f, GLOSS_BLACK);
 
         // interior: floor, wheel tubs, dinette (left), kitchen (right), rear bed, over-cab mattress, lights
-        b(g, -18, 10, -58, 18, 10.4f, 25, WOOD);
-        bm(g, 12, 10.4f, -44, 18, 19, -24, DOORCARD);
-        b(g, 6, 10.4f, 15, 18, 15.5f, 20, LEATHER);                                                // dinette: front bench
-        b(g, 6, 15.5f, 15, 18, 24, 17, LEATHER);
-        b(g, 6, 18.8f, 2, 18, 19.6f, 11, WOOD);                                                    // table
+        b(g, -17.9f, 10, -58, 17.9f, 10.4f, 25, WOOD);
+        bm(g, 12, 10.4f, -44, 17.9f, 19, -24, DOORCARD);
+        b(g, 6, 10.4f, 15, 17.9f, 15.5f, 20, LEATHER);                                                // dinette: front bench
+        b(g, 6, 15.5f, 15, 17.9f, 24, 17, LEATHER);
+        b(g, 6, 18.8f, 2, 17.9f, 19.6f, 11, WOOD);                                                    // table
         b(g, 11, 10.4f, 5.5f, 13, 18.8f, 7.5f, SILVER);
-        b(g, 6, 10.4f, -5, 18, 15.5f, 0, LEATHER);                                                 // rear bench
-        b(g, 6, 15.5f, -7, 18, 24, -5, LEATHER);
-        b(g, -18, 10.4f, -40, -10, 24, -26, WOOD);                                                 // kitchen counter
-        b(g, -18, 24, -40, -9.5f, 24.6f, -26, SILVER);
+        b(g, 6, 10.4f, -5, 17.9f, 15.5f, 0, LEATHER);                                                 // rear bench
+        b(g, 6, 15.5f, -7, 17.9f, 24, -5, LEATHER);
+        b(g, -17.8f, 10.4f, -40, -10, 24, -26, WOOD);                                                 // kitchen counter
+        b(g, -17.8f, 24, -40, -9.5f, 24.6f, -26, SILVER);
         b(g, -16, 24.6f, -38, -12, 24.8f, -34, GLOSS_BLACK);                                       // hob
         b(g, -16, 24.2f, -31, -12, 24.7f, -28, CHROME);                                            // sink
-        b(g, -18, 36, -40, -13, 46, -26, WOOD);                                                    // cupboards
-        b(g, -18, 10.4f, -58, 18, 18, -44, WOOD);                                                  // bed
+        b(g, -17.9f, 36, -40, -13, 46, -26, WOOD);                                                    // cupboards
+        b(g, -17.9f, 10.4f, -58, 17.9f, 18, -44, WOOD);                                                  // bed
         b(g, -17, 18, -57, 17, 21.5f, -45, HEADLINER);
         b(g, -17, 21.5f, -52, 17, 22, -45, PAINT);                                                 // blanket
         b(g, -15, 21.5f, -57, -3, 23, -54, WHITE);
         b(g, 3, 21.5f, -57, 15, 23, -54, WHITE);
         b(g, -17, 32, 27, 17, 35, 43, HEADLINER);
-        b(g, -18, 47.6f, -58, 18, 48, 25, HEADLINER);
+        b(g, -17.9f, 47.6f, -58, 17.9f, 48, 25, HEADLINER);
         for (float z : new float[]{-50, -30, -10, 10}) {
             b(g, -2, 47.2f, z, 2, 47.6f, z + 3, LENS);
         }

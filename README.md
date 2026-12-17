@@ -58,6 +58,30 @@ blocky style that fits right into vanilla.
 | <img src="docs/cars/offroader.png" width="320"/> | **Kestrel Trail** (off-roader) | 4 | 4 | Lifted, open-top, roll bar, big tyres and a spare on the back. |
 | <img src="docs/cars/arc.png" width="320"/> | **Volta Arc** (electric, modern only) | 4 | 1 | Silent and instant: full-width light bars, black glass roof, flush handles, aero wheels. |
 | <img src="docs/cars/apex.png" width="320"/> | **Vantera Apex** (supercar, modern only) | 2 | 6 | Mid-engine and the fastest thing in the mod: fender-mounted lamps, louvred engine deck, carbon wing. |
+| | **Halden Comet** (coupe) | 4 | 5 | A long-bonnet two-door hardtop with one big door each side. |
+| | **Nordvik Haven** (minivan) | 6 | 5 | Three rows of seats and a sliding rear door. |
+| | **Ironside Freighter** (box truck) | 2 | 5 | A cab with a big white box behind it: 54 slots of cargo through the back doors. |
+| | **Ironside Scholar** (school bus) | 13 | 5 | Yellow, long and slow, with a folding entry door and green benches. |
+| | **Kestrel Wanderer** (RV) | 6 | 5 | A class-C motorhome: over-cab bunk, dinette, kitchen, a bed in the back and its own entry door. |
+
+### 🚪 Doors
+
+Every car has working doors. To get in, walk up to a door, look at it and right-click to open it, then right-click
+again to climb into the seat beside it (the front left door is the driver's). Sneak-right-click an open door to shut
+it. Doors swing shut on their own after a few seconds, and all of them close once you drive off. Vans and minivans
+have sliding doors; the bus and the RV's living area are entered through their kerb-side door.
+
+### 🚚 Trailers
+
+| Trailer | What it does |
+|---|---|
+| **Utility Trailer** | An open box trailer with 27 slots of storage (right-click the box). |
+| **Camper Trailer** | A little travel trailer with a bed, a kitchen and a dinette. Open the kerb-side door, then right-click it again to sit inside (3 seats). |
+| **Car Hauler** | A flat deck on tandem axles. Drive any car up onto it and get out: it's strapped down. Sneak-right-click the hauler to roll it back off. |
+
+To hitch up, back a car up so its back bumper is near the trailer's tongue, then right-click the tongue. Right-click
+it again to unhitch. Trailers swing along behind the car on their own wheels (no jack-knifing past 80°), and their
+tail lights follow the car's. Dye a trailer to repaint it; punch it to pick it up.
 
 <details>
 <summary><b>🔍 Close-ups</b> (textures, lamps, mirrors)</summary>
@@ -254,6 +278,16 @@ leaving the seat.
 | Fuel Tank | Gas Pump | Fuel Line Tool | Gas Can |
 |:-:|:-:|:-:|:-:|
 | `I I I`<br>`I U I`<br>`I I I` | `I p I`<br>`I R I`<br>`I H I` | `_ _ c`<br>`_ s _`<br>`s _ _` | `I y I`<br>`I U I`<br>`I I I` |
+
+| Coupe | Minivan | Box Truck | School Bus | RV |
+|:-:|:-:|:-:|:-:|:-:|
+| `G I G`<br>`I F I`<br>`W R W` | `G G G`<br>`C F C`<br>`W R W` | `C C C`<br>`X F G`<br>`W R W` | `G G G`<br>`Y F Y`<br>`W R W` | `B G C`<br>`I F I`<br>`W R W` |
+
+| Utility Trailer | Camper Trailer | Car Hauler |
+|:-:|:-:|:-:|
+| `I _ I`<br>`O C O`<br>`W _ W` | `G I G`<br>`B O F`<br>`W _ W` | `_ _ X`<br>`O O O`<br>`W X W` |
+
+`X` iron block · `B` white bed (in vehicle recipes; `Y` is yellow wool on the bus)
 
 `U` bucket · `H` hopper · `c` copper ingot · `s` stick · `y` red dye
 
