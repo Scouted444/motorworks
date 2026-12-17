@@ -14,4 +14,10 @@ public abstract class GameRendererMixin {
     private void motorworks$rearCamera(float tickDelta, long startTime, boolean tick, CallbackInfo ci) {
         RearCamera.beforeFrame(tickDelta);
     }
+
+    /** Long vehicles can be clicked anywhere along their body, not just inside their square hitbox. */
+    @Inject(method = "updateTargetedEntity", at = @At("TAIL"))
+    private void motorworks$longVehicles(float tickDelta, CallbackInfo ci) {
+        com.motorworks.client.CarTargeting.update(tickDelta);
+    }
 }

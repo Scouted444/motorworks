@@ -175,6 +175,13 @@ public class CarEntity extends Entity {
         }
         setPlate(nbt.getString("Plate"));
         setPlateStyle(nbt.getInt("PlateStyle"));
+        if (cargo() != null && nbt.contains("Cargo")) {
+            net.minecraft.util.collection.DefaultedList<ItemStack> list = net.minecraft.util.collection.DefaultedList.ofSize(cargo.size(), ItemStack.EMPTY);
+            net.minecraft.inventory.Inventories.readNbt(nbt.getCompound("Cargo"), list);
+            for (int i = 0; i < list.size(); i++) {
+                cargo.setStack(i, list.get(i));
+            }
+        }
     }
 
     @Override
@@ -196,6 +203,13 @@ public class CarEntity extends Entity {
             nbt.putString("Plate", this.dataTracker.get(PLATE));
         }
         nbt.putInt("PlateStyle", getPlateStyle());
+        if (cargo != null) {
+            net.minecraft.util.collection.DefaultedList<ItemStack> list = net.minecraft.util.collection.DefaultedList.ofSize(cargo.size(), ItemStack.EMPTY);
+            for (int i = 0; i < cargo.size(); i++) {
+                list.set(i, cargo.getStack(i));
+            }
+            nbt.put("Cargo", net.minecraft.inventory.Inventories.writeNbt(new NbtCompound(), list));
+        }
     }
 
     // ------------------------------------------------------------------ fuel
@@ -298,6 +312,41 @@ public class CarEntity extends Entity {
     }
 
     /** Which door (2 * door + side) this player is looking at from outside, within reach; -1 for none. */
+    // ------------------------------------------------------------ cargo (box truck)
+
+    private net.minecraft.inventory.SimpleInventory cargo;
+
+    /** The cargo hold, or null for vehicles without one. */
+    public net.minecraft.inventory.SimpleInventory cargo() {
+        if (cargo == null && carType.cargoSlots() > 0) {
+            cargo = new net.minecraft.inventory.SimpleInventory(carType.cargoSlots());
+        }
+        return cargo;
+    }
+
+    /** Is the player standing behind the vehicle, facing its back (the cargo doors)? */
+    public boolean lookingAtRear(PlayerEntity player) {
+        double r = Math.toRadians(getYaw());
+        Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
+        Vec3d e = player.getCameraPosVec(1f).subtract(getPos()), d = player.getRotationVec(1f);
+        float[] ext = carType.extent();
+        double ex = e.dotProduct(left), ez = e.dotProduct(fwd), dz = d.dotProduct(fwd), dx = d.dotProduct(left);
+        if (ez > ext[1] + 0.1 || dz <= 0.05) {
+            return false;
+        }
+        double t = (ext[1] - ez) / dz;
+        double hx = ex + dx * t, hy = e.y + d.y * t;
+        return t < 4 && Math.abs(hx) < ext[0] && hy > 0.2 && hy < ext[3];
+    }
+
+    private void openCargo(PlayerEntity player) {
+        net.minecraft.inventory.SimpleInventory inv = cargo();
+        player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+                (id, pinv, p) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pinv, inv),
+                net.minecraft.text.Text.literal("Cargo")));
+        getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.NEUTRAL, 1f, 0.8f);
+    }
+
     public int lookedAtDoor(PlayerEntity player) {
         CarType.Door[] ds = carType.doors();
         if (ds.length == 0) {
@@ -314,8 +363,8 @@ public class CarEntity extends Entity {
         for (int i = 0; i < ds.length * 2; i++) {
             CarType.Door door = ds[i / 2];
             double sgn = i % 2 == 0 ? 1 : -1;
-            if (carType.doorSides() == 1 && i % 2 == 0) {
-                continue;                                    // kerb-side doors only
+            if (!door.on(i % 2)) {
+                continue;                                    // no door on that side
             }
             if (ex * sgn < door.xo - 0.05 || Math.abs(dx) < 1e-6) {
                 continue;                                    // stand on that side, outside the car
@@ -405,7 +454,7 @@ public class CarEntity extends Entity {
             }
             double[] seat = carType.seats[i];
             boolean sameSide = Math.signum(-seat[0]) == side || Math.abs(seat[0]) < 0.2;
-            if (!(carType.allDoorsReachAllSeats() || sameSide || ds.length == 1)) {
+            if (!(d.anySeat || sameSide || ds.length == 1)) {
                 continue;
             }
             double score = Math.abs(seat[1] - zc) + (sameSide ? 0 : 3) + (i == 0 ? 0.6 : 0);
@@ -417,7 +466,7 @@ public class CarEntity extends Entity {
         return best;
     }
 
-    /** The door nearest a seat (for getting out). */
+    /** The door nearest a seat (for getting out): on its side if there is one, else the nearest anywhere. */
     public int doorForSeat(int seat) {
         CarType.Door[] ds = carType.doors();
         if (ds.length == 0 || seat < 0 || seat >= carType.seats.length) {
@@ -425,16 +474,17 @@ public class CarEntity extends Entity {
         }
         double[] st = carType.seats[seat];
         int side = -st[0] > 0 ? 0 : 1;
-        if (carType.allDoorsReachAllSeats()) {
-            side = ds.length > 0 && carType.doorSides() == 1 ? 1 : side;
-        }
-        int best = side;
+        int best = -1;
         double bd = 1e9;
-        for (int k = 0; k < ds.length; k++) {
-            double dd = Math.abs((ds[k].zr + ds[k].zf) / 2 - st[1]);
+        for (int i = 0; i < ds.length * 2; i++) {
+            CarType.Door d = ds[i / 2];
+            if (!d.on(i % 2)) {
+                continue;
+            }
+            double dd = Math.abs((d.zr + d.zf) / 2 - st[1]) + (i % 2 == side ? 0 : 1.5);
             if (dd < bd) {
                 bd = dd;
-                best = 2 * k + side;
+                best = i;
             }
         }
         return best;
@@ -1011,6 +1061,16 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
+        if (carType.cargoSlots() > 0 && !player.shouldCancelInteraction() && lookingAtRear(player)) {
+            if (!getWorld().isClient) {
+                if (!allows(player)) {
+                    player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
+                } else {
+                    openCargo(player);
+                }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
         int door = lookedAtDoor(player);
         if (player.shouldCancelInteraction()) {
             if (door >= 0 && isDoorOpen(door)) {                 // sneak-click an open door to shut it
@@ -1080,6 +1140,9 @@ public class CarEntity extends Entity {
             }
             if (!hasPassengers()) {
                 ejectLaptop();
+                if (cargo != null) {
+                    net.minecraft.util.ItemScatterer.spawn(getWorld(), this, cargo);   // the load tips out
+                }
                 if (!player.getAbilities().creativeMode) {
                     dropStack(toStack());
                 }

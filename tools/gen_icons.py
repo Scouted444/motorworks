@@ -69,6 +69,27 @@ ART = {
            ".DPPPDGGgNGGgDDD","DLLLLLLLLLLLLLLL","RPPKKKKTTPKKKKPY",
            "DPKkkKkTTTKkkKPD","DMKTkKMMMMKTkKMD",".TKkTKTTTTKkTKT.",W4,"................"],
 }
+ART["coupe"] = ["................","................","................","................",
+           "................","......DDDDD.....",".....DGGgNGD....","....DGGGgNGGD...",
+           ".DLLLLLLLLLLLLLD","RPPPPPCPPPPPPPPY","DPPKKKKPPPKKKKPA",
+           "DMKkkKMMMMKkkKMD",W2,W3,W4,"................"]
+ART["minivan"] = ["................","................","................","...DDDDDDDDDD...",
+           "..DLLLLLLLLLLD..","..DGgNGGgNGGgD..",".DGGgNGGgNGGGgD.",".DPPPPPPPPPPPPPD",
+           "RPPPPCPPPPCPPPPY","DPPPPPPPPPPPPPPA","DPPKKKKPPPKKKKPD",
+           "DMKkkKMMMMKkkKMD",W2,W3,W4,"................"]
+ART["box_truck"] = ["................","XXXXXXXXXX......","XXXXXXXXXX......","XXXXXXXXXX......",
+           "XXXXXXXXXX......","XXXXXXXXXXDDDD..","XXXXXXXXXXDGGgD.","XXXXXXXXXXDGGGgD",
+           "XXXXXXXXXXLLLLLD","XbbbbbbbbXPPPPPY","XXXXXXXXXXPPPPPA","TTKKKKTTTTKKKKTD",
+           ".KkkkkK..KkkkkK.",".KWwwWK..KWwwWK.","..KwWK....KwWK..","...KK......KK..."]
+ART["school_bus"] = ["................","................","SSSSSSSSSSSSS...","SGgSGgSGgSGgS...",
+           "SGgSGgSGgSGgS...","SSSSSSSSSSSSSS..","TTTTTTTTTTTTTSS.","SSSSSSSSSSSSSSSS",
+           "TTTTTTTTTTTTTTSY","SSSSSSSSSSSSSSSS","RSSSSSSSSSSSSSSA","TKKKKTTTTTTKKKKT",
+           ".KkkkK....KkkkK.",".KWwwK....KWwwK.","..KwK......KwK..","................"]
+ART["rv"] = ["................","XXXXXXXXXXXXX...","XXXXXXXXXXXXXXX.","XTTXXXXTTXXXXXX.",
+           "XTTXXXXTTXXXXXX.","XXXXXXXXXXXXX...","XbbbbbbbbbbXDDD.","XXXXXXXXXXXXDGgD",
+           "XXXTTXXXXXXXLLLD","XXXTTXXXXXXXPPPY","RXXTTXXXXXXXPPPA","TKKKKTTTTTTKKKKD",
+           ".KkkkK....KkkkK.",".KWwwK....KWwwK.","..KwK......KwK..","................"]
+
 def build(outdir):
     for name, rows in ART.items():
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])

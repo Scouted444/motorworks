@@ -137,6 +137,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         }
         g.finish();   // glass last
         letterPlates(g, car.getPlate(), PlateScreen.STYLE_COLORS[Math.min(4, car.getPlateStyle())][2], vcp, light);
+        letter(g.signs, "SCHOOL BUS", 0xFF141414, vcp, light);
 
         ms.pop();
         super.render(car, entityYaw, tickDelta, ms, vcp, light);
@@ -144,9 +145,14 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
     /** Writes the car's registration across every number plate the model drew, in dark letters, sized to fit. */
     private static void letterPlates(Gfx g, String plate, int ink, VertexConsumerProvider vcp, int light) {
+        letter(g.plates, plate, ink, vcp, light);
+    }
+
+    /** Writes text centred across each recorded board (plates, sign boards), sized to fit. */
+    private static void letter(java.util.List<Object[]> boards, String plate, int ink, VertexConsumerProvider vcp, int light) {
         net.minecraft.client.font.TextRenderer tr = MinecraftClient.getInstance().textRenderer;
         int tw = Math.max(1, tr.getWidth(plate));
-        for (Object[] p : g.plates) {
+        for (Object[] p : boards) {
             float[][] v = (float[][]) p[1];
             int dir = (Integer) p[2];
             float x0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE, z = 0;

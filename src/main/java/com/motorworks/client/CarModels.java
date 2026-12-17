@@ -17,7 +17,7 @@ final class CarModels {
     private CarModels() {
     }
 
-    private static final float U = 1f / 16f;
+    static final float U = 1f / 16f;
 
     // ===================================================================== wheels
 
@@ -39,8 +39,16 @@ final class CarModels {
             return new float[]{0.36f, 5 * U, 12.5f * U, 20 * U, -20 * U, 10, GRILLE, DISC};
         } else if (type == CarType.APEX) {
             return new float[]{0.37f, 6 * U, 12 * U, 20 * U, -21 * U, 10, GRILLE, CALIPER};
+        } else if (type == CarType.COUPE) {
+            return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 5, CHROME, DISC};
+        } else if (type == CarType.BOX_TRUCK) {
+            return new float[]{0.50f, 6 * U, 14.5f * U, 36 * U, -35 * U, 8, SILVER, UNDER};
+        } else if (type == CarType.BUS) {
+            return new float[]{0.55f, 7 * U, 17 * U, 40 * U, -36 * U, 8, SILVER, UNDER};
+        } else if (type == CarType.RV) {
+            return new float[]{0.50f, 6 * U, 15 * U, 55 * U, -34 * U, 8, SILVER, UNDER};
         }
-        return new float[]{0.44f, 6 * U, 13 * U, 23 * U, -22 * U, 6, SILVER, UNDER};   // pickup, SUV
+        return new float[]{0.44f, 6 * U, 13 * U, 23 * U, -22 * U, 6, SILVER, UNDER};   // pickup, SUV, minivan
     }
 
     /**
@@ -126,12 +134,12 @@ final class CarModels {
         }
         CarType.Door[] ds = type.doors();
         for (int i = 0; i < ds.length * 2 && i < door.length; i++) {
-            if (door[i] > 0.002f) {
+            if (door[i] > 0.002f && ds[i / 2].on(i % 2)) {
                 CarType.Door d = ds[i / 2];
                 float s = i % 2 == 0 ? 1f : -1f;
                 g.cuts.add(new float[]{s, d.xin, d.xo + 0.06f, d.zr, d.zf, d.sill, d.belt});
                 if (d.window) {
-                    g.cuts.add(new float[]{s, d.xin, d.xo + 0.06f, d.uzr, d.uzf, d.belt, d.top});
+                    g.cuts.add(new float[]{s, d.xin, d.xo + 0.06f, d.uzr, d.uzf, d.belt, d.top, 1});
                 }
             }
         }
@@ -147,15 +155,15 @@ final class CarModels {
         net.minecraft.client.util.math.MatrixStack ms = g.stack();
         for (int i = 0; i < ds.length * 2 && i < door.length; i++) {
             float open = door[i];
-            if (open <= 0.002f) {
+            if (open <= 0.002f || !ds[i / 2].on(i % 2)) {
                 continue;
             }
             CarType.Door d = ds[i / 2];
             float s = i % 2 == 0 ? 1f : -1f;
             // jambs: the painted edges of the opening
             float xi = Math.min(s * d.xin, s * (d.xo - 0.004f)), xa = Math.max(s * d.xin, s * (d.xo - 0.004f));
-            g.box(xi, d.sill, d.zr, xa, d.belt, d.zr + 0.02f, PAINT);
-            g.box(xi, d.sill, d.zf - 0.02f, xa, d.belt, d.zf, PAINT);
+            g.box(xi, d.sill, d.zr, xa, d.belt, d.zr + 0.02f, d.white ? WHITE : PAINT);
+            g.box(xi, d.sill, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
             g.box(xi, d.sill, d.zr, xa, d.sill + 0.02f, d.zf, PAINT_DARK);
             ms.push();
             if (d.sliding) {
@@ -177,7 +185,7 @@ final class CarModels {
     /** One door panel in place (as if shut), at model coordinates. */
     private static void drawDoor(Gfx g, CarType.Door d, float s) {
         float x0 = s * (d.xo - 0.06f), x1 = s * d.xo, xc = s * d.xin;
-        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, PAINT);                       // skin
+        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, d.white ? WHITE : PAINT);      // skin
         g.box(Math.min(xc, x0), d.sill + 0.03f, d.zr + 0.01f, Math.max(xc, x0), d.belt - 0.02f, d.zf - 0.01f, DOORCARD);
         float ya = d.belt - 0.30f * Math.min(1f, (d.belt - d.sill) / 0.65f);
         g.box(Math.min(xc, xc - s * 0.05f), ya, d.zr + 0.06f, Math.max(xc, xc - s * 0.05f), ya + 0.05f, d.zf - 0.08f, DASHPAD); // armrest
@@ -219,6 +227,16 @@ final class CarModels {
             arc(g);
         } else if (type == CarType.APEX) {
             apex(g);
+        } else if (type == CarType.COUPE) {
+            BigModels.coupe(g);
+        } else if (type == CarType.MINIVAN) {
+            BigModels.minivan(g);
+        } else if (type == CarType.BOX_TRUCK) {
+            BigModels.boxTruck(g);
+        } else if (type == CarType.BUS) {
+            BigModels.bus(g);
+        } else if (type == CarType.RV) {
+            BigModels.rv(g);
         }
         live(g, type, steer);
     }
@@ -236,7 +254,13 @@ final class CarModels {
             return new float[]{0.36f, 0.72f, 0.22f, 24f, 0.14f + 0.41f, 0.76f - 0.54f};
         } else if (type == CarType.HATCH) {
             return new float[]{0.38f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};
-        } else if (type == CarType.PICKUP || type == CarType.SUV || type == CarType.VAN || type == CarType.OFFROAD) {
+        } else if (type == CarType.BOX_TRUCK) {
+            return new float[]{0.41f, 1.14f, 0.34f + 13 * U, 28f, 0.46f + 0.41f, 0.78f - 0.54f + 13 * U};
+        } else if (type == CarType.RV) {
+            return new float[]{0.41f, 1.14f, 0.34f + 2f, 28f, 0.46f + 0.41f, 0.78f - 0.54f + 2f};
+        } else if (type == CarType.BUS) {
+            return new float[]{0.75f, 1.55f, 1.68f, 38f, 1.10f, 1.60f};
+        } else if (type == CarType.PICKUP || type == CarType.SUV || type == CarType.VAN || type == CarType.OFFROAD || type == CarType.MINIVAN) {
             return new float[]{0.41f, 1.14f, 0.34f, 28f, 0.46f + 0.41f, 0.78f - 0.54f};
         }
         return new float[]{0.41f, 0.97f, 0.31f, 28f, 5 * U + 0.41f, 14 * U - 0.54f};   // sedan family
@@ -345,6 +369,20 @@ final class CarModels {
         } else if (type == CarType.APEX) {
             steering(g, type, steer);
             g.mirrors(15 * U, 11 * U, 11 * U, 0.10f, 0.04f, 0.16f, 0.09f, 0.03f, 24f, PAINT);
+        } else if (type == CarType.COUPE) {
+            steering(g, type, steer);
+            g.mirrors(15 * U, 15.5f * U, 13 * U, 0.12f, 0.05f, 0.20f, 0.12f, 0.035f, 24f, CHROME);
+        } else if (type == CarType.MINIVAN) {
+            steering(g, type, steer);
+            g.mirrors(16 * U, 20.5f * U, 12 * U, 0.16f, 0.06f, 0.18f, 0.22f, 0.04f, 22f, PAINT);
+        } else if (type == CarType.BOX_TRUCK) {
+            steering(g, type, steer);
+            g.mirrors(16 * U, 20.5f * U, 25 * U, 0.26f, 0.06f, 0.16f, 0.30f, 0.04f, 18f, GLOSS_BLACK);
+        } else if (type == CarType.RV) {
+            steering(g, type, steer);
+            g.mirrors(16 * U, 20.5f * U, 44 * U, 0.30f, 0.06f, 0.16f, 0.30f, 0.04f, 18f, GLOSS_BLACK);
+        } else if (type == CarType.BUS) {
+            steering(g, type, steer);
         }
     }
 
@@ -546,7 +584,7 @@ final class CarModels {
     // A real hollow cabin: carpeted floor, tunnel and console, firewall and dash with gauges, door cards, headliner and
     // bucket seats sized to the rider. Rider hips sit at (cushionTop + 0.17); feet at (cushionTop - 0.58).
 
-    private static final class Cab {
+    static final class Cab {
         float z0, z1;                      // interior runs z0 (rear bulkhead) .. z1 (firewall)
         float yFloor, yBelt;               // carpet height; door-card top
         float w;                           // inner half width (door cards)
@@ -615,7 +653,7 @@ final class CarModels {
     /** Test harness only: 0 outside the cabin, 1 cabin, 2 a seat. */
     static int harnessPart, harnessSeat;
 
-    private static void cabin(Gfx g, Cab c) {
+    static void cabin(Gfx g, Cab c) {
         if (harnessNoCabin) {
             return;
         }
@@ -729,12 +767,12 @@ final class CarModels {
     // 4.4 long, 1.9 wide, 1.7 high. A long bonnet that falls gently to a tapered nose, a tapered tail, a glasshouse
     // whose sides lean in under a bevelled roof, black B pillars and a chrome belt. Pixels: half width 15, belt y 15.
 
-    private static float sedanHood(float z) {
+    static float sedanHood(float z) {
         return 15f - 0.5f * (z - 14f) / 16f;      // bonnet top, z 14..30
     }
 
     /** Sedan and hatchback front end: bonnet wedge, tapered nose, front arches, grille, lamps, bumper. */
-    private static void sedanNose(Gfx g) {
+    static void sedanNose(Gfx g) {
         // ---- nose: bonnet wedge, box under it, tapered nose block
         taper(g, 14, new float[][]{{-15, 12}, {15, 12}, {15, 15}, {-15, 15}}, 30, new float[][]{{-15, 12}, {15, 12}, {15, 14.5f}, {-15, 14.5f}}, PAINT);
         b(g, -15, 3, 28, 15, 12, 30, PAINT);
@@ -939,7 +977,7 @@ final class CarModels {
     }
 
     /** Pickup and SUV front end: bonnet with power bulge, tapered nose, chrome grille and bumper, front arches. */
-    private static void pickupNose(Gfx g) {
+    static void pickupNose(Gfx g) {
         // ---- front
         taper(g, 13, new float[][]{{-16, 15}, {16, 15}, {16, 19}, {-16, 19}}, 34, new float[][]{{-16, 15}, {16, 15}, {16, 18.5f}, {-16, 18.5f}}, PAINT);
         b(g, -16, 6, 32, 16, 15, 34, PAINT);

@@ -77,5 +77,17 @@
   "item.motorworks.fuel": "Fuel",
   "block.motorworks.gasoline": "Gasoline",
   "item.motorworks.gasoline_bucket": "Bucket of Gasoline",
-  "item.motorworks.license_plate": "License Plates"
+  "item.motorworks.license_plate": "License Plates",
+  "item.motorworks.coupe": "Halden Comet",
+  "entity.motorworks.coupe": "Halden Comet",
+  "item.motorworks.minivan": "Nordvik Haven",
+  "entity.motorworks.minivan": "Nordvik Haven",
+  "item.motorworks.box_truck": "Ironside Hauler",
+  "entity.motorworks.box_truck": "Ironside Hauler",
+  "item.motorworks.school_bus": "Ironside Scholar",
+  "entity.motorworks.school_bus": "Ironside Scholar",
+  "item.motorworks.rv": "Kestrel Wanderer",
+  "entity.motorworks.rv": "Kestrel Wanderer",
+  "message.motorworks.open_door": "Open a door to get in: look at one and right-click",
+  "message.motorworks.no_seat": "No free seat by this door"
 }

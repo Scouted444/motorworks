@@ -44,6 +44,8 @@ final class Gfx {
             VINYL = 112, RADIO_DIAL = 113,
             // a lit indicator lens
             AMBER_LIT = 114,
+            // green vinyl bus benches; a lettered sign board (SCHOOL BUS)
+            BUS_SEAT = 120, SIGN = 121,
             // a rubber floor mat
             FLOOR_MAT = 115,
             // number plate styles 1-4 (style 0 is PLATE)
@@ -249,6 +251,9 @@ final class Gfx {
     /** Quad with one normal per vertex. */
     /** Number plates drawn so far: {position matrix, corners, facing (+1 front / -1 back)}; the renderer letters them. */
     final java.util.List<Object[]> plates = new java.util.ArrayList<>();
+    /** Sign boards drawn so far (same layout as plates); the renderer letters them. */
+    final java.util.List<Object[]> signs = new java.util.ArrayList<>();
+
     /** The car's number plate style (0 classic .. 4 green). */
     int plateStyle;
 
@@ -260,10 +265,15 @@ final class Gfx {
     final java.util.List<float[]> cuts = new java.util.ArrayList<>();
 
     private static final float CE = 1e-4f;
+    /** Added to z when testing against door openings, for parts drawn shifted along the body (box truck and RV cabs). */
+    float cutDz;
 
     /** Returns true if this quad was dropped or replaced by pieces around a door opening. */
     private boolean cutQuad(int mat, float[][] v, float[][] n) {
         for (float[] c : cuts) {
+            if (c.length > 7 && c[7] > 0 && mat != GLASS) {
+                continue;                                       // window openings only take the side glass
+            }
             float s = c[0];
             boolean slab = true;
             float zmin = 1e9f, zmax = -1e9f, ymin = 1e9f, ymax = -1e9f, xmin = 1e9f, xmax = -1e9f;
@@ -272,7 +282,8 @@ final class Gfx {
                 if (sx < c[1] - CE || sx > c[2] + CE) {
                     slab = false;
                 }
-                zmin = Math.min(zmin, p[2]); zmax = Math.max(zmax, p[2]);
+                float pz = p[2] + cutDz;
+                zmin = Math.min(zmin, pz); zmax = Math.max(zmax, pz);
                 ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]);
                 xmin = Math.min(xmin, p[0]); xmax = Math.max(xmax, p[0]);
             }
@@ -336,7 +347,7 @@ final class Gfx {
         }
         float[][] w = new float[4][];
         for (int k = 0; k < 4; k++) {
-            w[k] = new float[]{v[k][0], v[k][1] <= ymin + CE ? y0 : y1, v[k][2] <= zmin + CE ? z0 : z1};
+            w[k] = new float[]{v[k][0], v[k][1] <= ymin + CE ? y0 : y1, (v[k][2] <= zmin + CE ? z0 : z1) - cutDz};
         }
         quadN(mat, w, n);
     }
@@ -349,6 +360,9 @@ final class Gfx {
             return;
         }
         MatrixStack.Entry entry = ms.peek();
+        if (mat == SIGN) {
+            signs.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
+        }
         if (mat == PLATE) {
             plates.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
             if (plateStyle > 0) {

@@ -610,6 +610,24 @@ TILES[118] = (plate_style(c(32, 72, 168), c(24, 56, 136), c(30, 66, 158)), None)
 TILES[119] = (plate_style(c(236, 236, 230), c(46, 138, 58), c(226, 226, 220)), None)   # green
 
 
+@tile(120)
+def bus_seat(x, y):
+    # Green vinyl bus bench: smooth, a stitched seam every 8 rows, a lit top edge.
+    if y % 8 == 7:
+        return c(44, 92, 58)
+    if y % 8 == 0:
+        return c(84, 146, 98)
+    return c(66, 124, 80)
+
+
+@tile(121)
+def sign_board(x, y):
+    # Yellow sign board (lettered in real text by the renderer), with a thin black edge band.
+    if y in (0, 15):
+        return c(30, 30, 30)
+    return c(248, 202, 40)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

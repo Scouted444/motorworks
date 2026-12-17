@@ -69,6 +69,37 @@ public final class CarType {
             new double[][]{{-0.36, -0.25, -0.38}, {0.36, -0.25, -0.38}},
             Render.PROCEDURAL, "car", 1.0f, true));
 
+    // ---- bigger family: a two-door coupe, a six-seat minivan, a box truck, a school bus and a motorhome
+    public static final CarType COUPE = register(new CarType("coupe", 1.25, 0.050, 0.075, 2.64, 0.36f, 2.0f, 1.55f, 14, 0.95f,
+            new double[][]{{-0.41, -0.05, -0.26}, {0.41, -0.05, -0.26}, {-0.36, -0.62, -0.24}, {0.36, -0.62, -0.24}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType MINIVAN = register(new CarType("minivan", 0.98, 0.036, 0.058, 2.81, 0.44f, 2.1f, 1.9f, 8, 0.85f,
+            new double[][]{{-0.41, -0.05, -0.08}, {0.41, -0.05, -0.08}, {-0.41, -0.80, -0.08}, {0.41, -0.80, -0.08},
+                    {-0.41, -1.55, -0.08}, {0.41, -1.55, -0.08}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType BOX_TRUCK = register(new CarType("box_truck", 0.80, 0.026, 0.050, 4.44, 0.50f, 2.5f, 3.3f, 0, 0.62f,
+            new double[][]{{-0.41, 0.76, -0.08}, {0.41, 0.76, -0.08}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType BUS = register(new CarType("school_bus", 0.78, 0.024, 0.050, 4.75, 0.55f, 2.6f, 3.2f, 4, 0.55f,
+            busSeats(), Render.PROCEDURAL, "car", 1.0f, true));
+    public static final CarType RV = register(new CarType("rv", 0.80, 0.026, 0.052, 5.56, 0.50f, 2.6f, 3.3f, 0, 0.6f,
+            new double[][]{{-0.41, 1.95, -0.08}, {0.41, 1.95, -0.08}, {-0.75, 0.75, 0.48}, {-0.75, -0.05, 0.48},
+                    {-0.45, -3.0, 0.79}, {0.45, -3.0, 0.79}},
+            Render.PROCEDURAL, "car", 1.0f, true));
+
+    /** The driver, then one rider per bench, six rows each side. */
+    private static double[][] busSeats() {
+        double[][] s = new double[13][];
+        s[0] = new double[]{-0.75, 1.45, 0.40};
+        int k = 1;
+        for (int row = 0; row < 6; row++) {
+            double z = (14 - 14 * row) / 16.0 + 0.05;
+            s[k++] = new double[]{-0.75, z, 0.48};
+            s[k++] = new double[]{0.75, z, 0.48};
+        }
+        return s;
+    }
+
     static {
         ARC.brand(Brand.VOLTA, 2025, 2025, 2025, 2025);
         ARC.modernOnly = true;
@@ -85,6 +116,11 @@ public final class CarType {
         WAGON.brand(Brand.NORDVIK, 1972, 1982, 2004, 2023);
         VAN.brand(Brand.IRONSIDE, 1970, 1985, 2005, 2024);
         OFFROAD.brand(Brand.KESTREL, 1975, 1984, 2006, 2025);
+        COUPE.brand(Brand.HALDEN, 1971, 1986, 2004, 2024);
+        MINIVAN.brand(Brand.NORDVIK, 1978, 1987, 2005, 2025);
+        BOX_TRUCK.brand(Brand.IRONSIDE, 1972, 1986, 2004, 2024);
+        BUS.brand(Brand.IRONSIDE, 1974, 1988, 2006, 2024);
+        RV.brand(Brand.KESTREL, 1976, 1989, 2006, 2025);
     }
 
     public final String id;
@@ -176,6 +212,11 @@ public final class CarType {
             case "apex": return new float[]{-0.9375f, 0.80f, -0.84f};
             case "offroader": return new float[]{-1.0f, 1.24f, -1.005f};
             case "pickup": case "suv": case "van": return new float[]{-1.0f, 1.12f, -1.005f};
+            case "coupe": return new float[]{-0.9375f, 0.90f, -1.0625f};
+            case "minivan": return new float[]{-1.0f, 1.12f, -1.62f};
+            case "box_truck": return new float[]{-1.0f, 0.55f, -0.30f};
+            case "school_bus": return new float[]{-1.25f, 0.95f, -1.40f};
+            case "rv": return new float[]{-1.25f, 0.95f, -1.30f};
             default: return new float[]{-0.9375f, 0.90f, -0.9825f};   // sedan, taxi, police
         }
     }
@@ -189,6 +230,31 @@ public final class CarType {
     public static final class Door {
         public final float zr, zf, sill, belt, xo, xin, top, uzr, uzf, bzr, bzf, tzr, tzf, xb, xt;
         public final boolean window, sliding;
+        /** Which sides have this door: bit 0 left, bit 1 right. */
+        public int sides = 3;
+        /** Leads to any free seat (bus and camper doors), not just the ones beside it. */
+        public boolean anySeat;
+        /** The door skin is white (the camper's entry door) rather than the body colour. */
+        public boolean white;
+
+        public Door white() {
+            white = true;
+            return this;
+        }
+
+        public Door rightOnly() {
+            sides = 2;
+            return this;
+        }
+
+        public Door anySeat() {
+            anySeat = true;
+            return this;
+        }
+
+        public boolean on(int side) {
+            return (sides & (1 << side)) != 0;
+        }
 
         Door(float zr, float zf, float sill, float belt, float xo, float xin, boolean sliding) {
             this(zr, zf, sill, belt, xo, xin, sliding, false, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -238,27 +304,44 @@ public final class CarType {
                         new Door(-11.5f, -1, 7, 20, 16, bigIn, true)};
             case "offroader":
                 return new Door[]{new Door(-11.5f, 12.5f, 7, 20, 16, bigIn, false)};    // (drawn inside the 2 px lift)
+            case "coupe":
+                return new Door[]{new Door(-9, 14, 4.5f, 15, 15, sedanIn, false, true, 23, -7.05f, 14.05f, -7, 14, -7, 4, 12.5f, 11)};
+            case "minivan":
+                return new Door[]{new Door(-1, 13, 7, 20, 16, bigIn, false, true, 28, 0.95f, 13.05f, 1, 13, 1, 6, 13.5f, 12.5f),
+                        new Door(-11.5f, -1, 7, 20, 16, bigIn, true, true, 28, -11.55f, -1.45f, -11.5f, -1.5f, -11.5f, -1.5f, 13.5f, 12.5f)};
+            case "box_truck":
+                return new Door[]{new Door(5, 26, 7, 20, 16, bigIn, false, true, 28, 5.95f, 26.05f, 6, 26, 6, 19, 13.5f, 12.5f)};
+            case "school_bus":
+                return new Door[]{new Door(18, 28, 10, 30, 20, 1.12f, true, true, 44, 18.5f, 27.5f, 18.5f, 27.5f, 18.5f, 27.5f, 20, 20)
+                        .rightOnly().anySeat()};
+            case "rv":
+                return new Door[]{new Door(27, 45, 7, 20, 16, bigIn, false, true, 28, 27.05f, 45.05f, 27, 45, 27, 38, 13.5f, 12.5f),
+                        new Door(-12, 0, 12, 44, 20, 1.12f, false).rightOnly().anySeat().white()};
             default:
                 return extraDoors != null ? extraDoors : NO_DOORS;
         }
+    }
+
+    /** The body's real footprint for aiming at it: {half width, rear z, front z, height} (blocks, model space). */
+    public float[] extent() {
+        switch (id) {
+            case "school_bus": return new float[]{1.3f, -4.05f, 3.25f, 3.2f};
+            case "rv": return new float[]{1.3f, -3.8f, 4.45f, 3.3f};
+            case "box_truck": return new float[]{1.25f, -3.15f, 3.25f, 3.3f};
+            case "minivan": case "van": case "suv": case "pickup": case "offroader": return new float[]{width / 2f, -2.5f, 2.45f, height};
+            default: return new float[]{width / 2f, -2.15f, 2.15f, height};
+        }
+    }
+
+    /** Box trucks carry cargo: inventory slots (0 = none). */
+    public int cargoSlots() {
+        return "box_truck".equals(id) ? 54 : 0;
     }
 
     /** How far the body is lifted above its model coordinates (the off-roader's lift kit), blocks. */
     public float bodyLift() {
         return "offroader".equals(id) ? 2 / 16f : 0f;
     }
-
-    /** Buses and RVs: one door, every seat. */
-    public boolean allDoorsReachAllSeats() {
-        return allSeatsDoor;
-    }
-
-    /** 1 if the vehicle only has doors on its right (kerb) side, like a bus; 2 for both sides. */
-    public int doorSides() {
-        return rightDoorsOnly ? 1 : 2;
-    }
-
-    public boolean allSeatsDoor, rightDoorsOnly;
 
     /** Doors for vehicles defined elsewhere (set by their model code). */
     public Door[] extraDoors;
@@ -273,6 +356,10 @@ public final class CarType {
             case "suv": case "van": return 1.4;
             case "pickup": case "offroader": return 1.5;
             case "apex": return 1.6;
+            case "coupe": return 1.15;
+            case "minivan": return 1.2;
+            case "box_truck": case "rv": return 1.9;
+            case "school_bus": return 2.0;
             default: return isBike() ? 0.5 : 1.0;
         }
     }
@@ -290,6 +377,11 @@ public final class CarType {
             case "offroader": return 70;
             case "apex": return 65;
             case "arc": return 60;
+            case "coupe": return 55;
+            case "minivan": return 70;
+            case "box_truck": return 150;
+            case "school_bus": return 200;
+            case "rv": return 180;
             default: return isBike() ? 15 : 50;
         }
     }
