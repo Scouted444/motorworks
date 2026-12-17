@@ -60,6 +60,10 @@ public class CarEntity extends Entity {
     private static final TrackedData<String> PLATE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
     /** Number plate style: 0 classic, 1 yellow, 2 black, 3 blue, 4 green. */
     private static final TrackedData<Integer> PLATE_STYLE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Open doors: bit (2 * door + side), side 0 left / 1 right. */
+    private static final TrackedData<Integer> DOORS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** Who sits where: "entityId:seat,..." (the driver is whoever is in seat 0). */
+    private static final TrackedData<String> SEATS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -142,6 +146,8 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(NOZZLE_IN, false);
         this.dataTracker.startTracking(PLATE, "");
         this.dataTracker.startTracking(PLATE_STYLE, 0);
+        this.dataTracker.startTracking(DOORS, 0);
+        this.dataTracker.startTracking(SEATS, "");
     }
 
     @Override
@@ -260,6 +266,197 @@ public class CarEntity extends Entity {
 
     public void setPlateStyle(int style) {
         this.dataTracker.set(PLATE_STYLE, Math.floorMod(style, PLATE_STYLES.length));
+    }
+
+    // ------------------------------------------------------------------ doors and seats
+
+    /** Client: how far each door is open, for the renderer. */
+    public final float[] doorAnim = new float[8], prevDoorAnim = new float[8];
+    private final int[] doorTimer = new int[8];
+    private final java.util.Map<Integer, Integer> seatMap = new java.util.HashMap<>();
+    private String seatCache = null;
+    private final java.util.Map<Integer, Integer> seatParsed = new java.util.HashMap<>();
+    private int pendingSeat = -1;
+    /** Client: plays the first-person reach to a door handle (model-space point). */
+    public static java.util.function.BiConsumer<CarEntity, double[]> localDoorAnim;
+
+    public boolean isDoorOpen(int i) {
+        return (this.dataTracker.get(DOORS) & (1 << i)) != 0;
+    }
+
+    public void setDoorOpen(int i, boolean open) {
+        int bits = this.dataTracker.get(DOORS);
+        int nb = open ? bits | (1 << i) : bits & ~(1 << i);
+        if (nb != bits) {
+            this.dataTracker.set(DOORS, nb);
+            getWorld().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.BLOCK_IRON_DOOR_OPEN : SoundEvents.BLOCK_IRON_DOOR_CLOSE,
+                    SoundCategory.NEUTRAL, 0.45f, open ? 1.5f : 1.7f);
+        }
+        if (open) {
+            doorTimer[i] = 0;
+        }
+    }
+
+    /** Which door (2 * door + side) this player is looking at from outside, within reach; -1 for none. */
+    public int lookedAtDoor(PlayerEntity player) {
+        CarType.Door[] ds = carType.doors();
+        if (ds.length == 0) {
+            return -1;
+        }
+        double r = Math.toRadians(getYaw());
+        Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
+        Vec3d e = player.getCameraPosVec(1f).subtract(getPos()), d = player.getRotationVec(1f);
+        double base = stepOffset + rideOffset() + carType.bodyLift();
+        double ex = e.dotProduct(left), ez = e.dotProduct(fwd), ey = e.y - base;
+        double dx = d.dotProduct(left), dz = d.dotProduct(fwd), dy = d.y;
+        int best = -1;
+        double bestT = 4.0;
+        for (int i = 0; i < ds.length * 2; i++) {
+            CarType.Door door = ds[i / 2];
+            double sgn = i % 2 == 0 ? 1 : -1;
+            if (carType.doorSides() == 1 && i % 2 == 0) {
+                continue;                                    // kerb-side doors only
+            }
+            if (ex * sgn < door.xo - 0.05 || Math.abs(dx) < 1e-6) {
+                continue;                                    // stand on that side, outside the car
+            }
+            double t = (sgn * door.xo - ex) / dx;
+            if (t <= 0 || t >= bestT) {
+                continue;
+            }
+            double hz = ez + dz * t, hy = ey + dy * t;
+            double top = door.window ? door.top : door.belt + 0.15;
+            if (hz >= door.zr - 0.05 && hz <= Math.max(door.zf, door.window ? door.bzf : door.zf) + 0.05 && hy >= door.sill - 0.1 && hy <= top) {
+                best = i;
+                bestT = t;
+            }
+        }
+        return best;
+    }
+
+    /** Seat this passenger sits in. */
+    public int seatOf(Entity passenger) {
+        java.util.Map<Integer, Integer> map = seats();
+        Integer st = map.get(passenger.getId());
+        if (st != null && st < carType.seats.length) {
+            return st;
+        }
+        int i = getPassengerList().indexOf(passenger);
+        return Math.max(0, Math.min(i, carType.seats.length - 1));
+    }
+
+    private java.util.Map<Integer, Integer> seats() {
+        if (!getWorld().isClient) {
+            return seatMap;
+        }
+        String str = this.dataTracker.get(SEATS);
+        if (!str.equals(seatCache)) {
+            seatCache = str;
+            seatParsed.clear();
+            for (String part : str.split(",")) {
+                int c = part.indexOf(':');
+                if (c > 0) {
+                    try {
+                        seatParsed.put(Integer.parseInt(part.substring(0, c)), Integer.parseInt(part.substring(c + 1)));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+        return seatParsed;
+    }
+
+    private void syncSeats() {
+        StringBuilder sb = new StringBuilder();
+        for (java.util.Map.Entry<Integer, Integer> en : seatMap.entrySet()) {
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(en.getKey()).append(':').append(en.getValue());
+        }
+        this.dataTracker.set(SEATS, sb.toString());
+    }
+
+    public boolean seatTaken(int seat) {
+        for (Entity p : getPassengerList()) {
+            if (seatOf(p) == seat) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The free seat a door leads to: the driver's seat for the front-left door, else the nearest seat on that side. */
+    public int seatForDoor(int door) {
+        CarType.Door[] ds = carType.doors();
+        if (door < 0 || door / 2 >= ds.length) {
+            return -1;
+        }
+        CarType.Door d = ds[door / 2];
+        double side = door % 2 == 0 ? 1 : -1, zc = (d.zr + d.zf) / 2;
+        if (door == 0 && !seatTaken(0)) {
+            return 0;
+        }
+        int best = -1;
+        double bestScore = 1e9;
+        for (int i = 0; i < carType.seats.length; i++) {
+            if (seatTaken(i)) {
+                continue;
+            }
+            double[] seat = carType.seats[i];
+            boolean sameSide = Math.signum(-seat[0]) == side || Math.abs(seat[0]) < 0.2;
+            if (!(carType.allDoorsReachAllSeats() || sameSide || ds.length == 1)) {
+                continue;
+            }
+            double score = Math.abs(seat[1] - zc) + (sameSide ? 0 : 3) + (i == 0 ? 0.6 : 0);
+            if (score < bestScore) {
+                bestScore = score;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** The door nearest a seat (for getting out). */
+    public int doorForSeat(int seat) {
+        CarType.Door[] ds = carType.doors();
+        if (ds.length == 0 || seat < 0 || seat >= carType.seats.length) {
+            return -1;
+        }
+        double[] st = carType.seats[seat];
+        int side = -st[0] > 0 ? 0 : 1;
+        if (carType.allDoorsReachAllSeats()) {
+            side = ds.length > 0 && carType.doorSides() == 1 ? 1 : side;
+        }
+        int best = side;
+        double bd = 1e9;
+        for (int k = 0; k < ds.length; k++) {
+            double dd = Math.abs((ds[k].zr + ds[k].zf) / 2 - st[1]);
+            if (dd < bd) {
+                bd = dd;
+                best = 2 * k + side;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (!getWorld().isClient) {
+            int seat = pendingSeat;
+            if (seat < 0 || seatMap.containsValue(seat)) {
+                seat = 0;
+                for (int i = 0; i < carType.seats.length; i++) {
+                    if (!seatMap.containsValue(i)) {
+                        seat = i;
+                        break;
+                    }
+                }
+            }
+            seatMap.put(passenger.getId(), seat);
+            syncSeats();
+        }
     }
 
     public boolean isFuelDoorOpen() {
@@ -814,11 +1011,55 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
+        int door = lookedAtDoor(player);
         if (player.shouldCancelInteraction()) {
+            if (door >= 0 && isDoorOpen(door)) {                 // sneak-click an open door to shut it
+                if (!getWorld().isClient) {
+                    setDoorOpen(door, false);
+                }
+                return ActionResult.success(getWorld().isClient);
+            }
             return ActionResult.PASS;
         }
+        if (carType.doors().length == 0) {                      // bikes and imported models: hop straight on
+            if (!getWorld().isClient) {
+                return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
+            }
+            return ActionResult.SUCCESS;
+        }
+        if (door < 0) {
+            if (!getWorld().isClient) {
+                player.sendMessage(net.minecraft.text.Text.literal("Open a door to get in: look at one and right-click"), true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        if (!isDoorOpen(door)) {
+            if (getWorld().isClient) {
+                if (localDoorAnim != null) {
+                    CarType.Door d = carType.doors()[door / 2];
+                    double sx = door % 2 == 0 ? 1 : -1;
+                    localDoorAnim.accept(this, new double[]{sx * (d.xo + 0.03), d.belt - 0.08, d.handleZ()});
+                }
+            } else {
+                setDoorOpen(door, true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        int seat = seatForDoor(door);
+        if (seat < 0) {
+            if (!getWorld().isClient) {
+                player.sendMessage(net.minecraft.text.Text.literal("No free seat by this door"), true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
         if (!getWorld().isClient) {
-            return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
+            pendingSeat = seat;
+            boolean ok = player.startRiding(this);
+            pendingSeat = -1;
+            if (ok) {
+                doorTimer[door] = 10;                            // and pull it shut behind you
+            }
+            return ok ? ActionResult.CONSUME : ActionResult.PASS;
         }
         return ActionResult.SUCCESS;
     }
@@ -875,8 +1116,12 @@ public class CarEntity extends Entity {
 
     @Override
     public LivingEntity getControllingPassenger() {
-        Entity first = getFirstPassenger();
-        return first instanceof LivingEntity living ? living : null;
+        for (Entity p : getPassengerList()) {
+            if (seatOf(p) == 0) {
+                return p instanceof LivingEntity living ? living : null;
+            }
+        }
+        return null;
     }
 
     @Override
@@ -884,10 +1129,7 @@ public class CarEntity extends Entity {
         if (!hasPassenger(passenger)) {
             return;
         }
-        int index = getPassengerList().indexOf(passenger);
-        if (index < 0 || index >= carType.seats.length) {
-            index = 0;
-        }
+        int index = seatOf(passenger);
         double[] seat = carType.seats[index];
         // The seat rides on the car body, which tilts to follow the ground (and eases up ledges): turn the seat offset
         // the same way the renderer turns the body (roll, then pitch, then yaw) so riders move with their seats.
@@ -922,6 +1164,15 @@ public class CarEntity extends Entity {
     @Override
     protected void removePassenger(Entity passenger) {
         boolean wasDriver = passenger == getControllingPassenger();
+        if (!getWorld().isClient) {
+            Integer seat = seatMap.remove(passenger.getId());
+            syncSeats();
+            int door = doorForSeat(seat == null ? 0 : seat);
+            if (door >= 0 && !isDoorOpen(door)) {
+                setDoorOpen(door, true);
+                doorTimer[door] = 16;                            // it swings shut behind them
+            }
+        }
         super.removePassenger(passenger);
         if (wasDriver) {
             Vec3d v = getVelocity();
@@ -976,7 +1227,7 @@ public class CarEntity extends Entity {
     /** Let people step out beside the car instead of on the roof. */
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
-        int index = getPassengerList().indexOf(passenger);
+        int index = seatOf(passenger);
         double side = (index >= 0 && index < carType.seats.length && carType.seats[index][0] > 0) ? 1.0 : -1.0;
         double yawRad = Math.toRadians(getYaw());
         double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);
@@ -1036,6 +1287,12 @@ public class CarEntity extends Entity {
         updateVisualState();
         if (!world.isClient) {
             tickSignals();
+            boolean moving = Math.abs(measuredSpeed) > 0.12;
+            for (int i = 0; i < 8; i++) {
+                if (isDoorOpen(i) && (moving || doorTimer[i] > 0 && --doorTimer[i] == 0)) {
+                    setDoorOpen(i, false);
+                }
+            }
             tickFuel();
         }
 
@@ -1055,6 +1312,11 @@ public class CarEntity extends Entity {
 
     /** Derives wheel spin, steering, gear/RPM, suspension and terrain tilt from how the car actually moved this tick. */
     private void updateVisualState() {
+        for (int i = 0; i < 8; i++) {
+            prevDoorAnim[i] = doorAnim[i];
+            float target = isDoorOpen(i) ? 1f : 0f;
+            doorAnim[i] += MathHelper.clamp(target - doorAnim[i], -0.16f, 0.16f);
+        }
         prevFuelDoorAnim = fuelDoorAnim;
         float doorTarget = isFuelDoorOpen() ? 1f : 0f;
         fuelDoorAnim += MathHelper.clamp(doorTarget - fuelDoorAnim, -0.2f, 0.2f);

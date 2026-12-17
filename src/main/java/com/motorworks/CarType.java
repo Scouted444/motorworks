@@ -180,6 +180,89 @@ public final class CarType {
         }
     }
 
+    /**
+     * One door on the car's left (+x) side; the right side mirrors it. Model space, blocks. The lower door runs zr..zf
+     * (rear and front edges) from the sill to the belt line with its outer skin at xo and its inner door card at xin;
+     * the window above (if any) has its glass corners at the belt (bzr..bzf, x xb) and the top (tzr..tzf, x xt), and
+     * uzr..uzf is the stretch of side glass the door takes with it. Sliding doors slide back instead of swinging.
+     */
+    public static final class Door {
+        public final float zr, zf, sill, belt, xo, xin, top, uzr, uzf, bzr, bzf, tzr, tzf, xb, xt;
+        public final boolean window, sliding;
+
+        Door(float zr, float zf, float sill, float belt, float xo, float xin, boolean sliding) {
+            this(zr, zf, sill, belt, xo, xin, sliding, false, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+
+        Door(float zr, float zf, float sill, float belt, float xo, float xin, boolean sliding, boolean window, float top,
+             float uzr, float uzf, float bzr, float bzf, float tzr, float tzf, float xb, float xt) {
+            float u = 1 / 16f;
+            this.zr = zr * u; this.zf = zf * u; this.sill = sill * u; this.belt = belt * u; this.xo = xo * u; this.xin = xin;
+            this.sliding = sliding; this.window = window; this.top = top * u; this.uzr = uzr * u; this.uzf = uzf * u;
+            this.bzr = bzr * u; this.bzf = bzf * u; this.tzr = tzr * u; this.tzf = tzf * u; this.xb = xb * u; this.xt = xt * u;
+        }
+
+        /** Where the handle is (left side), for reaching out to it. */
+        public float handleZ() {
+            return sliding ? zf - 0.12f : zr + 0.14f;
+        }
+    }
+
+    private static final Door[] NO_DOORS = {};
+
+    /** The doors on one side, front first (pixels, measured off each model's seams, pillars and side glass). */
+    public Door[] doors() {
+        float sedanIn = 0.75f - 0.103f, bigIn = 13 / 16f - 0.103f, lowIn = 0.70f - 0.103f;
+        Door sedanFront = new Door(-3, 14, 4.5f, 15, 15, sedanIn, false, true, 25, -2.05f, 14.05f, -2, 14, -2, 5, 12.5f, 11);
+        switch (id) {
+            case "sedan": case "taxi": case "police":
+                return new Door[]{sedanFront, new Door(-14, -3, 4.5f, 15, 15, sedanIn, false, true, 25, -21.95f, -3.95f, -21.9f, -4, -13, -4, 12.5f, 11)};
+            case "hatchback":
+                return new Door[]{sedanFront, new Door(-9, -3, 4.5f, 15, 15, sedanIn, false, true, 25, -22.05f, -3.95f, -22, -4, -19, -4, 12.5f, 11)};
+            case "wagon":
+                return new Door[]{sedanFront, new Door(-12.5f, -3, 4.5f, 15, 15, sedanIn, false, true, 25, -12.55f, -3.95f, -12.5f, -4, -12.5f, -4, 12.5f, 11)};
+            case "arc":
+                return new Door[]{new Door(-2.5f, 13, 4.5f, 14, 15, sedanIn, false, true, 25, -1.8f, 13.05f, -1.75f, 13, -1.75f, 4, 11.2f, 10.2f),
+                        new Door(-14, -2.5f, 4.5f, 14, 15, sedanIn, false)};
+            case "sports":
+                return new Door[]{new Door(-10, 11, 3, 14, 15, lowIn, false, true, 23, -5.05f, 13.05f, -5, 13, -5, 1, 11.2f, 10.2f)};
+            case "apex":
+                return new Door[]{new Door(-12, 12, 3, 11, 15, lowIn, false, true, 23, -12.05f, 12.55f, -12, 12.5f, -8, 2, 11.2f, 10.2f)};
+            case "pickup":
+                return new Door[]{new Door(-8, 13, 7, 20, 16, bigIn, false, true, 28, -7.05f, 13.05f, -7, 13, -7, 6, 13.5f, 12.5f)};
+            case "suv":
+                return new Door[]{new Door(0, 13, 7, 20, 16, bigIn, false, true, 28, 0.95f, 13.05f, 1, 13, 1, 6, 13.5f, 12.5f),
+                        new Door(-11.25f, 0, 7, 20, 16, bigIn, false)};
+            case "van":
+                return new Door[]{new Door(-1, 13, 7, 20, 16, bigIn, false, true, 28, 0.95f, 13.05f, 1, 13, 1, 6, 13.5f, 12.5f),
+                        new Door(-11.5f, -1, 7, 20, 16, bigIn, true)};
+            case "offroader":
+                return new Door[]{new Door(-11.5f, 12.5f, 7, 20, 16, bigIn, false)};    // (drawn inside the 2 px lift)
+            default:
+                return extraDoors != null ? extraDoors : NO_DOORS;
+        }
+    }
+
+    /** How far the body is lifted above its model coordinates (the off-roader's lift kit), blocks. */
+    public float bodyLift() {
+        return "offroader".equals(id) ? 2 / 16f : 0f;
+    }
+
+    /** Buses and RVs: one door, every seat. */
+    public boolean allDoorsReachAllSeats() {
+        return allSeatsDoor;
+    }
+
+    /** 1 if the vehicle only has doors on its right (kerb) side, like a bus; 2 for both sides. */
+    public int doorSides() {
+        return rightDoorsOnly ? 1 : 2;
+    }
+
+    public boolean allSeatsDoor, rightDoorsOnly;
+
+    /** Doors for vehicles defined elsewhere (set by their model code). */
+    public Door[] extraDoors;
+
     /** How thirsty the engine is, compared with the sedan. */
     public double fuelUse() {
         switch (id) {

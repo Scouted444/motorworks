@@ -252,9 +252,101 @@ final class Gfx {
     /** The car's number plate style (0 classic .. 4 green). */
     int plateStyle;
 
+    /**
+     * Door openings: {side (+1/-1), inner |x|, outer |x|, z0, z1, y0, y1}. While a door is open, everything of the body
+     * inside its opening (skin, door card, side glass, trim) is cut away here, so the swinging door can be drawn on its
+     * own. Flat panels that run past the opening are split around it.
+     */
+    final java.util.List<float[]> cuts = new java.util.ArrayList<>();
+
+    private static final float CE = 1e-4f;
+
+    /** Returns true if this quad was dropped or replaced by pieces around a door opening. */
+    private boolean cutQuad(int mat, float[][] v, float[][] n) {
+        for (float[] c : cuts) {
+            float s = c[0];
+            boolean slab = true;
+            float zmin = 1e9f, zmax = -1e9f, ymin = 1e9f, ymax = -1e9f, xmin = 1e9f, xmax = -1e9f;
+            for (float[] p : v) {
+                float sx = s * p[0];
+                if (sx < c[1] - CE || sx > c[2] + CE) {
+                    slab = false;
+                }
+                zmin = Math.min(zmin, p[2]); zmax = Math.max(zmax, p[2]);
+                ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]);
+                xmin = Math.min(xmin, p[0]); xmax = Math.max(xmax, p[0]);
+            }
+            if (!slab || zmax <= c[3] + CE || zmin >= c[4] - CE || ymax <= c[5] + CE || ymin >= c[6] - CE) {
+                continue;
+            }
+            boolean inside = zmin >= c[3] - CE && zmax <= c[4] + CE && ymin >= c[5] - CE && ymax <= c[6] + CE;
+            boolean fx = xmax - xmin < CE, fy = ymax - ymin < CE, fz = zmax - zmin < CE;
+            if (inside && !fz) {
+                return true;                                    // wholly inside the opening: gone
+            }
+            if (fx && rect(v, 2, 1)) {                          // a side panel: split in (z, y) around the opening
+                piece(mat, v, n, zmin, Math.max(zmin, Math.min(zmax, c[3])), ymin, ymax);
+                piece(mat, v, n, Math.min(zmax, Math.max(zmin, c[4])), zmax, ymin, ymax);
+                float za = Math.max(zmin, c[3]), zb = Math.min(zmax, c[4]);
+                piece(mat, v, n, za, zb, ymin, Math.max(ymin, Math.min(ymax, c[5])));
+                piece(mat, v, n, za, zb, Math.min(ymax, Math.max(ymin, c[6])), ymax);
+                return true;
+            }
+            if (fy && rect(v, 2, 0)) {                          // a top or bottom face: split along z
+                piece(mat, v, n, zmin, Math.max(zmin, Math.min(zmax, c[3])), ymin, ymax);
+                piece(mat, v, n, Math.min(zmax, Math.max(zmin, c[4])), zmax, ymin, ymax);
+                return true;
+            }
+            if (fz && zmin > c[3] + CE && zmin < c[4] - CE && rect(v, 0, 1)) {   // a face across the opening: split in y
+                piece(mat, v, n, zmin, zmax, ymin, Math.max(ymin, Math.min(ymax, c[5])));
+                piece(mat, v, n, zmin, zmax, Math.min(ymax, Math.max(ymin, c[6])), ymax);
+                return true;
+            }
+            if (inside) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True if the four corners take just two values on each of axes a and b (an axis-aligned rectangle). */
+    private static boolean rect(float[][] v, int a, int b) {
+        for (float[] p : v) {
+            int na = 0, nb = 0;
+            for (float[] q : v) {
+                if (Math.abs(q[a] - p[a]) < CE) na++;
+                if (Math.abs(q[b] - p[b]) < CE) nb++;
+            }
+            if (na != 2 || nb != 2) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Re-emits the part of an axis-aligned quad between z0..z1 and y0..y1, keeping its corner order. */
+    private void piece(int mat, float[][] v, float[][] n, float z0, float z1, float y0, float y1) {
+        if (z1 - z0 < CE * 2 && Math.abs(v[0][2] - v[2][2]) > CE || y1 - y0 < CE * 2 && Math.abs(v[0][1] - v[2][1]) > CE) {
+            return;
+        }
+        float zmin = 1e9f, ymin = 1e9f;
+        for (float[] p : v) {
+            zmin = Math.min(zmin, p[2]);
+            ymin = Math.min(ymin, p[1]);
+        }
+        float[][] w = new float[4][];
+        for (int k = 0; k < 4; k++) {
+            w[k] = new float[]{v[k][0], v[k][1] <= ymin + CE ? y0 : y1, v[k][2] <= zmin + CE ? z0 : z1};
+        }
+        quadN(mat, w, n);
+    }
+
     void quadN(int mat, float[][] v, float[][] n) {
         if (mat == NONE || mat == PLATE_TEXT) {
             return;                                     // the plate's characters are real text now (see CarRenderer)
+        }
+        if (!cuts.isEmpty() && cutQuad(mat, v, n)) {
+            return;
         }
         MatrixStack.Entry entry = ms.peek();
         if (mat == PLATE) {

@@ -61,7 +61,7 @@ public final class FirstPersonArms {
         if (targets == null) {
             return;
         }
-        double[] seat = car.getCarType().seats[car.getPassengerList().indexOf(player)];
+        double[] seat = car.getCarType().seats[car.seatOf(player)];
         PlayerEntityModel<AbstractClientPlayerEntity> model = playerRenderer.getModel();
         Identifier skin = player.getSkinTexture();
 

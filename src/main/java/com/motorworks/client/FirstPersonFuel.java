@@ -33,6 +33,14 @@ public final class FirstPersonFuel {
     private static int carId = -1;
     private static int kind;
     private static long start;
+    /** For a door: the handle, in the car's model space (null = the fuel filler). */
+    private static double[] modelTarget;
+
+    /** Reaching out to a door handle with the left hand. */
+    public static void startDoor(CarEntity car, double[] handle) {
+        start(car, 0);
+        modelTarget = handle;
+    }
 
     private FirstPersonFuel() {
     }
@@ -45,6 +53,7 @@ public final class FirstPersonFuel {
         }
         carId = car.getId();
         kind = what;
+        modelTarget = null;
         start = mc.world.getTime();
     }
 
@@ -81,15 +90,21 @@ public final class FirstPersonFuel {
         Vec3d eyeW = player.getCameraPosVec(delta).subtract(cam);
         Vector3f eye = new Vector3f((float) eyeW.x, (float) eyeW.y, (float) eyeW.z);
 
-        int side = kind == 1 ? -1 : 1;                                   // nozzle: right arm; door: left arm
+        int side = kind == 1 || modelTarget != null ? -1 : 1;            // nozzle and door handles: right arm; filler door: left
         Vector3f shoulder = new Vector3f(eye).add(new Vector3f(left).mul(side * 0.38f))
                 .sub(new Vector3f(up).mul(0.46f)).add(new Vector3f(fwd).mul(0.08f));
         Vector3f rest = new Vector3f(shoulder).add(new Vector3f(fwd).mul(0.45f)).add(new Vector3f(up).mul(0.10f));
 
         float carYaw = MathHelper.lerp(delta, car.prevYaw, car.getYaw());
-        Vec3d capW = FuelRenderers.filler(car, carYaw, delta);
+        Vec3d capW = modelTarget != null
+                ? car.getLerpedPos(delta).add(0, car.rideOffset() + car.getCarType().bodyLift(), 0)
+                        .add(CarEntity.toWorldOffset(new Vec3d(modelTarget[0], modelTarget[1], modelTarget[2]), carYaw, 0f, 0f))
+                : FuelRenderers.filler(car, carYaw, delta);
         double r = Math.toRadians(carYaw);
         Vec3d outward = new Vec3d(-Math.cos(r), 0, -Math.sin(r));        // the car's right-hand side
+        if (modelTarget != null) {
+            outward = new Vec3d(Math.cos(r), 0, Math.sin(r)).multiply(Math.signum(modelTarget[0]));   // that side of the car
+        }
         Vec3d hand = capW.add(outward.multiply(kind == 1 ? 0.30 : 0.08)).subtract(cam);
         Vector3f target = new Vector3f(rest).lerp(new Vector3f((float) hand.x, (float) hand.y, (float) hand.z), reach);
         // a door flick: the hand sweeps a little towards the hinge as it opens

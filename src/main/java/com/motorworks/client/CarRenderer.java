@@ -101,7 +101,11 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
         ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
-        CarModels.body(g, type, steer);
+        float[] doors = new float[8];
+        for (int i = 0; i < 8; i++) {
+            doors[i] = MathHelper.lerp(tickDelta, car.prevDoorAnim[i], car.doorAnim[i]);
+        }
+        CarModels.body(g, type, steer, doors);
         if (!type.isBike()) {
             CarModels.fuelCap(g, type, MathHelper.lerp(tickDelta, car.prevFuelDoorAnim, car.fuelDoorAnim), car.isNozzleIn());
         }

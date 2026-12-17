@@ -45,7 +45,7 @@ public final class DriverPose {
         if (t == null) {
             return null;
         }
-        double[] seat = car.getCarType().seats[car.getPassengerList().indexOf(rider)];
+        double[] seat = car.getCarType().seats[car.seatOf(rider)];
         float fx = (float) -seat[0], fy = (float) seat[2], fz = (float) seat[1];
         float yaw = bodyYawOffset * MathHelper.RADIANS_PER_DEGREE;
         return new Arm[]{aim(t[0], fx, fy, fz, -SHOULDER_X, yaw), aim(t[1], fx, fy, fz, SHOULDER_X, yaw)};
@@ -57,7 +57,7 @@ public final class DriverPose {
      */
     public static float[][] targets(CarEntity car, Entity rider, float partial) {
         CarType type = car.getCarType();
-        int seatIndex = car.getPassengerList().indexOf(rider);
+        int seatIndex = car.seatOf(rider);
         if (seatIndex < 0 || seatIndex >= type.seats.length) {
             return null;
         }

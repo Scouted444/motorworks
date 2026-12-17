@@ -97,15 +97,104 @@ final class CarModels {
     // ======================================================================= body
 
     static void body(Gfx g, CarType type, float steer) {
+        body(g, type, steer, null);
+    }
+
+    /** The body with its doors: door[i] is how far door i is open (i = 2 * door number + 0 left / 1 right). */
+    static void body(Gfx g, CarType type, float steer, float[] door) {
         if (type == CarType.OFFROAD) {
             // lift kit: the whole body (and its cabin) sits two pixels higher on bigger wheels
             g.stack().push();
             g.stack().translate(0f, LIFT, 0f);
+            openings(g, type, door);
             offroader(g);
             live(g, type, steer);
+            doors(g, type, door);
             g.stack().pop();
             return;
         }
+        openings(g, type, door);
+        bodyOnly(g, type, steer);
+        doors(g, type, door);
+    }
+
+    /** Cut the body away where doors are open (Gfx drops or splits everything inside the opening). */
+    private static void openings(Gfx g, CarType type, float[] door) {
+        g.cuts.clear();
+        if (door == null) {
+            return;
+        }
+        CarType.Door[] ds = type.doors();
+        for (int i = 0; i < ds.length * 2 && i < door.length; i++) {
+            if (door[i] > 0.002f) {
+                CarType.Door d = ds[i / 2];
+                float s = i % 2 == 0 ? 1f : -1f;
+                g.cuts.add(new float[]{s, d.xin, d.xo + 0.06f, d.zr, d.zf, d.sill, d.belt});
+                if (d.window) {
+                    g.cuts.add(new float[]{s, d.xin, d.xo + 0.06f, d.uzr, d.uzf, d.belt, d.top});
+                }
+            }
+        }
+    }
+
+    /** Open doors, swung out on their front hinges (or slid back), with jambs round the openings. */
+    private static void doors(Gfx g, CarType type, float[] door) {
+        g.cuts.clear();
+        if (door == null) {
+            return;
+        }
+        CarType.Door[] ds = type.doors();
+        net.minecraft.client.util.math.MatrixStack ms = g.stack();
+        for (int i = 0; i < ds.length * 2 && i < door.length; i++) {
+            float open = door[i];
+            if (open <= 0.002f) {
+                continue;
+            }
+            CarType.Door d = ds[i / 2];
+            float s = i % 2 == 0 ? 1f : -1f;
+            // jambs: the painted edges of the opening
+            float xi = Math.min(s * d.xin, s * (d.xo - 0.004f)), xa = Math.max(s * d.xin, s * (d.xo - 0.004f));
+            g.box(xi, d.sill, d.zr, xa, d.belt, d.zr + 0.02f, PAINT);
+            g.box(xi, d.sill, d.zf - 0.02f, xa, d.belt, d.zf, PAINT);
+            g.box(xi, d.sill, d.zr, xa, d.sill + 0.02f, d.zf, PAINT_DARK);
+            ms.push();
+            if (d.sliding) {
+                ms.translate(s * 0.09f * Math.min(1f, open * 4f), 0f, d.zf - open * (d.zf - d.zr) * 0.95f);
+            } else {
+                ms.translate(s * d.xo, 0f, d.zf);
+                ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(-s * open * 68f));
+                ms.translate(-s * d.xo, 0f, -d.zf);
+                ms.translate(0f, 0f, 0f);
+            }
+            if (d.sliding) {
+                ms.translate(0f, 0f, -d.zf);
+            }
+            drawDoor(g, d, s);
+            ms.pop();
+        }
+    }
+
+    /** One door panel in place (as if shut), at model coordinates. */
+    private static void drawDoor(Gfx g, CarType.Door d, float s) {
+        float x0 = s * (d.xo - 0.06f), x1 = s * d.xo, xc = s * d.xin;
+        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, PAINT);                       // skin
+        g.box(Math.min(xc, x0), d.sill + 0.03f, d.zr + 0.01f, Math.max(xc, x0), d.belt - 0.02f, d.zf - 0.01f, DOORCARD);
+        float ya = d.belt - 0.30f * Math.min(1f, (d.belt - d.sill) / 0.65f);
+        g.box(Math.min(xc, xc - s * 0.05f), ya, d.zr + 0.06f, Math.max(xc, xc - s * 0.05f), ya + 0.05f, d.zf - 0.08f, DASHPAD); // armrest
+        g.box(Math.min(xc, x0), d.belt - 0.02f, d.zr, Math.max(xc, x0), d.belt, d.zf, SILVER);                  // belt trim
+        float hz = d.handleZ();
+        g.box(Math.min(x1, x1 + s * 0.012f), d.belt - 0.10f, hz - 0.07f, Math.max(x1, x1 + s * 0.012f), d.belt - 0.06f, hz + 0.07f, CHROME);
+        if (d.window) {
+            float xb = s * d.xb, xt = s * d.xt;
+            g.bar(xb, d.belt, d.bzr, xt, d.top, d.tzr, 0.05f, 0.05f, GLOSS_BLACK);                            // rear upright
+            g.bar(xb, d.belt, d.bzf, xt, d.top, d.tzf, 0.05f, 0.05f, GLOSS_BLACK);                            // front, along the A-pillar
+            g.box(Math.min(xt - s * 0.025f, xt + s * 0.025f), d.top - 0.05f, d.tzr, Math.max(xt - s * 0.025f, xt + s * 0.025f), d.top, d.tzf, GLOSS_BLACK);
+            g.quadN(GLASS, new float[][]{{xb, d.belt, d.bzr}, {xb, d.belt, d.bzf}, {xt, d.top - 0.04f, d.tzf}, {xt, d.top - 0.04f, d.tzr}},
+                    new float[][]{{s, 0, 0}, {s, 0, 0}, {s, 0, 0}, {s, 0, 0}});
+        }
+    }
+
+    private static void bodyOnly(Gfx g, CarType type, float steer) {
         if (type == CarType.SEDAN) {
             sedan(g);
         } else if (type == CarType.SPORTS) {

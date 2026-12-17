@@ -20,7 +20,7 @@ public final class SeatCamera {
         if (!(rider.getVehicle() instanceof CarEntity car) || car.getCarType().isBike()) {
             return null;
         }
-        int index = car.getPassengerList().indexOf(rider);
+        int index = car.seatOf(rider);
         if (index < 0 || index >= car.getCarType().seats.length) {
             return null;
         }
