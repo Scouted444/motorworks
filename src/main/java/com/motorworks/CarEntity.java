@@ -291,6 +291,7 @@ public class CarEntity extends Entity {
     private String seatCache = null;
     private final java.util.Map<Integer, Integer> seatParsed = new java.util.HashMap<>();
     private int pendingSeat = -1;
+    private final java.util.Map<Integer, Integer> leftSeat = new java.util.HashMap<>();
     /** Client: plays the first-person reach to a door handle (model-space point). */
     public static java.util.function.BiConsumer<CarEntity, double[]> localDoorAnim;
 
@@ -341,11 +342,18 @@ public class CarEntity extends Entity {
 
     private void openCargo(PlayerEntity player) {
         net.minecraft.inventory.SimpleInventory inv = cargo();
+        boolean small = inv.size() <= 27;
         player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
-                (id, pinv, p) -> net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pinv, inv),
-                net.minecraft.text.Text.literal("Cargo")));
+                (id, pinv, p) -> small ? net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, pinv, inv)
+                        : net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pinv, inv),
+                net.minecraft.text.Text.literal(carType == CarType.RV ? "Pantry" : "Cargo")));
         getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.NEUTRAL, 1f, 0.8f);
     }
+
+    /** How far from a door (blocks, from the side of your body) you can open it. */
+    public static final double DOOR_REACH = 1.0;
+    /** Set by lookedAtDoor: a door was in your sights but you were too far from it. */
+    private boolean tooFar;
 
     public int lookedAtDoor(PlayerEntity player) {
         CarType.Door[] ds = carType.doors();
@@ -358,8 +366,11 @@ public class CarEntity extends Entity {
         double base = stepOffset + rideOffset() + carType.bodyLift();
         double ex = e.dotProduct(left), ez = e.dotProduct(fwd), ey = e.y - base;
         double dx = d.dotProduct(left), dz = d.dotProduct(fwd), dy = d.y;
+        Vec3d feet = player.getPos().subtract(getPos());
+        double fx = feet.dotProduct(left), fz = feet.dotProduct(fwd);
         int best = -1;
         double bestT = 4.0;
+        tooFar = false;
         for (int i = 0; i < ds.length * 2; i++) {
             CarType.Door door = ds[i / 2];
             double sgn = i % 2 == 0 ? 1 : -1;
@@ -376,6 +387,13 @@ public class CarEntity extends Entity {
             double hz = ez + dz * t, hy = ey + dy * t;
             double top = door.window ? door.top : door.belt + 0.15;
             if (hz >= door.zr - 0.05 && hz <= Math.max(door.zf, door.window ? door.bzf : door.zf) + 0.05 && hy >= door.sill - 0.1 && hy <= top) {
+                // within a block of the door: the gap between your side and the door skin, and not off past its ends
+                double gap = fx * sgn - 0.3 - door.xo;
+                double along = Math.max(0, Math.max(door.zr - fz, fz - door.zf) - 0.3);
+                if (gap > DOOR_REACH || along > DOOR_REACH) {
+                    tooFar = true;
+                    continue;
+                }
                 best = i;
                 bestT = t;
             }
@@ -838,7 +856,12 @@ public class CarEntity extends Entity {
 
     @Override
     public boolean isCollidable() {
-        return true;
+        return WalkIn.roomOf(this) == null;          // walk-in vehicles collide through their room boxes instead
+    }
+
+    /** Height of the body's model origin above the entity's feet. */
+    public double bodyBase() {
+        return stepOffset + rideOffset() + carType.bodyLift();
     }
 
     @Override
@@ -1061,7 +1084,11 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
-        if (carType.cargoSlots() > 0 && !player.shouldCancelInteraction() && lookingAtRear(player)) {
+        WalkIn.Room room = WalkIn.roomOf(this);
+        if (room != null && WalkIn.inside(this, player)) {
+            return interactInside(player, room);
+        }
+        if (carType == CarType.BOX_TRUCK && !player.shouldCancelInteraction() && lookingAtRear(player)) {
             if (!getWorld().isClient) {
                 if (!allows(player)) {
                     player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
@@ -1089,7 +1116,8 @@ public class CarEntity extends Entity {
         }
         if (door < 0) {
             if (!getWorld().isClient) {
-                player.sendMessage(net.minecraft.text.Text.literal("Open a door to get in: look at one and right-click"), true);
+                player.sendMessage(net.minecraft.text.Text.literal(tooFar ? "Get closer to the door"
+                        : "Open a door to get in: look at one and right-click"), true);
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -1102,6 +1130,12 @@ public class CarEntity extends Entity {
                 }
             } else {
                 setDoorOpen(door, true);
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        if (room != null && door == 3) {                        // the RV's own door: walk in, or click it shut
+            if (!getWorld().isClient) {
+                setDoorOpen(door, false);
             }
             return ActionResult.success(getWorld().isClient);
         }
@@ -1124,6 +1158,38 @@ public class CarEntity extends Entity {
         return ActionResult.SUCCESS;
     }
 
+    /** Clicking things from inside the RV: the door, a seat, the kitchen cupboards. */
+    private ActionResult interactInside(PlayerEntity player, WalkIn.Room room) {
+        double[] hit = WalkIn.lookInside(this, player.getCameraPosVec(1f), player.getRotationVec(1f));
+        boolean client = getWorld().isClient;
+        if (hit == null || hit[3] > 4.5) {
+            return ActionResult.PASS;
+        }
+        int what = (int) hit[4];
+        if (what == 1 || what == 3) {
+            if (!client) {
+                setDoorOpen(3, what == 1);
+            }
+            return ActionResult.success(client);
+        }
+        int seat = WalkIn.seatNear(room, carType.seats, hit, i -> !seatTaken(i));
+        if (seat >= 0) {
+            if (!client) {
+                pendingSeat = seat;
+                player.startRiding(this);
+                pendingSeat = -1;
+            }
+            return ActionResult.success(client);
+        }
+        if (what == 2) {
+            if (!client) {
+                openCargo(player);
+            }
+            return ActionResult.success(client);
+        }
+        return ActionResult.PASS;
+    }
+
     /** Punching an empty car picks it back up as an item. */
     @Override
     public boolean damage(DamageSource source, float amount) {
@@ -1132,6 +1198,9 @@ public class CarEntity extends Entity {
         }
         if (getWorld().isClient || isRemoved()) {
             return true;
+        }
+        if (source.getAttacker() instanceof PlayerEntity inside && WalkIn.inside(this, inside)) {
+            return false;                                        // punching the walls from inside does nothing
         }
         if (source.getAttacker() instanceof PlayerEntity player) {
             if (!allows(player)) {
@@ -1229,8 +1298,12 @@ public class CarEntity extends Entity {
         boolean wasDriver = passenger == getControllingPassenger();
         if (!getWorld().isClient) {
             Integer seat = seatMap.remove(passenger.getId());
+            if (seat != null) {
+                leftSeat.put(passenger.getId(), seat);           // dismounting asks where they sat after this
+            }
             syncSeats();
-            int door = doorForSeat(seat == null ? 0 : seat);
+            WalkIn.Room room = WalkIn.roomOf(this);
+            int door = room != null && seat != null && seat >= room.firstSeat ? -1 : doorForSeat(seat == null ? 0 : seat);
             if (door >= 0 && !isDoorOpen(door)) {
                 setDoorOpen(door, true);
                 doorTimer[door] = 16;                            // it swings shut behind them
@@ -1290,7 +1363,12 @@ public class CarEntity extends Entity {
     /** Let people step out beside the car instead of on the roof. */
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
-        int index = seatOf(passenger);
+        Integer left = leftSeat.remove(passenger.getId());
+        int index = left != null ? left : seatOf(passenger);
+        WalkIn.Room room = WalkIn.roomOf(this);
+        if (room != null && index >= room.firstSeat && index < carType.seats.length) {
+            return WalkIn.standUpSpot(this, room, carType.seats[index][1]);   // stand up in the aisle
+        }
         double side = (index >= 0 && index < carType.seats.length && carType.seats[index][0] > 0) ? 1.0 : -1.0;
         double yawRad = Math.toRadians(getYaw());
         double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);
@@ -1318,6 +1396,8 @@ public class CarEntity extends Entity {
 
     @Override
     public void tick() {
+        final double ox = getX(), oy = getY(), oz = getZ();
+        final float oyaw = getYaw();
         super.tick();
         final World world = getWorld();
 
@@ -1349,6 +1429,12 @@ public class CarEntity extends Entity {
         }
 
         updateVisualState();
+        if (world.isClient && WalkIn.roomOf(this) != null) {
+            WalkIn.carry(this, ox, oy, oz, oyaw);                  // whoever's standing inside rides along
+        }
+        if (WalkIn.roomOf(this) != null) {
+            WalkIn.register(this);
+        }
         if (!world.isClient) {
             tickSignals();
             boolean moving = Math.abs(measuredSpeed) > 0.12;

@@ -66,17 +66,25 @@ blocky style that fits right into vanilla.
 
 ### 🚪 Doors
 
-Every car has working doors. To get in, walk up to a door, look at it and right-click to open it, then right-click
-again to climb into the seat beside it (the front left door is the driver's). Sneak-right-click an open door to shut
+Every car has working doors. To get in, walk up to a door (within a block of it), look at it and right-click to open
+it, then right-click again to climb into the seat beside it (the front left door is the driver's). Sneak-right-click an open door to shut
 it. Doors swing shut on their own after a few seconds, and all of them close once you drive off. Vans and minivans
 have sliding doors; the bus and the RV's living area are entered through their kerb-side door.
+
+### 🏕️ Walk-in RV and camper
+
+The Kestrel Wanderer's living area and the Camper Trailer are real rooms. Open the door on the kerb side and walk
+in: the floor, walls and roof are solid however the vehicle is parked, and the door is only passable while it's open.
+Inside, right-click a seat (dinette or bed) to sit down, right-click the kitchen cupboards for a 27-slot pantry, and
+right-click the door to open or shut it. If someone drives off while you're standing inside (or on the roof), you go
+along for the ride.
 
 ### 🚚 Trailers
 
 | Trailer | What it does |
 |---|---|
 | **Utility Trailer** | An open box trailer with 27 slots of storage (right-click the box). |
-| **Camper Trailer** | A little travel trailer with a bed, a kitchen and a dinette. Open the kerb-side door, then right-click it again to sit inside (3 seats). |
+| **Camper Trailer** | A little travel trailer with a bed, a kitchen and a dinette. Open the kerb-side door and walk in (3 seats, a pantry). |
 | **Car Hauler** | A flat deck on tandem axles. Drive any car up onto it and get out: it's strapped down. Sneak-right-click the hauler to roll it back off. |
 
 To hitch up, back a car up so its back bumper is near the trailer's tongue, then right-click the tongue. Right-click

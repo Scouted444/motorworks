@@ -316,7 +316,7 @@ public final class CarType {
                         .rightOnly().anySeat()};
             case "rv":
                 return new Door[]{new Door(27, 45, 7, 20, 16, bigIn, false, true, 28, 27.05f, 45.05f, 27, 45, 27, 38, 13.5f, 12.5f),
-                        new Door(-12, 0, 12, 44, 20, 1.12f, false).rightOnly().anySeat().white()};
+                        new Door(-16, 0, 10.4f, 44, 20, 1.12f, false).rightOnly().anySeat().white()};
             default:
                 return extraDoors != null ? extraDoors : NO_DOORS;
         }
@@ -335,7 +335,7 @@ public final class CarType {
 
     /** Box trucks carry cargo: inventory slots (0 = none). */
     public int cargoSlots() {
-        return "box_truck".equals(id) ? 54 : 0;
+        return "box_truck".equals(id) ? 54 : "rv".equals(id) ? 27 : 0;
     }
 
     /** How far the body is lifted above its model coordinates (the off-roader's lift kit), blocks. */

@@ -268,7 +268,7 @@ final class BigModels {
 
         // interior: rubber floor, driver's dash and seat, two rows of benches with a centre aisle
         b(g, -18, 10, -62, 18, 10.4f, 29, FLOOR_MAT);
-        b(g, -18, 18, 25, 18, 26, 29, DASH);
+        b(g, -17.8f, 18, 25, 17.8f, 26, 29, DASH);
         b(g, -18, 25.8f, 25, 18, 26.2f, 29, DASHPAD);
         busSeat(g, 12, 23, true);
         for (int row = 0; row < 6; row++) {
@@ -331,7 +331,7 @@ final class BigModels {
         c.steerX = 0.41f; c.steerY = 1.14f; c.steerZ = 0.34f; c.tilt = 28f; c.shelf = false;
         c.seatMat = SEAT;
         CarModels.cabin(g, c);
-        glass(g, new float[]{-13, 20.2f, 12.8f}, new float[]{13, 20.2f, 12.8f}, new float[]{12, 28, 6}, new float[]{-12, 28, 6});
+        glass(g, new float[]{-12.6f, 20.2f, 12.8f}, new float[]{12.6f, 20.2f, 12.8f}, new float[]{11.7f, 28, 6}, new float[]{-11.7f, 28, 6});
         glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, -5}, new float[]{13.5f, 20, -5});
         g.stack().pop();
         g.cutDz = 0;
@@ -344,7 +344,9 @@ final class BigModels {
         zp(g, 49, 1, -14, 36, 14, 42, GLOSS_BLACK, 0);
         xpM(g, 20, 30, 37, 40, 42, GLOSS_BLACK, 0);
         // camper walls (a shell), floor, roof, rear wall, steps between cab and camper
-        b(g, -20, 8, -60, 20, 10, 26, UNDER);
+        b(g, -20, 8, -60, 20, 10, -44, UNDER);                                                      // underfloor, stopping
+        b(g, -12, 8, -44, 12, 10, -24, UNDER);                                                      //  short of the
+        b(g, -20, 8, -24, 20, 10, 26, UNDER);                                                       //  rear wheel arches
         bm(g, 16, 10, 25, 20, 30, 26, WHITE);
         bm(g, 18, 10, -60, 20, 48, -44, WHITE);
         bm(g, 18, 18.5f, -44, 20, 48, -24, WHITE);
@@ -367,7 +369,9 @@ final class BigModels {
         xpM(g, 20, 24, 46, 25, 47, AMBER, 0);
         xpM(g, 20, -59, 46, -58, 47, RED_LENS, 0);
         // entry door frame, step and awning rail (kerb side)
-        b(g, -22, 8, -11, -20, 10, -1, TREAD);
+        b(g, -23, 4.5f, -15, -20, 5.5f, -1, TREAD);                                                // entry step
+        b(g, -21, 5.5f, -15, -20, 8, -14, UNDER);
+        b(g, -21, 5.5f, -2, -20, 8, -1, UNDER);
         b(g, -20.6f, 45.5f, -56, -20, 46.5f, 20, SILVER);
         // roof AC and ladder
         b(g, -7, 50, -30, 7, 54, -18, WHITE);
@@ -379,10 +383,11 @@ final class BigModels {
             b(g, -16, y, -61, -9, y + 0.8f, -60.4f, SILVER);
         }
         archTrimM(g, 20, -34, 10, 3, 10, 18.5f, GLOSS_BLACK);
+        archCorners(g, -34, 10, 18.5f, 3, 18, 20, WHITE);
 
         // interior: floor, wheel tubs, dinette (left), kitchen (right), rear bed, over-cab mattress, lights
         b(g, -17.9f, 10, -58, 17.9f, 10.4f, 25, WOOD);
-        bm(g, 12, 10.4f, -44, 17.9f, 19, -24, DOORCARD);
+        bm(g, 12, 10.4f, -44, 17.9f, 19, -24, UNDER);                                                 // wheel tubs
         b(g, 6, 10.4f, 15, 17.9f, 15.5f, 20, LEATHER);                                                // dinette: front bench
         b(g, 6, 15.5f, 15, 17.9f, 24, 17, LEATHER);
         b(g, 6, 18.8f, 2, 17.9f, 19.6f, 11, WOOD);                                                    // table
@@ -405,6 +410,5 @@ final class BigModels {
             b(g, -2, 47.2f, z, 2, 47.6f, z + 3, LENS);
         }
 
-        glass(g, new float[]{-19.6f, 31, -12}, new float[]{-19.6f, 31, -24}, new float[]{-19.6f, 39, -24}, new float[]{-19.6f, 39, -12});
     }
 }

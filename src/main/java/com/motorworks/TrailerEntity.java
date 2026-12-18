@@ -41,6 +41,7 @@ public class TrailerEntity extends Entity {
     private static final TrackedData<Integer> TOW = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> COLOR = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> DOOR = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<String> SEATS = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.STRING);
 
     public final TrailerType type;
     private UUID towUuid;
@@ -61,6 +62,7 @@ public class TrailerEntity extends Entity {
         this.dataTracker.startTracking(TOW, -1);
         this.dataTracker.startTracking(COLOR, 0);
         this.dataTracker.startTracking(DOOR, false);
+        this.dataTracker.startTracking(SEATS, "");
     }
 
     public int getColor() {
@@ -81,7 +83,64 @@ public class TrailerEntity extends Entity {
             getWorld().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.BLOCK_WOODEN_DOOR_OPEN : SoundEvents.BLOCK_WOODEN_DOOR_CLOSE,
                     SoundCategory.NEUTRAL, 0.8f, 1.1f);
         }
-        doorTimer = open ? 200 : 0;
+        doorTimer = 0;
+    }
+
+    /** Camper: who sits where (passenger entity id -> seat), kept on both sides through the passenger order. */
+    private int pendingSeat = -1;
+    private final java.util.Map<Integer, Integer> seatOf = new java.util.HashMap<>();
+
+    private java.util.Map<Integer, Integer> seats() {
+        if (!getWorld().isClient) {
+            return seatOf;
+        }
+        java.util.Map<Integer, Integer> m = new java.util.HashMap<>();
+        for (String part : this.dataTracker.get(SEATS).split(",")) {
+            int c = part.indexOf(':');
+            if (c > 0) {
+                try {
+                    m.put(Integer.parseInt(part.substring(0, c)), Integer.parseInt(part.substring(c + 1)));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return m;
+    }
+
+    private void syncSeats() {
+        StringBuilder sb = new StringBuilder();
+        seatOf.forEach((id, seat) -> sb.append(id).append(':').append(seat).append(','));
+        this.dataTracker.set(SEATS, sb.toString());
+    }
+
+    private boolean seatFree(int i) {
+        return !seats().containsValue(i);
+    }
+
+    private final java.util.Map<Integer, Integer> leftSeat = new java.util.HashMap<>();
+
+    private int seatIndex(Entity passenger) {
+        Integer left = leftSeat.get(passenger.getId());
+        if (left != null && !hasPassenger(passenger)) {
+            return left;
+        }
+        Integer s = seats().get(passenger.getId());
+        return s != null ? s : Math.min(getPassengerList().indexOf(passenger), TrailerType.CAMPER_SEATS.length - 1);
+    }
+
+    @Override
+    protected void addPassenger(Entity passenger) {
+        super.addPassenger(passenger);
+        if (type == TrailerType.CAMPER && !getWorld().isClient) {
+            int s = pendingSeat;
+            for (int i = 0; s < 0 && i < TrailerType.CAMPER_SEATS.length; i++) {
+                if (seatFree(i)) {
+                    s = i;
+                }
+            }
+            seatOf.put(passenger.getId(), Math.max(0, s));
+            syncSeats();
+        }
     }
 
     public SimpleInventory storage() {
@@ -153,6 +212,8 @@ public class TrailerEntity extends Entity {
 
     @Override
     public void tick() {
+        final double ox = getX(), oy = getY(), oz = getZ();
+        final float oyaw = getYaw();
         super.tick();
         World world = getWorld();
         if (!world.isClient) {
@@ -182,6 +243,12 @@ public class TrailerEntity extends Entity {
             setVelocity(v.x * 0.5, isOnGround() ? 0 : v.y * 0.98, v.z * 0.5);
         }
 
+        if (world.isClient && WalkIn.roomOf(this) != null) {
+            WalkIn.carry(this, ox, oy, oz, oyaw);
+        }
+        if (WalkIn.roomOf(this) != null) {
+            WalkIn.register(this);
+        }
         if (world.isClient) {
             prevWheelSpin = wheelSpin;
             double moved = new Vec3d(getX() - ox, 0, getZ() - oz).dotProduct(fwd(getYaw()));
@@ -265,6 +332,37 @@ public class TrailerEntity extends Entity {
             }
             return ActionResult.success(client);
         }
+        WalkIn.Room room = WalkIn.roomOf(this);
+        if (room != null && WalkIn.inside(this, player)) {
+            double[] in = WalkIn.lookInside(this, player.getCameraPosVec(1f), player.getRotationVec(1f));
+            if (in == null || in[3] > 4.5) {
+                return ActionResult.PASS;
+            }
+            if (in[4] == 1 || in[4] == 3) {
+                if (!client) {
+                    setDoorOpen(in[4] == 1);
+                }
+                return ActionResult.success(client);
+            }
+            int seat = WalkIn.seatNear(room, TrailerType.CAMPER_SEATS, in, i -> seatFree(i));
+            if (seat >= 0) {
+                if (!client) {
+                    pendingSeat = seat;
+                    player.startRiding(this);
+                    pendingSeat = -1;
+                }
+                return ActionResult.success(client);
+            }
+            if (in[4] == 2) {
+                if (!client) {
+                    SimpleInventory inv = storage();
+                    player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
+                            (id, pinv, p) -> GenericContainerScreenHandler.createGeneric9x3(id, pinv, inv), Text.literal("Pantry")));
+                }
+                return ActionResult.success(client);
+            }
+            return ActionResult.PASS;
+        }
         double[] hit = localHit(player);
         if (hit == null) {
             return ActionResult.PASS;
@@ -312,14 +410,7 @@ public class TrailerEntity extends Entity {
             return ActionResult.PASS;
         }
         if (!client) {
-            if (player.shouldCancelInteraction() || !isDoorOpen()) {
-                setDoorOpen(!isDoorOpen());
-            } else if (getPassengerList().size() < TrailerType.CAMPER_SEATS.length) {
-                player.startRiding(this);
-                doorTimer = 12;
-            } else {
-                player.sendMessage(Text.literal("No free seats"), true);
-            }
+            setDoorOpen(!isDoorOpen());                             // open it and walk in
         }
         return ActionResult.success(client);
     }
@@ -381,6 +472,9 @@ public class TrailerEntity extends Entity {
         if (getWorld().isClient || isRemoved()) {
             return true;
         }
+        if (source.getAttacker() instanceof PlayerEntity in && WalkIn.inside(this, in)) {
+            return false;
+        }
         if (source.getAttacker() instanceof PlayerEntity player && !hasPassengers()) {
             if (!player.getAbilities().creativeMode) {
                 ItemStack stack = new ItemStack(type.item);
@@ -422,8 +516,7 @@ public class TrailerEntity extends Entity {
             car.prevYaw = prevYaw;
             return;
         }
-        int i = Math.min(getPassengerList().indexOf(passenger), TrailerType.CAMPER_SEATS.length - 1);
-        double[] s = TrailerType.CAMPER_SEATS[i];
+        double[] s = TrailerType.CAMPER_SEATS[Math.max(0, seatIndex(passenger))];
         Vec3d p = getPos().add(l.multiply(-s[0])).add(f.multiply(s[1]));
         positionUpdater.accept(passenger, p.x, getY() + s[2], p.z);
     }
@@ -435,6 +528,9 @@ public class TrailerEntity extends Entity {
 
     @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+        if (type == TrailerType.CAMPER) {
+            return WalkIn.standUpSpot(this, WalkIn.CAMPER, TrailerType.CAMPER_SEATS[Math.max(0, seatIndex(passenger))][1]);
+        }
         // step out of the door, on the kerb side
         Vec3d spot = getPos().add(left(getYaw()).multiply(-(type.halfWidth + 0.7))).add(fwd(getYaw()).multiply(0.12));
         Box box = passenger.getBoundingBox().offset(spot.x - passenger.getX(), getY() + 0.05 - passenger.getY(), spot.z - passenger.getZ());
@@ -447,9 +543,10 @@ public class TrailerEntity extends Entity {
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
-        if (type == TrailerType.CAMPER && !getWorld().isClient && passenger instanceof PlayerEntity) {
-            setDoorOpen(true);
-            doorTimer = 30;
+        Integer was = getWorld().isClient ? null : seatOf.remove(passenger.getId());
+        if (was != null) {
+            leftSeat.put(passenger.getId(), was);
+            syncSeats();
         }
     }
 

@@ -162,12 +162,13 @@ final class CarModels {
             float s = i % 2 == 0 ? 1f : -1f;
             // jambs: the painted edges of the opening
             float xi = Math.min(s * d.xin, s * (d.xo - 0.004f)), xa = Math.max(s * d.xin, s * (d.xo - 0.004f));
-            g.box(xi, d.sill, d.zr, xa, d.belt, d.zr + 0.02f, d.white ? WHITE : PAINT);
-            g.box(xi, d.sill, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
-            g.box(xi, d.sill, d.zr, xa, d.sill + 0.02f, d.zf, PAINT_DARK);
+            g.box(xi, d.sill + 0.02f, d.zr, xa, d.belt, d.zr + 0.02f, d.white ? WHITE : PAINT);
+            g.box(xi, d.sill + 0.02f, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
+            g.box(xi, d.sill, d.zr, xa, d.sill + 0.02f, d.zf, SILVER);                                     // scuff plate
             ms.push();
             if (d.sliding) {
-                ms.translate(s * 0.09f * Math.min(1f, open * 4f), 0f, d.zf - open * (d.zf - d.zr) * 0.95f);
+                // out past the body side first, then back along it
+                ms.translate(s * (d.xo - d.xin + 0.02f) * Math.min(1f, open * 4f), 0f, d.zf - open * (d.zf - d.zr) * 0.95f);
             } else {
                 ms.translate(s * d.xo, 0f, d.zf);
                 ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(-s * open * 68f));
@@ -185,18 +186,36 @@ final class CarModels {
     /** One door panel in place (as if shut), at model coordinates. */
     private static void drawDoor(Gfx g, CarType.Door d, float s) {
         float x0 = s * (d.xo - 0.06f), x1 = s * d.xo, xc = s * d.xin;
-        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, d.white ? WHITE : PAINT);      // skin
+        int skin = d.white ? WHITE : PAINT;
+        float h = d.belt - d.sill, len = d.zf - d.zr;
+        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, skin);                          // skin
         g.box(Math.min(xc, x0), d.sill + 0.03f, d.zr + 0.01f, Math.max(xc, x0), d.belt - 0.02f, d.zf - 0.01f, DOORCARD);
-        float ya = d.belt - 0.30f * Math.min(1f, (d.belt - d.sill) / 0.65f);
-        g.box(Math.min(xc, xc - s * 0.05f), ya, d.zr + 0.06f, Math.max(xc, xc - s * 0.05f), ya + 0.05f, d.zf - 0.08f, DASHPAD); // armrest
+        float ya = d.belt - 0.30f * Math.min(1f, h / 0.65f);
+        float xr = xc - s * 0.002f;
+        g.box(Math.min(xr, xr - s * 0.05f), ya, d.zr + 0.06f, Math.max(xr, xr - s * 0.05f), ya + 0.05f, d.zf - 0.08f, DASHPAD); // armrest
+        if (h > 0.4f) {
+            float py = d.sill + 0.06f, pt = py + Math.min(0.14f, h * 0.25f);
+            float xp = xc - s * 0.002f;
+            g.box(Math.min(xp, xp - s * 0.04f), py, d.zr + 0.08f, Math.max(xp, xp - s * 0.04f), pt, d.zr + len * 0.55f, DASHPAD); // map pocket
+            if (len > 0.6f) {
+                g.box(Math.min(xp, xp - s * 0.01f), py + 0.01f, d.zf - 0.30f, Math.max(xp, xp - s * 0.01f), py + 0.15f, d.zf - 0.12f, GRILLE); // speaker
+            }
+        }
+        float xh = xc - s * 0.002f;
+        g.box(Math.min(xh, xh - s * 0.012f), ya + 0.09f, d.zf - 0.24f, Math.max(xh, xh - s * 0.012f), ya + 0.13f, d.zf - 0.13f, CHROME); // inside handle
         g.box(Math.min(xc, x0), d.belt - 0.02f, d.zr, Math.max(xc, x0), d.belt, d.zf, SILVER);                  // belt trim
         float hz = d.handleZ();
         g.box(Math.min(x1, x1 + s * 0.012f), d.belt - 0.10f, hz - 0.07f, Math.max(x1, x1 + s * 0.012f), d.belt - 0.06f, hz + 0.07f, CHROME);
+        // hinges, tucked behind the front edge
+        float hx0 = s * (d.xo - 0.10f), hx1 = s * (d.xo - 0.065f);
+        for (float hy : new float[]{d.sill + Math.min(0.12f, h * 0.2f), d.belt - Math.min(0.20f, h * 0.3f)}) {
+            g.box(Math.min(hx0, hx1), hy, d.zf - 0.04f, Math.max(hx0, hx1), hy + 0.07f, d.zf - 0.005f, GLOSS_BLACK);
+        }
         if (d.window) {
             float xb = s * d.xb, xt = s * d.xt;
-            g.bar(xb, d.belt, d.bzr, xt, d.top, d.tzr, 0.05f, 0.05f, GLOSS_BLACK);                            // rear upright
-            g.bar(xb, d.belt, d.bzf, xt, d.top, d.tzf, 0.05f, 0.05f, GLOSS_BLACK);                            // front, along the A-pillar
-            g.box(Math.min(xt - s * 0.025f, xt + s * 0.025f), d.top - 0.05f, d.tzr, Math.max(xt - s * 0.025f, xt + s * 0.025f), d.top, d.tzf, GLOSS_BLACK);
+            g.bar(xb, d.belt, d.bzr, xt, d.top, d.tzr, 0.04f, 0.04f, skin);                                     // rear upright
+            g.bar(xb, d.belt, d.bzf, xt, d.top, d.tzf, 0.04f, 0.04f, skin);                                     // front, along the A-pillar
+            g.box(Math.min(xt - s * 0.02f, xt + s * 0.02f), d.top - 0.04f, d.tzr, Math.max(xt - s * 0.02f, xt + s * 0.02f), d.top, d.tzf, skin);
             g.quadN(GLASS, new float[][]{{xb, d.belt, d.bzr}, {xb, d.belt, d.bzf}, {xt, d.top - 0.04f, d.tzf}, {xt, d.top - 0.04f, d.tzr}},
                     new float[][]{{s, 0, 0}, {s, 0, 0}, {s, 0, 0}, {s, 0, 0}});
         }
@@ -735,7 +754,7 @@ final class CarModels {
         }
 
         // rear bulkhead (+ parcel shelf), headliner with a dome light
-        g.box(-w, c.yFloor, c.z0 + 0.006f, w, c.yBelt, c.z0 + 0.04f, DOORCARD);
+        g.box(-w + 0.012f, c.yFloor, c.z0 + 0.006f, w - 0.012f, c.yBelt, c.z0 + 0.04f, DOORCARD);
         if (c.shelf) {
             g.box(-w, c.yBelt - 0.025f, c.z0 + 0.006f, w, c.yBelt, c.z0 + 0.32f, DOORCARD);
         }

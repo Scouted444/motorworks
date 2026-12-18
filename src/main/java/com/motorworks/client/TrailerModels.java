@@ -90,7 +90,7 @@ public final class TrailerModels {
     // A small travel trailer: white box with a body-colour band, windows on every side, a door on the kerb side
     // (-x) that swings out on its front hinge, and inside a rear bed, a kitchen (right) and a dinette (left).
 
-    private static final float W = 17.6f, R = -35.2f, F = 25.6f, FL = 12, TOP = 41.6f;
+    private static final float W = 17.6f, R = -35.2f, F = 25.6f, FL = 12, TOP = 45f;
 
     private static void camper(Gfx g, float door) {
         b(g, -10, 8, R + 1, 10, FL, F - 1, UNDER);                                     // chassis
@@ -101,13 +101,13 @@ public final class TrailerModels {
 
         // left wall (+x), window z -14..2, y 24..33
         wall(g, 1, R, F, -14, 2);
-        // right wall (-x): door z -4..8, window z -26..-12
+        // right wall (-x): door z -6..10 (a block wide, tall enough to walk through), window z -26..-12
         b(g, -W, FL + 1, R, -W + 1, TOP, -26, WHITE);
         b(g, -W, FL + 1, -26, -W + 1, 24, -12, WHITE);
         b(g, -W, 33, -26, -W + 1, TOP, -12, WHITE);
-        b(g, -W, FL + 1, -12, -W + 1, TOP, -4, WHITE);
-        b(g, -W, 38, -4, -W + 1, TOP, 8, WHITE);                                       // over the door
-        b(g, -W, FL + 1, 8, -W + 1, TOP, F, WHITE);
+        b(g, -W, FL + 1, -12, -W + 1, TOP, -6, WHITE);
+        b(g, -W, 43, -6, -W + 1, TOP, 10, WHITE);                                      // over the door
+        b(g, -W, FL + 1, 10, -W + 1, TOP, F, WHITE);
         glass(g, new float[]{-W + 0.5f, 24, -12}, new float[]{-W + 0.5f, 24, -26}, new float[]{-W + 0.5f, 33, -26}, new float[]{-W + 0.5f, 33, -12});
         // front wall, window x -10..10 y 26..33, a black stone guard below
         b(g, -W, FL + 1, F - 1, W, 26, F, WHITE);
@@ -124,9 +124,8 @@ public final class TrailerModels {
 
         // body-colour band and skirt
         bm(g, W, 18, R, W + 0.4f, 20.5f, F, PAINT);
-        b(g, -W - 0.4f, 18, -4, -W, 20.5f, -4, PAINT);
-        b(g, -W - 0.4f, 18, R, -W, 20.5f, -4, PAINT);
-        b(g, -W - 0.4f, 18, 8, -W, 20.5f, F, PAINT);
+        b(g, -W - 0.4f, 18, R, -W, 20.5f, -6, PAINT);
+        b(g, -W - 0.4f, 18, 10, -W, 20.5f, F, PAINT);
         b(g, -W, 18, F + 0.6f, W, 20.5f, F + 1, PAINT);
         b(g, -W, 18, R - 0.4f, W, 20.5f, R, PAINT);
         bm(g, W - 1, 9, -7, W, FL, 7, GLOSS_BLACK);                                    // wheel-arch skirts behind the tyres
@@ -156,18 +155,21 @@ public final class TrailerModels {
         }
 
         // the door, hinged on its front edge, swinging out to the kerb
+        b(g, -W - 3, 6, -5, -W, 7, 9, TREAD);                                         // entry step
+        b(g, -W - 1, 7, -5, -W, FL, -4, UNDER);
+        b(g, -W - 1, 7, 8, -W, FL, 9, UNDER);
         MatrixStack ms = g.stack();
         ms.push();
-        ms.translate(-W / 16f, 0, 8 / 16f);
+        ms.translate(-W / 16f, 0, 10 / 16f);
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(door * 80f));
-        ms.translate(W / 16f, 0, -8 / 16f);
-        b(g, -W, FL + 1, -4, -W + 1, 38, 8, WHITE);
-        b(g, -W - 0.4f, 18, -4, -W, 20.5f, 8, PAINT);
-        b(g, -W + 1, 20, -3, -W + 1.3f, 21, -1, DOORCARD);
-        b(g, -W - 0.5f, 24, -3, -W, 25, -1, CHROME);                                   // handle
-        b(g, -W - 0.2f, 28, -2, -W + 1.2f, 29, 6, WHITE);                              // window frame
-        b(g, -W - 0.2f, 34, -2, -W + 1.2f, 35, 6, WHITE);
-        glass(g, new float[]{-W + 0.5f, 29, 6}, new float[]{-W + 0.5f, 29, -2}, new float[]{-W + 0.5f, 34, -2}, new float[]{-W + 0.5f, 34, 6});
+        ms.translate(W / 16f, 0, -10 / 16f);
+        b(g, -W, FL + 1, -6, -W + 1, 43, 10, WHITE);
+        b(g, -W - 0.4f, 18, -6, -W, 20.5f, 10, PAINT);
+        b(g, -W + 1, 24, -5, -W + 1.3f, 25, -3, CHROME);                               // inside handle
+        b(g, -W - 0.5f, 25, -5, -W, 26, -3, CHROME);                                   // outside handle
+        b(g, -W - 0.2f, 30, -4, -W + 1.2f, 31, 8, WHITE);                              // window frame
+        b(g, -W - 0.2f, 37, -4, -W + 1.2f, 38, 8, WHITE);
+        glass(g, new float[]{-W + 0.5f, 31, 8}, new float[]{-W + 0.5f, 31, -4}, new float[]{-W + 0.5f, 37, -4}, new float[]{-W + 0.5f, 37, 8});
         ms.pop();
 
         b(g, -4, 9.5f, F + 3, 4, 16, F + 8, WHITE);                                    // propane bottles on the tongue

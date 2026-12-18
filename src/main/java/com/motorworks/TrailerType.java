@@ -11,7 +11,7 @@ public enum TrailerType {
     /** An open box trailer with a 27-slot load bed. */
     UTILITY("utility_trailer", 0.95f, -1.10f, 0.90f, 1.90f, 1.10f, 0.30f, 6),
     /** A little travel trailer: bed, kitchen, dinette, three seats, one door on the kerb side. */
-    CAMPER("camper_trailer", 1.10f, -2.20f, 1.60f, 2.60f, 2.66f, 0.35f, 10),
+    CAMPER("camper_trailer", 1.10f, -2.20f, 1.60f, 2.60f, 2.90f, 0.35f, 10),
     /** A flat car hauler on tandem axles: drive a car up onto the deck, get out, and it's strapped down. */
     HAULER("car_hauler", 1.15f, -3.00f, 1.70f, 2.60f, 0.80f, 0.33f, 13);
 
@@ -37,7 +37,7 @@ public enum TrailerType {
 
     /** Storage slots (utility trailer only). */
     public int slots() {
-        return this == UTILITY ? 27 : 0;
+        return this == HAULER ? 0 : 27;              // the camper's 27 are its pantry
     }
 
     /** Camper seats: {x (right +), z, y} like CarType seats. */
@@ -47,5 +47,5 @@ public enum TrailerType {
     public static final float DECK_Z = -0.70f, DECK_Y = 0.72f;
 
     /** Camper door (kerb side, -x): z range and the height you can click it at. */
-    public static final float DOOR_ZR = -0.25f, DOOR_ZF = 0.50f, DOOR_Y0 = 0.80f, DOOR_Y1 = 2.38f;
+    public static final float DOOR_ZR = -0.375f, DOOR_ZF = 0.625f, DOOR_Y0 = 0.81f, DOOR_Y1 = 2.69f;
 }

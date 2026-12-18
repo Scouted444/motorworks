@@ -287,7 +287,9 @@ final class Gfx {
                 ymin = Math.min(ymin, p[1]); ymax = Math.max(ymax, p[1]);
                 xmin = Math.min(xmin, p[0]); xmax = Math.max(xmax, p[0]);
             }
-            if (!slab || zmax <= c[3] + CE || zmin >= c[4] - CE || ymax <= c[5] + CE || ymin >= c[6] - CE) {
+            // the top face of the panel under the window sits exactly on the opening's top edge: it goes too
+            boolean topEdge = ymax - ymin < CE && Math.abs(ymin - c[6]) < CE && !(c.length > 7 && c[7] > 0);
+            if (!slab || zmax <= c[3] + CE || zmin >= c[4] - CE || ((ymax <= c[5] + CE || ymin >= c[6] - CE) && !topEdge)) {
                 continue;
             }
             boolean inside = zmin >= c[3] - CE && zmax <= c[4] + CE && ymin >= c[5] - CE && ymax <= c[6] + CE;

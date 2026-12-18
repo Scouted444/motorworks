@@ -24,6 +24,24 @@ public final class CarTargeting {
         }
         Vec3d eye = cam.getCameraPosVec(td), dir = cam.getRotationVec(td);
         double reach = Math.min(4.5, mc.interactionManager.getReachDistance());
+
+        // Standing inside a walk-in vehicle: aim at what's in front of you inside it, not the whole vehicle
+        // (vanilla would pick it at distance 0, since your eyes are inside its hitbox).
+        for (Entity v : mc.world.getOtherEntities(cam, cam.getBoundingBox().expand(8), e -> com.motorworks.WalkIn.roomOf(e) != null)) {
+            double[] in = com.motorworks.WalkIn.lookInside(v, eye, dir);
+            if (in == null) {
+                continue;
+            }
+            HitResult blocks = cam.raycast(reach, td, false);
+            if (in[4] == 3 || in[3] > reach || blocks.getPos().distanceTo(eye) < in[3]) {
+                mc.crosshairTarget = blocks;                     // out through the doorway, or nothing in reach
+                mc.targetedEntity = null;
+            } else {
+                mc.crosshairTarget = new EntityHitResult(v, com.motorworks.WalkIn.toWorld(v, in[0], in[1], in[2]));
+                mc.targetedEntity = v;
+            }
+            return;
+        }
         double cur = mc.crosshairTarget == null || mc.crosshairTarget.getType() == HitResult.Type.MISS
                 ? reach : Math.min(reach, mc.crosshairTarget.getPos().distanceTo(eye));
         Entity best = null;
