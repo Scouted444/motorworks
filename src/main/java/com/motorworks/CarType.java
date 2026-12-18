@@ -87,6 +87,60 @@ public final class CarType {
                     {-0.45, -3.0, 0.79}, {0.45, -3.0, 0.79}},
             Render.PROCEDURAL, "car", 1.0f, true));
 
+    // ---------------------------------------------------------------- motorcycles (two wheels, lean into corners)
+    /** Vantera Strada: a faired sport bike, tucked riding position, rear-set pegs. */
+    public static final CarType SPORT_BIKE = register(new CarType("sport_bike", 1.70, 0.075, 0.085, 1.44, 0.27f, 0.9f, 1.3f, 14, 1.25f,
+            new double[][]{{0, -0.20, 0.08}, {0, -0.66, 0.16}}, Render.PROCEDURAL, "bike", 3.0f, true));
+    /** Halden Ranger: a low, long cruiser with a raked fork, wide bars and forward pegs. */
+    public static final CarType CRUISER = register(new CarType("cruiser", 1.20, 0.050, 0.070, 1.65, 0.29f, 1.0f, 1.3f, 15, 0.75f,
+            new double[][]{{0, -0.30, -0.02}, {0, -0.72, 0.07}}, Render.PROCEDURAL, "bike", 3.0f, true));
+    /** Ironside Trail: a tall, light dirt bike with long-travel forks and knobbly tyres. */
+    public static final CarType DIRT_BIKE = register(new CarType("dirt_bike", 1.15, 0.068, 0.070, 1.50, 0.31f, 0.9f, 1.4f, 4, 1.35f,
+            new double[][]{{0, -0.12, 0.20}}, Render.PROCEDURAL, "bike", 3.0f, true));
+
+    // ---------------------------------------------------------------- boats (float, steer with a rudder)
+    /** Kestrel Rapide: an open speedboat with a windscreen, a helm and a rear bench. */
+    public static final CarType SPEEDBOAT = register(new CarType("speedboat", 1.30, 0.028, 0.030, 3.0, 0.12f, 2.2f, 1.6f, 15, 0.8f,
+            new double[][]{{-0.45, 0.30, 0.17}, {0.45, 0.30, 0.17}, {-0.45, -1.35, 0.17}, {0.45, -1.35, 0.17}},
+            Render.PROCEDURAL, "boat", 1.0f, true).boat(0.375f, 4.5f));
+    /** Nordvik Breeze: a small cruising sailboat. Goes where the wind lets it; no fuel. */
+    public static final CarType SAILBOAT = register(new CarType("sailboat", 0.80, 0.010, 0.010, 3.0, 0.12f, 2.3f, 2.0f, 0, 1.0f,
+            new double[][]{{0, -2.25, 0.25}, {-0.72, -1.30, 0.25}, {0.72, -1.30, 0.25}, {-0.72, -0.75, 0.25}, {0.72, -0.75, 0.25}},
+            Render.PROCEDURAL, "boat", 1.0f, true).boat(0.5625f, 3.0f).sail());
+    /** Halden Mariner: a small motor yacht with a walk-around deck, a cabin with the helm inside, and a sun deck. */
+    public static final CarType YACHT = register(new CarType("yacht", 1.00, 0.018, 0.020, 4.0, 0.15f, 3.3f, 3.3f, 0, 0.55f,
+            new double[][]{{-0.62, 0.95, 1.13}, {0.62, 0.95, 1.13}, {0.66, -0.45, 1.13}, {-0.90, -3.25, 1.13}, {0.90, -3.25, 1.13},
+                    {0.0, 2.6, 1.17}},
+            Render.PROCEDURAL, "boat", 1.0f, true).boat(0.5f, 2.5f));
+    /** Ironside Wave: a two-seat jet ski. Ridden like a motorcycle and leans hard into turns. */
+    public static final CarType JET_SKI = register(new CarType("jet_ski", 1.45, 0.045, 0.040, 1.6, 0.08f, 1.2f, 1.1f, 4, 1.3f,
+            new double[][]{{0, -0.19, 0.21}, {0, -0.62, 0.22}}, Render.PROCEDURAL, "boat", 3.0f, true).boat(0.25f, 7.0f));
+
+    /** How deep the hull sits (keel below the waterline, blocks) and the rudder's turn rate (degrees per tick). */
+    public float draft, turnRate;
+    /** Sail-powered: needs wind, not fuel. */
+    public boolean sail;
+
+    private CarType boat(float draft, float turnRate) {
+        this.draft = draft;
+        this.turnRate = turnRate;
+        return this;
+    }
+
+    private CarType sail() {
+        this.sail = true;
+        return this;
+    }
+
+    public boolean isBoat() {
+        return "boat".equals(kind);
+    }
+
+    /** Ridden astride (motorcycles and the jet ski): leans into corners, riders sit like on a bike. */
+    public boolean straddle() {
+        return isBike() || this == JET_SKI;
+    }
+
     /** The driver, then one rider per bench, six rows each side. */
     private static double[][] busSeats() {
         double[][] s = new double[13][];
@@ -121,6 +175,16 @@ public final class CarType {
         BOX_TRUCK.brand(Brand.IRONSIDE, 1972, 1986, 2004, 2024);
         BUS.brand(Brand.IRONSIDE, 1974, 1988, 2006, 2024);
         RV.brand(Brand.KESTREL, 1976, 1989, 2006, 2025);
+        SPORT_BIKE.brand(Brand.VANTERA, 2024, 2024, 2024, 2024);
+        CRUISER.brand(Brand.HALDEN, 2023, 2023, 2023, 2023);
+        DIRT_BIKE.brand(Brand.IRONSIDE, 2025, 2025, 2025, 2025);
+        SPEEDBOAT.brand(Brand.KESTREL, 2024, 2024, 2024, 2024);
+        SAILBOAT.brand(Brand.NORDVIK, 2022, 2022, 2022, 2022);
+        YACHT.brand(Brand.HALDEN, 2025, 2025, 2025, 2025);
+        JET_SKI.brand(Brand.IRONSIDE, 2025, 2025, 2025, 2025);
+        for (CarType t : new CarType[]{SPORT_BIKE, CRUISER, DIRT_BIKE, SPEEDBOAT, SAILBOAT, YACHT, JET_SKI}) {
+            t.modernOnly = true;
+        }
     }
 
     public final String id;
@@ -205,6 +269,13 @@ public final class CarType {
      */
     public float[] fuelCap() {
         switch (id) {
+            case "sport_bike": return new float[]{0f, 0.945f, 0.22f};         // on top of the tank
+            case "cruiser": return new float[]{0f, 0.955f, 0.22f};
+            case "dirt_bike": return new float[]{0f, 1.08f, 0.16f};
+            case "speedboat": return new float[]{-1.0625f, 0.80f, -1.80f};
+            case "sailboat": return new float[]{-1.125f, 0.78f, -2.0f};
+            case "yacht": return new float[]{-1.625f, 1.10f, -3.0f};
+            case "jet_ski": return new float[]{-0.625f, 0.50f, -0.40f};
             case "hatchback": return new float[]{-0.9375f, 0.84f, -0.5675f};
             case "wagon": return new float[]{-0.9375f, 0.84f, -0.9425f};
             case "sports": return new float[]{-0.9375f, 0.78f, -0.75f};
@@ -326,6 +397,11 @@ public final class CarType {
     public float[] extent() {
         switch (id) {
             case "school_bus": return new float[]{1.3f, -4.05f, 3.25f, 3.2f};
+            case "sport_bike": case "cruiser": case "dirt_bike": return new float[]{0.36f, -1.05f, 1.10f, 1.3f};
+            case "speedboat": return new float[]{1.1f, -2.5f, 2.5f, 1.6f};
+            case "sailboat": return new float[]{1.15f, -2.75f, 2.75f, 2.2f};
+            case "yacht": return new float[]{1.65f, -4.5f, 4.0f, 3.4f};
+            case "jet_ski": return new float[]{0.65f, -1.05f, 1.0f, 1.1f};
             case "rv": return new float[]{1.3f, -3.8f, 4.45f, 3.3f};
             case "box_truck": return new float[]{1.25f, -3.15f, 3.25f, 3.3f};
             case "minivan": case "van": case "suv": case "pickup": case "offroader": return new float[]{width / 2f, -2.5f, 2.45f, height};
@@ -349,6 +425,12 @@ public final class CarType {
     /** How thirsty the engine is, compared with the sedan. */
     public double fuelUse() {
         switch (id) {
+            case "sport_bike": case "dirt_bike": return 0.55;
+            case "cruiser": return 0.6;
+            case "speedboat": return 1.6;
+            case "yacht": return 2.2;
+            case "jet_ski": return 0.9;
+            case "sailboat": return 0.0;
             case "hatchback": return 0.8;
             case "arc": return 0.85;
             case "wagon": case "taxi": return 1.05;
@@ -367,6 +449,11 @@ public final class CarType {
     /** Litres the tank holds (for the electric Arc: charge, still filled at a pump). */
     public double fuelCapacity() {
         switch (id) {
+            case "sport_bike": case "dirt_bike": return 18;
+            case "cruiser": return 22;
+            case "speedboat": return 90;
+            case "yacht": return 220;
+            case "jet_ski": return 45;
             case "hatchback": return 40;
             case "sports": return 55;
             case "suv": return 70;

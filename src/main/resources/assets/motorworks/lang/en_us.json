@@ -95,5 +95,19 @@
   "item.motorworks.camper_trailer": "Camper Trailer",
   "entity.motorworks.camper_trailer": "Camper Trailer",
   "item.motorworks.car_hauler": "Car Hauler",
-  "entity.motorworks.car_hauler": "Car Hauler"
+  "entity.motorworks.car_hauler": "Car Hauler",
+  "item.motorworks.sport_bike": "Vantera Strada",
+  "entity.motorworks.sport_bike": "Vantera Strada",
+  "item.motorworks.cruiser": "Halden Ranger",
+  "entity.motorworks.cruiser": "Halden Ranger",
+  "item.motorworks.dirt_bike": "Ironside Trail",
+  "entity.motorworks.dirt_bike": "Ironside Trail",
+  "item.motorworks.speedboat": "Kestrel Rapide",
+  "entity.motorworks.speedboat": "Kestrel Rapide",
+  "item.motorworks.sailboat": "Nordvik Breeze",
+  "entity.motorworks.sailboat": "Nordvik Breeze",
+  "item.motorworks.yacht": "Halden Mariner",
+  "entity.motorworks.yacht": "Halden Mariner",
+  "item.motorworks.jet_ski": "Ironside Wave",
+  "entity.motorworks.jet_ski": "Ironside Wave"
 }

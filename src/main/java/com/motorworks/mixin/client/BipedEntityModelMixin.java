@@ -16,5 +16,6 @@ public abstract class BipedEntityModelMixin {
                                      float headYaw, float headPitch, CallbackInfo ci) {
         BipedEntityModel<?> self = (BipedEntityModel<?>) (Object) this;
         DriverPose.apply(entity, self.rightArm, self.leftArm, animationProgress);
+        com.motorworks.client.BikePose.apply(entity, self, animationProgress);
     }
 }

@@ -73,8 +73,37 @@ public class CarItem extends Item {
     }
 
     @Override
+    /** Boats go on the water: aim at it and use the item. */
+    @Override
+    public net.minecraft.util.TypedActionResult<ItemStack> use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        if (!type.isBoat()) {
+            return net.minecraft.util.TypedActionResult.pass(stack);
+        }
+        net.minecraft.util.hit.BlockHitResult hit = raycast(world, user, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY);
+        if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK
+                || !world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
+            return net.minecraft.util.TypedActionResult.pass(stack);
+        }
+        if (!(world instanceof ServerWorld serverWorld)) {
+            return net.minecraft.util.TypedActionResult.success(stack);
+        }
+        BlockPos p = hit.getBlockPos();
+        double surface = p.getY() + world.getFluidState(p).getHeight(world, p);
+        return place(serverWorld, stack, user, p.getX() + 0.5, surface - type.draft, p.getZ() + 0.5, user.getYaw()) == ActionResult.FAIL
+                ? net.minecraft.util.TypedActionResult.fail(stack) : net.minecraft.util.TypedActionResult.consume(stack);
+    }
+
+    @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
+        if (type.isBoat() && context.getPlayer() != null) {
+            // aimed at the water's edge or a block under water: let use() put it on the water if there's any there
+            net.minecraft.util.hit.BlockHitResult hit = raycast(world, context.getPlayer(), net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY);
+            if (world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
+                return ActionResult.PASS;
+            }
+        }
         if (!(world instanceof ServerWorld serverWorld)) {
             return ActionResult.SUCCESS;
         }
@@ -88,11 +117,16 @@ public class CarItem extends Item {
         Vec3d hit = context.getHitPos();
         double y = (!replaceable && side == Direction.UP) ? hit.y : target.getY();
 
+        return place(serverWorld, stack, context.getPlayer(), target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw());
+    }
+
+    private ActionResult place(ServerWorld serverWorld, ItemStack stack, PlayerEntity placer, double x, double y, double z, float yaw) {
+        World world = serverWorld;
         CarEntity car = type.entityType.create(serverWorld);
         if (car == null) {
             return ActionResult.FAIL;
         }
-        car.refreshPositionAndAngles(target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw(), 0.0f);
+        car.refreshPositionAndAngles(x, y, z, yaw, 0.0f);
         car.setColor(colorOf(stack));
         car.setSpec(specOf(stack));
         if (stack.getNbt() != null && stack.getNbt().contains("Fuel")) {
@@ -104,8 +138,8 @@ public class CarItem extends Item {
         if (stack.getNbt() != null) {
             car.setPlateStyle(stack.getNbt().getInt("PlateStyle"));
         }
-        if (context.getPlayer() != null) {
-            car.setOwner(context.getPlayer().getUuid());
+        if (placer != null) {
+            car.setOwner(placer.getUuid());
         }
         if (stack.hasCustomName()) {
             car.setCustomName(stack.getName());
@@ -116,10 +150,9 @@ public class CarItem extends Item {
 
         serverWorld.spawnEntity(car);
         world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0f, 0.8f);
-        world.emitGameEvent(context.getPlayer(), GameEvent.ENTITY_PLACE, car.getPos());
+        world.emitGameEvent(placer, GameEvent.ENTITY_PLACE, car.getPos());
 
-        PlayerEntity player = context.getPlayer();
-        if (player == null || !player.getAbilities().creativeMode) {
+        if (placer == null || !placer.getAbilities().creativeMode) {
             stack.decrement(1);
         }
         return ActionResult.CONSUME;

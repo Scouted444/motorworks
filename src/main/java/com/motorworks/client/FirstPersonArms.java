@@ -43,7 +43,7 @@ public final class FirstPersonArms {
     public static boolean active() {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        return player != null && player.getVehicle() instanceof CarEntity car && !car.getCarType().isBike()
+        return player != null && player.getVehicle() instanceof CarEntity car
                 && client.options.getPerspective().isFirstPerson() && client.getCameraEntity() == player;
     }
 

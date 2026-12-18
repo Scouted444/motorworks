@@ -228,7 +228,7 @@ public class CarEntity extends Entity {
     }
 
     public boolean hasFuel() {
-        return getFuel() > 0.0;
+        return carType.sail || getFuel() > 0.0;
     }
 
     public boolean isElectric() {
@@ -582,7 +582,7 @@ public class CarEntity extends Entity {
 
     /** Server: burns fuel while someone is driving. Roughly 3-5 km of driving on a full tank. */
     private void tickFuel() {
-        if (!(getControllingPassenger() instanceof PlayerEntity driver)) {
+        if (carType.sail || !(getControllingPassenger() instanceof PlayerEntity driver)) {
             return;
         }
         if (isFuelDoorOpen() && !isNozzleIn() && Math.abs(measuredSpeed) > 0.08) {
@@ -931,7 +931,7 @@ public class CarEntity extends Entity {
         // The fuel filler on the right-hand rear quarter: open its door with your other hand, then put the nozzle in.
         boolean nozzle = held.getItem() instanceof com.motorworks.fuel.FuelNozzleItem;
         boolean atCap = lookingAtFuelCap(player);
-        if (atCap && (nozzle || held.isEmpty() || held.getItem() instanceof com.motorworks.fuel.GasCanItem) && !carType.isBike()) {
+        if (atCap && (nozzle || held.isEmpty() || held.getItem() instanceof com.motorworks.fuel.GasCanItem) && !carType.sail) {
             boolean open = isFuelDoorOpen();
             int anim = -1;
             if (!open) {
@@ -1168,7 +1168,7 @@ public class CarEntity extends Entity {
         int what = (int) hit[4];
         if (what == 1 || what == 3) {
             if (!client) {
-                setDoorOpen(3, what == 1);
+                setDoorOpen(room.doorBit, what == 1);
             }
             return ActionResult.success(client);
         }
@@ -1367,7 +1367,7 @@ public class CarEntity extends Entity {
         int index = left != null ? left : seatOf(passenger);
         WalkIn.Room room = WalkIn.roomOf(this);
         if (room != null && index >= room.firstSeat && index < carType.seats.length) {
-            return WalkIn.standUpSpot(this, room, carType.seats[index][1]);   // stand up in the aisle
+            return WalkIn.standUpSpot(this, room, carType.seats[index][0], carType.seats[index][1]);   // stand up inside
         }
         double side = (index >= 0 && index < carType.seats.length && carType.seats[index][0] > 0) ? 1.0 : -1.0;
         double yawRad = Math.toRadians(getYaw());
@@ -1448,7 +1448,7 @@ public class CarEntity extends Entity {
 
         if (world.isClient) {
             if (hasPassengers()) {
-                if (!engineStarted) {
+                if (!engineStarted && !carType.sail) {
                     engineStarted = true;
                     engineSoundHook.accept(this);
                 }
@@ -1523,7 +1523,28 @@ public class CarEntity extends Entity {
         bodyRoll = MathHelper.clamp(bodyRoll + rollVel, -5.0f * lean, 5.0f * lean);
         bodyPitch = MathHelper.clamp(bodyPitch + pitchVel, -4.0f * lean, 4.0f * lean);
 
-        updateGroundTilt(grounded, forward);
+        if (carType.isBoat()) {
+            double surface = waterSurface();
+            afloat = !Double.isNaN(surface) && surface > getY() + 0.05;
+            // bob on the water: a slow roll and pitch, the bow lifting as the hull gets up on the plane
+            prevGroundPitch = groundPitch;
+            prevGroundRoll = groundRoll;
+            float tt = age + getId() * 7;
+            float swell = afloat ? 1f : 0f;
+            float plane = carType == CarType.SPEEDBOAT ? 5f : carType == CarType.YACHT ? 2f : carType == CarType.SAILBOAT ? 1f : 0f;
+            float bow = (float) MathHelper.clamp(measuredSpeed / maxSpeed(), 0.0, 1.0);
+            groundPitch = swell * (MathHelper.sin(tt * 0.07f) * 0.9f - plane * bow * (1.4f - bow));
+            groundRoll = swell * MathHelper.sin(tt * 0.05f + 1.3f) * (carType == CarType.JET_SKI ? 0.6f : 1.4f);
+            if (carType.sail && afloat) {
+                groundRoll += (windFromLeft() ? -1f : 1f) * sailDraw * 9f;   // heeling over under sail
+            }
+            boatWake();
+        } else {
+            updateGroundTilt(grounded, forward);
+        }
+        if (carType.straddle()) {
+            updateBikeVisuals(forward);
+        }
     }
 
     /** Automatic gearbox: picks the gear for the road speed, works out engine RPM, and cuts torque briefly on upshifts. */
@@ -1660,6 +1681,11 @@ public class CarEntity extends Entity {
             throttle = MathHelper.clamp(player.forwardSpeed, -1f, 1f);
             steerInput = MathHelper.clamp(player.sidewaysSpeed, -1f, 1f);
             handbrake = handbrakeHook.getAsBoolean();
+        }
+
+        if (t.isBoat()) {
+            driveBoat(driver, throttle, steerInput);
+            return;
         }
 
         final boolean water = isTouchingWater();
@@ -1808,6 +1834,233 @@ public class CarEntity extends Entity {
                 pitchVel += (float) Math.signum(speed) * 2.0f;
             }
         }
+    }
+
+    // ------------------------------------------------------------------ boats
+
+    /** Client and server: is the hull in the water right now (for the renderer's wake and bob). */
+    public boolean afloat;
+    /** Sailboats: 0..1 how well the sail is drawing (for the boom and the HUD). */
+    public float sailDraw;
+    private int ironsNag;
+
+    /** Height of the water surface under the hull, or NaN if there's no water there. */
+    private double waterSurface() {
+        BlockPos.Mutable p = new BlockPos.Mutable();
+        double best = Double.NaN;
+        int x = MathHelper.floor(getX()), z = MathHelper.floor(getZ());
+        for (int by = MathHelper.floor(getY()) - 1; by <= MathHelper.floor(getY()) + 2; by++) {
+            p.set(x, by, z);
+            net.minecraft.fluid.FluidState fs = getWorld().getFluidState(p);
+            if (fs.isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
+                double top = by + fs.getHeight(getWorld(), p);
+                if (Double.isNaN(best) || top > best) {
+                    best = top;
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Which way the wind blows towards (degrees, same convention as entity yaw). It changes gently over each
+     * Minecraft day, the same for everyone in the world.
+     */
+    public static float windYaw(World world) {
+        long time = world.getTimeOfDay();
+        long day = Math.floorDiv(time, 24000L);
+        double f = (time - day * 24000L) / 24000.0;
+        double a = windHash(day), b = windHash(day + 1);
+        double d = MathHelper.wrapDegrees(b - a);
+        double s = f * f * (3 - 2 * f);                               // smooth from one day's wind to the next
+        return (float) MathHelper.wrapDegrees(a + d * s);
+    }
+
+    private static double windHash(long day) {
+        long h = day * 0x9E3779B97F4A7C15L + 0x632BE59BD9B4E019L;
+        h ^= h >>> 31;
+        h *= 0xBF58476D1CE4E5B9L;
+        h ^= h >>> 29;
+        return (h >>> 11) % 3600L / 10.0;
+    }
+
+    /**
+     * Angle between the bow and where the wind comes from, 0..180 degrees: under ~40 the sail can't draw ("in irons"),
+     * around 90 (a beam reach) is fastest, dead downwind is a bit slower.
+     */
+    public float angleOffWind() {
+        float from = windYaw(getWorld()) + 180f;
+        return Math.abs(MathHelper.wrapDegrees(getYaw() - from));
+    }
+
+    /** Is the wind coming over the boat's left side (so the boom swings out to the right)? */
+    public boolean windFromLeft() {
+        float from = windYaw(getWorld()) + 180f;
+        return MathHelper.wrapDegrees(from - getYaw()) < 0;
+    }
+
+    private static float sailEfficiency(float off) {
+        if (off < 38f) {
+            return 0f;
+        }
+        if (off < 95f) {
+            return (off - 38f) / 57f;
+        }
+        return 1f - (off - 95f) / 85f * 0.3f;                        // running downwind: still good, a bit slower
+    }
+
+    /**
+     * Boat handling: floats at its waterline, the engine (or the sail) pushes along the hull, water drag holds it back,
+     * the rudder turns it (it needs way on: little steering when stopped), and the hull slides sideways in turns before
+     * the water grips it. Out of the water it's beached: it barely moves.
+     */
+    private void driveBoat(LivingEntity driver, float throttle, float steerInput) {
+        final CarType t = carType;
+        double surface = waterSurface();
+        afloat = !Double.isNaN(surface) && surface > getY() + 0.05;
+        Vec3d vel = getVelocity();
+        double yawRad = Math.toRadians(getYaw());
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad), lx = Math.cos(yawRad), lz = Math.sin(yawRad);
+        double speed = vel.x * fx + vel.z * fz;
+        double slide = vel.x * lx + vel.z * lz;
+        final double speedBefore = speed;
+        boolean creative = driver instanceof PlayerEntity p && p.getAbilities().creativeMode;
+        boolean engine = driver != null && (t.sail || hasFuel() || creative);
+        double vy;
+
+        if (afloat) {
+            // ---- thrust
+            double top = maxSpeed();
+            if (engine && t.sail) {
+                float eff = sailEfficiency(angleOffWind());
+                sailDraw += (eff * (throttle > 0f ? 1f : 0.35f) - sailDraw) * 0.08f;
+                speed += accel() * 2.2 * sailDraw * (1.0 - Math.max(0.0, speed) / (top * (0.45 + 0.55 * eff) + 0.01));
+                if (throttle < 0f) {
+                    speed = Math.max(-0.06, speed - 0.004);                // drop the sail and paddle back
+                }
+                if (driver instanceof PlayerEntity p && !getWorld().isClient && eff == 0f && throttle > 0f && ironsNag-- <= 0) {
+                    p.sendMessage(net.minecraft.text.Text.literal("In irons: the wind's dead ahead. Turn across it to sail"), true);
+                    ironsNag = 60;
+                }
+            } else if (engine && throttle > 0f) {
+                speed += accel() * throttle * (1.0 - Math.max(0.0, speed) / top);
+            } else if (engine && throttle < 0f) {
+                speed = speed > 0.02 ? speed - brake() * 0.5 : Math.max(-top * 0.3, speed + accel() * 0.5 * throttle);
+            }
+            // ---- water drag (and a parked boat drifts to a stop)
+            speed -= speed * (driver == null ? 0.05 : 0.012) + speed * Math.abs(speed) * 0.006;
+            if (Math.abs(speed) < 0.002 && throttle == 0f) {
+                speed = 0.0;
+            }
+            // ---- rudder: needs water flowing past it; prop wash gives a little bite even when slow
+            float way = (float) Math.min(1.0, Math.abs(speed) / 0.35);
+            float bite = way * 0.85f + (engine && throttle != 0f && !t.sail ? 0.25f : 0.08f);
+            float target = driver == null ? 0f : steerInput * 30f;
+            steerAngle += MathHelper.clamp(target - steerAngle, -4f, 4f);
+            double omega = steerAngle / 30f * t.turnRate * Math.min(1f, bite) * (speed < -0.01 ? -1 : 1);
+            double worldX = fx * speed + lx * slide, worldZ = fz * speed + lz * slide;
+            setYaw(getYaw() - (float) omega);
+            yawRad = Math.toRadians(getYaw());
+            fx = -Math.sin(yawRad);
+            fz = Math.cos(yawRad);
+            lx = Math.cos(yawRad);
+            lz = Math.sin(yawRad);
+            speed = worldX * fx + worldZ * fz;
+            slide = (worldX * lx + worldZ * lz) * (this.carType == CarType.JET_SKI ? 0.86 : 0.90);
+            // ---- float: a damped spring holds the hull at its waterline
+            double sink = surface - t.draft - getY();
+            vy = (vel.y + sink * 0.10) * 0.78;
+            vy = MathHelper.clamp(vy, -0.3, 0.3);
+            fallDistance = 0f;
+        } else {
+            sailDraw *= 0.9f;
+            if (isOnGround()) {                                         // beached: shove it a little at a time
+                speed = speed * 0.4 + (engine ? throttle * 0.012 : 0.0);
+                slide *= 0.4;
+                float target = driver == null ? 0f : steerInput * 30f;
+                steerAngle += MathHelper.clamp(target - steerAngle, -4f, 4f);
+                setYaw(getYaw() - steerAngle / 30f * 0.8f * Math.signum((float) speed));
+            }
+            vy = (vel.y - 0.08) * 0.98;
+        }
+        lastLongAccel = speed - speedBefore;
+        setVelocity(fx * speed + lx * slide, vy, fz * speed + lz * slide);
+        move(MovementType.SELF, getVelocity());
+        if (horizontalCollision && Math.abs(speed) > 0.3 && getWorld().isClient) {
+            getWorld().playSound(getX(), getY(), getZ(), SoundEvents.ENTITY_BOAT_PADDLE_LAND, SoundCategory.NEUTRAL, 1f, 0.6f, false);
+        }
+    }
+
+    /** Client: spray off the bow and a foaming wake behind a moving boat. */
+    private void boatWake() {
+        if (!afloat || Math.abs(measuredSpeed) < 0.08 || !getWorld().isClient) {
+            return;
+        }
+        float[] ext = carType.extent();
+        double yawRad = Math.toRadians(getYaw());
+        double fx = -Math.sin(yawRad), fz = Math.cos(yawRad), lx = Math.cos(yawRad), lz = Math.sin(yawRad);
+        double wy = getY() + carType.draft + 0.05;
+        int n = (int) Math.min(6, Math.abs(measuredSpeed) * 7);
+        for (int i = 0; i < n; i++) {
+            double side = random.nextBoolean() ? 1 : -1;
+            double sx = getX() + fx * (ext[1] + 0.1) + lx * side * ext[0] * random.nextDouble();
+            double sz = getZ() + fz * (ext[1] + 0.1) + lz * side * ext[0] * random.nextDouble();
+            getWorld().addParticle(net.minecraft.particle.ParticleTypes.SPLASH, sx, wy, sz, -fx * 0.1, 0.12, -fz * 0.1);
+            if (random.nextInt(3) == 0) {
+                getWorld().addParticle(net.minecraft.particle.ParticleTypes.BUBBLE, sx, wy - 0.3, sz, 0, 0.02, 0);
+            }
+        }
+        if (Math.abs(measuredSpeed) > 0.4) {
+            for (int side = -1; side <= 1; side += 2) {
+                double bx = getX() + fx * (ext[2] - 0.4) + lx * side * ext[0] * 0.8;
+                double bz = getZ() + fz * (ext[2] - 0.4) + lz * side * ext[0] * 0.8;
+                getWorld().addParticle(net.minecraft.particle.ParticleTypes.SPLASH, bx, wy, bz, lx * side * 0.15, 0.2, lz * side * 0.15);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ motorcycles
+
+    /** Client: the bike's lean (degrees, + = to the left), front-wheel lift, and kickstand (0 up .. 1 down). */
+    public float bikeLean, prevBikeLean, wheelie, prevWheelie, standAnim, prevStandAnim;
+    /** Client: 0..1 how far the rider's foot is down (stopped with someone on). */
+    public float footDown, prevFootDown;
+
+    private void updateBikeVisuals(double forward) {
+        prevBikeLean = bikeLean;
+        prevWheelie = wheelie;
+        prevStandAnim = standAnim;
+        prevFootDown = footDown;
+        boolean ridden = getControllingPassenger() != null;
+        boolean jetSki = carType == CarType.JET_SKI;
+        float target;
+        float maxLean = carType == CarType.CRUISER ? 32f : carType == CarType.DIRT_BIKE ? 42f : jetSki ? 30f : 48f;
+        if (ridden || jetSki) {
+            // lean to balance the turn: tan(lean) = sideways acceleration / gravity
+            double omega = Math.toRadians(-yawVelocity);
+            target = (float) Math.toDegrees(Math.atan2(forward * omega, 0.08));
+            target = MathHelper.clamp(target, -maxLean, maxLean);
+            boolean stopped = Math.abs(forward) < 0.035;
+            if (stopped && !jetSki) {
+                target = 4f;                                              // foot down on the left
+            }
+            footDown += ((stopped && !jetSki && ridden ? 1f : 0f) - footDown) * 0.25f;
+        } else {
+            target = 9.5f;                                                // parked on its side stand
+            footDown *= 0.6f;
+        }
+        bikeLean += (target - bikeLean) * (ridden ? 0.22f : 0.15f);
+        standAnim += ((!ridden && !jetSki ? 1f : 0f) - standAnim) * 0.2f;
+        // hard launches lift the front wheel (the sport and dirt bikes); it drops back as speed builds
+        float push = (float) (measuredSpeed - prevMeasuredSpeed);
+        float lift = 0f;
+        if (ridden && !jetSki && carType != CarType.CRUISER && forward > 0.02 && forward < 0.7 && push > 0.03) {
+            lift = MathHelper.clamp((push - 0.03f) * 600f, 0f, 14f);
+        }
+        if (jetSki && afloat) {
+            lift = (float) MathHelper.clamp(forward * 6.0, 0.0, 4.0);     // the nose rides up as it planes
+        }
+        wheelie += (lift - wheelie) * (lift > wheelie ? 0.35f : 0.12f);
     }
 
     /** Lifts the car onto a ledge ahead of it (smallest lift that clears it). Returns true if it stepped. */

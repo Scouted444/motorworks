@@ -33,7 +33,7 @@ public final class CarTargeting {
                 continue;
             }
             HitResult blocks = cam.raycast(reach, td, false);
-            if (in[4] == 3 || in[3] > reach || blocks.getPos().distanceTo(eye) < in[3]) {
+            if (in[4] == 4 || in[3] > reach || blocks.getPos().distanceTo(eye) < in[3]) {
                 mc.crosshairTarget = blocks;                     // out through the doorway, or nothing in reach
                 mc.targetedEntity = null;
             } else {

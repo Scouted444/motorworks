@@ -93,6 +93,15 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                         || type == CarType.SPORTS || type == CarType.HATCH),
                 seventies && type != CarType.OFFROAD);
 
+        if (type.straddle() || type.isBoat()) {
+            renderTwoWheelOrBoat(car, g, steer, spin, roll, pitch, tickDelta, ms, vcp, light, lampsOn);
+            g.finish();
+            letterPlates(g, car.getPlate(), PlateScreen.STYLE_COLORS[Math.min(4, car.getPlateStyle())][2], vcp, light);
+            ms.pop();
+            super.render(car, entityYaw, tickDelta, ms, vcp, light);
+            return;
+        }
+
         // Wheels stay planted; only the body leans on its suspension.
         CarModels.wheels(g, type, steer, spin);
 
@@ -141,6 +150,53 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
         ms.pop();
         super.render(car, entityYaw, tickDelta, ms, vcp, light);
+    }
+
+    /**
+     * Motorcycles and the jet ski bank into turns about the ground line (and the bikes pop wheelies about the back
+     * tyre); boats sit on the water with their bob and roll. Riders lean with them (see RiderTilt).
+     */
+    private void renderTwoWheelOrBoat(CarEntity car, Gfx g, float steer, float spin, float roll, float pitch, float tickDelta,
+                                      MatrixStack ms, VertexConsumerProvider vcp, int light, boolean lamps) {
+        float lean = MathHelper.lerp(tickDelta, car.prevBikeLean, car.bikeLean);
+        float wheelie = MathHelper.lerp(tickDelta, car.prevWheelie, car.wheelie);
+        ms.push();
+        if (type.straddle()) {
+            ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-lean));
+            float pivotZ = type.isBike() ? BikeModels.geo(type).rz() * CarModels.U : -0.9f;
+            ms.translate(0f, 0f, pivotZ);
+            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-wheelie));
+            ms.translate(0f, 0f, -pivotZ);
+        } else {
+            ms.translate(0.0f, 0.45f, 0.0f);
+            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch * 0.5f));
+            ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-roll * 0.6f));          // boats bank into the turn
+            ms.translate(0.0f, -0.45f, 0.0f);
+        }
+        float cap = MathHelper.lerp(tickDelta, car.prevFuelDoorAnim, car.fuelDoorAnim);
+        if (type.isBike()) {
+            BikeModels.draw(g, type, steer, spin, MathHelper.lerp(tickDelta, car.prevStandAnim, car.standAnim), cap, lamps);
+        } else if (type == CarType.JET_SKI) {
+            BoatModels.jetSki(g, steer, lamps);
+            CarModels.fuelCap(g, type, cap, car.isNozzleIn());
+        } else if (type == CarType.SPEEDBOAT) {
+            BoatModels.speedboat(g, steer, car.age * 40f * (float) Math.min(1.0, Math.abs(car.getMeasuredSpeed()) * 4.0 + (car.hasPassengers() ? 0.3 : 0.0)), lamps);
+            CarModels.fuelCap(g, type, cap, car.isNozzleIn());
+        } else if (type == CarType.YACHT) {
+            com.motorworks.WalkIn.Room room = com.motorworks.WalkIn.roomOf(car);
+            int bit = room == null ? 0 : room.doorBit;
+            BoatModels.yacht(g, steer, MathHelper.lerp(tickDelta, car.prevDoorAnim[bit], car.doorAnim[bit]), lamps);
+            CarModels.fuelCap(g, type, cap, car.isNozzleIn());
+        } else if (type == CarType.SAILBOAT) {
+            float off = car.angleOffWind();
+            boolean fromLeft = car.windFromLeft();
+            // the boom eases out to leeward: close-hauled it's nearly central, running it's well out
+            float boom = (fromLeft ? -1f : 1f) * MathHelper.clamp((off - 25f) * 0.5f, 6f, 75f);
+            float vane = com.motorworks.CarEntity.windYaw(car.getWorld()) - car.getYaw(tickDelta);
+            BoatModels.sailboat(g, steer, boom, !fromLeft, -vane, car.sailDraw, lamps);
+        }
+        FirstPersonArms.render(car, ms, vcp, light, tickDelta);
+        ms.pop();
     }
 
     /** Writes the car's registration across every number plate the model drew, in dark letters, sized to fit. */

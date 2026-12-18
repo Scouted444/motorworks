@@ -265,7 +265,13 @@ final class CarModels {
      * {x, y, z}, column tilt (degrees), then the shifter knob {y, z} on the centre line. The driver's arms aim at these.
      */
     static float[] controls(CarType type) {
-        if (type == CarType.SPORTS) {
+        if (type == CarType.SPEEDBOAT) {
+            return new float[]{0.45f, 1.36f, 0.62f, 30f, 1.34f, 0.575f};
+        } else if (type == CarType.SAILBOAT) {
+            return new float[]{0f, 1.30f, -1.85f, 80f, 1.0f, -1.9f};
+        } else if (type == CarType.YACHT) {
+            return new float[]{0.62f, 2.38f, 1.31f, 30f, 2.2f, 1.35f};
+        } else if (type == CarType.SPORTS) {
             return new float[]{0.36f, 0.80f, 0.22f, 25f, 0.16f + 0.41f, 0.76f - 0.54f};
         } else if (type == CarType.ARC) {
             return new float[]{0.40f, 0.92f, 0.26f, 26f, 0.25f + 0.41f, 0.75f - 0.54f};

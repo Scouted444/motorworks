@@ -103,6 +103,14 @@ ART["car_hauler"] = ["................","................","................",".
            "C.............P.","C.............P.","LLLLLLLLLLLLLLL.","PooooooooooooooT",
            "RTKKKTTKKKTTTTTT","..KkkK.KkkK..TT.","..KWwK.KWwK..TT.","...KK...KK..TTTT"]
 
+ART["sport_bike"] = ["................", "................", "................", "................", "...........GG...", "..........GGPP..", ".......PPPPPPPP.", "RPPPLLLPPPPPPPY.", ".TTTTTTTPPPPPP..", "...cc.NNNNN.cT..", "..KKKK.NNN.KKKK.", ".KkWWkK.c.KkWWkK", ".KWwwWK...KWwwWK", ".KkWWkK...KkWWkK", "..KKKK.....KKKK.", "................"]
+ART["cruiser"] = ["................", "................", "................", ".............CC.", "....C........CC.", "....C...PPP..C..", "....CLLPPPPPC...", "..PPLLLLTTTCC...", ".PPPNNNcccCYC...", "..cccccccc.C....", ".KKKK.NNN..KKKK.", "KkWWkK.c..KkWWkK", "KWwwWK....KWwwWK", "KkWWkK....KkWWkK", ".KKKK......KKKK.", "................"]
+ART["dirt_bike"] = ["................", "................", "..............T.", "............TTT.", ".............A..", "PPP....PPPP.XA..", ".PPPLLLLPPPPXA..", "..PPTTTTTPP.AP..", "....cc.NNN..A...", "...KKKK.N..KKKK.", "..KkkkkK..KkkkkK", "..KkWWkK..KkWWkK", "..KkWWkK..KkWWkK", "..KkkkkK..KkkkkK", "...KKKK....KKKK.", "................"]
+ART["speedboat"] = ["................", "................", "................", "................", "................", "........GG......", "..LLLLLLGGLLLL..", "..PPPPPPPPPPPPPP", "..PPPPPPPPPPPPP.", "..XXXXXXXXXXXX..", "..XXXXXXXXXXX...", "...XXXXXXXXX....", "..T.............", "..T.............", "................", "................"]
+ART["sailboat"] = [".......c........", ".......cX.......", "......XcXX......", ".....XXcXXX.....", "....XXXcXXXX....", "...XXXXcXXXXX...", "..XXXXXcXXXXXX..", ".XXXXXXcXXXXXXX.", "....TTTcTTT.....", "......LLLL......", "..PPPPPPPPPPPPP.", "..PPPPPPPPPPPP..", "...XXXXXXXXXX...", "......TT........", "......TT........", "................"]
+ART["yacht"] = ["................", "................", ".......c........", "......TTT.......", ".....XXXXXX.....", ".....XGGGGX.....", "..c.cXGGGGXc.c..", ".cccccXXXXXcccc.", "XXXXXXXXXXXXXXXX", "PPPPPPPPPPPPPPP.", "XXXXXXXXXXXXXX..", ".XXXXXXXXXXXX...", "..XXXXXXXXX.....", "................", "................", "................"]
+ART["jet_ski"] = ["................", "................", "................", "................", "................", "..........TTT...", "...........T....", "....TTTTT..T....", "...PPPPPPPPPP...", "..PPPPPPPPPPPPP.", "..PPPPPPPPPPPP..", "..XXXXXXXXXXX...", "...XXXXXXXX.....", "................", "................", "................"]
+
 def build(outdir):
     for name, rows in ART.items():
         assert len(rows) == 16 and all(len(r) == 16 for r in rows), (name, [len(r) for r in rows])

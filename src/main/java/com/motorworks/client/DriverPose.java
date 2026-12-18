@@ -57,6 +57,9 @@ public final class DriverPose {
      */
     public static float[][] targets(CarEntity car, Entity rider, float partial) {
         CarType type = car.getCarType();
+        if (type.straddle()) {
+            return BikePose.handTargets(car, rider, partial);
+        }
         int seatIndex = car.seatOf(rider);
         if (seatIndex < 0 || seatIndex >= type.seats.length) {
             return null;
@@ -108,7 +111,7 @@ public final class DriverPose {
 
     /** Third person: poses the vanilla model's arms (called from the BipedEntityModel mixin). */
     public static void apply(LivingEntity entity, ModelPart rightArm, ModelPart leftArm, float animationProgress) {
-        if (!(entity.getVehicle() instanceof CarEntity car) || car.getCarType().isBike()) {
+        if (!(entity.getVehicle() instanceof CarEntity car) || car.getCarType().straddle()) {
             return;
         }
         float partial = MathHelper.fractionalPart(animationProgress);

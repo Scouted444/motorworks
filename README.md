@@ -64,6 +64,41 @@ blocky style that fits right into vanilla.
 | | **Ironside Scholar** (school bus) | 13 | 5 | Yellow, long and slow, with a folding entry door and green benches. |
 | | **Kestrel Wanderer** (RV) | 6 | 5 | A class-C motorhome: over-cab bunk, dinette, kitchen, a bed in the back and its own entry door. |
 
+### 🏍️ Motorcycles
+
+| | Model | Seats | |
+|---|---|---|---|
+| | **Vantera Strada** (sport bike) | 2 | Fully faired and quick. Riders tuck in over the tank. |
+| | **Halden Ranger** (cruiser) | 2 | Low and long: raked chrome fork, wide bars, forward floorboards, saddlebags and a sissy bar. |
+| | **Ironside Trail** (dirt bike) | 1 | Tall, light, long-travel forks and a high pipe. |
+
+Bikes lean into corners (the harder the turn, the further over), and the rider leans with them. The bars and fork
+turn as you steer, and riders' hands stay on the grips. Hard launches on the sport and dirt bikes lift the front
+wheel. Stop and the rider puts their left foot down; get off and the bike drops onto its side stand. A pillion holds
+on round the rider's waist. In first person your view leans into the corner too.
+
+### 🚤 Boats
+
+| | Model | Seats | |
+|---|---|---|---|
+| | **Kestrel Rapide** (speedboat) | 4 | Open bowrider with a windscreen and a stern drive. The bow lifts as it gets up on the plane. |
+| | **Nordvik Breeze** (sailboat) | 5 | Sails, no fuel. It goes where the wind lets it (see below). |
+| | **Halden Mariner** (small yacht) | 6 | Walk-around deck, a cabin with the helm inside, a sun pad and a swim platform. |
+| | **Ironside Wave** (jet ski) | 2 | Ridden like a motorcycle and leans hard into turns. |
+
+Aim at water and use the item to launch a boat. Boats float at their waterline and bob on the swell, steer with a
+rudder (so they need to be moving to turn well), slide a little in turns, and throw up spray and a wake. They barely
+move on dry land. Fill up from a gas can at the filler on the deck.
+
+**Sailing:** the wind blows from one direction across the world and shifts gradually every day (the vane at the top
+of the mast shows it). Hold W to trim the sail. Pointing into the wind (within about 40°) leaves you "in irons" and
+going nowhere; a beam reach (the wind across the side) is fastest. The boom swings out to the side away from the
+wind, and the boat heels over as the sail fills.
+
+**The yacht is walkable:** climb the swim-platform steps through the stern gate and walk round the deck, into the
+cabin (right-click its door to open it), or up onto the sun pad. Right-click a seat to sit; whoever's standing on
+deck rides along when it moves.
+
 ### 🚪 Doors
 
 Every car has working doors. To get in, walk up to a door (within a block of it), look at it and right-click to open

@@ -35,6 +35,20 @@ public final class WalkIn {
         final float aisleX;
         /** The kitchen cupboards, clicked from inside for the pantry (px box), or null. */
         final float[] pantry;
+        /** Which of the vehicle's door bits opens the door (cars); the camper keeps its own flag. */
+        public int doorBit = 3;
+        /** Standing-up spot from a seat: along x instead of the aisle (open decks: next to the seat). */
+        boolean besideSeat;
+
+        Room bit(int b) {
+            doorBit = b;
+            return this;
+        }
+
+        Room beside() {
+            besideSeat = true;
+            return this;
+        }
 
         Room(float[][] solid, float[] inner, float doorZr, float doorZf, float doorY0, float doorY1, float doorSide,
              int firstSeat, float aisleX, float[] pantry) {
@@ -94,9 +108,50 @@ public final class WalkIn {
             {-20.6f, 6, 8, -17.6f, 7, 22, 0},                   // entry step
     }, new float[]{-16.6f, 13, -34.2f, 16.6f, 45, 24.6f}, 7, 23, 13, 43, -1, 0, -1, new float[]{-16.6f, 13, -19, -8, 45, 5});
 
+    /**
+     * Halden Mariner: main deck at 20 px inside bulwarks and rails (to 30), raised foredeck at 24, a cabin with its door
+     * in the back wall, aft benches either side of a walkway, and steps up from the swim platform through a gate.
+     */
+    public static final Room YACHT = new Room(new float[][]{
+            {-22.6f, 0, -64, 22.6f, 20, 30, 0},                 // hull up to the main deck
+            {-22.6f, 0, 30, 22.6f, 24, 48, 0},                  // foredeck
+            {-14, 0, 48, 14, 24, 58, 0},
+            {-6, 0, 58, 6, 24, 64, 0},
+            {22.6f, 0, -64, 26.4f, 30, 30, 0},                  // bulwarks and rails
+            {-26.4f, 0, -64, -22.6f, 30, 30, 0},
+            {22.6f, 24, 30, 26.4f, 34, 48, 0},
+            {-26.4f, 24, 30, -22.6f, 34, 48, 0},
+            {14, 24, 48, 22.6f, 34, 58, 0},
+            {-22.6f, 24, 48, -14, 34, 58, 0},
+            {6, 24, 58, 14, 34, 64, 0},
+            {-14, 24, 58, -6, 34, 64, 0},
+            {-6, 24, 64, 6, 34, 66, 0},
+            {-26.4f, 20, -64, -8, 30, -62, 0},                  // transom, either side of the gate
+            {8, 20, -64, 26.4f, 30, -62, 0},
+            {-8, 9, -68, 8, 13, -66, 0},                        // boarding steps
+            {-8, 9, -66, 8, 17, -64, 0},
+            {-18, 7, -72, 18, 9, -64, 0},                       // swim platform
+            {14, 20, -22, 15, 52, 26, 0},                       // cabin walls
+            {-15, 20, -22, -14, 52, 26, 0},
+            {-15, 20, 25, 15, 52, 26, 0},
+            {-15, 20, -22, -8, 52, -21, 0},
+            {8, 20, -22, 15, 52, -21, 0},
+            {-8, 20, -22, 8, 50, -21, 1},                       //   its door
+            {-8, 50, -22, 8, 52, -21, 0},
+            {-16, 52, -26, 16, 54, 28, 0},                      // cabin roof
+            {-13, 20, 21, 13, 36, 25, 0},                       // dash
+            {6, 20, 11, 14, 27.3f, 19, 0},                      // helm seats
+            {-14, 20, 11, -6, 27.3f, 19, 0},
+            {-14, 20, -18, -7, 27.3f, 4, 0},                    // settee
+            {6, 20, -58, 22.6f, 27.3f, -46, 0},                 // aft benches
+            {-22.6f, 20, -58, -6, 27.3f, -46, 0},
+            {-12, 24, 34, 12, 28, 50, 0},                       // sun pad
+    }, new float[]{-22.6f, 20, -64, 22.6f, 60, 64}, 0, 0, 0, 0, 0, 0, 0, null).bit(0).beside();
+
     public static Room roomOf(Entity e) {
         if (e instanceof CarEntity car) {
-            return car.getCarType() == CarType.RV ? RV : null;
+            CarType t = car.getCarType();
+            return t == CarType.RV ? RV : t == CarType.YACHT ? YACHT : null;
         }
         if (e instanceof TrailerEntity t) {
             return t.type == TrailerType.CAMPER ? CAMPER : null;
@@ -111,7 +166,8 @@ public final class WalkIn {
 
     public static boolean doorOpen(Entity e) {
         if (e instanceof CarEntity car) {
-            return car.isDoorOpen(3);                           // door 1 (the living-area door), right side
+            Room r = roomOf(car);
+            return r != null && car.isDoorOpen(r.doorBit);      // the RV's living-area door, the yacht's cabin door
         }
         return e instanceof TrailerEntity t && t.isDoorOpen();
     }
@@ -261,7 +317,8 @@ public final class WalkIn {
 
     /**
      * Where a look from inside lands: {x, y, z (blocks, model), distance, what} with what = 0 wall/furniture,
-     * 1 the door, 2 the pantry, 3 out through the open doorway. Null if the eye isn't inside.
+     * 1 the (shut) door, 2 the pantry, 3 the open doorway, 4 nothing (open air: out over the side).
+     * Null if the eye isn't inside.
      */
     public static double[] lookInside(Entity v, Vec3d eye, Vec3d dir) {
         Room room = roomOf(v);
@@ -275,40 +332,48 @@ public final class WalkIn {
             return null;
         }
         double[] dv = {d.x, d.y, d.z};
-        // leaving the room's inside box
-        double tExit = 1e9;
-        for (int a = 0; a < 3; a++) {
-            if (Math.abs(dv[a]) > 1e-9) {
-                double lim = (dv[a] > 0 ? in[a + 3] : in[a]) * P;
-                tExit = Math.min(tExit, (lim - o[a]) / dv[a]);
-            }
-        }
-        double t = tExit;
-        int what = 0;
-        // furniture on the way (anything solid that pokes into the inside box)
         boolean open = doorOpen(v);
+        double t = 6.0;
+        int what = 4;
         for (float[] b : room.solid) {
-            if (b[6] > 0 && open) {
-                continue;
-            }
             double tb = slab(o, dv, b);
             if (tb > 1e-4 && tb < t) {
+                if (b[6] > 0) {
+                    t = tb;
+                    what = open ? 3 : 1;                         // the door panel (or the gap it leaves)
+                    continue;
+                }
                 t = tb;
+                what = 0;
             }
         }
-        if (room.pantry != null) {
+        if (open && what == 3) {
+            // through the open doorway: whatever lies beyond it
+            double t2 = 6.0;
+            int w2 = 4;
+            for (float[] b : room.solid) {
+                if (b[6] > 0) {
+                    continue;
+                }
+                double tb = slab(o, dv, b);
+                if (tb > t + 1e-4 && tb < t2) {
+                    t2 = tb;
+                    w2 = 0;
+                }
+            }
+            if (t > 1.2) {                                      // a doorway you're right at can still be shut
+                t = t2;
+                what = w2 == 0 ? 0 : 4;
+            }
+        }
+        if (room.pantry != null && what == 0) {
             double tp = slab(o, dv, room.pantry);
             if (tp > 1e-4 && tp <= t + 1e-3) {
                 t = tp;
                 what = 2;
             }
         }
-        double hx = o[0] + dv[0] * t, hy = o[1] + dv[1] * t, hz = o[2] + dv[2] * t;
-        boolean onDoorWall = room.doorSide < 0 ? hx <= in[0] * P + 0.03 : hx >= in[3] * P - 0.03;
-        if (onDoorWall && hz > room.doorZr * P && hz < room.doorZf * P && hy > room.doorY0 * P && hy < room.doorY1 * P) {
-            what = doorOpen(v) ? 3 : 1;
-        }
-        return new double[]{hx, hy, hz, t, what};
+        return new double[]{o[0] + dv[0] * t, o[1] + dv[1] * t, o[2] + dv[2] * t, t, what};
     }
 
     /** Entry distance of a ray (model blocks) into a px box, or -1. */
@@ -349,6 +414,17 @@ public final class WalkIn {
 
     /** Where to stand up from an inside seat: in the aisle beside it, on the floor. */
     public static Vec3d standUpSpot(Entity v, Room room, double seatZ) {
+        return standUpSpot(v, room, 0, seatZ);
+    }
+
+    /** Where to stand up from an inside seat at model x (right +, as seats are stored) and z. */
+    public static Vec3d standUpSpot(Entity v, Room room, double seatX, double seatZ) {
+        if (room.besideSeat) {
+            // open deck: step out in front of the seat (towards the middle), on the deck
+            double x = -seatX * 0.4;
+            double z = seatZ + (seatZ < -2 ? 0.95 : seatZ > 0.5 ? -0.85 : 0.0);
+            return toWorld(v, x, room.inner[1] * P + 0.01, z);
+        }
         double z = MathHelper.clamp(seatZ, room.inner[2] * P + 0.95, room.inner[5] * P - 0.45);
         return toWorld(v, room.aisleX * P, room.inner[1] * P + 0.01, z);
     }
