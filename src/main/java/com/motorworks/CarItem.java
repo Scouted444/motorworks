@@ -72,7 +72,6 @@ public class CarItem extends Item {
         tooltip.addAll(CarSpec.describe(spec));
     }
 
-    @Override
     /** Boats go on the water: aim at it and use the item. */
     @Override
     public net.minecraft.util.TypedActionResult<ItemStack> use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {

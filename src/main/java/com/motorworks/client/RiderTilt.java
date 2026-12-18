@@ -62,7 +62,7 @@ public final class RiderTilt {
         ms.translate(0f, 0f, -pivotZ);
         ms.translate(fx, fy, fz);
         ms.translate(0f, 0.75f, 0f);                              // lean forward from the hips
-        ms.multiply(RotationAxis.POSITIVE_X.rotationAngle(BikePose.torso(car, entity)));
+        ms.multiply(RotationAxis.POSITIVE_X.rotation(BikePose.torso(car, entity)));
         ms.translate(0f, -0.75f, 0f);
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
     }
