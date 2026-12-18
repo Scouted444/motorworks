@@ -233,7 +233,6 @@ public class TrailerEntity extends Entity {
             }
         }
 
-        double ox = getX(), oz = getZ();
         CarEntity car = towingCar();
         if (car != null) {
             follow(car);
