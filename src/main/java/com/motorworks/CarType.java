@@ -272,10 +272,10 @@ public final class CarType {
             case "sport_bike": return new float[]{0f, 0.945f, 0.22f};         // on top of the tank
             case "cruiser": return new float[]{0f, 0.955f, 0.22f};
             case "dirt_bike": return new float[]{0f, 1.08f, 0.16f};
-            case "speedboat": return new float[]{-1.0625f, 0.80f, -1.80f};
+            case "speedboat": return new float[]{-1.035f, 0.80f, -1.80f};
             case "sailboat": return new float[]{-1.125f, 0.78f, -2.0f};
-            case "yacht": return new float[]{-1.625f, 1.10f, -3.0f};
-            case "jet_ski": return new float[]{-0.625f, 0.50f, -0.40f};
+            case "yacht": return new float[]{-1.56f, 1.10f, -3.0f};
+            case "jet_ski": return new float[]{-0.625f, 0.40f, -0.40f};
             case "hatchback": return new float[]{-0.9375f, 0.84f, -0.5675f};
             case "wagon": return new float[]{-0.9375f, 0.84f, -0.9425f};
             case "sports": return new float[]{-0.9375f, 0.78f, -0.75f};
