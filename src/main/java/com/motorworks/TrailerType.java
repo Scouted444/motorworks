@@ -47,5 +47,5 @@ public enum TrailerType {
     public static final float DECK_Z = -0.70f, DECK_Y = 0.72f;
 
     /** Camper door (kerb side, -x): z range and the height you can click it at. */
-    public static final float DOOR_ZR = -0.375f, DOOR_ZF = 0.625f, DOOR_Y0 = 0.81f, DOOR_Y1 = 2.69f;
+    public static final float DOOR_ZR = 0.4375f, DOOR_ZF = 1.4375f, DOOR_Y0 = 0.81f, DOOR_Y1 = 2.69f;
 }

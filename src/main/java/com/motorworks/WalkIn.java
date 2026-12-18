@@ -76,23 +76,23 @@ public final class WalkIn {
             {-23, 4.5f, -15, -20, 5.5f, -1, 0},                 // entry step
     }, new float[]{-18, 10.4f, -58, 18, 48, 24.5f}, -16, 0, 10.4f, 44, -1, 2, -1, new float[]{-17.9f, 10.4f, -40, -9.5f, 46, -26});
 
-    /** Camper trailer: walls at 17.6, floor at 13, ceiling 45, door on the right at -6..10. */
+    /** Camper trailer: walls at 17.6, floor at 13, ceiling 45, door on the right at 7..23 (ahead of the wheel). */
     public static final Room CAMPER = new Room(new float[][]{
             {-17.6f, 8, -35.2f, 17.6f, 13, 25.6f, 0},           // floor
             {16.6f, 13, -35.2f, 17.6f, 45, 25.6f, 0},           // left wall
-            {-17.6f, 13, -35.2f, -16.6f, 45, -6, 0},            // right wall, behind the door
-            {-17.6f, 13, 10, -16.6f, 45, 25.6f, 0},             //   ahead of it
-            {-17.6f, 13, -6, -16.6f, 43, 10, 1},                //   the door
-            {-17.6f, 43, -6, -16.6f, 45, 10, 0},                //   over it
+            {-17.6f, 13, -35.2f, -16.6f, 45, 7, 0},             // right wall, behind the door
+            {-17.6f, 13, 23, -16.6f, 45, 25.6f, 0},             //   ahead of it
+            {-17.6f, 13, 7, -16.6f, 43, 23, 1},                 //   the door
+            {-17.6f, 43, 7, -16.6f, 45, 23, 0},                 //   over it
             {-17.6f, 13, 24.6f, 17.6f, 45, 25.6f, 0},           // front wall
             {-17.6f, 13, -35.2f, 17.6f, 45, -34.2f, 0},         // back wall
             {-17.6f, 45, -35.2f, 17.6f, 46, 25.6f, 0},          // roof
             {-16.6f, 13, -34.2f, 16.6f, 22.5f, -20, 0},         // bed
-            {-16.6f, 13, 12, -8, 25.6f, 24.6f, 0},              // kitchen
+            {-16.6f, 13, -19, -8, 25.6f, 5, 0},                 // kitchen
             {6, 13, 0, 16.6f, 18, 24.6f, 0},                    // dinette benches
             {6, 21, 8, 16.6f, 22, 17, 0},                       // table
-            {-20.6f, 6, -5, -17.6f, 7, 9, 0},                   // entry step
-    }, new float[]{-16.6f, 13, -34.2f, 16.6f, 45, 24.6f}, -6, 10, 13, 43, -1, 0, -1, new float[]{-16.6f, 13, 12, -8, 45, 24.6f});
+            {-20.6f, 6, 8, -17.6f, 7, 22, 0},                   // entry step
+    }, new float[]{-16.6f, 13, -34.2f, 16.6f, 45, 24.6f}, 7, 23, 13, 43, -1, 0, -1, new float[]{-16.6f, 13, -19, -8, 45, 5});
 
     public static Room roomOf(Entity e) {
         if (e instanceof CarEntity car) {
