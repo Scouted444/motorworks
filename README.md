@@ -19,7 +19,7 @@ blocky style that fits right into vanilla.
 
 ### [⬇ Download the latest release](https://github.com/Scouted444/motorworks/releases/latest)
 
-<img src="docs/hero.png" alt="All ten Motorworks vehicles" width="100%"/>
+<img src="docs/hero.png" alt="The original Motorworks cars" width="100%"/>
 
 </div>
 
@@ -205,9 +205,9 @@ and *2024 Halden Corsa*:
 | Feel | Slowest, softest: leans hard in corners, dives under braking, a deep slow V8 burble | Slower, softer brakes, less grip | Baseline | Quicker, sharper, stronger brakes |
 | Cabin | Woodgrain trim and a lit **AM/FM dial** whose needle slides to the station | Radio/cassette head unit | CD head unit with a display | Floating **touchscreen** with a live map, a digital cluster and a **backup camera** |
 
-<img src="docs/seventies.png" alt="70s cars next to an 80s sedan" width="100%"/>
+<img src="docs/seventies.png" alt="70s cars, front and back" width="100%"/>
 
-<img src="docs/eras.png" alt="Classic and modern versions" width="100%"/>
+<img src="docs/eras.png" alt="70s, 80s, 2000s and modern versions" width="100%"/>
 
 Crafted cars are the modern version; body kits rebuild a car as another year. The creative tab has every year, and
 the 70s cars are the cheapest at the dealer.
@@ -226,6 +226,20 @@ Craft a kit and **right-click the car with it**. Upgrades stay with the car when
 | Neon Underglow Kit | Glowing underglow while driven. **Sneak + right-click the car with a dye** to recolour it | `D D D` / `G R G` (D = glowstone dust, G = glass pane) |
 | Window Tint Film | None, then light, then limo (cycles) | `P B P` (P = glass pane, B = black dye) |
 | 70s / 80s / 2000s / Modern Body Kit | Rebuilds the car as that model year | `G I G` / `I L I` (L = leather), `G I G` / `I B I`, `I I I` / `I B I`, `R G R` / `I B I` (B = book) |
+
+## 💡 Headlights
+
+Headlights really light the road: a beam that spreads out ahead of the car, stops at walls and lights up mobs and other
+cars. Older cars have dimmer, yellower lamps, and the 80s sports car's pop up. <kbd>G</kbd> switches between:
+
+| Setting | |
+|---|---|
+| **Auto** | On after dark (or in a tunnel) while someone's driving |
+| **On** | Dipped beam, and it stays on when you get out |
+| **High beam** | Narrower and nearly twice as far; the dash lamp turns blue |
+| **Off** | |
+
+The light is drawn on your own screen only and never places light blocks in the world. It works with Sodium.
 
 ## 📱 Touchscreen and GPS
 

@@ -25,6 +25,22 @@ public final class GlassLayer extends RenderLayer {
         });
     }
 
+    private static RenderLayer glow;
+
+    /** Beams and glare: plain colour added on top of the picture, hiding nothing. */
+    static RenderLayer glow() {
+        if (glow == null) {
+            glow = RenderLayer.of("motorworks_glow", VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS, 256, false, true,
+                    RenderLayer.MultiPhaseParameters.builder()
+                            .program(COLOR_PROGRAM)
+                            .transparency(LIGHTNING_TRANSPARENCY)
+                            .cull(DISABLE_CULLING)
+                            .writeMaskState(COLOR_MASK)
+                            .build(false));
+        }
+        return glow;
+    }
+
     public static RenderLayer of(Identifier texture) {
         return CACHE.computeIfAbsent(texture, t -> RenderLayer.of("motorworks_glass",
                 VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS, 256, true, true,

@@ -141,7 +141,7 @@ final class StudioModels {
     }
 
     /** An octagonal prism along z (a lamp pod, a jet-age tail light). r1 is the radius at z1. */
-    private static void pod(Gfx g, float x, float y, float r, float z0, float r1, float z1, int mat) {
+    static void pod(Gfx g, float x, float y, float r, float z0, float r1, float z1, int mat) {
         float k = r * 0.4142f, j = r1 * 0.4142f;
         taper(g, z0, new float[][]{{x - r, y - k}, {x + r, y - k}, {x + r, y + k}, {x - r, y + k}},
                 z1, new float[][]{{x - r1, y - j}, {x + r1, y - j}, {x + r1, y + j}, {x - r1, y + j}}, mat);

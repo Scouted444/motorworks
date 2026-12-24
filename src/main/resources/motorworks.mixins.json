@@ -14,7 +14,11 @@
     "client.GameRendererMixin",
     "client.MinecraftClientAccessor",
     "client.HeldItemRendererMixin",
-    "client.LivingEntityRendererMixin"
+    "client.LivingEntityRendererMixin",
+    "client.WorldRendererMixin",
+    "client.EntityRendererMixin",
+    "client.ChunkRendererRegionMixin",
+    "client.SodiumWorldSliceMixin"
   ],
   "injectors": {
     "defaultRequire": 1

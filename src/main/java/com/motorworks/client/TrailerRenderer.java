@@ -54,7 +54,7 @@ public class TrailerRenderer extends EntityRenderer<TrailerEntity> {
 
         int sky = LightmapTextureManager.getSkyLightCoordinates(light);
         int block = LightmapTextureManager.getBlockLightCoordinates(light);
-        boolean lamps = car != null && car.getControllingPassenger() != null && (CarRenderer.darkOut(car.getWorld()) || Math.max(sky, block) < 9);
+        boolean lamps = car != null && Headlights.on(car);
         boolean braking = car != null && car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, OverlayTexture.DEFAULT_UV, trailer.getColor(), lamps, braking);
         TrailerModels.draw(g, trailer.type, MathHelper.lerp(tickDelta, trailer.prevWheelSpin, trailer.wheelSpin),

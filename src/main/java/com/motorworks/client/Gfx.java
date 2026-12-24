@@ -258,7 +258,16 @@ final class Gfx {
         return ((int) r << 16) | ((int) gg << 8) | (int) b;
     }
 
+    /** In reverse gear (white lamps at the back); someone's driving (daytime running lights). */
+    boolean reversing, running;
+
     private int lightFor(int mat) {
+        if ((mat == TAILLIGHT || mat == LED_TAIL || mat == TAIL) && lampsOn && !braking && !forceGlow) {
+            return Math.max(light & 0xFFFF, 9 << 4) | light & 0xFFFF0000;    // tail lamps glow; brake lamps blaze
+        }
+        if (mat == REVERSE && reversing || mat == DRL && running) {
+            return LightmapTextureManager.MAX_LIGHT_COORDINATE;
+        }
         boolean glow = forceGlow || mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
                 || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL || mat == LAMP || mat == LENS && literal) && lampsOn)
                 || ((mat == TAILLIGHT || mat == LED_TAIL || mat == TAIL) && (lampsOn || braking))

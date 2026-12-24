@@ -1181,5 +1181,6 @@
  "itemGroup.motorworks.cars_2000s": "Cars: 2000s",
  "itemGroup.motorworks.cars_2010s": "Cars: 2010s",
  "itemGroup.motorworks.cars_2020s": "Cars: 2020s",
- "itemGroup.motorworks.cars_concept": "Cars: Concepts"
+ "itemGroup.motorworks.cars_concept": "Cars: Concepts",
+ "key.motorworks.headlights": "Headlights"
 }

@@ -46,6 +46,7 @@ public class CarEntity extends Entity {
     /** Indicators: 0 off, 1 left, 2 right, 3 hazards. */
     private static final TrackedData<Integer> SIGNAL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** Police cars: 0 off, 1 lights, 2 lights and siren. */
+    private static final TrackedData<Integer> LIGHTS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> POLICE_MODE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** Police radio channel 1..9. */
     private static final TrackedData<Integer> RADIO_CHANNEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -140,6 +141,7 @@ public class CarEntity extends Entity {
         this.dataTracker.startTracking(CD, "");
         this.dataTracker.startTracking(SIGNAL, 0);
         this.dataTracker.startTracking(POLICE_MODE, 0);
+        this.dataTracker.startTracking(LIGHTS, 0);
         this.dataTracker.startTracking(RADIO_CHANNEL, 1);
         this.dataTracker.startTracking(LAPTOP, ItemStack.EMPTY);
         this.dataTracker.startTracking(FUEL, -1f);
@@ -167,6 +169,7 @@ public class CarEntity extends Entity {
             owner = nbt.getUuid("Owner");
         }
         locked = nbt.getBoolean("Locked");
+        setLights(nbt.getInt("Lights"));
         if (nbt.contains("RadioChannel")) {
             setRadioChannel(nbt.getInt("RadioChannel"));
         }
@@ -195,6 +198,7 @@ public class CarEntity extends Entity {
             nbt.putUuid("Owner", owner);
         }
         nbt.putBoolean("Locked", locked);
+        nbt.putInt("Lights", getLights());
         nbt.putInt("RadioChannel", getRadioChannel());
         if (!getLaptop().isEmpty()) {
             nbt.put("Laptop", getLaptop().writeNbt(new NbtCompound()));
@@ -665,6 +669,15 @@ public class CarEntity extends Entity {
 
     public java.util.UUID getOwner() {
         return owner;
+    }
+
+    /** The lights switch: 0 auto (on after dark while driven), 1 on, 2 high beam, 3 off. */
+    public int getLights() {
+        return this.dataTracker.get(LIGHTS);
+    }
+
+    public void setLights(int mode) {
+        this.dataTracker.set(LIGHTS, Math.floorMod(mode, 4));
     }
 
     public boolean isLocked() {

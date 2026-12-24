@@ -1,0 +1,24 @@
+package com.motorworks.mixin.client;
+
+import com.motorworks.client.Headlights;
+import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Mobs, players and other cars light up in the beams too. */
+@Mixin(EntityRenderer.class)
+public abstract class EntityRendererMixin {
+    @Inject(method = "getBlockLight", at = @At("RETURN"), cancellable = true)
+    private void motorworks$headlights(Entity entity, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        if (Headlights.any()) {
+            int mine = (int) Headlights.lightAt(pos.getX(), pos.getY(), pos.getZ());
+            if (mine > cir.getReturnValueI()) {
+                cir.setReturnValue(Math.min(15, mine));
+            }
+        }
+    }
+}

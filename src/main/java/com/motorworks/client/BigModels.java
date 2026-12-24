@@ -42,23 +42,13 @@ final class BigModels {
         postM(g, new float[]{12.5f, 15, 14}, new float[]{11, 23, 4}, 2, 1.5f, PAINT);                // A
         postM(g, new float[]{12.5f, 15.5f, -17.5f}, new float[]{11, 23, -8.5f}, 2, 2.5f, PAINT);      // wide C
 
-        zp(g, -33.5f, -1, -14, 3.5f, 14, 6, TRIM, 0);
-        zp(g, -33.5f, -1, -3, 7, 3, 9.5f, PLATE, 0);
-        zp(g, -33.5f, -1, -2, 7.8f, 2, 8.6f, PLATE_TEXT, 1);
-        zp(g, -33.5f, -1, -13.5f, 10, 13.5f, 13, TAIL_DARK, 0);
-        zpM(g, -33.5f, -1, 6, 10.5f, 13, 12.5f, TAILLIGHT, 1);
-        zpM(g, -33.5f, -1, 3, 10.5f, 5.5f, 12.5f, REVERSE, 1);
+        coupeTails(g);
+        Dress.rearPlate(g, -33.5f, 0, 6.6f, 3);
         zp(g, -33.5f, -1, -1, 13.2f, 1, 14, BADGE, 0);
-        bm(g, 8, 3.5f, -34.5f, 10, 5, -33.5f, EXHAUST);
         yp(g, 15.5f, -12, -19, 12, -14, DOORCARD, 0);
 
-        xpM(g, 15, -13, 3, 13, 4.5f, GLOSS_BLACK, 0);
         xpM(g, 15, -9.25f, 4.5f, -8.75f, 14.5f, PAINT_DARK, 0);
-        xpM(g, 15, -8, 11.5f, -5.5f, 12.25f, CHROME, 0);
         xpM(g, 15, -14, 14.5f, 14, 15, CHROME, 0);
-        xpM(g, 15, -14, 8, 14, 8.5f, PAINT_DARK, 1);
-        archTrimM(g, 15, 21, 7, 2.5f, 3, 12, PAINT_DARK);
-        archTrimM(g, 15, -21, 7, 2.5f, 3, 12, PAINT_DARK);
 
         CarModels.Cab c = new CarModels.Cab();
         c.z0 = -14 * U; c.z1 = 14 * U;
@@ -75,6 +65,49 @@ final class BigModels {
         glassM(g, new float[]{12.5f, 15, -8}, new float[]{11, 23, -8}, new float[]{11, 23, -8.6f}, new float[]{12.55f, 15.4f, -15.4f});
     }
 
+    /** The coupe's full-width tail, one design per model year. */
+    private static void coupeTails(Gfx g) {
+        float z = -33.5f;
+        switch (g.era()) {
+            case 3 -> {                                                  // two rounds a side in a dark panel
+                zp(g, z, -1, -13.6f, 9.9f, 13.6f, 13.1f, GLOSS_BLACK, 0);
+                for (int s = 1; s >= -1; s -= 2) {
+                    for (float x : new float[]{11.8f, 8.4f}) {
+                        StudioModels.pod(g, s * x, 11.5f, 1.55f, z + 0.3f, 1.55f, z - 0.7f, CHROME);
+                        StudioModels.octZ(g, s * x, 11.5f, 1.2f, z - 0.7f, -1, TAIL, 0);
+                    }
+                }
+                zpM(g, z, -1, 4.6f, 10.6f, 6.2f, 12.4f, REVERSE, 1);
+            }
+            case 0 -> {                                                  // a ribbed band right across
+                Dress.frame(g, z, -1, -13.7f, 9.8f, 13.7f, 13.2f, 0.35f, 0.5f, GLOSS_BLACK);
+                zp(g, z, -1, -13.35f, 10.15f, 13.35f, 12.85f, TAIL_DARK, 0);
+                for (int i = 0; i < 4; i++) {
+                    zpM(g, z, -1, 5.6f + i * 1.95f, 10.4f, 7.3f + i * 1.95f, 12.6f, i == 3 ? AMBER : TAIL, 1);
+                }
+                zpM(g, z, -1, 3.2f, 10.4f, 5.2f, 12.6f, REVERSE, 1);
+            }
+            case 1 -> {                                                  // swept lamps with a bright bar between
+                for (int s = 1; s >= -1; s -= 2) {
+                    CarModels.taper(g, z + 0.2f, new float[][]{{s * 6.4f, 10.6f}, {s * 13.8f, 9.6f}, {s * 13.8f, 13.4f}, {s * 6.4f, 13}},
+                            z - 0.6f, new float[][]{{s * 6.8f, 10.9f}, {s * 13.4f, 10}, {s * 13.4f, 13}, {s * 6.8f, 12.7f}}, TAIL_DARK);
+                }
+                zpM(g, z - 0.6f, -1, 9.2f, 10.8f, 13.1f, 12.6f, TAIL, 0);
+                zpM(g, z - 0.6f, -1, 7.2f, 11.2f, 8.9f, 12.5f, REVERSE, 0);
+                CarModels.b(g, -6.2f, 12, z - 0.4f, 6.2f, 12.7f, z + 0.1f, CHROME);
+            }
+            default -> {                                                 // a light bar that turns down at the ends
+                CarModels.b(g, -13.8f, 10.9f, z - 0.45f, 13.8f, 13.2f, z + 0.1f, GLOSS_BLACK);
+                CarModels.b(g, 9.4f, 9.4f, z - 0.45f, 13.8f, 10.9f, z + 0.1f, GLOSS_BLACK);
+                CarModels.b(g, -13.8f, 9.4f, z - 0.45f, -9.4f, 10.9f, z + 0.1f, GLOSS_BLACK);
+                zp(g, z - 0.45f, -1, -13.5f, 12.3f, 13.5f, 12.9f, TAIL, 0);
+                zpM(g, z - 0.45f, -1, 12.8f, 9.7f, 13.5f, 12.3f, TAIL, 0);
+                zpM(g, z - 0.45f, -1, 9.7f, 9.7f, 12.8f, 10.2f, TAIL, 0);
+                zpM(g, z - 0.45f, -1, 7.4f, 11.3f, 9.4f, 12, REVERSE, 0);
+            }
+        }
+    }
+
     // ===================================================================== minivan
     // The van's nose and lower body with a full glasshouse: posts A..D, sliding rear doors both sides, three rows.
 
@@ -86,21 +119,17 @@ final class BigModels {
         archCorners(g, -22, 9, 15, 3, 13, 16, PAINT);
         bm(g, 10.5f, 6, -31, 12.9f, 15, -13, UNDER);
         b(g, -13, 6, -38, 13, 20, -37, PAINT);
-        taper(g, -38, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, -40, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, GLOSS_BLACK);
 
         postM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, 2, 1.5f, PAINT);          // A
-        postM(g, new float[]{13.5f, 20, 1}, new float[]{12.5f, 28, 1}, 2, 2, GLOSS_BLACK);        // B
-        postM(g, new float[]{13.5f, 20, -11.5f}, new float[]{12.5f, 28, -11.5f}, 2, 2, GLOSS_BLACK); // C
+        postM(g, new float[]{13.5f, 20, 1}, new float[]{12.49f, 28.1f, 1}, 2, 2, GLOSS_BLACK);        // B
+        postM(g, new float[]{13.5f, 20, -11.5f}, new float[]{12.49f, 28.1f, -11.5f}, 2, 2, GLOSS_BLACK); // C
         postM(g, new float[]{13.5f, 20, -35.5f}, new float[]{12.5f, 28, -35}, 2, 2.5f, PAINT);   // D
         prismZ(g, -38, 6, new float[][]{{-13, 28}, {13, 28}, {12, 30}, {-12, 30}}, PAINT);
-        bm(g, 9, 30, -34, 10, 31, 0, SILVER);                                                     // roof rails
         b(g, -13, 20, -38, 13, 21, -37, PAINT);
         bm(g, 11.6f, 21, -38, 13, 28, -37, PAINT);
 
-        zpM(g, -38, -1, 13.5f, 12, 15.5f, 19.5f, TAILLIGHT, 0);
-        zpM(g, -38, -1, 13.5f, 10.5f, 15.5f, 12, REVERSE, 0);
-        zp(g, -38, -1, -4, 13, 4, 15.5f, PLATE, 0);
-        zp(g, -38, -1, -3, 13.8f, 3, 14.6f, PLATE_TEXT, 1);
+        Dress.uprightTails(g, -38, 13.2f, 11, 15.7f, 19.5f);
+        Dress.rearPlate(g, -38, 0, 12.6f, 3);
         zp(g, -38, -1, -1, 16.5f, 1, 17.5f, BADGE, 0);
         zp(g, -40, -1, -12, 5.5f, -10, 6.5f, EXHAUST, 0);
 
@@ -108,11 +137,6 @@ final class BigModels {
         xpM(g, 16, -1.25f, 7, -0.75f, 19.5f, PAINT_DARK, 0);
         xpM(g, 16, -11.75f, 7, -11.25f, 19.5f, PAINT_DARK, 0);
         xpM(g, 16, -30, 17.5f, -12, 18, GLOSS_BLACK, 0);                                         // sliding door track
-        xpM(g, 16, -3.5f, 16.5f, -1.5f, 17.25f, CHROME, 0);
-        xpM(g, 16, -3, 16.5f, -1, 17.25f, CHROME, 1);
-        xpM(g, 16, -11.5f, 6, 13, 7, GLOSS_BLACK, 0);
-        archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
-        archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
 
         CarModels.Cab c = new CarModels.Cab();
         c.z0 = -37 * U; c.z1 = 0.78f;

@@ -291,6 +291,8 @@ public class Motorworks implements ModInitializer {
                     car.setSignal(value);
                 } else if (setting == 4 && car.getControllingPassenger() == player) {   // police lights / siren
                     car.setPoliceMode(value);
+                } else if (setting == 7 && car.getControllingPassenger() == player) {   // headlights
+                    car.setLights(value);
                 } else if (setting == 5) {                      // police radio channel
                     car.setRadioChannel(value);
                 } else if (setting == 6) {                      // take the laptop off the mount

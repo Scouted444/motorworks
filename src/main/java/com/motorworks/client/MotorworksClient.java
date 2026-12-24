@@ -29,7 +29,7 @@ public class MotorworksClient implements ClientModInitializer {
     private static KeyBinding hornKey;
     private static KeyBinding cruiseKey;
     private static KeyBinding screenKey;
-    private static KeyBinding leftKey, rightKey, hazardKey, policeKey, radioKey;
+    private static KeyBinding leftKey, rightKey, hazardKey, lightsKey, policeKey, radioKey;
     private static boolean lastBlink;
     private static int helpTicks;
 
@@ -45,6 +45,14 @@ public class MotorworksClient implements ClientModInitializer {
         while (rightKey.wasPressed()) {
             if (driver) {
                 sendSetting(3, CarEntity.SIGNAL_RIGHT);
+            }
+        }
+        while (lightsKey.wasPressed()) {
+            if (driver && Headlights.lamps(car.getCarType()) != null) {
+                int next = (car.getLights() + 1) % 4;
+                sendSetting(7, next);
+                client.inGameHud.setOverlayMessage(Text.literal("Headlights: " + Headlights.MODES[next]), false);
+                client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, 1.4f, 0.4f));
             }
         }
         while (hazardKey.wasPressed()) {
@@ -127,6 +135,8 @@ public class MotorworksClient implements ClientModInitializer {
                 "key.motorworks.signal_right", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.motorworks"));
         hazardKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.hazards", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.motorworks"));
+        lightsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.headlights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.motorworks"));
         policeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.police_lights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.motorworks"));
         radioKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -150,6 +160,7 @@ public class MotorworksClient implements ClientModInitializer {
             }
             client.execute(() -> ClientRoads.apply(nodes, edges));
         });
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(Headlights::render);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadRenderer::render);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
         WorldRenderEvents.AFTER_ENTITIES.register(FirstPersonFuel::render);
@@ -197,6 +208,7 @@ public class MotorworksClient implements ClientModInitializer {
             }
             Navigator.tick(client);
             RadarGun.tick(client);
+            Headlights.tick(client);
             CarAudio.tick(client);
             SatMap.tick(client);
             SirenSound.tickAll(client);
@@ -290,13 +302,23 @@ public class MotorworksClient implements ClientModInitializer {
                 context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "LOW BATTERY" : "LOW FUEL"), cx, y - 22, flash ? 0xFF5555 : 0xFFAA00);
             }
         }
+        if (Headlights.on(car) && Headlights.lamps(car.getCarType()) != null) {     // a little lamp: green dipped, blue on high beam
+            int lx = x0 + barW + 16, ly = y + 9, lc = car.getLights() == 2 ? 0xFF4C8DFF : 0xFF58D66A, tilt = car.getLights() == 2 ? 0 : 1;
+            context.fill(lx + 6, ly, lx + 9, ly + 7, lc);
+            context.fill(lx + 9, ly + 1, lx + 10, ly + 6, lc);
+            for (int i = 0; i < 3; i++) {
+                context.fill(lx, ly + i * 3 + tilt - 1 + tilt, lx + 3, ly + i * 3 + tilt + tilt, lc);
+                context.fill(lx + 3, ly + i * 3 + tilt - 1, lx + 5, ly + i * 3 + tilt, lc);
+            }
+        }
         if (car.isCruising()) {
             context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), cx, y - 11, 0x55FF55);
         }
-        Text help = Text.literal("W/S drive  A/D steer  Space brake  ").append(cruiseKey.getBoundKeyLocalizedText())
+        Text help = Text.literal("WASD drive  Space brake  ").append(cruiseKey.getBoundKeyLocalizedText())
                 .append(Text.literal(" cruise  ")).append(hornKey.getBoundKeyLocalizedText()).append(Text.literal(" horn  "))
                 .append(leftKey.getBoundKeyLocalizedText()).append(Text.literal("/")).append(rightKey.getBoundKeyLocalizedText())
-                .append(Text.literal(" signal  ")).append(hazardKey.getBoundKeyLocalizedText()).append(Text.literal(" hazards"));
+                .append(Text.literal(" signal  ")).append(hazardKey.getBoundKeyLocalizedText()).append(Text.literal(" hazards  "))
+                .append(lightsKey.getBoundKeyLocalizedText()).append(Text.literal(" lights"));
         if (car.getCarType() == CarType.POLICE) {
             help = help.copy().append(Text.literal("  ")).append(policeKey.getBoundKeyLocalizedText()).append(Text.literal(" lights  "))
                     .append(radioKey.getBoundKeyLocalizedText()).append(Text.literal(" radio"));

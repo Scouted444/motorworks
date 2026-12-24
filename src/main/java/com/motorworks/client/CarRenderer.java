@@ -77,12 +77,13 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
         int sky = LightmapTextureManager.getSkyLightCoordinates(light);
         int block = LightmapTextureManager.getBlockLightCoordinates(light);
-        boolean dark = darkOut(car.getWorld()) || Math.max(sky, block) < 9;
-        boolean lampsOn = dark && car.getControllingPassenger() != null;
+        boolean lampsOn = Headlights.on(car);
 
         // Brake lights glow while the car is slowing down (or reversing against the throttle).
         boolean braking = car.getControllingPassenger() != null && car.getMeasuredAcceleration() < -0.008 && car.getMeasuredSpeed() > 0.01;
         Gfx g = new Gfx(ms, vcp, TEXTURE, light, OverlayTexture.DEFAULT_UV, car.getColor(), lampsOn, braking);
+        g.reversing = car.getControllingPassenger() != null && car.getGear() < 0;
+        g.running = car.getControllingPassenger() != null;
         g.plateStyle = car.getPlateStyle();
         g.setAnimation(car.age + tickDelta, car.getPoliceMode() > 0);   // police light bar: switched with the lights key
         g.setSignals(car.getSignal(), ((car.getWorld().getTime() / 8) & 1) == 0);
