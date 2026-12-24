@@ -77,7 +77,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
         int sky = LightmapTextureManager.getSkyLightCoordinates(light);
         int block = LightmapTextureManager.getBlockLightCoordinates(light);
-        boolean dark = car.getWorld().isNight() || Math.max(sky, block) < 9;
+        boolean dark = darkOut(car.getWorld()) || Math.max(sky, block) < 9;
         boolean lampsOn = dark && car.getControllingPassenger() != null;
 
         // Brake lights glow while the car is slowing down (or reversing against the throttle).
@@ -153,6 +153,23 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         super.render(car, entityYaw, tickDelta, ms, vcp, light);
     }
 
+    /** Time to put the lights on? (World.isNight always says no on the client.) */
+    static boolean darkOut(net.minecraft.world.World world) {
+        long t = Math.floorMod(world.getTimeOfDay(), 24000L);
+        return world.getDimension().hasSkyLight() && (t > 12600 && t < 23300 || world.getRainGradient(1f) > 0.8f);
+    }
+
+    /** The cockpit floor sits below the waterline: an invisible lid (as vanilla boats use) stops the sea being drawn inside. */
+    private static void keepSeaOut(MatrixStack ms, VertexConsumerProvider vcp, float x, float y, float z0, float z1) {
+        net.minecraft.client.render.VertexConsumer lid = vcp.getBuffer(net.minecraft.client.render.RenderLayer.getWaterMask());
+        org.joml.Matrix4f m = ms.peek().getPositionMatrix();
+        float u = 1 / 16f;
+        lid.vertex(m, -x * u, y * u, z0 * u).next();
+        lid.vertex(m, -x * u, y * u, z1 * u).next();
+        lid.vertex(m, x * u, y * u, z1 * u).next();
+        lid.vertex(m, x * u, y * u, z0 * u).next();
+    }
+
     /**
      * Motorcycles and the jet ski bank into turns about the ground line (and the bikes pop wheelies about the back
      * tyre); boats sit on the water with their bob and roll. Riders lean with them (see RiderTilt).
@@ -195,6 +212,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
             float boom = (fromLeft ? -1f : 1f) * MathHelper.clamp((off - 25f) * 0.5f, 6f, 75f);
             float vane = com.motorworks.CarEntity.windYaw(car.getWorld()) - car.getYaw(tickDelta);
             BoatModels.sailboat(g, steer, boom, !fromLeft, -vane, car.sailDraw, lamps);
+            keepSeaOut(ms, vcp, 14.4f, 12.8f, -43.8f, -12f);       // (last: it ends the hull's own draw batch)
         }
         FirstPersonArms.render(car, ms, vcp, light, tickDelta);
         ms.pop();

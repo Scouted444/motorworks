@@ -240,16 +240,16 @@ public final class BoatModels {
         // inside: dash across the front, helm and companion seats, settee on the right
         b(g, -13, 20, 22, 13, 35, 25, DASH);
         b(g, -13, 35, 21, 13, 36, 25, DASHPAD);
-        b(g, 5, 33.5f, 21.4f, 13, 35, 22, GAUGE);
-        g.steeringWheel(0.62f, 2.38f, 1.31f, 30f, steer);
+        b(g, 2.4f, 33.5f, 21.4f, 10.4f, 35, 22, GAUGE);
+        g.steeringWheel(0.40f, 2.38f, 1.31f, 30f, steer);
         for (int s = 1; s >= -1; s -= 2) {
-            float x0 = s > 0 ? 6 : -14, x1 = s > 0 ? 14 : -6;
+            float x0 = s > 0 ? 2 : -10.8f, x1 = s > 0 ? 10.8f : -2;
             b(g, x0 + 1, 20, 12, x1 - 1, 23.5f, 18, GLOSS_BLACK);
             b(g, x0, 23.5f, 11, x1, 27.3f, 19, LEATHER);
             b(g, x0, 27.3f, 10, x1, 36, 12, LEATHER);
         }
-        b(g, -14, 20, -18, -7, 24, 4, WOOD);                                           // settee
-        b(g, -14, 24, -18, -7, 27.3f, 4, LEATHER);
+        b(g, -14, 20, -18, -3, 24, 4, WOOD);                                           // settee
+        b(g, -14, 24, -18, -3, 27.3f, 4, LEATHER);
         b(g, -14, 27.3f, -18, -12.5f, 36, 4, LEATHER);
         b(g, -14, 20, -21, 14, 20.4f, 21, CARPET);
         b(g, -14, 51.6f, -21, 14, 52, 25, HEADLINER);

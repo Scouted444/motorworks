@@ -29,6 +29,7 @@ blocky style that fits right into vanilla.
 
 |   |   |
 |---|---|
+| 🏬 **528 showroom cars** from 31 made-up brands, 1931 to 2038, each with its own body, face, wheels and cabin | 🧰 **Hand tools**: a car catalogue, spray gun, rim wrench, key fob, diagnostic scanner and radar gun |
 | 🚗 **Twelve built-in vehicles**: sedan, hatchback, sports car, SUV, pickup, taxi, police car, station wagon, panel van, off-roader, an electric fastback and a mid-engine supercar | 🎨 **Paint with any dye**: all 16 colours, kept when you pick the car up |
 | 🧱 **Minecraft-style models**: straight-edged wedges, tapers and prisms on the 1/16 pixel grid, nothing curved | 🖼️ **Hand-placed pixel-art textures**: lamp cells, slatted grilles, tyre tread, stitched seats, bed-liner ribs |
 | 🪑 **Real hollow cabins**: a sculpted dash with a live instrument cluster, door cards, carpet, headliner and seats sized to the rider | 🪞 **Proper wing mirrors**: tapered arms, aero housings, framed glass and amber indicators |
@@ -41,6 +42,45 @@ blocky style that fits right into vanilla.
 | 📹 **Backup camera** in modern cars: a live rear view with parking guide lines while you reverse | ↔️ **Indicators and hazards** that blink, tick, and switch themselves off after the turn |
 | 🔒 **Lock your car**: only you can drive it or pick it up | 🕺 **A real 70s model year**: vinyl roofs, whitewalls, wood trim, an AM/FM dial and a soft, wallowy ride |
 | ⛽ **Gas that matters**: cars burn fuel, and you build gas stations with big Fuel Tanks, Gas Pumps and fuel lines | 🛢️ **Gas Cans**: carry 20 L for when you run dry far from a pump |
+
+## 🏬 The showroom
+
+<img src="docs/showroom.png"/>
+
+**528 cars from 31 brands in 11 eras**, from a 1931 Pemberton Kensington to concept cars from the 2030s. City cars, hatchbacks,
+sedans, limousines, coupes, muscle cars, roadsters, sports cars, supercars, hot rods, wagons, minivans, vans, SUVs, 4x4s,
+pickups and taxis. Every brand has its own grille, lamps, wheels and habits, and changes them decade by decade, so a 1967 and
+a 1982 of the same model are different cars, and rivals in the same class don't look alike.
+
+- Creative: one tab per decade.
+- Survival: craft a **Showroom Catalogue** and order with emeralds. Your car is delivered next to you.
+- Each showroom car is one model year for good, so body kits don't fit them. Every other upgrade does.
+- Stand behind most of them and right-click for the **trunk** (or the truck bed).
+- They seat, drive, refuel, lock and open doors like everything else in the mod.
+
+| Country | Brands |
+|---|---|
+| USA | Halden, Ironside, Brannock, Marlowe, Tamarack, Dunmore, Rourke, Lodestar, Quillon |
+| England | Pemberton, Thornbury, Eastwick |
+| Germany | Weissberg, Bergmann, Kleinhaus |
+| Italy | Vantera, Orsino, Tessaro, Castellan |
+| France | Delacour, Valmont |
+| Scandinavia | Nordvik, Fjellgard |
+| Japan and Korea | Mizuhara, Kuroda, Hayakaze, Namsan |
+| Elsewhere | Kestrel, Volta, Lumenar, Zavodny |
+
+## 🧰 Tools
+
+<img src="docs/catalogue.png" width="640"/>
+
+| Tool | What it does | Recipe |
+|---|---|---|
+| **Showroom Catalogue** | Browse every car on a turntable by maker, decade or kind, or just type to search. Pick a colour and order. | `P P P` / `P E P` / `P P P` (P = paper, E = emerald) |
+| **Spray Gun** | 40 paint colours. Right-click to choose, right-click a car to respray it, sneak-click a car to copy its colour. | `_ B _` / `I I R` / `_ I _` (B = glass bottle) |
+| **Rim Wrench** | Right-click a car for the next of 14 wheel designs, sneak for the previous. | `I _ I` / `_ I _` / `I _ I` |
+| **Key Fob** | Pair it with your car, then lock and unlock from 128 blocks away. Sneak-click to find where you parked. | `N` / `T` / `I` (N = iron nugget, T = redstone torch) |
+| **Diagnostic Scanner** | Reads out a car's model, plate, fuel, top speed, upgrades and wheels. | `I G I` / `R C R` / `I Q I` (G = glass pane, C = comparator, Q = quartz) |
+| **Radar Gun** | Aim at a vehicle to clock its speed. Right-click to freeze the reading. | `A S I` / `_ R I` / `_ I _` (A = amethyst shard, S = spyglass, R = repeater) |
 
 ## 🚙 The garage
 

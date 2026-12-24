@@ -218,6 +218,10 @@ final class CarModels {
                 g.box(Math.min(xp, xp - s * 0.01f), py + 0.01f, d.zf - 0.30f, Math.max(xp, xp - s * 0.01f), py + 0.15f, d.zf - 0.12f, GRILLE); // speaker
             }
         }
+        if (d.white) {                                                       // the camper's door has a window
+            float wz0 = d.zr + len * 0.22f, wz1 = d.zf - len * 0.22f, wy0 = d.belt - h * 0.42f, wy1 = d.belt - h * 0.12f;
+            g.box(Math.min(xc - s * 0.012f, x1 + s * 0.012f), wy0, wz0, Math.max(xc - s * 0.012f, x1 + s * 0.012f), wy1, wz1, GLOSS_BLACK);
+        }
         float xh = xc - s * 0.002f;
         g.box(Math.min(xh, xh - s * 0.012f), ya + 0.09f, d.zf - 0.24f, Math.max(xh, xh - s * 0.012f), ya + 0.13f, d.zf - 0.13f, CHROME); // inside handle
         g.box(Math.min(xc, x0), d.belt - 0.02f, d.zr + 0.003f, Math.max(xc, x0), d.belt + 0.003f, d.zf - 0.003f, SILVER);                  // belt trim
@@ -294,7 +298,7 @@ final class CarModels {
         } else if (type == CarType.SAILBOAT) {
             return new float[]{0f, 1.30f, -1.85f, 80f, 1.0f, -1.9f};
         } else if (type == CarType.YACHT) {
-            return new float[]{0.62f, 2.38f, 1.31f, 30f, 2.2f, 1.35f};
+            return new float[]{0.40f, 2.38f, 1.31f, 30f, 2.2f, 1.35f};
         } else if (type == CarType.SPORTS) {
             return new float[]{0.36f, 0.80f, 0.22f, 25f, 0.16f + 0.41f, 0.76f - 0.54f};
         } else if (type == CarType.ARC) {

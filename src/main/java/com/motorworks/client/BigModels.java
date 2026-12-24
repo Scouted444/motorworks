@@ -369,6 +369,14 @@ final class BigModels {
         xpM(g, 20, 24, 46, 25, 47, AMBER, 0);
         xpM(g, 20, -59, 46, -58, 47, RED_LENS, 0);
         // entry door frame, step and awning rail (kerb side)
+        if (g.cuts.stream().noneMatch(o -> o[0] < 0 && o[4] < 0.1f)) {                             // shut: its outline, window and handle
+            b(g, -20.12f, 10.4f, -16, -19.9f, 44, -15.6f, GLOSS_BLACK);
+            b(g, -20.12f, 10.4f, -0.4f, -19.9f, 44, 0, GLOSS_BLACK);
+            b(g, -20.12f, 43.6f, -15.6f, -19.9f, 44, -0.4f, GLOSS_BLACK);
+            b(g, -20.1f, 29.5f, -12.5f, -19.9f, 40.5f, -3.5f, SILVER);
+            b(g, -20.2f, 30, -12, -19.9f, 40, -4, GLOSS_BLACK);
+            b(g, -20.5f, 25.5f, -14.6f, -20, 26.7f, -12.6f, CHROME);
+        }
         b(g, -23, 4.5f, -15, -20, 5.5f, -1, TREAD);                                                // entry step
         b(g, -21, 5.5f, -15, -20, 8, -14, UNDER);
         b(g, -21, 5.5f, -2, -20, 8, -1, UNDER);
@@ -386,8 +394,10 @@ final class BigModels {
         archCorners(g, -34, 10, 18.5f, 3, 18, 20, WHITE);
 
         // interior: floor, wheel tubs, dinette (left), kitchen (right), rear bed, over-cab mattress, lights
-        b(g, -17.9f, 10, -58, 17.9f, 10.4f, 25, WOOD);
-        bm(g, 12, 10.4f, -44, 17.9f, 19, -24, UNDER);                                                 // wheel tubs
+        b(g, -18.05f, 10, -58, 18.05f, 10.4f, -44, WOOD);                                             // (narrower between the wheel arches)
+        b(g, -12, 10, -44, 12, 10.4f, -24, WOOD);
+        b(g, -18.05f, 10, -24, 18.05f, 10.4f, 25, WOOD);
+        bm(g, 11.3f, 10.4f, -44, 18.05f, 19, -24, UNDER);                                                 // wheel tubs
         b(g, 6, 10.4f, 15, 17.9f, 15.5f, 20, LEATHER);                                                // dinette: front bench
         b(g, 6, 15.5f, 15, 17.9f, 24, 17, LEATHER);
         b(g, 6, 18.8f, 2, 17.9f, 19.6f, 11, WOOD);                                                    // table

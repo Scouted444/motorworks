@@ -260,7 +260,7 @@ final class Gfx {
 
     private int lightFor(int mat) {
         boolean glow = forceGlow || mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
-                || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL || mat == LAMP) && lampsOn)
+                || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL || mat == LAMP || mat == LENS && literal) && lampsOn)
                 || ((mat == TAILLIGHT || mat == LED_TAIL || mat == TAIL) && (lampsOn || braking))
                 || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT || mat == RADIO_DIAL
                 || (mat == RED_LENS && braking);

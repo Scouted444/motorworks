@@ -109,7 +109,7 @@ public final class CarType {
             Render.PROCEDURAL, "boat", 1.0f, true).boat(0.5625f, 3.0f).sail());
     /** Halden Mariner: a small motor yacht with a walk-around deck, a cabin with the helm inside, and a sun deck. */
     public static final CarType YACHT = register(new CarType("yacht", 1.00, 0.018, 0.020, 4.0, 0.15f, 3.3f, 3.3f, 0, 0.55f,
-            new double[][]{{-0.62, 0.95, 1.13}, {0.62, 0.95, 1.13}, {0.66, -0.45, 1.13}, {-0.90, -3.25, 1.13}, {0.90, -3.25, 1.13},
+            new double[][]{{-0.40, 0.95, 1.13}, {0.40, 0.95, 1.13}, {0.42, -0.45, 1.13}, {-0.90, -3.25, 1.13}, {0.90, -3.25, 1.13},
                     {0.0, 2.6, 1.17}},
             Render.PROCEDURAL, "boat", 1.0f, true).boat(0.5f, 2.5f));
     /** Ironside Wave: a two-seat jet ski. Ridden like a motorcycle and leans hard into turns. */

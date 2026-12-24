@@ -224,7 +224,14 @@ public class CatalogueScreen extends Screen {
         if (field.getText().isEmpty() && !field.isFocused()) {
             ctx.drawText(textRenderer, "Search...", x + 12, y + 12, Paper.FADED, false);
         }
-        field.render(ctx, mouseX, mouseY, delta);
+        if (!field.getText().isEmpty() || field.isFocused()) {               // (drawn here: the vanilla field adds a shadow)
+            boolean blink = field.isFocused() && System.currentTimeMillis() / 500 % 2 == 0;
+            String t = field.getText();
+            while (textRenderer.getWidth(t) > LIST_W - 20) {
+                t = t.substring(1);
+            }
+            ctx.drawText(textRenderer, t + (blink ? "_" : ""), x + 12, y + 12, Paper.INK, false);
+        }
 
         // maker / years / kind
         for (int i = 0; i < 3; i++) {
@@ -436,6 +443,16 @@ public class CatalogueScreen extends Screen {
             return true;
         }
         return super.keyPressed(key, scan, mods);
+    }
+
+    /** Just start typing to search. */
+    @Override
+    public boolean charTyped(char chr, int modifiers) {
+        if (!field.isFocused()) {
+            field.setFocused(true);
+            setFocused(field);
+        }
+        return field.charTyped(chr, modifiers);
     }
 
     @Override

@@ -34,6 +34,9 @@ public final class DashScreen {
     static void render(CarEntity car, Gfx g, float tickDelta) {
         VertexConsumer vc = g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));
         Painter p = new Painter(vc, g);
+        if (g.era() != 2 && g.clusterRect != null) {
+            dials(car, p.on(g.clusterMatrix, g.clusterRect), g.era() == com.motorworks.CarSpec.SEVENTIES);
+        }
         if (g.era() == 2) {
             if (g.screenRect != null) {
                 touchscreen(car, p.on(g.screenMatrix, g.screenRect), tickDelta);
@@ -82,6 +85,35 @@ public final class DashScreen {
     }
 
     private static float needle = -1;
+
+    /** Analogue instruments: a speedometer and rev counter with live needles, and a fuel gauge between them. */
+    private static void dials(CarEntity car, Painter s, boolean cream) {
+        int face = cream ? 0xFFE6DCC0 : 0xFF14161A, ink = cream ? 0xFF2A241C : 0xFFE4E8EC, hand = cream ? 0xFFB02018 : 0xFFFF6A28;
+        s.layer = 0;
+        s.rect(0, 0, 1, 1, face);
+        dial(s, 0.25f, ink, hand, (float) Math.min(1.0, Math.abs(car.getMeasuredSpeed()) / Math.max(0.2, car.maxSpeed() * 1.15)));
+        dial(s, 0.75f, ink, hand, Math.max(0f, Math.min(1f, car.getRpm())));
+        float fuel = (float) Math.max(0.0, Math.min(1.0, car.getFuel() / Math.max(1.0, car.fuelCapacity())));
+        s.layer = 1;
+        s.rect(0.485f, 0.22f, 0.515f, 0.84f, cream ? 0xFFC9BC98 : 0xFF2C3138);
+        s.layer = 2;
+        s.rect(0.485f, 0.84f - 0.62f * fuel, 0.515f, 0.84f, fuel < 0.15f ? 0xFFFF4030 : hand);
+    }
+
+    private static void dial(Painter s, float cu, int ink, int hand, float value) {
+        float cv = 0.62f, r = 0.46f, k = 1f / s.aspect();
+        s.layer = 1;
+        for (int i = 0; i <= 8; i++) {
+            double a = Math.toRadians(215 - 250 * i / 8.0);
+            float c = (float) Math.cos(a), n = (float) Math.sin(a), in = i % 2 == 0 ? 0.72f : 0.84f;
+            s.line(cu + c * r * k * in, cv - n * r * in, cu + c * r * k, cv - n * r, 0.010f, ink, 0, 0, 1, 1);
+        }
+        double a = Math.toRadians(215 - 250 * value);
+        s.layer = 2;
+        s.line(cu, cv, cu + (float) Math.cos(a) * r * 0.86f * k, cv - (float) Math.sin(a) * r * 0.86f, 0.014f, hand, 0, 0, 1, 1);
+        s.layer = 3;
+        s.rect(cu - 0.07f * k, cv - 0.07f, cu + 0.07f * k, cv + 0.07f, ink);
+    }
 
     private static void cluster(CarEntity car, Painter s) {
         s.layer = 0;
@@ -183,8 +215,8 @@ public final class DashScreen {
         } else {
             s.text("NO ROUTE", px, 0.48f, 0.09f, DIM);
         }
-        s.text(CarAudio.label(car), px, 0.70f, 0.08f, AMBERC);
-        s.text("N: MENU", px, 0.86f, 0.07f, DIM);
+        s.text(CarAudio.label(car), px, 0.64f, 0.08f, AMBERC);
+        s.text("N: MENU", px, 0.78f, 0.07f, DIM);
     }
 
     private static float[] mapPt(double dx, double dz, double fx, double fz, double rx, double rz, float cx, float cy, float k, float aspect) {
@@ -249,6 +281,8 @@ public final class DashScreen {
                 ivc.vertex(m, p[i][0], p[i][1], z).color(255, 255, 255, 255).texture(uv[i][0], uv[i][1])
                         .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
             }
+            // the picture has its own texture: switch the shared buffer back, or everything after it is drawn with that
+            g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));
         }
 
         private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float z, int argb) {
