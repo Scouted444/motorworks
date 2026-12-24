@@ -46,6 +46,8 @@ final class Gfx {
             AMBER_LIT = 114,
             // green vinyl bus benches; a lettered sign board (SCHOOL BUS)
             BUS_SEAT = 120, SIGN = 121,
+            // showroom cars: grille patterns, and lamp lenses that work at any shape and size
+            GRILLE_V = 122, GRILLE_H = 123, EGG = 124, LAMP = 125, TAIL = 126, HONEYCOMB = 127,
             // a rubber floor mat
             FLOOR_MAT = 115,
             // number plate styles 1-4 (style 0 is PLATE)
@@ -140,6 +142,20 @@ final class Gfx {
         return era;
     }
 
+    /** Showroom cars choose every material themselves, so the model-year swaps (chrome, lamp shapes) don't apply. */
+    boolean literal;
+
+    /** Are the lamps lit (pop-up headlamps rise for this)? */
+    boolean lampsOn() {
+        return lampsOn;
+    }
+
+    /** Is the paint pale enough that stripes and lettering on it should be dark? */
+    boolean palePaint() {
+        int c = Palette.rgb(color);
+        return ((c >> 16) & 255) * 3 + ((c >> 8) & 255) * 6 + (c & 255) > 1500;
+    }
+
     /** Where the live displays sit (model space + the transform they were built under), for DashScreen. */
     Matrix4f screenMatrix, clusterMatrix;
     float[] screenRect, clusterRect;            // {x0, y0, x1, y1, z} with the face looking towards -z (the driver)
@@ -174,6 +190,9 @@ final class Gfx {
         }
         if (mat == CLUSTER) {
             return era == 2 ? SCREEN_DARK : GAUGE;
+        }
+        if (literal) {
+            return mat == HEAD_UNIT && era == 3 ? RADIO_DIAL : mat;
         }
         // model years: 70s and 80s cars get chrome trim and round sealed-beam lamps; modern ones blacked-out trim and LEDs
         if (era == 3) {
@@ -241,8 +260,8 @@ final class Gfx {
 
     private int lightFor(int mat) {
         boolean glow = forceGlow || mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
-                || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL) && lampsOn)
-                || ((mat == TAILLIGHT || mat == LED_TAIL) && (lampsOn || braking))
+                || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL || mat == LAMP) && lampsOn)
+                || ((mat == TAILLIGHT || mat == LED_TAIL || mat == TAIL) && (lampsOn || braking))
                 || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT || mat == RADIO_DIAL
                 || (mat == RED_LENS && braking);
         return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
@@ -379,7 +398,7 @@ final class Gfx {
             mat = VINYL;
         }
         int eff = effective(mat);
-        if ((eff == AMBER || eff == TAILLIGHT || eff == LED_TAIL) && signalLit(entry.getPositionMatrix(), v)) {
+        if ((eff == AMBER || eff == TAILLIGHT || eff == LED_TAIL || eff == TAIL) && signalLit(entry.getPositionMatrix(), v)) {
             eff = eff == AMBER ? AMBER_LIT : eff;
             forceGlow = true;
         }
@@ -427,7 +446,9 @@ final class Gfx {
         boolean tVert = Math.abs(up1 - up2) > 0.05f ? up2 > up1 : Math.abs(e2[2]) / l2 >= Math.abs(e1[2]) / l1;
         float[] ev = tVert ? e2 : e1;
         boolean flip = Math.abs(ev[1]) / len(ev) > 0.05f ? ev[1] > 0 : ev[2] > 0;
-        float lu = (tVert ? l1 : l2) * PXS, lr = (tVert ? l2 : l1) * PXS;
+        // grille patterns are drawn at twice the texture density, so the bars come out fine
+        float px = mat >= GRILLE_V && mat <= EGG || mat == HONEYCOMB ? PXS * 2f : PXS;
+        float lu = (tVert ? l1 : l2) * px, lr = (tVert ? l2 : l1) * px;
         float[] cu = cuts(lu, false), crw = cuts(lr, flip);
         for (int i = 0; i + 1 < cu.length; i++) {
             float ua = cu[i], ub = cu[i + 1];
@@ -710,38 +731,140 @@ final class Gfx {
         quadN(mat, new float[][]{{x, y0, z0}, {x, y1, z0}, {x, y1, z1}, {x, y0, z1}}, new float[][]{n, n, n, n});
     }
 
-    /**
-     * A faceted wheel: an octagonal tyre (eight flat tread faces, flat sidewalls) with an octagonal rim recessed half a
-     * pixel, then flat plates for the dark centre, the spokes and the hub. No curves anywhere. {@code r} is the rolling
-     * radius (the flat faces touch the ground). side = +1 for the car's left (+X), -1 right. Spin by rotating about X first.
-     */
+    /** Wheel designs, for the rim wrench and the showroom cars. */
+    static final String[] WHEEL_NAMES = com.motorworks.CarSpec.WHEEL_NAMES;
+
+    /** The hand-built cars' wheels, by spoke count (0 = a steel wheel with a hubcap). */
     void blockWheel(int side, float r, float width, int spokes, int rimMat) {
+        wheel(side, r, width, spokes == 0 ? 0 : spokes == 5 ? 3 : spokes == 6 || spokes == 8 ? 9 : 4, rimMat);
+    }
+
+    /** A flat spoke: a tapered plate from radius r0 (half width w0) to r1 (half width w1), at angle a, leaning by skew. */
+    private void spoke(float x, int sign, float a, float r0, float w0, float r1, float w1, float skew, int mat) {
+        float c = (float) Math.cos(a), s = (float) Math.sin(a);
+        float[][] p = {{r0, -w0}, {r1, -w1 + skew}, {r1, w1 + skew}, {r0, w0}};
+        float[][] v = new float[4][];
+        for (int i = 0; i < 4; i++) {
+            v[i] = new float[]{x, p[i][0] * c - p[i][1] * s, p[i][0] * s + p[i][1] * c};
+        }
+        float[] n = {sign, 0, 0};
+        quadN(mat, v, new float[][]{n, n, n, n});
+    }
+
+    private void spokes(int count, float x, int sign, float phase, float r0, float w0, float r1, float w1, float skew, int mat) {
+        for (int k = 0; k < count; k++) {
+            spoke(x, sign, (float) (2 * Math.PI * k / count) + phase, r0, w0, r1, w1, skew, mat);
+        }
+    }
+
+    /**
+     * A faceted wheel: an octagonal tyre (eight flat tread faces, flat sidewalls) round a rim with real depth: a barrel
+     * going back to the brake disc, then flat spokes, hub and nuts at the face. {@code r} is the rolling radius (the flat
+     * faces touch the ground). side = +1 for the car's left (+X), -1 right. Spin by rotating about X first.
+     */
+    void wheel(int side, float r, float width, int design, int rimMat) {
         float hw = width / 2f, s = side;
         float R = r / 0.9239f;                      // octagon corner radius whose flats sit at r
         float rin = R - 2 * PX;
         ms.push();
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.5f));   // flat face down
         boolean[] sharp = {true, true, true, true};
-        int wall = whitewalls ? WHITE : SIDEWALL;
-        revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{wall, TIRE, wall}, sharp, 8, (rin + R) / 2f);
-        float face = s * (hw - 0.5f * PX);
-        revolve(new float[][]{{rin, face}, {rin, s * hw}}, new int[]{rimMat}, new boolean[]{true, true}, 8, rin * 2f);
-        disc(face, rin, side, rimMat, 8);
-        disc(-s * hw, rin, -side, UNDER, 8);
-        disc(face + s * 0.004f, rin - PX, side, UNDER, 8);
-        for (int k = 0; k < spokes; k++) {
-            ms.push();
-            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(k * 360f / spokes));
-            xPlate(face + s * 0.008f, side, -0.5f * PX, PX, 0.5f * PX, rin - PX, rimMat);
-            ms.pop();
+        revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{SIDEWALL, TIRE, SIDEWALL}, sharp, 8, (rin + R) / 2f);
+        if (whitewalls) {
+            annulus(s * (hw + 0.05f * PX), side, rin + 0.25f * PX, rin + 1.15f * PX, WHITE);
         }
-        disc(face + s * 0.012f, 1.4f * PX, side, CHROME, 8);
+        float face = s * (hw - 0.5f * PX), deep = s * (hw - Math.min(2.4f, width / PX * 0.45f) * PX), eps = s * 0.004f;
+        boolean dished = design == 10 || design == 7;
+        revolve(new float[][]{{rin, deep}, {rin, s * hw}}, new int[]{design == 2 || dished ? CHROME : rimMat}, new boolean[]{true, true}, 8, rin * 2f);   // barrel
+        disc(-s * hw, rin, -side, UNDER, 8);
+        disc(deep, rin, side, UNDER, 8);
+        disc(deep + eps, rin * 0.72f, side, DISC, 8);                              // brake disc, seen between the spokes
+        float hub = 1.35f * PX;
+        // the rim's lip
+        if (design != 0 && design != 1 && design != 8 && design != 13) {
+            annulus(face - eps * 2f, side, rin - 0.75f * PX, rin, design == 2 || dished ? CHROME : rimMat);
+        }
+        float in = rin - 0.5f * PX;
+        switch (design) {
+            case 0 -> {                                                             // pressed steel, chrome hubcap
+                disc(face, rin, side, rimMat, 8);
+                spokes(8, face + eps, side, 0.39f, rin * 0.66f, 0.45f * PX, rin * 0.84f, 0.45f * PX, 0, UNDER);
+                disc(face + s * 0.6f * PX, rin * 0.46f, side, CHROME, 8);
+                revolve(new float[][]{{rin * 0.52f, face}, {rin * 0.46f, face + s * 0.6f * PX}}, new int[]{CHROME}, new boolean[]{true, true}, 8, 0f);
+            }
+            case 1 -> {                                                             // full chrome wheel disc
+                disc(face, rin, side, CHROME, 8);
+                annulus(face + eps, side, rin * 0.62f, rin * 0.74f, rimMat);
+                disc(face + s * 0.5f * PX, rin * 0.34f, side, CHROME, 8);
+                revolve(new float[][]{{rin * 0.42f, face}, {rin * 0.34f, face + s * 0.5f * PX}}, new int[]{SILVER}, new boolean[]{true, true}, 8, 0f);
+                disc(face + s * 0.55f * PX, rin * 0.16f, side, BADGE, 8);
+            }
+            case 2 -> {                                                             // wires
+                spokes(12, face, side, 0f, hub * 0.6f, 0.14f * PX, in, 0.14f * PX, 0.8f * PX, CHROME);
+                spokes(12, face - eps, side, 0.13f, hub * 0.6f, 0.14f * PX, in, 0.14f * PX, -0.8f * PX, SILVER);
+                disc(face + s * 0.7f * PX, hub * 0.8f, side, CHROME, 8);
+                revolve(new float[][]{{hub, face}, {hub * 0.8f, face + s * 0.7f * PX}}, new int[]{CHROME}, new boolean[]{true, true}, 8, 0f);
+            }
+            case 3 -> spokes(5, face, side, 0f, hub * 0.7f, 0.95f * PX, in, 0.6f * PX, 0, rimMat);
+            case 4 -> spokes(10, face, side, 0f, hub * 0.7f, 0.35f * PX, in, 0.28f * PX, 0, rimMat);
+            case 5 -> {                                                             // twin five-spoke
+                spokes(5, face, side, 0.17f, hub * 0.6f, 0.3f * PX, in, 0.3f * PX, 0, rimMat);
+                spokes(5, face, side, -0.17f, hub * 0.6f, 0.3f * PX, in, 0.3f * PX, 0, rimMat);
+            }
+            case 6 -> spokes(8, face, side, 0f, hub * 0.7f, 0.6f * PX, in, 0.75f * PX, 1.5f * PX, rimMat);      // turbine
+            case 7 -> {                                                             // cross-laced mesh
+                spokes(8, face, side, 0f, hub * 0.7f, 0.3f * PX, in, 0.22f * PX, 1.1f * PX, rimMat);
+                spokes(8, face + eps, side, 0f, hub * 0.7f, 0.3f * PX, in, 0.22f * PX, -1.1f * PX, rimMat);
+            }
+            case 8 -> {                                                             // aero disc with five slots
+                disc(face, rin, side, rimMat, 8);
+                spokes(5, face + eps, side, 0f, rin * 0.42f, 0.22f * PX, rin * 0.88f, 0.75f * PX, 0, UNDER);
+                annulus(face + eps * 1.6f, side, rin * 0.92f, rin, SILVER);
+            }
+            case 9 -> {                                                             // chunky six-spoke
+                spokes(6, face, side, 0f, hub * 0.8f, 0.9f * PX, in, 1.05f * PX, 0, rimMat);
+                spokes(6, face + eps, side, 0f, rin * 0.80f, 0.25f * PX, rin * 0.90f, 0.25f * PX, 0, CHROME);
+            }
+            case 10 -> {                                                            // slotted mag, set deep
+                float x = s * (hw - 1.3f * PX);
+                spokes(5, x, side, 0f, hub * 0.8f, 1.2f * PX, in, 1.25f * PX, 0, SILVER);
+                disc(x + eps, hub * 1.25f, side, SILVER, 8);
+            }
+            case 11 -> {                                                            // five Y spokes
+                spokes(5, face, side, 0f, hub * 0.6f, 0.45f * PX, rin * 0.6f, 0.38f * PX, 0, rimMat);
+                spokes(5, face, side, 0f, rin * 0.55f, 0.26f * PX, in, 0.24f * PX, 1.25f * PX, rimMat);
+                spokes(5, face, side, 0f, rin * 0.55f, 0.26f * PX, in, 0.24f * PX, -1.25f * PX, rimMat);
+            }
+            case 12 -> spokes(7, face, side, 0f, hub * 0.7f, 0.5f * PX, in, 0.42f * PX, 0, rimMat);
+            default -> {                                                            // punched holes
+                disc(face, rin, side, rimMat, 8);
+                spokes(8, face + eps, side, 0f, rin * 0.62f, 0.5f * PX, rin * 0.84f, 0.62f * PX, 0, UNDER);
+            }
+        }
+        if (design != 1 && design != 2) {                                           // hub, nuts and centre cap
+            float hx = design == 10 ? s * (hw - 1.3f * PX) + eps * 2 : face + eps * 2;
+            if (design != 0) {
+                disc(hx, hub, side, design == 13 || design == 8 ? SILVER : rimMat, 8);
+            }
+            float cx = design == 0 ? face + s * 0.62f * PX : hx + eps;
+            disc(cx, 0.62f * PX, side, BADGE, 8);
+        }
         ms.pop();
+    }
+
+    /** A flat ring facing +X (sign > 0) or -X between two radii. */
+    private void annulus(float x, int sign, float r0, float r1, int mat) {
+        float[] n = {sign, 0, 0};
+        for (int i = 0; i < 8; i++) {
+            double a0 = Math.PI * i / 4, a1 = Math.PI * (i + 1) / 4;
+            float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0), c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
+            quadN(mat, new float[][]{{x, r0 * c0, r0 * s0}, {x, r1 * c0, r1 * s0}, {x, r1 * c1, r1 * s1}, {x, r0 * c1, r0 * s1}}, new float[][]{n, n, n, n});
+        }
     }
 
     /** Brake caliper seen through the spokes: a flat plate on the wheel face that does not spin. Drawn at the hub origin. */
     void caliper(int side, float r, float width, int mat) {
-        float hw = width / 2f, R = r / 0.9239f - 3 * PX, x = side * (hw - 0.5f * PX + 0.006f);
+        float hw = width / 2f, R = r / 0.9239f - 2.2f * PX, x = side * (hw - Math.min(2.4f, width / PX * 0.45f) * PX + 0.012f);
         xPlate(x, side, R * 0.25f, -R * 0.75f, R * 0.70f, -R * 0.30f, mat);
     }
 

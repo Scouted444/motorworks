@@ -210,16 +210,114 @@ public final class CarType {
     /** Indexed by CarSpec era: 80s, 2000s, modern, 70s. */
     public int[] years = {1984, 2004, 2024, 1974};
 
+    /**
+     * The (made-up) car makers. The four style strings say what each brand was fitting in every decade from the 1930s to
+     * the concept cars (one character per decade: 30s 40s 50s 60s 70s 80s 90s 2000s 2010s 2020s concept): grilles, lamps,
+     * tail lamps and wheels, as numbered in client/StudioModels. The numbers after them are the brand's habits: roof and
+     * belt height, overall length and how much the nose slopes (pixels, against the average car), and engine tune.
+     */
     public enum Brand {
-        NONE("", 0xD6D9DE), HALDEN("Halden", 0xD8B04A), NORDVIK("Nordvik", 0x4A86D8), VANTERA("Vantera", 0xD84A4A),
-        KESTREL("Kestrel", 0x4AA86A), IRONSIDE("Ironside", 0xB8BCC4), VOLTA("Volta", 0x3FD8C8);
+        NONE("", "", 0xD6D9DE, "11111111111", "00000000000", "00000000000", "00000000000", 0, 0, 0, 0, 1),
+        //                                      grilles        lamps          tails          wheels
+        HALDEN("Halden", "USA", 0xD8B04A,       "3315512766c", "dd011324567", "00933334546", "01111d345b8", 0, 0, 1.5f, 0, 1.0, 11, 14, 0, 28, 29),
+        NORDVIK("Nordvik", "Norway", 0x4A86D8,  "3322112d66c", "dd00022b56c", "0003223225a", "00000d3458b", 0.6f, 0.2f, -0.5f, -0.2f, 0.97, 0, 33, 11, 32, 28),
+        VANTERA("Vantera", "Italy", 0xD84A4A,   "e3f7f77afa0", "dd00008b555", "00011333566", "222a5a5b5b6", -0.4f, -0.3f, -1, 0.8f, 1.08, 14, 4, 15, 28, 39),
+        KESTREL("Kestrel", "Kenya", 0x4AA86A,   "3318888b88c", "dd00000066c", "0008888227a", "00000999999", 0.4f, 0.4f, -1, -0.4f, 0.98, 13, 37, 36, 26, 0),
+        IRONSIDE("Ironside", "USA", 0xB8BCC4,   "33b1b1bbbbc", "dd00112a6a7", "0008222222c", "00000999999", 0.4f, 0.4f, 1.5f, -0.4f, 1.0, 13, 15, 14, 0, 30),
+        VOLTA("Volta", "Switzerland", 0x3FD8C8, "33115117000", "dd000022577", "00000333466", "00000d44888", -0.2f, 0.2f, -0.5f, 0.5f, 1.12, true, 0, 38, 30, 32, 11),
+        BRANNOCK("Brannock", "USA", 0xE07820,   "33251c12d2a", "dd011334655", "00997373757", "0011a3a5359", -0.4f, 0.2f, 2, 0, 1.12, 23, 14, 15, 11, 10),
+        MARLOWE("Marlowe", "USA", 0xC8CCD8,     "33223333333", "dd1133324a7", "009c22222c6", "01111124b46", 0.2f, 0, 4, -0.2f, 1.02, true, false, 15, 25, 27, 31, 29),
+        TAMARACK("Tamarack", "USA", 0x7A9A48,   "33858222b8c", "dd00022006c", "00022222c2a", "00000999979", 0.6f, 0.2f, 0, -0.5f, 0.96, 21, 26, 24, 37, 36),
+        DUNMORE("Dunmore", "USA", 0x5AA0D0,     "31117117717", "dd000222b52", "00003333333", "00000001034", 0.2f, 0, -1.5f, 0, 0.9, 3, 5, 0, 20, 7),
+        ROURKE("Rourke", "USA", 0xF0D020,       "3322a5a2a6a", "dd0011b4555", "01177731766", "0a11aa3a5b3", -0.6f, 0, 0.5f, 0.2f, 1.16, 4, 10, 15, 39, 14),
+        LODESTAR("Lodestar", "USA", 0x60D0E8,   "33c5500b070", "dd119832777", "00991444466", "01111616668", -0.6f, -0.2f, 2.5f, 0.6f, 1.02, true, false, 16, 19, 38, 28, 6),
+        PEMBERTON("Pemberton", "England", 0xD0C088, "33333333333", "dd0111100a5", "00000222222", "22100044bb6", 0.3f, 0.3f, 2.5f, -0.4f, 1.04, 26, 27, 25, 31, 34),
+        THORNBURY("Thornbury", "England", 0x2E7D4F, "eee9979eeea", "dd00000b006", "00000003015", "222221277b7", -0.6f, -0.4f, -1, 0.6f, 1.06, 26, 31, 14, 27, 20),
+        EASTWICK("Eastwick", "England", 0xC05050,   "33e2712179c", "dd00022000c", "00002222200", "0000000da80", 0.8f, 0, -2, -0.2f, 0.92, 14, 26, 0, 32, 20),
+        WEISSBERG("Weissberg", "Germany", 0xD4D8DE, "33e222222e0", "dd0a22aa566", "00003333336", "00000da4b56", 0.2f, 0.2f, 1, -0.2f, 1.05, 28, 15, 27, 26, 30),
+        BERGMANN("Bergmann", "Germany", 0x3A78D0,   "44444444444", "dd001111566", "00003355556", "0000d7755b5", -0.2f, 0, 0, 0.1f, 1.1, 0, 28, 11, 27, 35),
+        KLEINHAUS("Kleinhaus", "Germany", 0xE8E0B0, "0ff00100007", "dd000200b05", "00000220466", "0000000dd88", 0.6f, -0.2f, -1.5f, 0.3f, 0.92, false, true, 22, 32, 31, 14, 19),
+        ORSINO("Orsino", "Italy", 0xF0C818,         "efffffaaaa0", "dd008888555", "00011331156", "222a5a5b5bb", -0.5f, -0.3f, 0, 0.9f, 1.12, 4, 14, 39, 23, 0),
+        TESSARO("Tessaro", "Italy", 0x50B070,       "e0007711767", "dd000022b0c", "00008223300", "0000000d3b8", 0.4f, 0, -2.5f, 0.2f, 0.92, 31, 14, 38, 16, 17),
+        CASTELLAN("Castellan", "Italy", 0x8898D8,   "eedaa22aaea", "dd00121b555", "00011333156", "2222a5557b6", -0.4f, -0.2f, 1, 0.4f, 1.1, 27, 28, 25, 14, 33),
+        DELACOUR("Delacour", "France", 0xD0A0C0,    "330070c7cc0", "dd0020b4576", "00000332a55", "00000060b68", 0.4f, -0.2f, 0.5f, 1.1f, 0.96, 34, 33, 36, 38, 19),
+        VALMONT("Valmont", "France", 0x4868C0,      "33e1112767c", "dd00022b456", "00002223c75", "00000dc3558", 0.2f, 0, -0.5f, 0.2f, 0.95, 11, 0, 28, 22, 3),
+        FJELLGARD("Fjellgard", "Sweden", 0x486898,  "33e1212ddd0", "dd000222a56", "0000222cccc", "0000000c358", 0.6f, 0.2f, 0.5f, -0.5f, 1.0, 33, 0, 25, 22, 28),
+        MIZUHARA("Mizuhara", "Japan", 0xC84848,     "33121112167", "dd0112b4566", "00013333356", "00000d44548", 0, 0, -0.5f, 0.1f, 0.97, 0, 28, 11, 25, 7),
+        KURODA("Kuroda", "Japan", 0xE03030,         "33e1117aaa0", "dd001884566", "00011311156", "0000a337455", -0.5f, -0.1f, 0, 0.4f, 1.12, 0, 15, 11, 14, 39),
+        HAYAKAZE("Hayakaze", "Japan", 0x58C0A0,     "33017117071", "dd0000200cc", "00000222200", "0000000cd8d", 1.2f, 0, -3, 0, 0.88, false, true, 0, 3, 6, 5, 20),
+        NAMSAN("Namsan", "Korea", 0x5870D8,         "33111112667", "dd000224567", "00003333466", "00000004554", 0.2f, 0, 0, 0.1f, 0.96, 28, 0, 14, 7, 32),
+        LUMENAR("Lumenar", "Canada", 0xA8E8FF,      "33111110000", "dd000022577", "00000333666", "00000d44688", -0.4f, 0.3f, 0, 0.9f, 1.12, true, 28, 0, 38, 30, 25),
+        QUILLON("Quillon", "USA", 0x9098A8,         "33111110000", "dd00002200c", "0000033300a", "00000d44888", 0.4f, 0.6f, 0, -0.6f, 1.1, true, 37, 26, 36, 33, 30),
+        ZAVODNY("Zavodny", "Russia", 0xB03838,      "33318881171", "dd000002a50", "00000222230", "00000000009", 0.8f, 0, 0.5f, -0.4f, 0.88, 21, 33, 36, 25, 17);
 
-        public final String display;
+        public final String display, country;
         public final int badge;
+        private final String grilles, lamps, tails, wheels;
+        public final float roof, belt, length, slope;
+        public final double power;
+        public final boolean electric, fins, cabover;
+        /** Paint colours its cars usually left the factory in (Palette). */
+        public final int[] colors;
+        /** The grille its pickups and 4x4s wear. */
+        public final int truckGrille;
 
-        Brand(String display, int badge) {
+        Brand(String display, String country, int badge, String grilles, String lamps, String tails, String wheels,
+              float roof, float belt, float length, float slope, double power, int... colors) {
+            this(display, country, badge, grilles, lamps, tails, wheels, roof, belt, length, slope, power, false, false, false, colors);
+        }
+
+        Brand(String display, String country, int badge, String grilles, String lamps, String tails, String wheels,
+              float roof, float belt, float length, float slope, double power, boolean electric, int... colors) {
+            this(display, country, badge, grilles, lamps, tails, wheels, roof, belt, length, slope, power, electric, false, false, colors);
+        }
+
+        Brand(String display, String country, int badge, String grilles, String lamps, String tails, String wheels,
+              float roof, float belt, float length, float slope, double power, boolean fins, boolean cabover, int... colors) {
+            this(display, country, badge, grilles, lamps, tails, wheels, roof, belt, length, slope, power, false, fins, cabover, colors);
+        }
+
+        Brand(String display, String country, int badge, String grilles, String lamps, String tails, String wheels,
+              float roof, float belt, float length, float slope, double power, boolean electric, boolean fins, boolean cabover, int[] colors) {
             this.display = display;
+            this.country = country;
             this.badge = badge;
+            this.grilles = grilles;
+            this.lamps = lamps;
+            this.tails = tails;
+            this.wheels = wheels;
+            this.roof = roof;
+            this.belt = belt;
+            this.length = length;
+            this.slope = slope;
+            this.power = power;
+            this.electric = electric;
+            this.fins = fins;
+            this.cabover = cabover;
+            this.colors = colors.length == 0 ? new int[]{0} : colors;
+            this.truckGrille = new int[]{1, 2, 8, 11, 12, 13}[(int) (Math.abs((long) display.hashCode()) % 6)];
+        }
+
+        /** Mostly the brand's own part for the decade; now and then one a sister model or the next decade used. */
+        private static int part(String parts, int decade, java.util.Random q, int[] others) {
+            int own = Character.digit(parts.charAt(decade), 36);
+            return q.nextInt(5) == 0 ? others[q.nextInt(others.length)] : own;
+        }
+
+        int grille(int e, java.util.Random q) {
+            return part(grilles, e, q, e <= 1 ? new int[]{3, 14} : e <= 3 ? new int[]{1, 2, 13, 5} : e <= 5 ? new int[]{1, 2, 13} : e <= 7 ? new int[]{1, 7, 13} : new int[]{6, 13, 10, 1});
+        }
+
+        int lamp(int e, java.util.Random q) {
+            return part(lamps, e, q, e <= 1 ? new int[]{13} : e <= 3 ? new int[]{0, 1} : e == 4 ? new int[]{0, 1, 2} : e == 5 ? new int[]{2, 3} : e == 6 ? new int[]{11, 2} : e == 7 ? new int[]{4, 11} : new int[]{5, 6, 4});
+        }
+
+        int tail(int e, java.util.Random q) {
+            return part(tails, e, q, e <= 2 ? new int[]{0, 8} : e <= 4 ? new int[]{3, 1, 2} : e <= 7 ? new int[]{3, 2} : new int[]{5, 4, 6});
+        }
+
+        int wheel(int e, java.util.Random q) {
+            return part(wheels, e, q, e <= 3 ? new int[]{0, 1} : e <= 5 ? new int[]{10, 13, 0} : e <= 7 ? new int[]{3, 4, 12} : new int[]{4, 5, 11, 3});
         }
     }
 
@@ -236,7 +334,35 @@ public final class CarType {
 
     /** Model year for an era (0 classic, 1 2000s, 2 modern). */
     public int year(int era) {
-        return years[Math.max(0, Math.min(3, era))];
+        return years[Math.max(0, Math.min(years.length - 1, era))];
+    }
+
+    /** Showroom cars (CarLibrary): the full design, or null for the hand-built models. */
+    public Design design;
+
+    /** A car type made from a design: one model of one brand, one model year. */
+    CarType(Design d) {
+        // (the design's numbers already allow for its age, so undo the era factors CarSpec applies)
+        this(d.id, d.maxSpeed / CarSpec.speedMul(CarSpec.withEra(0, CarSpec.DECADES[d.decade])),
+                d.accel / CarSpec.accelMul(CarSpec.withEra(0, CarSpec.DECADES[d.decade])),
+                d.brake / CarSpec.brakeMul(CarSpec.withEra(0, CarSpec.DECADES[d.decade])), d.wheelbase(), d.wr / 16f, d.width(), d.height(), d.color, d.horn, d.seats(),
+                Render.PROCEDURAL, "car", 1.0f, true);
+        this.design = d;
+        this.electric = d.electric;
+        this.brand = d.brand;
+        int era = CarSpec.DECADES[d.decade];
+        this.years = new int[CarSpec.ERA_NAMES.length];
+        java.util.Arrays.fill(years, d.year);
+        this.onlyEra = era;
+        this.extraDoors = d.doorList();
+    }
+
+    /** The one era this car was built in (CarSpec), or -1 if it comes in several model years. */
+    public int onlyEra = -1;
+
+    /** What a plain, unmodified one of these is (CarSpec): its own era, or the modern version. */
+    public int defaultSpec() {
+        return onlyEra >= 0 ? CarSpec.withEra(CarSpec.DEFAULT, onlyEra) : CarSpec.DEFAULT;
     }
 
     /** Filled in during registration. */
@@ -268,6 +394,9 @@ public final class CarType {
      * panel just ahead of the back wheel, flush with the body (measured off each model).
      */
     public float[] fuelCap() {
+        if (design != null) {
+            return design.fuelCapAt();
+        }
         switch (id) {
             case "sport_bike": return new float[]{0f, 0.945f, 0.22f};         // on top of the tank
             case "cruiser": return new float[]{0f, 0.955f, 0.22f};
@@ -349,6 +478,9 @@ public final class CarType {
 
     /** The doors on one side, front first (pixels, measured off each model's seams, pillars and side glass). */
     public Door[] doors() {
+        if (design != null) {
+            return extraDoors;
+        }
         float sedanIn = 0.75f - 0.103f, bigIn = 13 / 16f - 0.103f, lowIn = 0.70f - 0.103f;
         Door sedanFront = new Door(-3, 14, 4.5f, 15, 15, sedanIn, false, true, 25, -2.05f, 14.05f, -2, 14, -2, 5, 12.5f, 11);
         switch (id) {
@@ -395,6 +527,9 @@ public final class CarType {
 
     /** The body's real footprint for aiming at it: {half width, rear z, front z, height} (blocks, model space). */
     public float[] extent() {
+        if (design != null) {
+            return new float[]{design.hw / 16f, design.tail / 16f, design.nose / 16f, height};
+        }
         switch (id) {
             case "school_bus": return new float[]{1.3f, -4.05f, 3.25f, 3.2f};
             case "sport_bike": case "cruiser": case "dirt_bike": return new float[]{0.36f, -1.05f, 1.10f, 1.3f};
@@ -411,6 +546,9 @@ public final class CarType {
 
     /** Box trucks carry cargo: inventory slots (0 = none). */
     public int cargoSlots() {
+        if (design != null) {
+            return design.cargo;
+        }
         return "box_truck".equals(id) ? 54 : "rv".equals(id) ? 27 : 0;
     }
 
@@ -424,6 +562,9 @@ public final class CarType {
 
     /** How thirsty the engine is, compared with the sedan. */
     public double fuelUse() {
+        if (design != null) {
+            return design.fuelUse;
+        }
         switch (id) {
             case "sport_bike": case "dirt_bike": return 0.55;
             case "cruiser": return 0.6;
@@ -448,6 +589,9 @@ public final class CarType {
 
     /** Litres the tank holds (for the electric Arc: charge, still filled at a pump). */
     public double fuelCapacity() {
+        if (design != null) {
+            return design.tank;
+        }
         switch (id) {
             case "sport_bike": case "dirt_bike": return 18;
             case "cruiser": return 22;

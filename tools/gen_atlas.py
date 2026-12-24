@@ -628,6 +628,42 @@ def sign_board(x, y):
     return c(248, 202, 40)
 
 
+@tile(122, top_line(c(240, 242, 246)))
+def grille_vertical(x, y):
+    # Chrome uprights over a dark opening, one bar every two pixels.
+    return c(206, 210, 216) if x % 2 == 0 else c(22, 22, 26)
+
+
+@tile(123, top_line(c(240, 242, 246)))
+def grille_horizontal(x, y):
+    # Chrome slats, one every two pixels.
+    return c(200, 204, 212) if y % 2 == 0 else c(20, 20, 24)
+
+
+@tile(124, top_line(c(240, 242, 246)))
+def grille_eggcrate(x, y):
+    # A chrome lattice of three-pixel squares.
+    return c(196, 200, 208) if x % 3 == 0 or y % 3 == 0 else c(24, 24, 28)
+
+
+@tile(125, top_line(c(255, 255, 255)))
+def lamp_plain(x, y):
+    # A clear headlamp lens with a faint fluting, for lamps of any shape.
+    return c(236, 242, 248) if x % 3 else c(212, 224, 236)
+
+
+@tile(126, top_line(c(238, 74, 66)))
+def tail_plain(x, y):
+    # A red lens, ribbed, for tail lamps of any shape.
+    return c(204, 30, 30) if y % 3 else c(168, 20, 22)
+
+
+@tile(127, top_line(c(56, 58, 62)))
+def grille_dark(x, y):
+    # Black honeycomb: the big modern grilles.
+    return c(16, 16, 19) if (x + (y // 2) * 2) % 4 else c(48, 50, 56)
+
+
 # ------------------------------------------------------------------ write
 for code, (fn, top) in TILES.items():
     col, row = code & 15, code >> 4

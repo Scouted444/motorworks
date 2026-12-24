@@ -23,6 +23,9 @@ final class CarModels {
 
     /** Wheel layout per car (blocks): radius, width, hub x, front z, rear z, spokes, rim material, caliper material. */
     static float[] wheelSpec(CarType type) {
+        if (type.design != null) {
+            return StudioModels.wheelSpec(type.design);
+        }
         if (type == CarType.SEDAN) {
             return new float[]{0.36f, 5 * U, 12.5f * U, 21 * U, -21 * U, 5, RIM, DISC};
         } else if (type == CarType.SPORTS) {
@@ -73,6 +76,15 @@ final class CarModels {
     }
 
     static void wheels(Gfx g, CarType type, float steer, float spin) {
+        wheels(g, type, -1, steer, spin);
+    }
+
+    /** {@code fitted}: a wheel design put on with the rim wrench, or -1 for the car's own. */
+    static void wheels(Gfx g, CarType type, int fitted, float steer, float spin) {
+        if (type.design != null) {
+            StudioModels.wheels(g, type.design, fitted, steer, spin);
+            return;
+        }
         float[] w = wheelSpec(type);
         for (int k = 0; k < 4; k++) {
             int side = (k & 1) == 0 ? 1 : -1;
@@ -97,7 +109,11 @@ final class CarModels {
                 spokes = 10;
                 rimMat = GRILLE;
             }
-            g.blockWheel(side, w[0], w[1], spokes, rimMat);
+            if (fitted >= 0) {
+                g.wheel(side, w[0], w[1], fitted, g.era() == 2 ? GRILLE : SILVER);
+            } else {
+                g.blockWheel(side, w[0], w[1], spokes, rimMat);
+            }
             ms.pop();
         }
     }
@@ -164,7 +180,7 @@ final class CarModels {
             float xi = Math.min(s * d.xin, s * (d.xo - 0.004f)), xa = Math.max(s * d.xin, s * (d.xo - 0.004f));
             g.box(xi, d.sill + 0.02f, d.zr, xa, d.belt, d.zr + 0.02f, d.white ? WHITE : PAINT);
             g.box(xi, d.sill + 0.02f, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
-            g.box(xi, d.sill, d.zr, xa, d.sill + 0.02f, d.zf, SILVER);                                     // scuff plate
+            g.box(xi, d.sill + 0.002f, d.zr + 0.003f, xa, d.sill + 0.0235f, d.zf - 0.003f, SILVER);                                     // scuff plate
             ms.push();
             if (d.sliding) {
                 // out past the body side first, then back along it
@@ -203,7 +219,7 @@ final class CarModels {
         }
         float xh = xc - s * 0.002f;
         g.box(Math.min(xh, xh - s * 0.012f), ya + 0.09f, d.zf - 0.24f, Math.max(xh, xh - s * 0.012f), ya + 0.13f, d.zf - 0.13f, CHROME); // inside handle
-        g.box(Math.min(xc, x0), d.belt - 0.02f, d.zr, Math.max(xc, x0), d.belt, d.zf, SILVER);                  // belt trim
+        g.box(Math.min(xc, x0), d.belt - 0.02f, d.zr + 0.003f, Math.max(xc, x0), d.belt + 0.003f, d.zf - 0.003f, SILVER);                  // belt trim
         float hz = d.handleZ();
         g.box(Math.min(x1, x1 + s * 0.012f), d.belt - 0.10f, hz - 0.07f, Math.max(x1, x1 + s * 0.012f), d.belt - 0.06f, hz + 0.07f, CHROME);
         // hinges, tucked behind the front edge
@@ -222,6 +238,10 @@ final class CarModels {
     }
 
     private static void bodyOnly(Gfx g, CarType type, float steer) {
+        if (type.design != null) {
+            StudioModels.draw(g, type.design, steer);
+            return;
+        }
         if (type == CarType.SEDAN) {
             sedan(g);
         } else if (type == CarType.SPORTS) {
@@ -265,6 +285,9 @@ final class CarModels {
      * {x, y, z}, column tilt (degrees), then the shifter knob {y, z} on the centre line. The driver's arms aim at these.
      */
     static float[] controls(CarType type) {
+        if (type.design != null) {
+            return StudioModels.controls(type.design);
+        }
         if (type == CarType.SPEEDBOAT) {
             return new float[]{0.45f, 1.36f, 0.62f, 30f, 1.34f, 0.575f};
         } else if (type == CarType.SAILBOAT) {
@@ -620,6 +643,8 @@ final class CarModels {
         float steerX, steerY, steerZ, tilt;
         boolean shelf;
         int seatMat = LEATHER, accent = SILVER;
+        /** Head restraints on the seats; a painted metal dash with no soft top (cars before the seventies). */
+        boolean headrests = true, painted;
     }
 
     /** The space a seat may use: kept clear of the floor, headliner, bulkhead, the seat in front, doors and console. */
@@ -665,8 +690,10 @@ final class CarModels {
         sp(g, b, -0.15f, top + 0.06f, z - 0.15f, 0.15f, top + 0.52f, z - 0.14f, DOORCARD);       // back insert
         sp(g, b, -0.255f, top, z - 0.25f, -0.21f, top + 0.55f, z - 0.12f, m);                    // back bolsters
         sp(g, b, 0.21f, top, z - 0.25f, 0.255f, top + 0.55f, z - 0.12f, m);
-        sp(g, b, -0.11f, top + 0.66f, z - 0.24f, 0.11f, top + 0.84f, z - 0.16f, m);              // headrest
-        sp(g, b, -0.02f, top + 0.60f, z - 0.22f, 0.02f, top + 0.66f, z - 0.19f, SILVER);         // headrest post
+        if (c.headrests) {
+            sp(g, b, -0.11f, top + 0.66f, z - 0.24f, 0.11f, top + 0.84f, z - 0.16f, m);          // headrest
+            sp(g, b, -0.02f, top + 0.60f, z - 0.22f, 0.02f, top + 0.66f, z - 0.19f, SILVER);     // headrest post
+        }
         if (top - 0.10f > c.yFloor + 0.01f) {
             sp(g, b, -0.14f, top - 0.16f, z - 0.08f, 0.14f, top - 0.10f, z + 0.34f, TRIM);       // slide rail
         }
@@ -694,8 +721,8 @@ final class CarModels {
         g.boxM(w - 0.065f, c.yFloor + 0.10f, c.z1 - 0.48f, w - 0.06f, c.yFloor + 0.24f, c.z1 - 0.30f, MESH);
 
         // floor, tunnel, console, shifter
-        g.box(-w, c.yFloor - 0.08f, c.z0 + 0.006f, w, c.yFloor - 0.02f, c.z1 - 0.006f, UNDER);
-        g.box(-w, c.yFloor - 0.02f, c.z0 + 0.006f, w, c.yFloor, c.z1 - 0.006f, CARPET);
+        g.box(-w + 0.003f, c.yFloor - 0.08f, c.z0 + 0.006f, w - 0.003f, c.yFloor - 0.02f, c.z1 - 0.006f, UNDER);
+        g.box(-w + 0.003f, c.yFloor - 0.02f, c.z0 + 0.006f, w - 0.003f, c.yFloor, c.z1 - 0.006f, CARPET);
         // rubber floor mats in each footwell, clear of the tunnel and the door sills
         for (int r = 0; r < c.seatRows.length; r++) {
             float row = c.seatRows[r];
@@ -727,12 +754,12 @@ final class CarModels {
         g.box(-0.034f, c.yFloor + 0.34f, sz - 0.034f, 0.034f, c.yFloor + 0.41f, sz + 0.034f, STEER);
 
         // firewall and dash: one sculpted soft-touch dash with flush details (no stacked boxes)
-        g.box(-w, c.yFloor, c.z1 - 0.05f, w, c.dashTop - 0.22f, c.z1 - 0.006f, DASH);              // firewall / footwell
+        g.box(-w, c.yFloor - 0.01f, c.z1 - 0.05f, w, c.dashTop - 0.22f, c.z1 - 0.006f, DASH);              // firewall / footwell
         float dz0 = c.z1 - 0.46f, dz1 = c.z1 - 0.04f, dt = c.dashTop, db = c.dashTop - 0.22f;
         // dash body: driver-facing face, top sloping up and away to the windscreen
         g.hull(new float[][]{{-w, db, dz0}, {-w, db, dz1}, {-w, dt, dz1}, {-w, dt - 0.04f, dz0},
-                {w, db, dz0}, {w, db, dz1}, {w, dt, dz1}, {w, dt - 0.04f, dz0}}, DASHPAD);
-        g.box(-w, db - 0.10f, c.z1 - 0.36f, w, db, c.z1 - 0.05f, DOORCARD);                         // knee panel
+                {w, db, dz0}, {w, db, dz1}, {w, dt, dz1}, {w, dt - 0.04f, dz0}}, c.painted ? PAINT : DASHPAD);
+        g.box(-w, db - 0.10f, c.z1 - 0.36f, w, db, c.z1 - 0.045f, DOORCARD);                         // knee panel
         if (g.era() == 2) {
             g.box(-w, dt - 0.135f, dz0 - 0.004f, w, dt - 0.12f, dz0, c.accent);                   // one trim strip
         } else {                                                                                  // ...split around the radio
@@ -744,8 +771,9 @@ final class CarModels {
         g.box(c.steerX - 0.17f, dt - 0.11f, dz0 - 0.004f, c.steerX + 0.17f, dt + 0.02f, dz0, CLUSTER);
         g.markCluster(c.steerX - 0.17f, dt - 0.11f, c.steerX + 0.17f, dt + 0.02f, dz0 - 0.004f);
         // flush vents at the corners
-        for (float vx : new float[]{-0.58f, 0.58f}) {
-            g.box(vx - 0.08f, dt - 0.11f, dz0 - 0.004f, vx + 0.08f, dt - 0.06f, dz0, GRILLE);
+        for (int s = -1; s <= 1; s += 2) {
+            float v0 = Math.max(w - 0.16f, Math.abs(c.steerX) + 0.175f), v1 = w - 0.015f;
+            g.box(Math.min(s * v0, s * v1), dt - 0.11f, dz0 - 0.0055f, Math.max(s * v0, s * v1), dt - 0.06f, dz0, GRILLE);
         }
         if (g.era() == 2) {
             // modern: a slim floating touchscreen above the dash centre (live map, speed, directions, music)
@@ -760,7 +788,7 @@ final class CarModels {
         }
 
         // rear bulkhead (+ parcel shelf), headliner with a dome light
-        g.box(-w + 0.012f, c.yFloor, c.z0 + 0.006f, w - 0.012f, c.yBelt, c.z0 + 0.04f, DOORCARD);
+        g.box(-w + 0.012f, c.yFloor, c.z0 + 0.006f, w - 0.012f, c.yBelt - 0.004f, c.z0 + 0.04f, DOORCARD);
         if (c.shelf) {
             g.box(-w, c.yBelt - 0.025f, c.z0 + 0.006f, w, c.yBelt, c.z0 + 0.32f, DOORCARD);
         }

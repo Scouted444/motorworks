@@ -87,7 +87,8 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         g.setAnimation(car.age + tickDelta, car.getPoliceMode() > 0);   // police light bar: switched with the lights key
         g.setSignals(car.getSignal(), ((car.getWorld().getTime() / 8) & 1) == 0);
         int spec = car.getSpec();
-        g.setSpec(com.motorworks.CarSpec.era(spec), com.motorworks.CarSpec.tint(spec), type.brand.badge);
+        g.literal = type.design != null;
+        g.setSpec(com.motorworks.CarSpec.family(com.motorworks.CarSpec.era(spec)), com.motorworks.CarSpec.tint(spec), type.brand.badge);
         boolean seventies = com.motorworks.CarSpec.era(spec) == com.motorworks.CarSpec.SEVENTIES;
         g.setSeventies(seventies && (type == CarType.SEDAN || type == CarType.TAXI || type == CarType.WAGON
                         || type == CarType.SPORTS || type == CarType.HATCH),
@@ -103,7 +104,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         }
 
         // Wheels stay planted; only the body leans on its suspension.
-        CarModels.wheels(g, type, steer, spin);
+        CarModels.wheels(g, type, com.motorworks.CarSpec.wheel(spec), steer, spin);
 
         ms.push();
         ms.translate(0.0f, 0.45f, 0.0f);
