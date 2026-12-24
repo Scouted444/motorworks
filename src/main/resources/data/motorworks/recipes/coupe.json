@@ -21,9 +21,6 @@
     },
     "R": {
       "item": "minecraft:redstone"
-    },
-    "C": {
-      "item": "minecraft:chest"
     }
   },
   "result": {

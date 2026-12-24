@@ -126,6 +126,7 @@ public class CarEntity extends Entity {
         super(type, world);
         this.carType = carType;
         this.dataTracker.set(COLOR, carType.defaultColor);
+        this.dataTracker.set(SPEC, carType.defaultSpec());
     }
 
     // ------------------------------------------------------------------ data
@@ -346,7 +347,7 @@ public class CarEntity extends Entity {
         player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
                 (id, pinv, p) -> small ? net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, pinv, inv)
                         : net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pinv, inv),
-                net.minecraft.text.Text.literal(carType == CarType.RV ? "Pantry" : "Cargo")));
+                net.minecraft.text.Text.literal(carType == CarType.RV ? "Pantry" : carType.design != null ? carType.design.cargoName() : "Cargo")));
         getWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.NEUTRAL, 1f, 0.8f);
     }
 
@@ -603,7 +604,9 @@ public class CarEntity extends Entity {
                 + Math.max(0f, driver.forwardSpeed) * 0.0014)         // foot on the gas
                 * carType.fuelUse();                                  // and how thirsty this car is
         int spec = getSpec();
-        if (CarSpec.era(spec) == CarSpec.SEVENTIES) {
+        if (carType.design != null) {
+            use *= 1.0;                                               // (a showroom car's own figures already allow for its age)
+        } else if (CarSpec.era(spec) == CarSpec.SEVENTIES) {
             use *= 1.4;                                               // thirsty old V8s
         } else if (CarSpec.era(spec) == CarSpec.MODERN) {
             use *= 0.8;
@@ -668,6 +671,29 @@ public class CarEntity extends Entity {
         return locked;
     }
 
+    /** Locks or unlocks the car for its owner (by hand or with the key fob); an unclaimed car becomes theirs. */
+    public void toggleLock(PlayerEntity player) {
+        if (owner == null) {
+            owner = player.getUuid();
+        }
+        if (!owner.equals(player.getUuid())) {
+            player.sendMessage(net.minecraft.text.Text.literal("This isn't your car"), true);
+            return;
+        }
+        locked = !locked;
+        player.sendMessage(net.minecraft.text.Text.literal(locked ? "Locked" : "Unlocked"), true);
+        getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 0.5f, locked ? 1.9f : 1.6f);
+        flashLights(locked ? 12 : 22);                              // the indicators flash to confirm
+    }
+
+    public void flashLights(int ticks) {
+        if (lockFlash == 0) {
+            signalBeforeFlash = getSignal();
+        }
+        this.dataTracker.set(SIGNAL, SIGNAL_HAZARD);
+        lockFlash = ticks;
+    }
+
     /** Whether this player may use the car (it's unlocked, or it's theirs). */
     public boolean allows(PlayerEntity player) {
         return !locked || owner == null || owner.equals(player.getUuid()) || player.hasPermissionLevel(2) && player.isCreative();
@@ -707,7 +733,13 @@ public class CarEntity extends Entity {
     }
 
     public void setSpec(int spec) {
-        this.dataTracker.set(SPEC, spec);
+        this.dataTracker.set(SPEC, carType.onlyEra >= 0 ? CarSpec.withEra(spec, carType.onlyEra) : spec);
+    }
+
+    /** "1959 Marlowe Belvoir" */
+    public net.minecraft.text.Text modelText() {
+        net.minecraft.text.MutableText name = net.minecraft.text.Text.translatable("item.motorworks." + carType.id);
+        return carType.brand == CarType.Brand.NONE ? name : net.minecraft.text.Text.literal(carType.year(getEra()) + " ").append(name);
     }
 
     public int getRadio() {
@@ -878,23 +910,15 @@ public class CarEntity extends Entity {
         // Owner: sneak + right-click with an empty hand locks or unlocks the car.
         if (player.isSneaking() && held.isEmpty() && hand == Hand.MAIN_HAND) {
             if (!getWorld().isClient) {
-                if (owner == null) {
-                    owner = player.getUuid();
-                }
-                if (!owner.equals(player.getUuid())) {
-                    player.sendMessage(net.minecraft.text.Text.literal("This isn't your car"), true);
-                } else {
-                    locked = !locked;
-                    player.sendMessage(net.minecraft.text.Text.literal(locked ? "Locked" : "Unlocked"), true);
-                    getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 0.5f, locked ? 1.9f : 1.6f);
-                    if (lockFlash == 0) {
-                        signalBeforeFlash = getSignal();
-                    }
-                    this.dataTracker.set(SIGNAL, SIGNAL_HAZARD);        // the indicators flash to confirm
-                    lockFlash = locked ? 12 : 22;
-                }
+                toggleLock(player);
             }
             return ActionResult.success(getWorld().isClient);
+        }
+        if (held.getItem() instanceof ToolItem tool) {
+            ActionResult used = tool.useOnCar(this, player, hand, held);
+            if (used != null) {
+                return used;
+            }
         }
         if (!allows(player)) {
             if (!getWorld().isClient) {
@@ -1021,6 +1045,14 @@ public class CarEntity extends Entity {
         // Upgrade kits.
         if (held.getItem() instanceof UpgradeKitItem kit && carType.isPaintable()) {
             boolean olderKit = kit.kind == UpgradeKitItem.Kind.SEVENTIES || kit.kind == UpgradeKitItem.Kind.CLASSIC || kit.kind == UpgradeKitItem.Kind.MID;
+            boolean body = olderKit || kit.kind == UpgradeKitItem.Kind.MODERN;
+            if (body && carType.onlyEra >= 0) {
+                if (!getWorld().isClient) {
+                    player.sendMessage(net.minecraft.text.Text.literal("There's no body kit for this one: it only ever came as the "
+                            + carType.year(0) + " model"), true);
+                }
+                return ActionResult.success(getWorld().isClient);
+            }
             UpgradeKitItem.Result result = olderKit && carType.modernOnly ? null : kit.apply(getSpec());
             if (!getWorld().isClient) {
                 if (result == null) {
@@ -1088,7 +1120,7 @@ public class CarEntity extends Entity {
         if (room != null && WalkIn.inside(this, player)) {
             return interactInside(player, room);
         }
-        if (carType == CarType.BOX_TRUCK && !player.shouldCancelInteraction() && lookingAtRear(player)) {
+        if (carType.cargoSlots() > 0 && room == null && !player.shouldCancelInteraction() && lookingAtRear(player)) {
             if (!getWorld().isClient) {
                 if (!allows(player)) {
                     player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
@@ -1514,7 +1546,7 @@ public class CarEntity extends Entity {
         wasGrounded = grounded;
         lastVy = getVelocity().y;
         // 70s cars ride soft: they lean further in corners, squat and dive more, and bounce a little longer
-        boolean soft = CarSpec.era(getSpec()) == CarSpec.SEVENTIES;
+        boolean soft = CarSpec.family(CarSpec.era(getSpec())) == CarSpec.SEVENTIES;
         float lean = soft ? 1.7f : 1.0f, damp = soft ? 0.70f : 0.62f;
         float targetRoll = MathHelper.clamp((float) (forward * -yawVelocity * 0.9 * lean), -4.0f * lean, 4.0f * lean);
         float targetPitch = MathHelper.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0 * lean), -3.0f * lean, 3.0f * lean);

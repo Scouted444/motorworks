@@ -533,6 +533,13 @@ final class Gfx {
         drawGlass(vcp);
     }
 
+    /** For models drawn into a screen: the glass goes on straight away. */
+    void finishNow() {
+        if (!deferredGlass.isEmpty()) {
+            drawGlass(vcp);
+        }
+    }
+
     private void drawGlass(VertexConsumerProvider target) {
         VertexConsumer vc = target.getBuffer(GlassLayer.of(texture));
         for (Object[] q : deferredGlass) {

@@ -180,7 +180,8 @@ final class CarModels {
             float xi = Math.min(s * d.xin, s * (d.xo - 0.004f)), xa = Math.max(s * d.xin, s * (d.xo - 0.004f));
             g.box(xi, d.sill + 0.02f, d.zr, xa, d.belt, d.zr + 0.02f, d.white ? WHITE : PAINT);
             g.box(xi, d.sill + 0.02f, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
-            g.box(xi, d.sill + 0.002f, d.zr + 0.003f, xa, d.sill + 0.0235f, d.zf - 0.003f, SILVER);                                     // scuff plate
+            float xc = s * (d.xin + 0.102f), xe = s * (d.xo - 0.004f);                // (the cabin floor carries on from its inner edge)
+            g.box(Math.min(xc, xe), d.sill + 0.002f, d.zr + 0.003f, Math.max(xc, xe), d.sill + 0.0268f, d.zf - 0.003f, SILVER);                                     // scuff plate
             ms.push();
             if (d.sliding) {
                 // out past the body side first, then back along it
@@ -715,7 +716,7 @@ final class CarModels {
         }
         float w = c.w;
         // door cards, armrests, door-top trim, speaker grilles
-        g.boxM(w - 0.06f, c.yFloor + 0.04f, c.z0 + 0.06f, w, c.yBelt - 0.05f, c.z1 - 0.10f, DOORCARD);
+        g.boxM(w - 0.06f, c.yFloor + 0.04f, c.z0 + 0.06f, w - 0.003f, c.yBelt - 0.05f, c.z1 - 0.10f, DOORCARD);
         g.boxM(w - 0.10f, c.yBelt - 0.30f, c.z0 + 0.20f, w - 0.06f, c.yBelt - 0.24f, c.z1 - 0.55f, DASHPAD);
         g.boxM(w - 0.09f, c.yBelt - 0.11f, c.z0 + 0.10f, w - 0.06f, c.yBelt - 0.05f, c.z1 - 0.18f, c.accent);
         g.boxM(w - 0.065f, c.yFloor + 0.10f, c.z1 - 0.48f, w - 0.06f, c.yFloor + 0.24f, c.z1 - 0.30f, MESH);
@@ -825,29 +826,138 @@ final class CarModels {
     }
 
     /** Sedan and hatchback front end: bonnet wedge, tapered nose, front arches, grille, lamps, bumper. */
+    /** A round lamp in a bright ring, on both sides. */
+    private static void lampsM(Gfx g, float x, float y, float r, float z) {
+        for (int s = 1; s >= -1; s -= 2) {
+            StudioModels.octZ(g, s * x, y, r, z, 1, CHROME, 0);
+            StudioModels.octZ(g, s * x, y, r - 0.35f, z, 1, LAMP, 1);
+        }
+    }
+
+    /** The face of the sedan family, drawn anew for each model year. */
+    private static void sedanFace(Gfx g, int style) {
+        final float z = 33.5f;
+        int era = g.era();
+        zp(g, z, 1, -13.5f, 3, 13.5f, era == 2 ? 4.2f : era == 1 ? 5f : 6, TRIM, 0);
+        zp(g, z, 1, -3, era == 1 ? 3.6f : 4, 3, era == 1 ? 5.6f : 6, PLATE, 3);
+        zp(g, z, 1, -2, era == 1 ? 4.2f : 4.6f, 2, era == 1 ? 5f : 5.4f, PLATE_TEXT, 4);
+        if (era == 3) {                                                 // 70s: four round lamps either end of a wide egg-crate
+            float gw = style == 1 ? 5.2f : 6.4f;
+            zp(g, z, 1, -gw, 6.7f, gw, 11.9f, CHROME, 0);
+            zp(g, z, 1, -gw + 0.4f, 7.1f, gw - 0.4f, 11.5f, style == 0 ? EGG : style == 1 ? GRILLE_V : GRILLE_H, 1);
+            lampsM(g, 8.4f, 9.4f, 1.6f, z);
+            lampsM(g, 11.7f, 9.4f, 1.6f, z);
+            zpM(g, z, 1, 10.5f, 6.5f, 13.2f, 7.4f, AMBER, 0);
+            zp(g, z, 1, -0.75f, 8.5f, 0.75f, 10.1f, BADGE, 2);
+        } else if (era == 0) {                                          // 80s: square sealed beams in one straight line
+            zp(g, z, 1, -13.4f, 7.4f, 13.4f, 11.4f, GLOSS_BLACK, 0);
+            float gw = style == 2 ? 6.6f : 5.6f;
+            zp(g, z, 1, -gw, 7.6f, gw, 11.2f, CHROME, 1);
+            zp(g, z, 1, -gw + 0.35f, 7.95f, gw - 0.35f, 10.85f, style == 1 ? GRILLE_V : style == 2 ? EGG : GRILLE_H, 2);
+            zpM(g, z, 1, 7.1f, 8, 9.5f, 10.8f, LAMP, 1);
+            zpM(g, z, 1, 9.8f, 8, 12.2f, 10.8f, LAMP, 1);
+            zpM(g, z, 1, 12.4f, 8, 13.3f, 10.8f, AMBER, 1);
+            zp(g, z, 1, -0.7f, 8.7f, 0.7f, 10.1f, BADGE, 3);
+        } else if (era == 1) {                                          // 2000s: big clear lenses, a small grille, an intake below
+            zpM(g, z, 1, 6.6f, 7.8f, 13.3f, 11.8f, GLOSS_BLACK, 0);
+            zpM(g, z, 1, 6.9f, 8.1f, 13f, 11.5f, LENS, 1);
+            for (int s = 1; s >= -1; s -= 2) {
+                StudioModels.octZ(g, s * 8.6f, 9.7f, 1.25f, z, 1, LAMP, 2);
+                StudioModels.octZ(g, s * 11.3f, 9.8f, 1.35f, z, 1, LAMP, 2);
+            }
+            zpM(g, z, 1, 12.4f, 8.1f, 13f, 9.4f, AMBER, 2);
+            float gw = style == 1 ? 4.6f : 5.4f;
+            zp(g, z, 1, -gw, 8.6f, gw, 11.4f, CHROME, 0);
+            zp(g, z, 1, -gw + 0.3f, 8.9f, gw - 0.3f, 11.1f, style == 2 ? HONEYCOMB : GRILLE_H, 1);
+            zp(g, z, 1, -0.75f, 9.3f, 0.75f, 10.8f, BADGE, 2);
+            zp(g, z, 1, -7.5f, 5.8f, 7.5f, 7.4f, GLOSS_BLACK, 0);
+            zpM(g, z, 1, 9.4f, 5.8f, 11.6f, 7f, LENS, 0);
+        } else {                                                        // now: slim LEDs over one big mouth
+            float top = style == 1 ? 10.6f : 11.4f, wide = style == 2 ? 8.6f : 7f, narrow = style == 1 ? 7f : 4.6f;
+            float[] fwd = {0, 0, 1};
+            float zz = z;
+            facePlate(g, GLOSS_BLACK, 0, fwd, new float[]{-narrow - 0.4f, 4.3f, zz}, new float[]{narrow + 0.4f, 4.3f, zz}, new float[]{wide + 0.4f, top + 0.3f, zz}, new float[]{-wide - 0.4f, top + 0.3f, zz});
+            facePlate(g, HONEYCOMB, 1, fwd, new float[]{-narrow, 4.6f, zz}, new float[]{narrow, 4.6f, zz}, new float[]{wide, top, zz}, new float[]{-wide, top, zz});
+            zpM(g, z, 1, 8.2f, 9.9f, 13.4f, 11.7f, GLOSS_BLACK, 2);
+            zpM(g, z, 1, 8.5f, 11.2f, 13.2f, 11.5f, DRL, 3);
+            zpM(g, z, 1, 8.7f, 10.1f, 10.6f, 11f, LED_LAMP, 3);
+            zpM(g, z, 1, 11f, 10.1f, 12.9f, 11f, LED_LAMP, 3);
+            zpM(g, z, 1, 10.4f, 5.2f, 13f, 8.2f, GLOSS_BLACK, 0);
+            zpM(g, z, 1, 12.4f, 5.5f, 12.7f, 7.9f, DRL, 1);
+            zp(g, z, 1, -0.9f, 8.8f, 0.9f, 10.4f, BADGE, 2);
+        }
+    }
+
+    /** The face of the truck family, drawn anew for each model year. */
+    private static void truckFace(Gfx g, int style) {
+        final float z = 36.5f;
+        int era = g.era();
+        int pattern = style == 1 || style == 3 ? GRILLE_V : style == 2 ? GRILLE_H : EGG;
+        if (era == 3 || style == 3) {                                   // 70s (and the off-roader, always): round lamps
+            zp(g, z, 1, -15.2f, 11.6f, 15.2f, 17.2f, style == 3 ? GLOSS_BLACK : CHROME, 0);
+            zp(g, z, 1, -9.8f, 12, 9.8f, 16.8f, pattern, 1);
+            lampsM2(g, 12.7f, 14.4f, 2.3f, z);
+            zpM(g, z, 1, 11.2f, 9.8f, 14.4f, 11f, AMBER, 0);
+            zp(g, z, 1, -1.5f, 13.7f, 1.5f, 15.1f, BADGE, 2);
+        } else if (era == 0) {                                          // 80s: square lamps stacked in pairs
+            zp(g, z, 1, -10.2f, 10.5f, 10.2f, 17.1f, CHROME, 0);
+            zp(g, z, 1, -9.8f, 10.9f, 9.8f, 16.7f, style == 0 ? GRILLE_H : EGG, 1);
+            zp(g, z, 1, -9.8f, 13.5f, 9.8f, 14.1f, CHROME, 2);
+            zpM(g, z, 1, 10.8f, 10.5f, 15.2f, 17.1f, CHROME, 0);
+            zpM(g, z, 1, 11.2f, 14.4f, 14.8f, 16.8f, LAMP, 1);
+            zpM(g, z, 1, 11.2f, 11.7f, 14.8f, 14.1f, LAMP, 1);
+            zpM(g, z, 1, 11.2f, 10.7f, 14.8f, 11.5f, AMBER, 1);
+            zp(g, z, 1, -1.5f, 13.1f, 1.5f, 14.5f, BADGE, 3);
+        } else if (era == 1) {                                          // 2000s: tall clear lenses beside a crossbar grille
+            zp(g, z, 1, -9.4f, 10.2f, 9.4f, 17.1f, CHROME, 0);
+            zp(g, z, 1, -8.8f, 10.8f, 8.8f, 16.5f, style == 0 ? HONEYCOMB : pattern, 1);
+            zp(g, z, 1, -8.8f, 13.2f, 8.8f, 14.2f, CHROME, 2);
+            zp(g, z, 1, -0.5f, 10.8f, 0.5f, 16.5f, CHROME, 2);
+            zp(g, z, 1, -1.5f, 13, 1.5f, 14.4f, BADGE, 3);
+            zpM(g, z, 1, 10, 10.6f, 15.3f, 17.1f, GLOSS_BLACK, 0);
+            zpM(g, z, 1, 10.3f, 10.9f, 15, 16.8f, LENS, 1);
+            for (int s = 1; s >= -1; s -= 2) {
+                StudioModels.octZ(g, s * 12.4f, 14.9f, 1.6f, z, 1, LAMP, 2);
+            }
+            zpM(g, z, 1, 10.5f, 11.1f, 14.8f, 12.6f, AMBER, 2);
+        } else {                                                        // now: a wall of grille between C-shaped LEDs
+            zp(g, z, 1, -10.4f, 9.6f, 10.4f, 17.2f, GLOSS_BLACK, 0);
+            zp(g, z, 1, -10, 10, 10, 16.8f, style == 1 ? GRILLE_V : HONEYCOMB, 1);
+            if (style != 2) {
+                zp(g, z, 1, -10, 13, 10, 14.6f, style == 0 ? GLOSS_BLACK : PAINT, 2);
+            }
+            zp(g, z, 1, -1.7f, 13, 1.7f, 14.6f, BADGE, 3);
+            zpM(g, z, 1, 10.8f, 10.4f, 15.4f, 17.2f, GLOSS_BLACK, 0);
+            zpM(g, z, 1, 11.1f, 16.4f, 15.1f, 16.9f, DRL, 1);
+            zpM(g, z, 1, 14.6f, 11.2f, 15.1f, 16.4f, DRL, 1);
+            zpM(g, z, 1, 11.1f, 10.7f, 15.1f, 11.2f, DRL, 1);
+            zpM(g, z, 1, 11.3f, 14.2f, 14.2f, 15.8f, LED_LAMP, 1);
+            zpM(g, z, 1, 11.3f, 12, 14.2f, 13.6f, LED_LAMP, 1);
+        }
+    }
+
+    private static void lampsM2(Gfx g, float x, float y, float r, float z) {
+        for (int s = 1; s >= -1; s -= 2) {
+            StudioModels.octZ(g, s * x, y, r, z, 1, SILVER, 1);
+            StudioModels.octZ(g, s * x, y, r - 0.45f, z, 1, LAMP, 2);
+        }
+    }
+
     static void sedanNose(Gfx g) {
+        sedanNose(g, 0);
+    }
+
+    /** style: whose grille it wears (0 Halden, 1 Nordvik, 2 the coupe's). */
+    static void sedanNose(Gfx g, int style) {
         // ---- nose: bonnet wedge, box under it, tapered nose block
         taper(g, 14, new float[][]{{-15, 12}, {15, 12}, {15, 15}, {-15, 15}}, 30, new float[][]{{-15, 12}, {15, 12}, {15, 14.5f}, {-15, 14.5f}}, PAINT);
         b(g, -15, 3, 28, 15, 12, 30, PAINT);
         taper(g, 30, new float[][]{{-15, 3}, {15, 3}, {15, 14.5f}, {-15, 14.5f}}, 33.5f, new float[][]{{-13.5f, 3}, {13.5f, 3}, {13.5f, 12.5f}, {-13.5f, 12.5f}}, PAINT);
-        b(g, -10, 3, 14, 10, 12, 28, UNDER);
+        b(g, -9.9f, 3.1f, 14, 9.9f, 11.9f, 28, UNDER);
         archCorners(g, 21, 7, 12, 2.5f, 10, 15, PAINT);
         bm(g, 10, 3, 13.5f, 12, 12, 14, PAINT);
         // ---- front
-        zp(g, 33.5f, 1, -13.5f, 3, 13.5f, 6, TRIM, 0);
-        zp(g, 33.5f, 1, -3, 4, 3, 6, PLATE, 1);
-        zp(g, 33.5f, 1, -2, 4.6f, 2, 5.4f, PLATE_TEXT, 2);
-        zpM(g, 33.5f, 1, 9, 4, 11, 5, LENS, 1);
-        zp(g, 33.5f, 1, -6, 7, 6, 11.5f, CHROME, 0);
-        zp(g, 33.5f, 1, -5, 7.7f, 5, 10.8f, GRILLE, 1);
-        zp(g, 33.5f, 1, -5, 8.8f, 5, 9.3f, CHROME, 2);
-        zp(g, 33.5f, 1, -5, 9.8f, 5, 10.3f, CHROME, 2);
-        zp(g, 33.5f, 1, -0.75f, 8.5f, 0.75f, 10.5f, BADGE, 3);
-        zpM(g, 33.5f, 1, 7.5f, 8, 13, 11.6f, GLOSS_BLACK, 0);
-        zpM(g, 33.5f, 1, 8, 8.5f, 12.5f, 10.6f, HEADLIGHT, 1);
-        zpM(g, 33.5f, 1, 8, 10.7f, 12.5f, 11.2f, DRL, 1);
-        zpM(g, 33.5f, 1, 9, 9, 10.5f, 10.2f, LENS, 2);
-        zpM(g, 33.5f, 1, 11.5f, 6.5f, 13.5f, 7.5f, AMBER, 0);
+        sedanFace(g, style);
         float[] up = {0, 1, 0};
         facePlate(g, GLOSS_BLACK, 0, up, new float[]{-15, sedanHood(14), 14}, new float[]{15, sedanHood(14), 14},
                 new float[]{15, sedanHood(15), 15}, new float[]{-15, sedanHood(15), 15});                     // cowl
@@ -859,7 +969,7 @@ final class CarModels {
         b(g, -15, 12, -30, 15, 16, -14, PAINT);
         b(g, -15, 3, -30, 15, 12, -28, PAINT);
         taper(g, -30, new float[][]{{-15, 3}, {15, 3}, {15, 16}, {-15, 16}}, -33.5f, new float[][]{{-14, 3.5f}, {14, 3.5f}, {14, 14.5f}, {-14, 14.5f}}, PAINT);
-        b(g, -10, 3, -28, 10, 12, -14, UNDER);
+        b(g, -9.9f, 3.1f, -28, 9.9f, 11.9f, -14, UNDER);
         archCorners(g, -21, 7, 12, 2.5f, 10, 15, PAINT);
         bm(g, 10, 3, -14, 12, 12, -13.5f, PAINT);
         // ---- cabin door walls (floor, dash and seats come from the interior kit)
@@ -876,11 +986,36 @@ final class CarModels {
         zp(g, -33.5f, -1, -14, 3.5f, 14, 6, TRIM, 0);
         zp(g, -33.5f, -1, -3, 7, 3, 9.5f, PLATE, 0);
         zp(g, -33.5f, -1, -2, 7.8f, 2, 8.6f, PLATE_TEXT, 1);
-        zp(g, -33.5f, -1, -8, 11, 8, 12, TAIL_DARK, 0);
-        zpM(g, -33.5f, -1, 8, 10, 13.5f, 13, TAILLIGHT, 0);
-        zpM(g, -33.5f, -1, 9, 10.5f, 11.5f, 11.5f, RED_LENS, 1);
-        zpM(g, -33.5f, -1, 12, 10.5f, 13, 11.5f, REVERSE, 1);
-        zp(g, -33.5f, -1, -1, 13, 1, 14, BADGE, 0);
+        switch (g.era()) {
+            case 3 -> {                                                  // three upright lamps a side
+                for (int i = 0; i < 3; i++) {
+                    zpM(g, -33.5f, -1, 7.4f + i * 2.1f, 9.4f, 9.2f + i * 2.1f, 13.4f, CHROME, 0);
+                    zpM(g, -33.5f, -1, 7.65f + i * 2.1f, 9.65f, 8.95f + i * 2.1f, 13.15f, TAIL, 1);
+                }
+                zpM(g, -33.5f, -1, 7.9f, 9.65f, 8.7f, 10.4f, REVERSE, 2);
+            }
+            case 0 -> {                                                  // wide square units
+                zpM(g, -33.5f, -1, 5.6f, 10, 13.6f, 13.2f, GLOSS_BLACK, 0);
+                zpM(g, -33.5f, -1, 9, 10.3f, 11.9f, 12.9f, TAIL, 1);
+                zpM(g, -33.5f, -1, 12.1f, 10.3f, 13.3f, 12.9f, AMBER, 1);
+                zpM(g, -33.5f, -1, 5.9f, 10.3f, 8.8f, 12.9f, REVERSE, 1);
+            }
+            case 1 -> {                                                  // rounds behind a clear cover
+                zpM(g, -33.5f, -1, 8, 9.6f, 13.7f, 13.4f, TAIL_DARK, 0);
+                for (int s = 1; s >= -1; s -= 2) {
+                    StudioModels.octZ(g, s * 9.7f, 11.6f, 1.4f, -33.5f, -1, TAIL, 1);
+                    StudioModels.octZ(g, s * 12.2f, 11.6f, 1.2f, -33.5f, -1, TAIL, 1);
+                }
+                zpM(g, -33.5f, -1, 10.6f, 9.8f, 11.6f, 10.4f, REVERSE, 1);
+            }
+            default -> {                                                 // one light bar right across
+                zp(g, -33.5f, -1, -13.7f, 11.2f, 13.7f, 13.2f, GLOSS_BLACK, 0);
+                zp(g, -33.5f, -1, -13.4f, 12.5f, 13.4f, 12.9f, TAIL, 1);
+                zpM(g, -33.5f, -1, 9, 11.5f, 13.4f, 12.5f, TAIL, 1);
+                zpM(g, -33.5f, -1, 7.2f, 11.5f, 8.7f, 12.2f, REVERSE, 1);
+            }
+        }
+        zp(g, -33.5f, -1, -1, 13, 1, 14, BADGE, 2);
         zpM(g, -33.5f, -1, 10, 4, 12.5f, 5, RED_LENS, 1);
         bm(g, 8, 3.5f, -34.5f, 10, 5, -33.5f, EXHAUST);
         yp(g, 16, -12, -21, 12, -14, DOORCARD, 0);
@@ -1031,6 +1166,11 @@ final class CarModels {
 
     /** Pickup and SUV front end: bonnet with power bulge, tapered nose, chrome grille and bumper, front arches. */
     static void pickupNose(Gfx g) {
+        pickupNose(g, 0);
+    }
+
+    /** style: whose grille it wears (0 Ironside, 1 Kestrel, 2 the minivan's, 3 the off-roader's). */
+    static void pickupNose(Gfx g, int style) {
         // ---- front
         taper(g, 13, new float[][]{{-16, 15}, {16, 15}, {16, 19}, {-16, 19}}, 34, new float[][]{{-16, 15}, {16, 15}, {16, 18.5f}, {-16, 18.5f}}, PAINT);
         b(g, -16, 6, 32, 16, 15, 34, PAINT);
@@ -1043,16 +1183,7 @@ final class CarModels {
         taper(g, 36.5f, new float[][]{{-16.5f, 5}, {16.5f, 5}, {16.5f, 9}, {-16.5f, 9}}, 38.5f, new float[][]{{-15.5f, 5}, {15.5f, 5}, {15.5f, 9}, {-15.5f, 9}}, CHROME);
         zpM(g, 38.5f, 1, 7, 5.5f, 8.5f, 6.5f, CALIPER, 0);
         // ---- front detail
-        zp(g, 36.5f, 1, -10, 10.5f, 10, 17, CHROME, 0);
-        zp(g, 36.5f, 1, -9, 11, 9, 16.5f, GRILLE, 1);
-        zp(g, 36.5f, 1, -9, 12.5f, 9, 13.5f, CHROME, 2);
-        zp(g, 36.5f, 1, -9, 14.75f, 9, 15.5f, CHROME, 2);
-        zp(g, 36.5f, 1, -0.5f, 11, 0.5f, 16.5f, CHROME, 2);
-        zp(g, 36.5f, 1, -1.5f, 13.5f, 1.5f, 14.75f, BADGE, 3);
-        zpM(g, 36.5f, 1, 11, 13, 15.2f, 17.2f, CHROME, 0);
-        zpM(g, 36.5f, 1, 11.5f, 13.5f, 14.7f, 16.7f, HEADLIGHT, 1);
-        zpM(g, 36.5f, 1, 12, 14.5f, 13.5f, 16, LENS, 2);
-        zpM(g, 36.5f, 1, 11.5f, 11, 15, 12.5f, AMBER, 0);
+        truckFace(g, style);
         zp(g, 38.5f, 1, -3, 5.8f, 3, 8, PLATE, 0);
         zp(g, 38.5f, 1, -2, 6.5f, 2, 7.3f, PLATE_TEXT, 1);
         zpM(g, 38.5f, 1, 10, 6, 13, 8, LENS, 0);
@@ -1136,7 +1267,7 @@ final class CarModels {
     // four doors, a long roof, D pillars down to a short tail. Pixels: half width 15, belt y 15, roof 25..27, tail z -27.
 
     private static void hatch(Gfx g) {
-        sedanNose(g);
+        sedanNose(g, 1);
         // ---- body: doors, rear quarters over the arch, hatch panel and tapered tail
         bm(g, 12, 3, -8, 15, 15, 14, PAINT);
         bm(g, 10, 3, -22, 11.9f, 12, -8, UNDER);                                               // rear wheel houses
@@ -1195,7 +1326,7 @@ final class CarModels {
     // body-colour D pillars and a square tailgate. Pixels: half width 16, belt y 20, roof y 28..30, tail z -35.
 
     private static void suv(Gfx g) {
-        pickupNose(g);
+        pickupNose(g, 1);
         // ---- body: doors, rear quarters round the arch, wheel houses, tailgate
         bm(g, 13, 6, -13, 16, 20, 14, PAINT);
         bm(g, 13, 15, -31, 16, 20, -13, PAINT);
@@ -1281,7 +1412,7 @@ final class CarModels {
     // panels on the doors. Pixels: half width 15, belt y 15, roof 25..27, tail z -33.5.
 
     private static void wagon(Gfx g) {
-        sedanNose(g);
+        sedanNose(g, 1);
         bm(g, 12, 3, -14, 15, 15, 14, PAINT);
         bm(g, 10, 3, -28, 11.9f, 12, -14, UNDER);
         archCorners(g, -21, 7, 12, 2.5f, 10, 15, PAINT);
@@ -1402,7 +1533,7 @@ final class CarModels {
     // Pixels (before the lift): half width 16, belt y 20, tail z -34.
 
     private static void offroader(Gfx g) {
-        pickupNose(g);
+        pickupNose(g, 3);
         bm(g, 13, 6, -13, 16, 20, 14, PAINT);
         bm(g, 13, 15, -31, 16, 20, -13, PAINT);
         bm(g, 13, 6, -34, 16, 20, -31, PAINT);
@@ -1468,7 +1599,7 @@ final class CarModels {
         taper(g, 13, new float[][]{{-15, 12}, {15, 12}, {15, 14}, {-15, 14}}, 28, new float[][]{{-15, 12}, {15, 12}, {15, 12.5f}, {-15, 12.5f}}, PAINT);
         b(g, -15, 3, 27, 15, 12, 28, PAINT);
         taper(g, 28, new float[][]{{-15, 3}, {15, 3}, {15, 12.5f}, {-15, 12.5f}}, 32, new float[][]{{-14, 4}, {14, 4}, {14, 9}, {-14, 9}}, PAINT);
-        b(g, -10, 3, 13, 10, 12, 27, UNDER);
+        b(g, -9.9f, 3.1f, 13, 9.9f, 11.9f, 27, UNDER);
         archCorners(g, 20, 7, 12, 2.5f, 10, 15, PAINT);
         bm(g, 10, 3, 12.5f, 12, 12, 13, PAINT);
         bm(g, 12, 3, -12.5f, 15, 14, 13, PAINT);                                                  // doors

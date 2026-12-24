@@ -42,7 +42,7 @@ public class CarEngineSound extends MovingSoundInstance {
         int gear = Math.max(0, car.getGear());
 
         float targetPitch = 0.55f + rpm * 0.85f + gear * 0.03f;
-        boolean seventies = com.motorworks.CarSpec.era(car.getSpec()) == com.motorworks.CarSpec.SEVENTIES;
+        boolean seventies = com.motorworks.CarSpec.family(com.motorworks.CarSpec.era(car.getSpec())) == com.motorworks.CarSpec.SEVENTIES;
         if (seventies) {
             targetPitch *= 0.78f;                    // a big, slow-revving V8: deeper and louder
         }

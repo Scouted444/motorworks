@@ -100,7 +100,7 @@ public final class RearCamera {
     public static void beforeFrame(float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
         CarEntity c = client.player != null && client.player.getVehicle() instanceof CarEntity v
-                && v.getControllingPassenger() == client.player && CarSpec.era(v.getSpec()) == CarSpec.MODERN ? v : null;
+                && v.getControllingPassenger() == client.player && CarSpec.hasScreen(v.getSpec()) ? v : null;
         if (c == null || client.world == null) {
             linger = 0;
             car = null;

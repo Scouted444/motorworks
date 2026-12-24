@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "motorworks:item/spray_gun_cup",
+    "layer1": "motorworks:item/spray_gun"
+  }
+}

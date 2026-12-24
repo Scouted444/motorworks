@@ -151,7 +151,7 @@ final class StudioModels {
                 z1, new float[][]{{x - r1, y + j}, {x + r1, y + j}, {x + j, y + r1}, {x - j, y + r1}}, mat);
     }
 
-    private static void octZ(Gfx g, float x, float y, float r, float z, int dir, int mat, int layer) {
+    static void octZ(Gfx g, float x, float y, float r, float z, int dir, int mat, int layer) {
         Surf f = new Surf(g, z, z - dir * 3f, 16, 16, y - 10, y + 10, y + 10);
         f.oct(mat, layer, x, 10, r);
     }
@@ -390,6 +390,10 @@ final class StudioModels {
         // glass trim
         if (d.chromeTrim) {
             for (int s = 1; s >= -1; s -= 2) {
+                int side = s;
+                if (g.cuts.stream().anyMatch(c -> c[0] == side)) {
+                    continue;                                               // not across an open doorway
+                }
                 g.bar(s * (d.gBelt + 1f) * U, (d.belt + 0.25f) * U, (d.bPil) * U, s * (d.gBelt + 1f) * U, (d.belt + 0.25f) * U, (d.cowl - 1f) * U, 0.4f * U, 0.5f * U, CHROME);
             }
         }
@@ -1294,8 +1298,8 @@ final class StudioModels {
         c.hz1 = d.wsTop * U - 0.04f;
         c.hw = (d.gTop - 0.35f) * U;
         c.dashTop = Math.min(d.belt * U + 0.03f, (float) d.cushion + 0.76f);
-        if (Math.abs(c.dashTop - c.yBelt + 0.05f) < 0.010f) {
-            c.dashTop = c.yBelt - 0.038f;                                            // never quite level with the door cards
+        if (Math.abs(c.dashTop - c.yBelt + 0.046f) < 0.014f) {
+            c.dashTop = c.yBelt - 0.030f;                                            // never quite level with the door cards
         }
         c.cushionTop = (float) d.cushion;
         c.seatX = new float[]{d.seatX, -d.seatX};

@@ -30,6 +30,9 @@ public class Motorworks implements ModInitializer {
     /** Touchscreen setting from the driver: (setting id, value). 0 = neon on/off. */
     public static final Identifier CAR_SETTING_PACKET = new Identifier(MOD_ID, "car_setting");
     public static final java.util.List<UpgradeKitItem> KITS = new java.util.ArrayList<>();
+    /** Client to server: load the spray gun in this hand with this colour. */
+    public static final Identifier SPRAY_PACKET = new Identifier(MOD_ID, "spray_color");
+    public static final java.util.List<ToolItem> TOOLS = new java.util.ArrayList<>();
     public static Item ROAD_SURVEYOR;
     public static Item BLANK_CD, CD;
     public static net.minecraft.block.Block CD_PLAYER;
@@ -110,10 +113,35 @@ public class Motorworks implements ModInitializer {
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.GasPumpBlockEntity::new, GAS_PUMP_BLOCK, PLAIN_GAS_PUMP_BLOCK).build());
     }
 
+    /** A creative tab holding every showroom car from these eras, brand by brand. */
+    private static void showroomTab(String id, String icon, int... eras) {
+        java.util.List<CarType> cars = new java.util.ArrayList<>();
+        CarType face = null;
+        for (int era : eras) {
+            for (CarType t : CarLibrary.cars()) {
+                if (t.onlyEra == era) {
+                    cars.add(t);
+                    face = face == null || t.id.equals(icon) ? t : face;
+                }
+            }
+        }
+        CarType cover = face;
+        Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, id), FabricItemGroup.builder()
+                .icon(() -> CarItem.create(cover, cover.defaultColor, cover.defaultSpec()))
+                .displayName(Text.translatable("itemGroup.motorworks." + id))
+                .entries((context, entries) -> {
+                    for (CarType t : cars) {
+                        entries.add(CarItem.create(t, t.defaultColor, t.defaultSpec()));
+                    }
+                })
+                .build());
+    }
+
     @Override
     public void onInitialize() {
         ModSounds.register();
         ImportedCars.load();
+        CarLibrary.load();
 
         for (CarType type : CarType.values()) {
             Identifier id = new Identifier(MOD_ID, type.id);
@@ -145,6 +173,9 @@ public class Motorworks implements ModInitializer {
         for (UpgradeKitItem.Kind kind : UpgradeKitItem.Kind.values()) {
             KITS.add(Registry.register(Registries.ITEM, new Identifier(MOD_ID, kind.id), new UpgradeKitItem(new Item.Settings().maxCount(16), kind)));
         }
+        for (ToolItem.Kind kind : ToolItem.Kind.values()) {
+            TOOLS.add(Registry.register(Registries.ITEM, new Identifier(MOD_ID, kind.id), new ToolItem(kind)));
+        }
         BLANK_CD = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "blank_cd"), new BlankCdItem(new Item.Settings().maxCount(16)));
         CD = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd"), new CdItem(new Item.Settings().maxCount(1)));
         CD_PLAYER = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "cd_player"),
@@ -168,7 +199,13 @@ public class Motorworks implements ModInitializer {
                 })
                 .displayName(Text.translatable("itemGroup.motorworks.cars"))
                 .entries((context, entries) -> {
+                    for (ToolItem tool : TOOLS) {
+                        entries.add(tool);
+                    }
                     for (CarType type : CarType.values()) {
+                        if (type.design != null) {
+                            continue;                               // showroom cars have tabs of their own, by decade
+                        }
                         if (!type.isPaintable()) {
                             ItemStack stack = new ItemStack(type.item);
                             stack.getOrCreateNbt().putInt("Color", type.defaultColor);
@@ -179,7 +216,7 @@ public class Motorworks implements ModInitializer {
                         for (int era : Dealer.eras(type)) {
                             entries.add(CarItem.create(type, type.defaultColor, CarSpec.withEra(CarSpec.DEFAULT, era)));
                         }
-                        for (int color = 0; color < Palette.NAMES.length; color++) {
+                        for (int color = 0; color < Palette.DYES; color++) {
                             if (color != type.defaultColor) {
                                 entries.add(CarItem.create(type, color, CarSpec.DEFAULT));
                             }
@@ -216,6 +253,27 @@ public class Motorworks implements ModInitializer {
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);
 
+        showroomTab("cars_1930s", "ironside_foreman_1937", CarSpec.THIRTIES, CarSpec.FORTIES);
+        showroomTab("cars_1950s", "marlowe_belvoir_1959", CarSpec.FIFTIES);
+        showroomTab("cars_1960s", "thornbury_merlin_1961", CarSpec.SIXTIES);
+        showroomTab("cars_1970s", "brannock_stampede_1970", CarSpec.SEVENTIES);
+        showroomTab("cars_1980s", "vantera_libeccio_1982", CarSpec.CLASSIC);
+        showroomTab("cars_1990s", "kuroda_raijin_1993", CarSpec.NINETIES);
+        showroomTab("cars_2000s", "bergmann_sturm_2007", CarSpec.MID);
+        showroomTab("cars_2010s", "tamarack_trapper_2018", CarSpec.TENS);
+        showroomTab("cars_2020s", "orsino_tempesta_2023", CarSpec.MODERN);
+        showroomTab("cars_concept", "lodestar_parallax_2034", CarSpec.CONCEPT);
+
+        ServerPlayNetworking.registerGlobalReceiver(SPRAY_PACKET, (server, player, handler, buf, responseSender) -> {
+            boolean off = buf.readBoolean();
+            int color = buf.readVarInt();
+            server.execute(() -> {
+                ItemStack s = player.getStackInHand(off ? net.minecraft.util.Hand.OFF_HAND : net.minecraft.util.Hand.MAIN_HAND);
+                if (s.getItem() instanceof ToolItem t && t.kind == ToolItem.Kind.SPRAY_GUN) {
+                    ToolItem.setColor(s, color);
+                }
+            });
+        });
         ServerPlayNetworking.registerGlobalReceiver(CAR_SETTING_PACKET, (server, player, handler, buf, responseSender) -> {
             int setting = buf.readVarInt();
             int value = buf.readVarInt();

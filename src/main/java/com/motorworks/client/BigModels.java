@@ -29,11 +29,11 @@ final class BigModels {
     // C-pillar and a small quarter light, and one long door each side. Belt 15, roof 23..24.5.
 
     static void coupe(Gfx g) {
-        CarModels.sedanNose(g);
+        CarModels.sedanNose(g, 2);
         b(g, -15, 12, -30, 15, 15.5f, -14, PAINT);
         b(g, -15, 3, -30, 15, 12, -28, PAINT);
         taper(g, -30, new float[][]{{-15, 3}, {15, 3}, {15, 15.5f}, {-15, 15.5f}}, -33.5f, new float[][]{{-14, 3.5f}, {14, 3.5f}, {14, 14}, {-14, 14}}, PAINT);
-        b(g, -10, 3, -28, 10, 12, -14, UNDER);
+        b(g, -9.9f, 3.1f, -28, 9.9f, 11.9f, -14, UNDER);
         archCorners(g, -21, 7, 12, 2.5f, 10, 15, PAINT);
         bm(g, 10, 3, -14, 12, 12, -13.5f, PAINT);
         bm(g, 12, 3, -14, 15, 15, 14, PAINT);
@@ -79,7 +79,7 @@ final class BigModels {
     // The van's nose and lower body with a full glasshouse: posts A..D, sliding rear doors both sides, three rows.
 
     static void minivan(Gfx g) {
-        CarModels.pickupNose(g);
+        CarModels.pickupNose(g, 2);
         bm(g, 13, 6, -13, 16, 20, 14, PAINT);
         bm(g, 13, 15, -31, 16, 20, -13, PAINT);
         bm(g, 13, 6, -38, 16, 20, -31, PAINT);
@@ -110,7 +110,7 @@ final class BigModels {
         xpM(g, 16, -30, 17.5f, -12, 18, GLOSS_BLACK, 0);                                         // sliding door track
         xpM(g, 16, -3.5f, 16.5f, -1.5f, 17.25f, CHROME, 0);
         xpM(g, 16, -3, 16.5f, -1, 17.25f, CHROME, 1);
-        xpM(g, 16, -36, 6, 13, 7, GLOSS_BLACK, 0);
+        xpM(g, 16, -11.5f, 6, 13, 7, GLOSS_BLACK, 0);
         archTrimM(g, 16, 23, 9, 3, 6, 15, GLOSS_BLACK);
         archTrimM(g, 16, -22, 9, 3, 6, 15, GLOSS_BLACK);
 
@@ -196,7 +196,7 @@ final class BigModels {
         zp(g, -52, -1, -2, 10.2f, 2, 11, PLATE_TEXT, 1);
         // rear wheel arches in the box skirt
         b(g, -19, 15, -44, 19, 17, -26, GLOSS_BLACK);
-        bm(g, 11, 17, -44, 19, 18, -26, UNDER);
+        bm(g, 11, 17.1f, -44, 18.9f, 18, -26, UNDER);
     }
 
     // ===================================================================== school bus
@@ -223,7 +223,7 @@ final class BigModels {
         zp(g, 51, 1, -3, 6.7f, 3, 9.2f, PLATE, 0);
         zp(g, 51, 1, -2, 7.4f, 2, 8.4f, PLATE_TEXT, 1);
         // floor and walls (a shell, so the seats show through the windows)
-        b(g, -20, 8, -64, 20, 10, 30, UNDER);
+        b(g, -19.85f, 8, -63.9f, 19.85f, 10, 30, UNDER);
         bm(g, 18, 10, -64, 20, 30, -47, PAINT);                                                   // lower walls, around the rear wheel
         bm(g, 18, 18.5f, -47, 20, 30, -25, PAINT);
         bm(g, 18, 10, -25, 20, 30, 18, PAINT);

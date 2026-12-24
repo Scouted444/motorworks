@@ -44,7 +44,8 @@ public class CarItem extends Item {
     /** Model year and upgrades stored on a stack (CarSpec); plain crafted cars are the 2000s version. */
     public static int specOf(ItemStack stack) {
         NbtCompound nbt = stack.getNbt();
-        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec") : CarSpec.DEFAULT;
+        int plain = stack.getItem() instanceof CarItem car ? car.type.defaultSpec() : CarSpec.DEFAULT;
+        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec") : plain;
     }
 
     public static ItemStack create(CarType type, int color, int spec) {
@@ -68,6 +69,9 @@ public class CarItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, World world, java.util.List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
         int spec = specOf(stack);
+        if (type.design != null) {
+            tooltip.add(Text.literal(type.design.segmentName() + ", " + type.brand.country).formatted(net.minecraft.util.Formatting.GRAY));
+        }
         tooltip.add(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
         tooltip.addAll(CarSpec.describe(spec));
     }

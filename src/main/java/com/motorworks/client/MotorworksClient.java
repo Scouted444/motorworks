@@ -155,6 +155,15 @@ public class MotorworksClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(FirstPersonFuel::render);
         CarEntity.localFuelAnim = FirstPersonFuel::start;
         CarEntity.localDoorAnim = FirstPersonFuel::startDoor;
+        com.motorworks.ToolItem.openCatalogue = () -> MinecraftClient.getInstance().setScreen(new CatalogueScreen());
+        com.motorworks.ToolItem.openPalette = hand -> MinecraftClient.getInstance().setScreen(new PaletteScreen(hand));
+        com.motorworks.ToolItem.openScanner = car -> MinecraftClient.getInstance().setScreen(new ScannerScreen(car));
+        com.motorworks.ToolItem.radarTrigger = RadarGun::trigger;
+        for (com.motorworks.ToolItem tool : Motorworks.TOOLS) {
+            if (tool.kind == com.motorworks.ToolItem.Kind.SPRAY_GUN) {
+                ColorProviderRegistry.ITEM.register((stack, layer) -> layer == 0 ? Palette.rgb(com.motorworks.ToolItem.color(stack)) : 0xFFFFFF, tool);
+            }
+        }
         com.motorworks.LicensePlateItem.openEditor = hand -> MinecraftClient.getInstance().setScreen(new PlateScreen(hand));
         CarEntity.localDriverExit = (car, passenger) -> {
             if (passenger == MinecraftClient.getInstance().player) {
@@ -187,6 +196,7 @@ public class MotorworksClient implements ClientModInitializer {
                 }
             }
             Navigator.tick(client);
+            RadarGun.tick(client);
             CarAudio.tick(client);
             SatMap.tick(client);
             SirenSound.tickAll(client);
@@ -228,6 +238,7 @@ public class MotorworksClient implements ClientModInitializer {
         }
         Navigator.renderHud(context);
         RearCamera.renderHud(context);
+        RadarGun.renderHud(context);
         if (!(client.player.getVehicle() instanceof CarEntity car) || car.getControllingPassenger() != client.player) {
             return;
         }

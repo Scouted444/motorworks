@@ -49,13 +49,42 @@ public final class Dealer {
         return out;
     }
 
+    /** One particular version of a model: which car type, and its model year. */
+    public record Version(CarType type, int era) {
+    }
+
+    /** A model line ("Halden Larkspur") with every version of it that was made, oldest first. */
+    public record Line(CarType.Brand brand, String key, List<Version> versions) {
+    }
+
+    private static List<Line> lines;
+
+    /** The catalogue sorted into model lines, for picking a model and then a year. */
+    public static List<Line> lines() {
+        if (lines == null) {
+            java.util.Map<String, Line> out = new java.util.LinkedHashMap<>();
+            for (CarType t : catalogue()) {
+                String key = t.design != null ? t.design.fullName() : t.id;
+                Line line = out.computeIfAbsent(key, k -> new Line(t.brand, k, new ArrayList<>()));
+                for (int era : eras(t)) {
+                    line.versions().add(new Version(t, era));
+                }
+            }
+            lines = List.copyOf(out.values());
+        }
+        return lines;
+    }
+
     /** The model years a car comes in (CarSpec eras). */
     public static int[] eras(CarType type) {
-        return type.modernOnly ? new int[]{CarSpec.MODERN} : CarSpec.ORDER.clone();
+        return type.onlyEra >= 0 ? new int[]{type.onlyEra} : type.modernOnly ? new int[]{CarSpec.MODERN} : CarSpec.ORDER.clone();
     }
 
     /** Price in emeralds: quicker and newer cars cost more. */
     public static int price(CarType type, int era) {
+        if (type.design != null) {
+            return type.design.price();
+        }
         int age = new int[]{1, 2, 3, 0}[era];          // 70s cars are the cheapest
         return (int) Math.round(type.maxSpeed * 12) + age * 4 + (type.electric ? 6 : 0);
     }
@@ -77,7 +106,7 @@ public final class Dealer {
                 type = t;
             }
         }
-        if (type == null || color < 0 || color > 15) {
+        if (type == null || color < 0 || color >= Palette.NAMES.length) {
             return;
         }
         boolean ok = false;

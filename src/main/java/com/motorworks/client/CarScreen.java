@@ -276,7 +276,7 @@ public class CarScreen extends Screen {
 
     private static boolean modern() {
         CarEntity c = car();
-        return c != null && CarSpec.era(c.getSpec()) == CarSpec.MODERN;
+        return c != null && CarSpec.hasScreen(c.getSpec());
     }
 
     private static CarEntity car() {

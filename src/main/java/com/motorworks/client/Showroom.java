@@ -37,15 +37,20 @@ public final class Showroom {
     // ------------------------------------------------------------------ dealership
 
     public static CarType car() {
-        List<CarType> all = Dealer.catalogue();
+        return version().type();
+    }
+
+    /** The chosen model line's chosen version. */
+    private static Dealer.Version version() {
+        List<Dealer.Line> all = Dealer.lines();
         model = Math.floorMod(model, all.size());
-        return all.get(model);
+        List<Dealer.Version> versions = all.get(model).versions();
+        year = Math.floorMod(year, versions.size());
+        return versions.get(year);
     }
 
     public static int era() {
-        int[] eras = Dealer.eras(car());
-        year = Math.floorMod(year, eras.length);
-        return eras[year];
+        return version().era();
     }
 
     public static int color() {
@@ -54,7 +59,7 @@ public final class Showroom {
 
     public static void nextModel(int d) {
         model += d;
-        year = Dealer.eras(car()).length - 1;       // start on the newest year
+        year = -1;                                  // start on the newest year
     }
 
     public static void nextYear(int d) {

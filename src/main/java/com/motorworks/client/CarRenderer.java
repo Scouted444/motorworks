@@ -92,7 +92,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         boolean seventies = com.motorworks.CarSpec.era(spec) == com.motorworks.CarSpec.SEVENTIES;
         g.setSeventies(seventies && (type == CarType.SEDAN || type == CarType.TAXI || type == CarType.WAGON
                         || type == CarType.SPORTS || type == CarType.HATCH),
-                seventies && type != CarType.OFFROAD);
+                type.design != null ? com.motorworks.CarSpec.family(com.motorworks.CarSpec.era(spec)) == com.motorworks.CarSpec.SEVENTIES : seventies && type != CarType.OFFROAD);
 
         if (type.straddle() || type.isBoat()) {
             renderTwoWheelOrBoat(car, g, steer, spin, roll, pitch, tickDelta, ms, vcp, light, lampsOn);

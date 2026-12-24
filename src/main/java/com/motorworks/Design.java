@@ -317,12 +317,16 @@ public final class Design {
         }
         // Seats: heads just clear the roof; open cars sit by the belt line instead.
         double head = roof / 16.0 - (e >= E90 ? 0.02 : 0.03) - 1.335;
-        cushion = rear == Rear.OPEN || rod ? belt / 16.0 - 0.60 : head;
-        cushion = Math.max(cushion, sill / 16.0 + 0.05);
+        cushion = rear == Rear.OPEN ? Math.max(belt / 16.0 - 0.60, sill / 16.0 + 0.05) : Math.max(head, sill / 16.0 + 0.005);
         if (cabover) {
             cushion = Math.max(cushion, archTop / 16.0 + 0.03);
         }
-        floor = Math.max(sill / 16.0 + 0.04, cushion - (tall ? 0.06 : 0.01));
+        if (rear != Rear.OPEN && cushion > head) {                          // the seat can't go any lower, so the roof goes up
+            float up = (float) ((cushion - head) * 16.0);
+            roof += up;
+            glassTop += up;
+        }
+        floor = Math.max(sill / 16.0 - 0.005, cushion - (tall ? 0.06 : 0.01));
         style(q);
         numbers(q);
     }
@@ -587,6 +591,36 @@ public final class Design {
 
     public float wheelbase() {
         return (fA - rA) / 16f;
+    }
+
+    /** What its load space is called. */
+    public String cargoName() {
+        return rear == Rear.BED ? "Truck Bed" : is2("van") ? "Cargo" : rear == Rear.MID ? "Front Trunk" : "Trunk";
+    }
+
+    /** Showroom price in emeralds: by the kind of car, then by how collectable (or how new) it is. */
+    public int price() {
+        double base = switch (segment) {
+            case "micro" -> 6;
+            case "small" -> 8;
+            case "compact" -> 10;
+            case "taxi" -> 12;
+            case "sedan" -> 13;
+            case "wagon", "van" -> 14;
+            case "mpv" -> 15;
+            case "pickup" -> 16;
+            case "coupe", "offroad" -> 18;
+            case "suv" -> 19;
+            case "exec" -> 22;
+            case "muscle", "roadster" -> 24;
+            case "hotrod" -> 26;
+            case "sport" -> 32;
+            case "lux" -> 38;
+            case "limo" -> 46;
+            default -> 60;                                          // supercars
+        };
+        double age = new double[]{1.3, 1.0, 1.1, 1.15, 0.85, 0.75, 0.8, 0.95, 1.1, 1.3, 1.8}[decade];
+        return Math.max(4, (int) Math.round(base * age + maxSpeed * 3 + (electric ? 3 : 0)));
     }
 
     /** "1957 Halden Regent" */
