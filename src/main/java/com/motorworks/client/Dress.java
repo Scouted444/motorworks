@@ -547,7 +547,7 @@ final class Dress {
         } else if (era == 2 && type != CarType.ARC) {
             yp(g, p.ry, -w, p.rz0 + len * 0.12f, w, p.rz1 - 1f, GLOSS_BLACK, 0);                               // panoramic glass
             b(g, -w, p.ry - 0.05f, p.rz0 + len * 0.52f, w, p.ry + 0.2f, p.rz0 + len * 0.52f + 1f, PAINT);
-        } else if (era == 0 || era == 1) {
+        } else if (era == 0) {
             float sz1 = p.rz1 - 1.6f, sz0 = Math.max(p.rz0 + 3, sz1 - 7.5f);                                   // sunroof
             b(g, -6.4f, p.ry - 0.05f, sz0, 6.4f, p.ry + 0.25f, sz1, PAINT_DARK);
             yp(g, p.ry + 0.25f, -5.9f, sz0 + 0.5f, 5.9f, sz1 - 0.5f, GLOSS_BLACK, 0);

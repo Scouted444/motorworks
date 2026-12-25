@@ -378,7 +378,7 @@ public final class Design {
         if (micro && e >= E10 || e == E50 && twoTone) {
             roofMat = 2;
         }
-        sunroof = roofMat == 0 && e >= E80 && !vinylRoof && rear != Rear.OPEN && !sup && q.nextInt(3) == 0;
+        sunroof = roofMat == 0 && e >= E80 && !vinylRoof && rear != Rear.OPEN && !sup && q.nextInt(3) == 0 && e != E00;      // (none in the 2000s)
         roofRack = (is("wagon") || suv || off) && q.nextInt(2) == 0;
         if (suv || off) {
             spareOnBack = off ? q.nextInt(4) != 0 : e <= E00 && q.nextInt(3) == 0;
