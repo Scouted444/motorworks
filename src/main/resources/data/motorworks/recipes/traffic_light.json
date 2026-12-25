@@ -8,13 +8,13 @@
  ],
  "key": {
   "D": {
-   "item": "minecraft:red_dye"
+   "tag": "c:red_dyes"
   },
   "Y": {
-   "item": "minecraft:yellow_dye"
+   "tag": "c:yellow_dyes"
   },
   "N": {
-   "item": "minecraft:green_dye"
+   "tag": "c:green_dyes"
   },
   "R": {
    "item": "minecraft:redstone"

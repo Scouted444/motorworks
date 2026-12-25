@@ -195,6 +195,14 @@ public class Motorworks implements ModInitializer {
                 new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
         registerFuel();
         com.motorworks.block.ModBlocks.register();
+        com.motorworks.compat.Wrenches.register();
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("team_reborn_energy")) {
+            try {
+                com.motorworks.compat.EnergyCompat.register();
+            } catch (Throwable t) {
+                LOGGER.warn("Motorworks: couldn't connect the EV Charger to the energy API ({})", t.toString());
+            }
+        }
         ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
 
         ItemGroup group = FabricItemGroup.builder()

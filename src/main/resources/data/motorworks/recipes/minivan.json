@@ -1,30 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "GGG",
-    "CFC",
-    "WRW"
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GGG",
+  "CFC",
+  "WRW"
+ ],
+ "key": {
+  "G": {
+   "tag": "c:glass_blocks"
   },
-  "result": {
-    "item": "motorworks:minivan",
-    "count": 1
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "C": {
+   "item": "minecraft:chest"
   }
+ },
+ "result": {
+  "item": "motorworks:minivan",
+  "count": 1
+ }
 }

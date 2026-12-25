@@ -1,0 +1,77 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:ethanol",
+   "required": false
+  },
+  {
+   "id": "#c:bioethanol",
+   "required": false
+  },
+  {
+   "id": "#c:biofuel",
+   "required": false
+  },
+  {
+   "id": "#c:methanol",
+   "required": false
+  },
+  {
+   "id": "#forge:ethanol",
+   "required": false
+  },
+  {
+   "id": "#forge:biofuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:ethanol",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_ethanol",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:raw_biodiesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_raw_biodiesel",
+   "required": false
+  },
+  {
+   "id": "techreborn:biofuel",
+   "required": false
+  },
+  {
+   "id": "techreborn:flowing_biofuel",
+   "required": false
+  },
+  {
+   "id": "createaddition:bioethanol",
+   "required": false
+  },
+  {
+   "id": "createaddition:flowing_bioethanol",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:ethanol",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:flowing_ethanol",
+   "required": false
+  },
+  {
+   "id": "gtceu:ethanol",
+   "required": false
+  },
+  {
+   "id": "gtceu:flowing_ethanol",
+   "required": false
+  }
+ ]
+}

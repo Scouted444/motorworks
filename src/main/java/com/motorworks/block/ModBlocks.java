@@ -38,6 +38,7 @@ public final class ModBlocks {
     /** In the order they're shown in the creative tab. */
     public static final List<Item> ITEMS = new ArrayList<>();
     public static Block PAVING_SLAB, ASPHALT;
+    public static EvChargerBlock CHARGER;
     public static BlockEntityType<OilDrumBlock.Entity> DRUM_ENTITY;
     public static BlockEntityType<ToolChestBlock.Entity> TOOL_CHEST_ENTITY;
     public static BlockEntityType<BoomGateBlock.Entity> GATE_ENTITY;
@@ -125,7 +126,7 @@ public final class ModBlocks {
         TurntableBlock turntable = add("turntable", new TurntableBlock(metal(MapColor.IRON_GRAY).nonOpaque().luminance(s -> 6).pistonBehavior(PistonBehavior.BLOCK)));
         ToolChestBlock chest = add("tool_chest", new ToolChestBlock(metal(MapColor.RED).nonOpaque()));
         OilDrumBlock drum = add("oil_drum", new OilDrumBlock(metal(MapColor.BLUE).nonOpaque()));
-        EvChargerBlock charger = add("ev_charger", new EvChargerBlock(metal(MapColor.WHITE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)
+        EvChargerBlock charger = CHARGER = add("ev_charger", new EvChargerBlock(metal(MapColor.WHITE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)
                 .luminance(s -> s.get(EvChargerBlock.CHARGING) ? 6 : 3)));
         add("tyre_stack", new TyreStackBlock(light(MapColor.BLACK)));
 

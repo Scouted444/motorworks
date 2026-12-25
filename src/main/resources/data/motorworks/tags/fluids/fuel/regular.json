@@ -1,0 +1,243 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:gasoline",
+  "motorworks:flowing_gasoline",
+  {
+   "id": "#c:gasoline",
+   "required": false
+  },
+  {
+   "id": "#c:petrol",
+   "required": false
+  },
+  {
+   "id": "#c:diesel",
+   "required": false
+  },
+  {
+   "id": "#c:fuel",
+   "required": false
+  },
+  {
+   "id": "#c:refined_fuel",
+   "required": false
+  },
+  {
+   "id": "#c:kerosene",
+   "required": false
+  },
+  {
+   "id": "#c:light_fuel",
+   "required": false
+  },
+  {
+   "id": "#c:heavy_fuel",
+   "required": false
+  },
+  {
+   "id": "#c:biodiesel",
+   "required": false
+  },
+  {
+   "id": "#c:lpg",
+   "required": false
+  },
+  {
+   "id": "#forge:gasoline",
+   "required": false
+  },
+  {
+   "id": "#forge:diesel",
+   "required": false
+  },
+  {
+   "id": "#forge:fuel",
+   "required": false
+  },
+  {
+   "id": "#forge:biodiesel",
+   "required": false
+  },
+  {
+   "id": "#ad_astra:fuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:diesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_diesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:biodiesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_biodiesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:light_fuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_light_fuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:heavy_fuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_heavy_fuel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:naphtha",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_naphtha",
+   "required": false
+  },
+  {
+   "id": "techreborn:diesel",
+   "required": false
+  },
+  {
+   "id": "techreborn:flowing_diesel",
+   "required": false
+  },
+  {
+   "id": "ad_astra:fuel",
+   "required": false
+  },
+  {
+   "id": "ad_astra:flowing_fuel",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:diesel",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:flowing_diesel",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:gasoline",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:flowing_gasoline",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:biodiesel",
+   "required": false
+  },
+  {
+   "id": "createdieselgenerators:flowing_biodiesel",
+   "required": false
+  },
+  {
+   "id": "vehicle:fuelium",
+   "required": false
+  },
+  {
+   "id": "vehicle:flowing_fuelium",
+   "required": false
+  },
+  {
+   "id": "car:bio_diesel",
+   "required": false
+  },
+  {
+   "id": "car:flowing_bio_diesel",
+   "required": false
+  },
+  {
+   "id": "thermal:refined_fuel",
+   "required": false
+  },
+  {
+   "id": "thermal:flowing_refined_fuel",
+   "required": false
+  },
+  {
+   "id": "immersive_aircraft:fuel",
+   "required": false
+  },
+  {
+   "id": "immersive_aircraft:flowing_fuel",
+   "required": false
+  },
+  {
+   "id": "tfmg:gasoline",
+   "required": false
+  },
+  {
+   "id": "tfmg:flowing_gasoline",
+   "required": false
+  },
+  {
+   "id": "tfmg:diesel",
+   "required": false
+  },
+  {
+   "id": "tfmg:flowing_diesel",
+   "required": false
+  },
+  {
+   "id": "tfmg:kerosene",
+   "required": false
+  },
+  {
+   "id": "tfmg:flowing_kerosene",
+   "required": false
+  },
+  {
+   "id": "tfmg:naphtha",
+   "required": false
+  },
+  {
+   "id": "tfmg:flowing_naphtha",
+   "required": false
+  },
+  {
+   "id": "tfmg:lpg",
+   "required": false
+  },
+  {
+   "id": "tfmg:flowing_lpg",
+   "required": false
+  },
+  {
+   "id": "gtceu:diesel",
+   "required": false
+  },
+  {
+   "id": "gtceu:flowing_diesel",
+   "required": false
+  },
+  {
+   "id": "gtceu:gasoline",
+   "required": false
+  },
+  {
+   "id": "gtceu:flowing_gasoline",
+   "required": false
+  },
+  {
+   "id": "createbb:methanol",
+   "required": false
+  },
+  {
+   "id": "createbb:flowing_methanol",
+   "required": false
+  }
+ ]
+}

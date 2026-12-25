@@ -5,6 +5,98 @@
   "minecraft:hay_block",
   "minecraft:slime_block",
   "minecraft:honey_block",
-  "#minecraft:wool"
+  "#minecraft:wool",
+  {
+   "id": "beachparty:wet_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:antique_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:bundled_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:detailed_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:fertile_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:jungle_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:pale_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:rich_hay_block",
+   "required": false
+  },
+  {
+   "id": "chipped:swampy_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_hay_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_hay_block",
+   "required": false
+  },
+  {
+   "id": "farmersdelight:straw_bale",
+   "required": false
+  },
+  {
+   "id": "kaleidoscope_cookery:straw_block",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:laying_hay_bale",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:standing_hay_bale",
+   "required": false
+  }
  ]
 }

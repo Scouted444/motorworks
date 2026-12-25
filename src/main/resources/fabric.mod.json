@@ -3,7 +3,7 @@
   "id": "motorworks",
   "version": "${version}",
   "name": "Motorworks",
-  "description": "Twelve drivable cars with brands, model years, upgrades, GPS with a satellite map, a working radio and CDs you burn from your own MP3s. Works with the Devices Mod laptop and MineDevice phones: order cars and burn CDs from them.",
+  "description": "Hundreds of drivable cars, trucks, bikes and boats with real tyre physics, plus roads, signs, traffic lights, gas stations and garages to build around them. GPS with a satellite map, a working radio and CDs you burn from your own MP3s.",
   "authors": [
     "Scouted444"
   ],
@@ -22,6 +22,12 @@
     "client": [
       "com.motorworks.client.MotorworksClient"
     ],
+    "modmenu": [
+      "com.motorworks.compat.ModMenuCompat"
+    ],
+    "jade": [
+      "com.motorworks.compat.JadeCompat"
+    ],
     "devices:application_registration": [
       "com.motorworks.compat.devices.DevicesApps"
     ]
@@ -38,6 +44,8 @@
   },
   "suggests": {
     "devices": "*",
-    "minedevice": "*"
+    "minedevice": "*",
+    "modmenu": "*",
+    "jade": "*"
   }
 }

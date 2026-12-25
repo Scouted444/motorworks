@@ -7,10 +7,10 @@
  ],
  "key": {
   "O": {
-   "item": "minecraft:orange_dye"
+   "tag": "c:orange_dyes"
   },
   "W": {
-   "item": "minecraft:white_dye"
+   "tag": "c:white_dyes"
   },
   "V": {
    "item": "minecraft:dried_kelp"

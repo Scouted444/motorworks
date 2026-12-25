@@ -1,0 +1,73 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:rocket_fuel",
+   "required": false
+  },
+  {
+   "id": "#c:nitro_diesel",
+   "required": false
+  },
+  {
+   "id": "#c:high_octane_gasoline",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:boosted_diesel",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:flowing_boosted_diesel",
+   "required": false
+  },
+  {
+   "id": "techreborn:nitro_diesel",
+   "required": false
+  },
+  {
+   "id": "techreborn:flowing_nitro_diesel",
+   "required": false
+  },
+  {
+   "id": "techreborn:nitrofuel",
+   "required": false
+  },
+  {
+   "id": "techreborn:flowing_nitrofuel",
+   "required": false
+  },
+  {
+   "id": "techreborn:nitrocoal_fuel",
+   "required": false
+  },
+  {
+   "id": "techreborn:flowing_nitrocoal_fuel",
+   "required": false
+  },
+  {
+   "id": "ad_astra:cryo_fuel",
+   "required": false
+  },
+  {
+   "id": "ad_astra:flowing_cryo_fuel",
+   "required": false
+  },
+  {
+   "id": "gtceu:high_octane_gasoline",
+   "required": false
+  },
+  {
+   "id": "gtceu:flowing_high_octane_gasoline",
+   "required": false
+  },
+  {
+   "id": "gtceu:cetane_boosted_diesel",
+   "required": false
+  },
+  {
+   "id": "gtceu:flowing_cetane_boosted_diesel",
+   "required": false
+  }
+ ]
+}

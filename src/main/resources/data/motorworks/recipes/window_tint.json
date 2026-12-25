@@ -1,19 +1,19 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "PBP"
-  ],
-  "key": {
-    "P": {
-      "item": "minecraft:glass_pane"
-    },
-    "B": {
-      "item": "minecraft:black_dye"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "PBP"
+ ],
+ "key": {
+  "P": {
+   "tag": "c:glass_panes"
   },
-  "result": {
-    "item": "motorworks:window_tint",
-    "count": 1
+  "B": {
+   "tag": "c:black_dyes"
   }
+ },
+ "result": {
+  "item": "motorworks:window_tint",
+  "count": 1
+ }
 }

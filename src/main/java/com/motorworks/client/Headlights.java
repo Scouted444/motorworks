@@ -170,7 +170,7 @@ public final class Headlights {
         }
         List<CarEntity> lit = new ArrayList<>();
         for (Entity e : mc.world.getEntities()) {
-            if (e instanceof CarEntity c && c.squaredDistanceTo(mc.player) < WATCH * WATCH && on(c) && lamps(c.getCarType()) != null
+            if (ClientPrefs.Pref.BEAMS.on() && e instanceof CarEntity c && c.squaredDistanceTo(mc.player) < WATCH * WATCH && on(c) && lamps(c.getCarType()) != null
                     && (CarRenderer.darkOut(mc.world) || dark(c))) {
                 lit.add(c);
             }

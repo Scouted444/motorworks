@@ -1,6 +1,462 @@
 {
  "replace": false,
  "values": [
-  "#minecraft:ice"
+  "#minecraft:ice",
+  {
+   "id": "aether:frosted_ice",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:black_ice",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:packed_black_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:cobbled_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:cobbled_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:cobbled_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:eroded_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:eroded_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:eroded_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:loded_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:loded_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:loded_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:runic_carved_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:runic_carved_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:runic_carved_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sanded_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sanded_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:sanded_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_inlayed_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_inlayed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_inlayed_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:spiraled_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:spiraled_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:spiraled_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:trodden_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:trodden_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:trodden_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_packed_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:weathered_blue_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:weathered_ice",
+   "required": false
+  },
+  {
+   "id": "chipped:weathered_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_packed_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_blue_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_ice",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_packed_ice",
+   "required": false
+  },
+  {
+   "id": "createdeco:decal_ice",
+   "required": false
+  },
+  {
+   "id": "ecologics:thin_ice",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_blue_ice",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_blue_ice_slab",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_blue_ice_stairs",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_packed_ice",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_packed_ice_slab",
+   "required": false
+  },
+  {
+   "id": "frostiful:cut_packed_ice_stairs",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:thin_ice",
+   "required": false
+  },
+  {
+   "id": "netherexp:black_ice",
+   "required": false
+  },
+  {
+   "id": "powah:dry_ice",
+   "required": false
+  },
+  {
+   "id": "yungscavebiomes:rare_ice",
+   "required": false
+  }
  ]
 }

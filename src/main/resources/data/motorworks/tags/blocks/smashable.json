@@ -59,6 +59,5410 @@
   "minecraft:mangrove_roots",
   "minecraft:red_mushroom_block",
   "minecraft:brown_mushroom_block",
-  "minecraft:mushroom_stem"
+  "minecraft:mushroom_stem",
+  {
+   "id": "#c:glass_blocks",
+   "required": false
+  },
+  {
+   "id": "#c:glass_panes",
+   "required": false
+  },
+  {
+   "id": "ae2:quartz_glass",
+   "required": false
+  },
+  {
+   "id": "ae2:quartz_vibrant_glass",
+   "required": false
+  },
+  {
+   "id": "aether:quicksoil_glass",
+   "required": false
+  },
+  {
+   "id": "aether:quicksoil_glass_pane",
+   "required": false
+  },
+  {
+   "id": "beachparty:palm_glass",
+   "required": false
+  },
+  {
+   "id": "beachparty:palm_glass_pane",
+   "required": false
+  },
+  {
+   "id": "betternether:black_quartz_stained_glass",
+   "required": false
+  },
+  {
+   "id": "betternether:blue_obsidian_glass",
+   "required": false
+  },
+  {
+   "id": "betternether:blue_obsidian_glass_pane",
+   "required": false
+  },
+  {
+   "id": "betternether:obsidian_glass",
+   "required": false
+  },
+  {
+   "id": "betternether:obsidian_glass_pane",
+   "required": false
+  },
+  {
+   "id": "betternether:quartz_glass",
+   "required": false
+  },
+  {
+   "id": "betternether:quartz_glass_pane",
+   "required": false
+  },
+  {
+   "id": "betternether:quartz_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:black_border_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:gold_border_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:iron_barred_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:iron_ornate_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:mesh_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:red_border_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:shoji_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:tinted_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "botania:elf_glass",
+   "required": false
+  },
+  {
+   "id": "botania:elf_glass_pane",
+   "required": false
+  },
+  {
+   "id": "botania:mana_glass",
+   "required": false
+  },
+  {
+   "id": "botania:mana_glass_pane",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:tinged_glass",
+   "required": false
+  },
+  {
+   "id": "candlelight:glass",
+   "required": false
+  },
+  {
+   "id": "candlelight:wine_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circle_oak_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circle_oak_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:circular_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:clear_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:clear_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:large_diamond_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:lead_woven_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:lead_woven_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_bared_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_bared_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_bordered_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_bordered_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_diamond_bordered_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_diamond_bordered_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_horizontal_lined_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_horizontal_lined_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_large_diamond_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_large_diamond_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_line_bared_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_line_bared_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_ornate_bared_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_ornate_bared_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_snowflake_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_snowflake_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_woven_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:oak_woven_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:ornate_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:raster_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_diamond_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_diamond_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:small_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:small_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_oak_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_oak_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:square_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:square_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_leaded_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_leaded_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_stiped_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_black_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_brown_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_cyan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_green_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_light_blue_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_light_gray_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_lime_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_magenta_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_orange_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_pink_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_purple_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_red_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_white_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "chipped:woven_yellow_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "clutter:exposed_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:oxidized_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:waxed_exposed_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:waxed_oxidized_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:waxed_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:waxed_weathered_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "clutter:weathered_reinforced_copper_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_black_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_brown_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_cyan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_green_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_light_blue_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_light_gray_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_lime_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_magenta_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_orange_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_pink_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_purple_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_red_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_white_stained_glass",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_yellow_stained_glass",
+   "required": false
+  },
+  {
+   "id": "create:framed_glass",
+   "required": false
+  },
+  {
+   "id": "create:framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create:horizontal_framed_glass",
+   "required": false
+  },
+  {
+   "id": "create:horizontal_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create:tiled_glass",
+   "required": false
+  },
+  {
+   "id": "create:tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create:vertical_framed_glass",
+   "required": false
+  },
+  {
+   "id": "create:vertical_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create_dd:framed_split_glass",
+   "required": false
+  },
+  {
+   "id": "create_dd:framed_split_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create_dd:horizontal_framed_split_glass",
+   "required": false
+  },
+  {
+   "id": "create_dd:horizontal_framed_split_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create_dd:ornate_iron_glass",
+   "required": false
+  },
+  {
+   "id": "create_dd:ornate_iron_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create_dd:vertical_framed_split_glass",
+   "required": false
+  },
+  {
+   "id": "create_dd:vertical_framed_split_glass_pane",
+   "required": false
+  },
+  {
+   "id": "create_new_age:reactor_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:black_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:black_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:black_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:black_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:blue_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:blue_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:brown_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:brown_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:brown_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:brown_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:cyan_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:cyan_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:cyan_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:cyan_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:gray_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:gray_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:green_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:green_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:green_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:green_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_black_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_black_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_brown_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_brown_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_cyan_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_cyan_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_green_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_green_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_light_blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_light_blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_light_gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_light_gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_lime_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_lime_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_magenta_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_magenta_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_orange_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_orange_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_pink_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_pink_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_purple_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_purple_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_red_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_red_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_tinted_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_white_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_white_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_yellow_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:horizontal_yellow_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:light_blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:light_blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:light_blue_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:light_blue_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:light_gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:light_gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:light_gray_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:light_gray_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:lime_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:lime_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:lime_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:lime_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:magenta_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:magenta_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:magenta_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:magenta_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:orange_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:orange_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:orange_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:orange_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:pink_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:pink_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:pink_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:pink_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:purple_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:purple_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:purple_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:purple_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:red_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:red_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:red_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:red_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:tinted_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:tinted_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:tinted_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_black_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_black_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_brown_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_brown_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_cyan_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_cyan_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_green_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_green_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_light_blue_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_light_blue_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_light_gray_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_light_gray_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_lime_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_lime_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_magenta_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_magenta_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_orange_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_orange_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_pink_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_pink_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_purple_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_purple_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_red_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_red_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_tinted_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_white_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_white_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_yellow_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:vertical_yellow_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:white_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:white_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:white_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:white_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:yellow_stained_framed_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:yellow_stained_framed_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createframed:yellow_stained_tiled_glass",
+   "required": false
+  },
+  {
+   "id": "createframed:yellow_stained_tiled_glass_pane",
+   "required": false
+  },
+  {
+   "id": "createnuclear:reinforced_glass",
+   "required": false
+  },
+  {
+   "id": "deeperdarker:soundproof_glass",
+   "required": false
+  },
+  {
+   "id": "design_decor:horizontal_tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "design_decor:tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "design_decor:vertical_tinted_framed_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:amber_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:amber_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:aqua_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:aqua_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:beige_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:beige_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:coral_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:coral_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:forest_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:forest_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:ginger_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:ginger_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:indigo_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:indigo_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:maroon_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:maroon_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:mint_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:mint_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:navy_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:navy_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:olive_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:olive_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:rose_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:rose_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:slate_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:slate_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:tan_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:tan_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:teal_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:teal_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "dye_depot:verdant_stained_glass",
+   "required": false
+  },
+  {
+   "id": "dye_depot:verdant_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "etcetera:iridescent_glass",
+   "required": false
+  },
+  {
+   "id": "etcetera:iridescent_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:aqua_sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:aqua_sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:fuchsia_sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:fuchsia_sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:rose_sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:rose_sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:scarlet_sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:scarlet_sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "excessive_building:verdant_sea_glass",
+   "required": false
+  },
+  {
+   "id": "excessive_building:verdant_sea_glass_pane",
+   "required": false
+  },
+  {
+   "id": "fossil:ancient_glass",
+   "required": false
+  },
+  {
+   "id": "fossil:reinforced_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:black_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:black_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:blue_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:blue_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:brown_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:brown_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:cyan_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:cyan_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:gray_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:gray_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:green_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:green_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:light_blue_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:light_blue_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:light_gray_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:light_gray_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:lime_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:lime_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:magenta_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:magenta_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:orange_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:orange_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:pink_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:pink_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:purple_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:purple_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:red_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:red_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:white_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:white_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:yellow_stained_barred_glass",
+   "required": false
+  },
+  {
+   "id": "hearth_and_home:yellow_stained_barred_glass_pane",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:frosty_glass",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:frosty_glass_pane",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:tinted_glass_pane",
+   "required": false
+  },
+  {
+   "id": "luphieclutteredmod:luphie_retro_cafe_shelf_stained_glass",
+   "required": false
+  },
+  {
+   "id": "malum:aerial_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:aqueous_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:arcane_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:earthen_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:eldritch_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:infernal_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:sacred_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "malum:wicked_spirited_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:black_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:black_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:blue_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:blue_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:brown_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:brown_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:cyan_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:cyan_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:gray_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:gray_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:green_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:green_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:light_blue_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:light_blue_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:light_gray_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:light_gray_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:lime_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:lime_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:magenta_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:magenta_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:one_way_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:one_way_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:orange_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:orange_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:pink_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:pink_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:purple_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:purple_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:red_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:red_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:white_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:white_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:yellow_mosaic_glass",
+   "required": false
+  },
+  {
+   "id": "mcwwindows:yellow_mosaic_glass_pane",
+   "required": false
+  },
+  {
+   "id": "msd:railing_stair_glass",
+   "required": false
+  },
+  {
+   "id": "naturalist:azure_froglass",
+   "required": false
+  },
+  {
+   "id": "naturalist:azure_froglass_pane",
+   "required": false
+  },
+  {
+   "id": "naturalist:crimson_froglass",
+   "required": false
+  },
+  {
+   "id": "naturalist:crimson_froglass_pane",
+   "required": false
+  },
+  {
+   "id": "naturalist:verdant_froglass",
+   "required": false
+  },
+  {
+   "id": "naturalist:verdant_froglass_pane",
+   "required": false
+  },
+  {
+   "id": "netherdepthsupgrade:lava_glass",
+   "required": false
+  },
+  {
+   "id": "netherexp:soul_glass",
+   "required": false
+  },
+  {
+   "id": "phantasm:crystal_glass",
+   "required": false
+  },
+  {
+   "id": "phantasm:crystal_glass_pane",
+   "required": false
+  },
+  {
+   "id": "phantasm:void_crystal_glass",
+   "required": false
+  },
+  {
+   "id": "phantasm:void_crystal_glass_pane",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:prismaglass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:black_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:blue_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:brown_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:cyan_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:gray_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:green_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:light_blue_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:light_gray_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:lime_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:magenta_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:orange_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:pink_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:purple_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:red_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:tinted_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:white_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "seasonsextras:yellow_greenhouse_glass",
+   "required": false
+  },
+  {
+   "id": "tardis_refined:zeiton_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:black_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:black_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:blue_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:blue_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:brown_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:brown_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:clear_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:clear_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:clear_tinted_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:cyan_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:cyan_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:gray_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:gray_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:green_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:green_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:light_blue_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:light_blue_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:light_gray_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:light_gray_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:lime_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:lime_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:magenta_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:magenta_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:orange_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:orange_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:pink_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:pink_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:purple_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:purple_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:red_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:red_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:scorched_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:scorched_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:seared_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:seared_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:soul_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:soul_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:white_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:white_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "tconstruct:yellow_clear_stained_glass",
+   "required": false
+  },
+  {
+   "id": "tconstruct:yellow_clear_stained_glass_pane",
+   "required": false
+  },
+  {
+   "id": "techreborn:reinforced_glass",
+   "required": false
+  },
+  {
+   "id": "trainutilities:frameless_glass",
+   "required": false
+  },
+  {
+   "id": "trainutilities:frameless_glass_pane",
+   "required": false
+  },
+  {
+   "id": "vs_clockwork:wanderglass",
+   "required": false
+  },
+  {
+   "id": "yuushya:goods_shelf_glass",
+   "required": false
+  },
+  {
+   "id": "ad_astra:glacian_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:crystal_fruit_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:crystal_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:decorated_holiday_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:golden_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:holiday_leaves",
+   "required": false
+  },
+  {
+   "id": "aether:skyroot_leaves",
+   "required": false
+  },
+  {
+   "id": "beachparty:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "betternether:anchor_tree_leaves",
+   "required": false
+  },
+  {
+   "id": "betternether:nether_sakura_leaves",
+   "required": false
+  },
+  {
+   "id": "betternether:rubeus_leaves",
+   "required": false
+  },
+  {
+   "id": "betternether:willow_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:acacia_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:azalea_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:birch_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_azalea_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_cherry_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_dandelion_ivy_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_flowering_azalea_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_ivy_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_mangrove_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_orange_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_poppy_ivy_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_red_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_violet_ivy_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:bushy_yellow_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:cherry_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:dandelion_ivy_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:dark_oak_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:flowering_azalea_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:ivy_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:jungle_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:mangrove_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:oak_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:orange_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:poppy_ivy_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:red_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:spruce_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:violet_ivy_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:yellow_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:bramble_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:cypress_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:dead_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:empyreal_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:fir_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:flowering_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:hellbark_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:jacaranda_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:magic_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:mahogany_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:null_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:orange_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:origin_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:pine_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:rainbow_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:red_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:snowblossom_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:umbran_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:willow_leaves",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:yellow_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:araucaria_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:aspen_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:baobab_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:blooming_witch_hazel_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:blue_enchanted_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:blue_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:brown_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:brown_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:brown_zelkova_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:cika_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:cypress_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:ebony_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:fir_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:firecracker_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_baobab_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_indigo_jacaranda_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_ironwood_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_jacaranda_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_orchard_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_palo_verde_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_skyris_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:flowering_yucca_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:green_apple_skyris_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:green_enchanted_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:holly_berry_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:holly_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:indigo_jacaranda_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:ironwood_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:jacaranda_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:mahogany_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:orange_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:orange_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:orange_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:orchard_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:palo_verde_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:pine_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:rainbow_eucalyptus_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:red_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:red_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:red_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:red_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:ripe_baobab_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:ripe_orchard_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:ripe_yucca_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:silver_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:skyris_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:white_mangrove_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:white_sakura_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:willow_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:witch_hazel_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:yellow_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:yellow_sakura_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:yellow_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:yucca_leaves",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:zelkova_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:aspen_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:baobab_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:chestnut_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:ebony_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:fan_palm_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:fir_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:floating_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:larch_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:orange_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:swamp_cypress_leaves",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:swamp_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:apple_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:flowering_apple_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:flowering_lemon_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:flowering_orange_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:flowering_plum_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:hoary_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:lemon_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:orange_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:plum_leaves",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:walnut_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:apple_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:cherry_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:dead_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:frosted_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_apple_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_cherry_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:golden_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:magenta_flower_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:red_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_acacia_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_dark_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_jungle_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "chipped:white_flower_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "clutter:kiwi_leaves",
+   "required": false
+  },
+  {
+   "id": "clutter:redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "clutter:ripe_kiwi_leaves",
+   "required": false
+  },
+  {
+   "id": "create_dd:rubber_leaves",
+   "required": false
+  },
+  {
+   "id": "culturaldelights:avocado_leaves",
+   "required": false
+  },
+  {
+   "id": "culturaldelights:fruiting_avocado_leaves",
+   "required": false
+  },
+  {
+   "id": "deeperdarker:echo_leaves",
+   "required": false
+  },
+  {
+   "id": "dimdoors:driftwood_leaves",
+   "required": false
+  },
+  {
+   "id": "ecologics:coconut_leaves",
+   "required": false
+  },
+  {
+   "id": "ecologics:walnut_leaves",
+   "required": false
+  },
+  {
+   "id": "edenring:auritis_leaves",
+   "required": false
+  },
+  {
+   "id": "enchanted:alder_leaves",
+   "required": false
+  },
+  {
+   "id": "enchanted:hawthorn_leaves",
+   "required": false
+  },
+  {
+   "id": "enchanted:rowan_leaves",
+   "required": false
+  },
+  {
+   "id": "excessive_building:ancient_leaves",
+   "required": false
+  },
+  {
+   "id": "excessive_building:gloom_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:calamites_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:cordaites_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:invisible_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:mutant_tree_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "fossil:sigillaria_leaves",
+   "required": false
+  },
+  {
+   "id": "galosphere:opal_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:almond_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:cashew_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:chestnut_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:hazelnut_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:macadamia_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:nut_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:peanut_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:pecan_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:pistachio_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:unassigned_nut_leaves",
+   "required": false
+  },
+  {
+   "id": "garnished:walnut_leaves",
+   "required": false
+  },
+  {
+   "id": "gtceu:rubber_leaves",
+   "required": false
+  },
+  {
+   "id": "luphieclutteredmod:luphie_small_jars_of_tea_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:azure_runewood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:budding_soulwood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:hanging_azure_runewood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:hanging_runewood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:hanging_soulwood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:runewood_leaves",
+   "required": false
+  },
+  {
+   "id": "malum:soulwood_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:brown_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:brown_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:mixed_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:mixed_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:orange_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:orange_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:red_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:red_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:snowy_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:snowy_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:snowy_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:snowy_spruce_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:yellow_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:yellow_oak_leaves_carpet",
+   "required": false
+  },
+  {
+   "id": "meadow:pine_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:orange_wilted_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:orange_wilted_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:orange_wilted_wall_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:red_wilted_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:red_wilted_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:red_wilted_wall_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:wilted_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:wilted_leaves",
+   "required": false
+  },
+  {
+   "id": "minecells:wilted_wall_leaves",
+   "required": false
+  },
+  {
+   "id": "muffins_thaidelight:durian_leaves",
+   "required": false
+  },
+  {
+   "id": "muffins_thaidelight:mango_leaves",
+   "required": false
+  },
+  {
+   "id": "muffins_thaidelight:papaya_leaves",
+   "required": false
+  },
+  {
+   "id": "muffins_thaidelight:wall_papaya_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:aspen_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:blue_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:cedar_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:coconut_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:cypress_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:fir_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:frosty_fir_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:frosty_redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:ghaf_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:joshua_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:larch_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:mahogany_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:olive_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:orange_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:palo_verde_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:part_blue_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:part_pink_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:part_purple_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:part_white_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:pink_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:purple_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:red_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:saxaul_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:sugi_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:white_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:willow_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:yellow_aspen_leaves",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:yellow_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:aurel_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:frost_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:lavender_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:mother_aurel_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:orange_leaves",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:rose_wisteria_leaves",
+   "required": false
+  },
+  {
+   "id": "phantasm:hanging_pream_leaves",
+   "required": false
+  },
+  {
+   "id": "phantasm:pream_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:fulvous_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:mikado_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:palm_hanging_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:sap_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:snowy_spruce_leaves",
+   "required": false
+  },
+  {
+   "id": "promenade:vermilion_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:alpha_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:apple_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:ashen_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:bamboo_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:bamboo_log_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:baobab_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:blackwood_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:blue_magnolia_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:brimwood_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:cypress_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:dead_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:dead_pine_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:enchanted_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:eucalyptus_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:flowering_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:golden_larch_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:joshua_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:kapok_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:larch_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:magnolia_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:maple_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:mauve_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:orange_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:palm_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:pine_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:pink_magnolia_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:red_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:redwood_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silver_birch_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:small_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:socotra_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:white_magnolia_leaves",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:willow_leaves",
+   "required": false
+  },
+  {
+   "id": "skniro_furniture:cherry_leaves",
+   "required": false
+  },
+  {
+   "id": "snifferplus:stone_pine_leaves",
+   "required": false
+  },
+  {
+   "id": "spawn:fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "tardis_refined:ars_leaves",
+   "required": false
+  },
+  {
+   "id": "tconstruct:blood_slime_leaves",
+   "required": false
+  },
+  {
+   "id": "tconstruct:earth_slime_leaves",
+   "required": false
+  },
+  {
+   "id": "tconstruct:ender_slime_leaves",
+   "required": false
+  },
+  {
+   "id": "tconstruct:ichor_slime_leaves",
+   "required": false
+  },
+  {
+   "id": "tconstruct:sky_slime_leaves",
+   "required": false
+  },
+  {
+   "id": "techreborn:rubber_leaves",
+   "required": false
+  },
+  {
+   "id": "twigs:bamboo_leaves",
+   "required": false
+  },
+  {
+   "id": "vinery:apple_leaves",
+   "required": false
+  },
+  {
+   "id": "vinery:dark_cherry_leaves",
+   "required": false
+  },
+  {
+   "id": "vinery:grapevine_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_gold_blooming_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_pink_blooming_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:average_white_blooming_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:big_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:big_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:cluster_maple_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:cluster_oak_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:lesser_fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:stairs_average_fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:stairs_lesser_fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:stairs_thick_fallen_leaves",
+   "required": false
+  },
+  {
+   "id": "yuushya:thick_fallen_leaves",
+   "required": false
+  }
  ]
 }

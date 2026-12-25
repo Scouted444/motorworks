@@ -244,7 +244,10 @@ MISC_NAMES = {'item.motorworks.road_paint_roller': 'Road Paint Roller', 'item.mo
 
 def recipe(res, spec):
     rows, count = spec[0], spec[1]; key = spec[2] if len(spec) > 2 else {c: I[c] for r in rows for c in r if c != ' '}
-    ing = lambda s: {'tag': s[1:]} if s.startswith('#') else {'item': s}
+    common = {'iron_ingot': 'iron_ingots', 'copper_ingot': 'copper_ingots', 'glass_pane': 'glass_panes'}     # any mod's will do
+    def ing(s):
+        n = s.split(':')[1]; n = n + 's' if n.endswith('_dye') else common.get(n)
+        return {'tag': s[1:]} if s.startswith('#') else {'tag': 'c:' + n} if n and s.startswith('minecraft:') else {'item': s}
     return dict(type='minecraft:crafting_shaped', category='building', pattern=rows, key={k: ing(v) for k, v in key.items()}, result=dict(item='motorworks:' + res, count=count))
 
 def out():

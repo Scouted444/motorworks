@@ -1,27 +1,27 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "I  ",
-    "IFL",
-    "W W"
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "I  ",
+  "IFL",
+  "W W"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {
-    "item": "motorworks:cruiser",
-    "count": 1
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "L": {
+   "item": "minecraft:leather"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
   }
+ },
+ "result": {
+  "item": "motorworks:cruiser",
+  "count": 1
+ }
 }

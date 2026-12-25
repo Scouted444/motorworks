@@ -1,27 +1,27 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "  G",
-    "IFI",
-    "W W"
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "  G",
+  "IFI",
+  "W W"
+ ],
+ "key": {
+  "G": {
+   "tag": "c:glass_blocks"
   },
-  "result": {
-    "item": "motorworks:sport_bike",
-    "count": 1
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
   }
+ },
+ "result": {
+  "item": "motorworks:sport_bike",
+  "count": 1
+ }
 }

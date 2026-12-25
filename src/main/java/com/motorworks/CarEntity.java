@@ -35,7 +35,30 @@ import net.minecraft.world.World;
  * Driving is simulated on the driver's client (exactly like boats and horses are) and synced to the server via
  * the vanilla vehicle-move packet. Unoccupied cars are simulated on the server. Everyone else just interpolates.
  */
-public class CarEntity extends Entity {
+public class CarEntity extends Entity implements HasCargo {
+    @Override
+    public net.minecraft.inventory.SimpleInventory hold() {
+        return locked ? null : cargo();                          // (a locked car keeps hoppers out as well)
+    }
+
+    /** The tank, for anything that pours fuel in. */
+    private final com.motorworks.fuel.FuelStore tank = new com.motorworks.fuel.FuelStore() {
+        @Override
+        public double getFuel() {
+            return CarEntity.this.getFuel();
+        }
+
+        @Override
+        public double fuelCapacity() {
+            return CarEntity.this.fuelCapacity();
+        }
+
+        @Override
+        public void setFuel(double litres) {
+            CarEntity.this.setFuel(litres);
+        }
+    };
+
     private static final TrackedData<Integer> COLOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
     /** Model year and upgrades, packed by {@link CarSpec}. */
     private static final TrackedData<Integer> SPEC = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -75,6 +98,8 @@ public class CarEntity extends Entity {
     private float signalStartYaw;
     private int lockFlash, signalBeforeFlash;
     public static final int RADIO_CD = 99;
+    /** Set by the client initializer: whether this player wants rough roads to shake the car. */
+    public static BooleanSupplier shakeHook = () -> false;
     private static final double[] STEP_HEIGHTS = {0.07, 0.13, 0.19, 0.3, 0.5, 0.75, 1.02};
 
     /** Set by the client initializer; starts the looping engine sound for a car that just got a driver. */
@@ -1172,6 +1197,27 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
+        // Buckets of fuel, and other mods' canisters and buckets of it, pour in too.
+        if (atCap && isFuelDoorOpen() && !isElectric() && !carType.sail && !held.isEmpty() && !held.isOf(net.minecraft.item.Items.BUCKET)
+                && !(held.getItem() instanceof com.motorworks.fuel.GasCanItem)) {
+            boolean fuel = held.isOf(Motorworks.GASOLINE_BUCKET);
+            net.fabricmc.fabric.api.transfer.v1.storage.Storage<net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant> in = fuel ? null
+                    : net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.ITEM.find(held, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withConstant(held));
+            if (in != null) {
+                for (net.fabricmc.fabric.api.transfer.v1.storage.StorageView<net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant> v : in.nonEmptyViews()) {
+                    fuel |= com.motorworks.fuel.Fuel.quality(v.getResource().getFluid()) > 0;
+                }
+            }
+            if (fuel) {
+                if (!getWorld().isClient) {
+                    String said = com.motorworks.fuel.FuelUse.hand(getWorld(), getBlockPos(), player, hand, tank);
+                    player.sendMessage(net.minecraft.text.Text.literal(said != null && !said.isEmpty() ? said : said == null ? "There isn't room for all of that" : "Fuel: "
+                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L"), true);
+                }
+                return ActionResult.success(getWorld().isClient);
+            }
+        }
+
         if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && !isFuelDoorOpen()) {
             if (!getWorld().isClient) {
                 player.sendMessage(net.minecraft.text.Text.literal("Open the filler first: it's on the right-hand rear side"), true);
@@ -1742,7 +1788,7 @@ public class CarEntity extends Entity {
         // the springs up and down: landings and ledges squash them, rough ground keeps them busy
         prevBodyHeave = bodyHeave;
         if (!carType.isBoat()) {
-            if (grounded && surface.rough > 0 && Math.abs(forward) > 0.12) {
+            if (grounded && surface.rough > 0 && Math.abs(forward) > 0.12 && shakeHook.getAsBoolean()) {
                 heaveVel += (float) ((random.nextFloat() - 0.5) * 0.022 * surface.rough * Math.min(1.0, Math.abs(forward)) * (1.0 - 0.4 * offroad()));
             }
             heaveVel = heaveVel * (soft ? 0.74f : 0.62f) - bodyHeave * 0.22f;
@@ -2252,7 +2298,9 @@ public class CarEntity extends Entity {
             if (other != null) {
                 // another car gives way: keep the share of the speed that our weight earns us
                 double share = 0.85 * t.mass() / (t.mass() + other.carType.mass());
-                setVelocity(vel.x * share, getVelocity().y, vel.z * share);
+                // (it takes the other one a few ticks to get out of the way: that's all one knock, so only lose the speed once)
+                double keep = bumpTicks > 0 ? 1.0 : share;
+                setVelocity(vel.x * keep, getVelocity().y, vel.z * keep);
                 hit *= 1.0 - share * 0.6;
             }
             if (hit > 0.16 && getWorld().isClient && softWall(vel)) {

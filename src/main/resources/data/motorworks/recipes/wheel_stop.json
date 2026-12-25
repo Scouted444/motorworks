@@ -6,7 +6,7 @@
  ],
  "key": {
   "Y": {
-   "item": "minecraft:yellow_dye"
+   "tag": "c:yellow_dyes"
   },
   "S": {
    "item": "minecraft:smooth_stone"

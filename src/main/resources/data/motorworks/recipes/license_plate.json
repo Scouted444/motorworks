@@ -2,13 +2,13 @@
  "type": "minecraft:crafting_shapeless",
  "ingredients": [
   {
-   "item": "minecraft:iron_ingot"
+   "tag": "c:iron_ingots"
   },
   {
    "item": "minecraft:paper"
   },
   {
-   "item": "minecraft:black_dye"
+   "tag": "c:black_dyes"
   }
  ],
  "result": {

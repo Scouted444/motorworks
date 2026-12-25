@@ -8,10 +8,10 @@
  ],
  "key": {
   "D": {
-   "item": "minecraft:red_dye"
+   "tag": "c:red_dyes"
   },
   "W": {
-   "item": "minecraft:white_dye"
+   "tag": "c:white_dyes"
   },
   "R": {
    "item": "minecraft:redstone"

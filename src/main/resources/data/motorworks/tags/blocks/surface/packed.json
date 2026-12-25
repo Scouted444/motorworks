@@ -3,6 +3,394 @@
  "values": [
   "minecraft:dirt_path",
   "minecraft:coarse_dirt",
-  "minecraft:packed_mud"
+  "minecraft:packed_mud",
+  {
+   "id": "aether:aether_dirt_path",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:lush_dirt_path",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:sandy_dirt_path",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:arrow_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:centered_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:creeper_packed_mud_carving",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:eye_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:hard_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:heart_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:horned_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:keyhole_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:large_packed_mud_sigil",
+   "required": false
+  },
+  {
+   "id": "chipped:leaning_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:packed_mud_scales",
+   "required": false
+  },
+  {
+   "id": "chipped:pancake_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:placed_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:prismal_packed_mud_remnants",
+   "required": false
+  },
+  {
+   "id": "chipped:quad_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:rune_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:scaly_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:sigil_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:spider_packed_mud_carving",
+   "required": false
+  },
+  {
+   "id": "chipped:spiral_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:star_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:symbol_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_packed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_packed_mud",
+   "required": false
+  },
+  {
+   "id": "clutter:overgrown_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_packed_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x1",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x2",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x3",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x4",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x5",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x6",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x7",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_coarse_dirt_x8",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x1",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x2",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x3",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x4",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x5",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x6",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x7",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_dirt_path_x8",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x1",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x2",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x3",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x4",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x5",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x6",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x7",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:compressed_packed_mud_x8",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:dirt_path_block",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:gravel_path_block",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:mud_brick_crystal_floor_path",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:mud_brick_flagstone_path",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:mud_brick_running_bond_path",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:mud_brick_strewn_rocky_path",
+   "required": false
+  },
+  {
+   "id": "mcwpaths:mud_brick_windmill_weave_path",
+   "required": false
+  },
+  {
+   "id": "netherexp:crimson_nylium_path",
+   "required": false
+  },
+  {
+   "id": "netherexp:umbral_nylium_path",
+   "required": false
+  },
+  {
+   "id": "netherexp:warped_nylium_path",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:grass_path",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_dirt_path",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_dirt_path",
+   "required": false
+  },
+  {
+   "id": "vinery:coarse_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "vinery:dirt_path_slab",
+   "required": false
+  },
+  {
+   "id": "wunderreich:coarse_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "wunderreich:dirt_path_slab",
+   "required": false
+  }
  ]
 }

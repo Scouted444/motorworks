@@ -9,10 +9,40 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Personal settings kept in config/motorworks-client.json: speed units. */
+/** Personal settings kept in config/motorworks-client.json. */
 @Environment(EnvType.CLIENT)
 public final class ClientPrefs {
-    private static boolean loaded, mph;
+    public enum Pref {
+        MPH("mph", "Speed", "Speeds in miles or kilometres per hour", false),
+        MARKS("tyreMarks", "Tyre marks", "Black marks where tyres skid", true),
+        DUST("dust", "Dust and tyre smoke", "Dirt, dust and smoke thrown up by the wheels", true),
+        BEAMS("headlightBeams", "Headlights light the road", "Turn this off if driving at night is slow on your computer", true),
+        HELP("controlsHint", "Controls reminder", "The line of keys shown when you start driving", true),
+        SHAKE("roughRide", "Rough roads shake the car", "The body bobs on gravel, cobbles and grass", true);
+
+        final String key, title, help;
+        private boolean on;
+
+        Pref(String key, String title, String help, boolean on) {
+            this.key = key;
+            this.title = title;
+            this.help = help;
+            this.on = on;
+        }
+
+        public boolean on() {
+            load();
+            return on;
+        }
+
+        public void toggle() {
+            load();
+            on = !on;
+            save();
+        }
+    }
+
+    private static boolean loaded;
 
     private ClientPrefs() {
     }
@@ -29,27 +59,34 @@ public final class ClientPrefs {
         try {
             if (Files.isRegularFile(file())) {
                 JsonObject o = new Gson().fromJson(Files.readString(file()), JsonObject.class);
-                mph = o != null && o.has("mph") && o.get("mph").getAsBoolean();
+                for (Pref p : Pref.values()) {
+                    if (o != null && o.has(p.key)) {
+                        p.on = o.get(p.key).getAsBoolean();
+                    }
+                }
             }
         } catch (Exception ignored) {
         }
     }
 
+    private static void save() {
+        try {
+            JsonObject o = new JsonObject();
+            for (Pref p : Pref.values()) {
+                o.addProperty(p.key, p.on);
+            }
+            Files.createDirectories(file().getParent());
+            Files.writeString(file(), new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(o));
+        } catch (Exception ignored) {
+        }
+    }
+
     public static boolean mph() {
-        load();
-        return mph;
+        return Pref.MPH.on();
     }
 
     public static void toggleMph() {
-        load();
-        mph = !mph;
-        try {
-            JsonObject o = new JsonObject();
-            o.addProperty("mph", mph);
-            Files.createDirectories(file().getParent());
-            Files.writeString(file(), new Gson().toJson(o));
-        } catch (Exception ignored) {
-        }
+        Pref.MPH.toggle();
     }
 
     /** A speed in blocks per tick, in the chosen units. */

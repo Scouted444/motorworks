@@ -1,21 +1,21 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "III",
-    "C C",
-    "III"
-  ],
-  "key": {
-    "C": {
-      "item": "minecraft:chain"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "III",
+  "C C",
+  "III"
+ ],
+ "key": {
+  "C": {
+   "item": "minecraft:chain"
   },
-  "result": {
-    "item": "motorworks:lift_kit",
-    "count": 1
+  "I": {
+   "tag": "c:iron_ingots"
   }
+ },
+ "result": {
+  "item": "motorworks:lift_kit",
+  "count": 1
+ }
 }

@@ -1,0 +1,15 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:traffic_cone",
+  "motorworks:traffic_barrel",
+  "motorworks:road_barricade",
+  "motorworks:tool_chest",
+  "motorworks:oil_drum",
+  "motorworks:tyre_stack",
+  "motorworks:cd_player",
+  "motorworks:bollard",
+  "motorworks:guardrail",
+  "motorworks:jersey_barrier"
+ ]
+}

@@ -3,6 +3,58 @@
  "values": [
   "motorworks:traffic_cone",
   "motorworks:traffic_barrel",
-  "motorworks:road_barricade"
+  "motorworks:road_barricade",
+  {
+   "id": "betternether:rubeus_cone",
+   "required": false
+  },
+  {
+   "id": "createbigcannons:traffic_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:blue_ice_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:exposed_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:oxidized_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:waxed_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:waxed_exposed_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:waxed_oxidized_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:waxed_weathered_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "rechiseled:weathered_copper_block_cone",
+   "required": false
+  },
+  {
+   "id": "unusual_furniture:road_works_barrier",
+   "required": false
+  },
+  {
+   "id": "yuushya:cone",
+   "required": false
+  }
  ]
 }

@@ -1,13 +1,30 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": ["IGI", "IFI", "WRW"],
-  "key": {
-    "I": {"item": "minecraft:iron_ingot"},
-    "G": {"item": "minecraft:glass"},
-    "F": {"item": "minecraft:furnace"},
-    "W": {"item": "minecraft:black_wool"},
-    "R": {"item": "minecraft:redstone"}
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IGI",
+  "IFI",
+  "WRW"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {"item": "motorworks:sedan", "count": 1}
+  "G": {
+   "tag": "c:glass_blocks"
+  },
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "motorworks:sedan",
+  "count": 1
+ }
 }

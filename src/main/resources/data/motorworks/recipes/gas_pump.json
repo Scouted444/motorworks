@@ -1,26 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "pattern": [
-    "IGI",
-    "IRI",
-    "IHI"
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "H": {
-      "item": "minecraft:hopper"
-    }
+ "type": "minecraft:crafting_shaped",
+ "pattern": [
+  "IGI",
+  "IRI",
+  "IHI"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {
-    "item": "motorworks:gas_pump",
-    "count": 1
+  "G": {
+   "tag": "c:glass_panes"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "H": {
+   "item": "minecraft:hopper"
   }
+ },
+ "result": {
+  "item": "motorworks:gas_pump",
+  "count": 1
+ }
 }

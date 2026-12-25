@@ -94,9 +94,8 @@ class Mesh:
             for t, flip in ((x0, True), (x1, False)):
                 pts = [P(a, y, t) for a, y in profile]
                 if (axis == 'x') == flip: pts = pts[::-1]
-                i = 1
-                while i + 1 < m:
-                    k = min(i + 2, m - 1); self.quad(ends, [pts[0], pts[i], pts[i + 1], pts[k]]); i += 2
+                for i in range((m - 1) // 2):                         # in slices from side to side, so waisted shapes come out right
+                    self.quad(ends, [pts[i], pts[i + 1], pts[m - 2 - i], pts[m - 1 - i]])
     def moved(self, dx, dy, dz):
         for q in self.quads:
             for i in range(4): q[1][i * 5] += dx; q[1][i * 5 + 1] += dy; q[1][i * 5 + 2] += dz

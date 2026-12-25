@@ -8,16 +8,16 @@
   ],
   "key": {
     "G": {
-      "item": "minecraft:glass"
+      "tag": "c:glass_blocks"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "F": {
       "item": "minecraft:furnace"
     },
     "B": {
-      "item": "minecraft:oak_boat"
+      "tag": "minecraft:boats"
     }
   },
   "result": {

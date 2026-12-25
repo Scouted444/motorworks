@@ -95,6 +95,9 @@ public final class TyreMarks {
             double y = car.getY();
             if (surface.loose) {
                 last[w] = null;
+                if (!ClientPrefs.Pref.DUST.on()) {
+                    continue;
+                }
                 // it always kicks up a bit; more the faster it goes and the more it slides
                 double chance = (v - 0.18) * 0.7 + slip * 0.9;
                 if (back && mc.world.random.nextDouble() < chance && ground.getRenderType() != BlockRenderType.INVISIBLE) {
@@ -110,7 +113,7 @@ public final class TyreMarks {
                 last[w] = null;
                 continue;
             }
-            if (mc.world.random.nextFloat() < slip * 0.55f) {
+            if (ClientPrefs.Pref.DUST.on() && mc.world.random.nextFloat() < slip * 0.55f) {
                 mc.world.addParticle(ParticleTypes.POOF, x, y + 0.1, z, (mc.world.random.nextDouble() - 0.5) * 0.04, 0.025, (mc.world.random.nextDouble() - 0.5) * 0.04);
             }
             double[] was = last[w];
@@ -124,6 +127,9 @@ public final class TyreMarks {
                 continue;
             }
             double hw = (t.isBike() ? 0.07 : 0.11), nx = -dz / len * hw, nz = dx / len * hw;
+            if (!ClientPrefs.Pref.MARKS.on()) {
+                continue;
+            }
             MARKS.addLast(new Mark((float) (was[0] + nx), (float) (was[2] + nz), (float) (x + nx), (float) (z + nz),
                     (float) (x - nx), (float) (z - nz), (float) (was[0] - nx), (float) (was[2] - nz), (float) y, now, 0.25f + 0.35f * slip));
         }

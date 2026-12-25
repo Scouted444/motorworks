@@ -5,6 +5,474 @@
   "minecraft:mud",
   "minecraft:muddy_mangrove_roots",
   "minecraft:honey_block",
-  "minecraft:slime_block"
+  "minecraft:slime_block",
+  {
+   "id": "bf_blockpack:chimney_mud",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:peat",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:arrow_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:button_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:centered_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:chiseled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:cut_blank_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:eye_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:faded_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_chiseled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:fancy_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:fine_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:glowing_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:graveled_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:happy_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:hard_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:hardened_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:heart_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:horned_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:keyhole_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:large_tiled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:lauching_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:leaning_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:loreful_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:meming_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:mini_tiled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:pancake_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:panelled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:placed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:polished_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:quad_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:reanimated_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_panelled_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:rune_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:scaly_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:scared_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:sifted_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:sigil_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:spiral_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:star_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:symbol_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_bordered_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:trampled_soul_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_mud",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_cut_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_soul_soil",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_mud",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_slime_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_soul_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_soul_soil",
+   "required": false
+  },
+  {
+   "id": "createfood:slime_block",
+   "required": false
+  },
+  {
+   "id": "createnuclear:enriched_soul_soil",
+   "required": false
+  },
+  {
+   "id": "dimdoors:mud_slab",
+   "required": false
+  },
+  {
+   "id": "dimdoors:mud_stairs",
+   "required": false
+  },
+  {
+   "id": "extractinator:silt",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:grassy_silt",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:silt",
+   "required": false
+  },
+  {
+   "id": "netherexp:ecto_soul_sand",
+   "required": false
+  },
+  {
+   "id": "netherexp:suspicious_soul_sand",
+   "required": false
+  },
+  {
+   "id": "nethersdelight:rich_soul_soil",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_mud",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_mud",
+   "required": false
+  },
+  {
+   "id": "swampier_swamps:mud_slab",
+   "required": false
+  },
+  {
+   "id": "swampier_swamps:mud_stairs",
+   "required": false
+  },
+  {
+   "id": "tconstruct:queens_slime_block",
+   "required": false
+  },
+  {
+   "id": "twigs:silt",
+   "required": false
+  },
+  {
+   "id": "usefulslime:slippery_slime_block",
+   "required": false
+  }
  ]
 }

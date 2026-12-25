@@ -5,10 +5,10 @@
    "item": "minecraft:iron_trapdoor"
   },
   {
-   "item": "minecraft:iron_ingot"
+   "tag": "c:iron_ingots"
   },
   {
-   "item": "minecraft:yellow_dye"
+   "tag": "c:yellow_dyes"
   }
  ],
  "result": {

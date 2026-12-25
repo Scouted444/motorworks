@@ -11,7 +11,7 @@
    "tag": "c:iron_ingots"
   },
   "B": {
-   "item": "minecraft:blue_dye"
+   "tag": "c:blue_dyes"
   }
  },
  "result": {

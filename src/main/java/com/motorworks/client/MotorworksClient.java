@@ -142,6 +142,7 @@ public class MotorworksClient implements ClientModInitializer {
                     : Palette.rgb(stack.getNbt() != null && stack.getNbt().contains("Color") ? Palette.clamp(stack.getNbt().getInt("Color")) : tt.defaultColor), tt.item);
         }
 
+        CarEntity.shakeHook = ClientPrefs.Pref.SHAKE::on;
         CarEntity.engineSoundHook = car -> MinecraftClient.getInstance().getSoundManager().play(new CarEngineSound(car));
         CarEntity.handbrakeHook = () -> MinecraftClient.getInstance().options.jumpKey.isPressed();
 
@@ -395,7 +396,7 @@ public class MotorworksClient implements ClientModInitializer {
             help = help.copy().append(Text.literal("  ")).append(policeKey.getBoundKeyLocalizedText()).append(Text.literal(" lights  "))
                     .append(radioKey.getBoundKeyLocalizedText()).append(Text.literal(" radio"));
         }
-        if (helpTicks < 20 * 30) {                  // the controls line goes away once you've been driving a little while
+        if (helpTicks < 20 * 30 && ClientPrefs.Pref.HELP.on()) {                  // the controls line goes away once you've been driving a little while
             helpTicks++;
             context.drawCenteredTextWithShadow(client.textRenderer, help, cx, y + 19, 0xAAAAAA);
         }

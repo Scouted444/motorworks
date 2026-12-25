@@ -1,0 +1,16 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:street_lamp",
+  "motorworks:traffic_light",
+  "motorworks:road_sign",
+  "motorworks:boom_gate",
+  "motorworks:ev_charger",
+  "motorworks:fuel_tank",
+  "motorworks:gas_pump",
+  "motorworks:plain_gas_pump",
+  "motorworks:garage_door",
+  "motorworks:car_lift",
+  "motorworks:turntable"
+ ]
+}

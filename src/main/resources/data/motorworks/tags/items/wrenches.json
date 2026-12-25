@@ -1,0 +1,93 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "#c:wrenches",
+   "required": false
+  },
+  {
+   "id": "#c:tools/wrench",
+   "required": false
+  },
+  {
+   "id": "#c:wrench",
+   "required": false
+  },
+  {
+   "id": "#fabric:wrenches",
+   "required": false
+  },
+  {
+   "id": "ad_astra:wrench",
+   "required": false
+  },
+  {
+   "id": "ae2:certus_quartz_wrench",
+   "required": false
+  },
+  {
+   "id": "ae2:nether_quartz_wrench",
+   "required": false
+  },
+  {
+   "id": "ae2:network_tool",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:wrench",
+   "required": false
+  },
+  {
+   "id": "bitsandchisels:wrench",
+   "required": false
+  },
+  {
+   "id": "compact_storage:wrench",
+   "required": false
+  },
+  {
+   "id": "create:wrench",
+   "required": false
+  },
+  {
+   "id": "energizedpower:wrench",
+   "required": false
+  },
+  {
+   "id": "etcetera:wrench",
+   "required": false
+  },
+  {
+   "id": "furnitury:wrench",
+   "required": false
+  },
+  {
+   "id": "itemalchemy:wrench",
+   "required": false
+  },
+  {
+   "id": "ls_furniture:wrench",
+   "required": false
+  },
+  {
+   "id": "modern_industrialization:wrench",
+   "required": false
+  },
+  {
+   "id": "moderndynamics:wrench",
+   "required": false
+  },
+  {
+   "id": "powah:wrench",
+   "required": false
+  },
+  {
+   "id": "supplementaries:wrench",
+   "required": false
+  },
+  {
+   "id": "techreborn:wrench",
+   "required": false
+  }
+ ]
+}

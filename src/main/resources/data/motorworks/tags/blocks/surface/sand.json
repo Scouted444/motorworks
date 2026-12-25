@@ -1,6 +1,310 @@
 {
  "replace": false,
  "values": [
-  "#minecraft:sand"
+  "#minecraft:sand",
+  {
+   "id": "ad_astra:mars_sand",
+   "required": false
+  },
+  {
+   "id": "ad_astra:moon_sand",
+   "required": false
+  },
+  {
+   "id": "ad_astra:venus_sand",
+   "required": false
+  },
+  {
+   "id": "betterarcheology:suspicious_red_sand",
+   "required": false
+  },
+  {
+   "id": "betternether:veined_sand",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:black_sand",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:mossy_black_sand",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:orange_sand",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:white_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:black_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:blue_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:cracked_red_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:cracked_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:pink_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:purple_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:quicksand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:red_quicksand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:white_sand",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:windswept_sand",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:quicksand",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:sand",
+   "required": false
+  },
+  {
+   "id": "charm:redstone_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:ash_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:coarse_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:desert_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:kelp_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:lush_red_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:overgrown_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:pearl_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:soft_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:tar_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:wet_red_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:wet_sand",
+   "required": false
+  },
+  {
+   "id": "chipped:white_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_red_sand",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_sand",
+   "required": false
+  },
+  {
+   "id": "createbigcannons:casting_sand",
+   "required": false
+  },
+  {
+   "id": "dimdoors:dark_sand",
+   "required": false
+  },
+  {
+   "id": "dimdoors:dark_sand_slab",
+   "required": false
+  },
+  {
+   "id": "dimdoors:dark_sand_stairs",
+   "required": false
+  },
+  {
+   "id": "dimdoors:red_sand_slab",
+   "required": false
+  },
+  {
+   "id": "dimdoors:red_sand_stairs",
+   "required": false
+  },
+  {
+   "id": "dimdoors:sand_slab",
+   "required": false
+  },
+  {
+   "id": "dimdoors:sand_stairs",
+   "required": false
+  },
+  {
+   "id": "fossil:dense_sand",
+   "required": false
+  },
+  {
+   "id": "hybrid_aquatic:aerated_sand",
+   "required": false
+  },
+  {
+   "id": "hybrid_aquatic:grassy_sand",
+   "required": false
+  },
+  {
+   "id": "hybrid_aquatic:suspicious_red_sand",
+   "required": false
+  },
+  {
+   "id": "hybrid_aquatic:white_sand",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:vitrified_sand",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:pink_sand",
+   "required": false
+  },
+  {
+   "id": "netherexp:silica_sand",
+   "required": false
+  },
+  {
+   "id": "species:red_suspicious_sand",
+   "required": false
+  },
+  {
+   "id": "undergroundworlds:quicksand",
+   "required": false
+  },
+  {
+   "id": "wunderreich:red_sand_slab",
+   "required": false
+  },
+  {
+   "id": "wunderreich:sand_slab",
+   "required": false
+  },
+  {
+   "id": "yungscavebiomes:ancient_sand",
+   "required": false
+  },
+  {
+   "id": "yungscavebiomes:suspicious_ancient_sand",
+   "required": false
+  }
  ]
 }

@@ -11,7 +11,7 @@
    "item": "minecraft:white_wool"
   },
   "Y": {
-   "item": "minecraft:yellow_dye"
+   "tag": "c:yellow_dyes"
   },
   "N": {
    "item": "minecraft:iron_nugget"

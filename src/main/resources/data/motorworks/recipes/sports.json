@@ -1,14 +1,33 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": ["IGI", "DFD", "WRW"],
-  "key": {
-    "I": {"item": "minecraft:iron_ingot"},
-    "G": {"item": "minecraft:glass"},
-    "D": {"item": "minecraft:diamond"},
-    "F": {"item": "minecraft:furnace"},
-    "W": {"item": "minecraft:black_wool"},
-    "R": {"item": "minecraft:redstone"}
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IGI",
+  "DFD",
+  "WRW"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {"item": "motorworks:sports", "count": 1}
+  "G": {
+   "tag": "c:glass_blocks"
+  },
+  "D": {
+   "item": "minecraft:diamond"
+  },
+  "F": {
+   "item": "minecraft:furnace"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "motorworks:sports",
+  "count": 1
+ }
 }

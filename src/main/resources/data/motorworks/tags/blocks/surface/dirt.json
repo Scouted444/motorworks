@@ -6,6 +6,702 @@
   "minecraft:clay",
   "minecraft:moss_carpet",
   "minecraft:hay_block",
-  "minecraft:dried_kelp_block"
+  "minecraft:dried_kelp_block",
+  {
+   "id": "aether:aether_dirt",
+   "required": false
+  },
+  {
+   "id": "aether:aether_grass_block",
+   "required": false
+  },
+  {
+   "id": "aether:enchanted_aether_grass_block",
+   "required": false
+  },
+  {
+   "id": "automobility:dirt_off_road",
+   "required": false
+  },
+  {
+   "id": "automobility:grass_off_road",
+   "required": false
+  },
+  {
+   "id": "automobility:sand_off_road",
+   "required": false
+  },
+  {
+   "id": "automobility:snow_off_road",
+   "required": false
+  },
+  {
+   "id": "betterarcheology:fossiliferous_dirt",
+   "required": false
+  },
+  {
+   "id": "betterarcheology:suspicious_dirt",
+   "required": false
+  },
+  {
+   "id": "betternether:nether_mycelium",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:dirt_slab",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:orange_grass_block",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:red_grass_block",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:rocky_dirt",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:vertical_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "bf_blockpack:yellow_grass_block",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:glowing_moss_block",
+   "required": false
+  },
+  {
+   "id": "biomesoplenty:origin_grass_block",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:lush_dirt",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:lush_grass_block",
+   "required": false
+  },
+  {
+   "id": "biomeswevegone:sandy_dirt",
+   "required": false
+  },
+  {
+   "id": "botania:enchanted_soil",
+   "required": false
+  },
+  {
+   "id": "bountifulfares:grassy_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:blobby_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:blue_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:cobbled_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:crunchy_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:cut_blank_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:eroded_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:inscribed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:lime_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:loded_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:old_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:polished_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:red_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:runic_carved_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:sanded_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_inlayed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:spiraled_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:spongy_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:sprinkled_moss_block",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_bordered_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:tiled_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:trodden_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:vertical_cut_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:weathered_dirt",
+   "required": false
+  },
+  {
+   "id": "chipped:yellow_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_crimson_nylium",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_dirt",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_moss_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_warped_nylium",
+   "required": false
+  },
+  {
+   "id": "decorative_blocks:rocky_dirt",
+   "required": false
+  },
+  {
+   "id": "deeperdarker:blooming_moss_block",
+   "required": false
+  },
+  {
+   "id": "deeperdarker:echo_soil",
+   "required": false
+  },
+  {
+   "id": "farm_and_charm:fertilized_soil",
+   "required": false
+  },
+  {
+   "id": "farmersdelight:rich_soil",
+   "required": false
+  },
+  {
+   "id": "fossil:iced_dirt",
+   "required": false
+  },
+  {
+   "id": "fossil:tarred_dirt",
+   "required": false
+  },
+  {
+   "id": "galosphere:tuff_dirt",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_dirt",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_grass_block",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_moss_block",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_podzol",
+   "required": false
+  },
+  {
+   "id": "graveyard:tg_rooted_dirt",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:grassy_sandy_dirt",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:loam",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:rooted_grass_block",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:sandy_dirt",
+   "required": false
+  },
+  {
+   "id": "malum:blighted_soil",
+   "required": false
+  },
+  {
+   "id": "mcwholidays:snowy_grass_block",
+   "required": false
+  },
+  {
+   "id": "minecells:bloomrock_wilted_grass_block",
+   "required": false
+  },
+  {
+   "id": "minecells:wilted_grass_block",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:red_moss_block",
+   "required": false
+  },
+  {
+   "id": "natures_spirit:sandy_soil",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:dirt",
+   "required": false
+  },
+  {
+   "id": "prefab:block_compressed_dirt",
+   "required": false
+  },
+  {
+   "id": "prefab:block_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "prefab:block_dirt_stairs",
+   "required": false
+  },
+  {
+   "id": "prefab:block_double_compressed_dirt",
+   "required": false
+  },
+  {
+   "id": "promenade:fulvous_carpeted_grass_block",
+   "required": false
+  },
+  {
+   "id": "promenade:mikado_carpeted_grass_block",
+   "required": false
+  },
+  {
+   "id": "promenade:vermilion_carpeted_grass_block",
+   "required": false
+  },
+  {
+   "id": "rechiseled:dirt_soil",
+   "required": false
+  },
+  {
+   "id": "rechiseled:dirt_soil_slab",
+   "required": false
+  },
+  {
+   "id": "rechiseled:dirt_soil_stairs",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:alpha_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:argillite_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:ashen_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:brimsprout_nylium",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:chalk_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:cobalt_nylium",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:deepslate_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:deepslate_viridescent_nylium",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:glistering_nylium",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:peat_podzol",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_coarse_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_dirt",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:silt_podzol",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:stone_grass_block",
+   "required": false
+  },
+  {
+   "id": "regions_unexplored:viridescent_nylium",
+   "required": false
+  },
+  {
+   "id": "soulsweapons:withered_dirt",
+   "required": false
+  },
+  {
+   "id": "soulsweapons:withered_grass_block",
+   "required": false
+  },
+  {
+   "id": "species:alphacene_grass_block",
+   "required": false
+  },
+  {
+   "id": "species:alphacene_moss_block",
+   "required": false
+  },
+  {
+   "id": "stackedblocksfarmersdelight:stacked_rich_soil",
+   "required": false
+  },
+  {
+   "id": "tconstruct:earth_slime_dirt",
+   "required": false
+  },
+  {
+   "id": "tconstruct:ender_slime_dirt",
+   "required": false
+  },
+  {
+   "id": "tconstruct:ichor_slime_dirt",
+   "required": false
+  },
+  {
+   "id": "tconstruct:sky_slime_dirt",
+   "required": false
+  },
+  {
+   "id": "twigs:rocky_dirt",
+   "required": false
+  },
+  {
+   "id": "vinery:coarse_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "vinery:dirt_slab",
+   "required": false
+  },
+  {
+   "id": "vinery:loam",
+   "required": false
+  },
+  {
+   "id": "vinery:loam_slab",
+   "required": false
+  },
+  {
+   "id": "vinery:loam_stairs",
+   "required": false
+  },
+  {
+   "id": "wunderreich:coarse_dirt_slab",
+   "required": false
+  },
+  {
+   "id": "wunderreich:dirt_slab",
+   "required": false
+  }
  ]
 }

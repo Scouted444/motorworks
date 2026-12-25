@@ -1,6 +1,194 @@
 {
  "replace": false,
  "values": [
-  "#minecraft:snow"
+  "#minecraft:snow",
+  {
+   "id": "ad_astra:permafrost",
+   "required": false
+  },
+  {
+   "id": "bloomingnature:mossy_travertin_snow",
+   "required": false
+  },
+  {
+   "id": "chipped:angry_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:bordered_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:carved_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:cobbled_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:crying_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:duh_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:engraved_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:eroded_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:glad_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:inlayed_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:loded_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:rough_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:runic_carved_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:sad_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:sanded_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_inlayed_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:smooth_ringed_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:smoothed_double_inlayed_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:spiraled_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:thick_inlayed_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:trodden_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:unamused_snow_block",
+   "required": false
+  },
+  {
+   "id": "chipped:weathered_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_snow_block",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_snow_block",
+   "required": false
+  },
+  {
+   "id": "createmissiles:frost_snow",
+   "required": false
+  },
+  {
+   "id": "frostiful:packed_snow",
+   "required": false
+  },
+  {
+   "id": "frostiful:packed_snow_block",
+   "required": false
+  },
+  {
+   "id": "hybrid_aquatic:marine_snow",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:grassy_permafrost",
+   "required": false
+  },
+  {
+   "id": "immersive_weathering:permafrost",
+   "required": false
+  },
+  {
+   "id": "paradise_lost:permafrost",
+   "required": false
+  },
+  {
+   "id": "snowrealmagic:snow",
+   "required": false
+  },
+  {
+   "id": "travelersbackpack:snow",
+   "required": false
+  },
+  {
+   "id": "winterly:dense_snow",
+   "required": false
+  },
+  {
+   "id": "winterly:dense_snow_slab",
+   "required": false
+  },
+  {
+   "id": "winterly:dense_snow_stairs",
+   "required": false
+  }
  ]
 }

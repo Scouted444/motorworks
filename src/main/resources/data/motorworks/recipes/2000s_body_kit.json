@@ -1,20 +1,20 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "III",
-    "IBI"
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "III",
+  "IBI"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {
-    "item": "motorworks:2000s_body_kit",
-    "count": 1
+  "B": {
+   "item": "minecraft:book"
   }
+ },
+ "result": {
+  "item": "motorworks:2000s_body_kit",
+  "count": 1
+ }
 }

@@ -1,23 +1,23 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "GIG",
-    "ILI"
-  ],
-  "key": {
-    "G": {
-      "item": "minecraft:gold_ingot"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "GIG",
+  "ILI"
+ ],
+ "key": {
+  "G": {
+   "tag": "c:gold_ingots"
   },
-  "result": {
-    "item": "motorworks:70s_body_kit",
-    "count": 1
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "L": {
+   "item": "minecraft:leather"
   }
+ },
+ "result": {
+  "item": "motorworks:70s_body_kit",
+  "count": 1
+ }
 }

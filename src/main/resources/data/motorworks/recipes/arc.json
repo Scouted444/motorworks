@@ -1,33 +1,33 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "IGI",
-    "CPC",
-    "WRW"
-  ],
-  "key": {
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "C": {
-      "item": "minecraft:copper_block"
-    },
-    "P": {
-      "item": "minecraft:redstone_block"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:lightning_rod"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "IGI",
+  "CPC",
+  "WRW"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
   },
-  "result": {
-    "item": "motorworks:arc",
-    "count": 1
+  "G": {
+   "tag": "c:glass_blocks"
+  },
+  "C": {
+   "item": "minecraft:copper_block"
+  },
+  "P": {
+   "item": "minecraft:redstone_block"
+  },
+  "W": {
+   "item": "minecraft:black_wool"
+  },
+  "R": {
+   "item": "minecraft:lightning_rod"
   }
+ },
+ "result": {
+  "item": "motorworks:arc",
+  "count": 1
+ }
 }

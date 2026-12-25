@@ -1,0 +1,2225 @@
+{
+ "replace": false,
+ "values": [
+  {
+   "id": "motorworks:sedan",
+   "required": false
+  },
+  {
+   "id": "motorworks:sports",
+   "required": false
+  },
+  {
+   "id": "motorworks:pickup",
+   "required": false
+  },
+  {
+   "id": "motorworks:hatchback",
+   "required": false
+  },
+  {
+   "id": "motorworks:suv",
+   "required": false
+  },
+  {
+   "id": "motorworks:taxi",
+   "required": false
+  },
+  {
+   "id": "motorworks:police",
+   "required": false
+  },
+  {
+   "id": "motorworks:wagon",
+   "required": false
+  },
+  {
+   "id": "motorworks:van",
+   "required": false
+  },
+  {
+   "id": "motorworks:offroader",
+   "required": false
+  },
+  {
+   "id": "motorworks:arc",
+   "required": false
+  },
+  {
+   "id": "motorworks:apex",
+   "required": false
+  },
+  {
+   "id": "motorworks:coupe",
+   "required": false
+  },
+  {
+   "id": "motorworks:minivan",
+   "required": false
+  },
+  {
+   "id": "motorworks:box_truck",
+   "required": false
+  },
+  {
+   "id": "motorworks:school_bus",
+   "required": false
+  },
+  {
+   "id": "motorworks:rv",
+   "required": false
+  },
+  {
+   "id": "motorworks:utility_trailer",
+   "required": false
+  },
+  {
+   "id": "motorworks:camper_trailer",
+   "required": false
+  },
+  {
+   "id": "motorworks:car_hauler",
+   "required": false
+  },
+  {
+   "id": "motorworks:sport_bike",
+   "required": false
+  },
+  {
+   "id": "motorworks:cruiser",
+   "required": false
+  },
+  {
+   "id": "motorworks:dirt_bike",
+   "required": false
+  },
+  {
+   "id": "motorworks:speedboat",
+   "required": false
+  },
+  {
+   "id": "motorworks:sailboat",
+   "required": false
+  },
+  {
+   "id": "motorworks:yacht",
+   "required": false
+  },
+  {
+   "id": "motorworks:jet_ski",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1941",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1952",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1961",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_2014",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_larkspur_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_meridian_1956",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_meridian_1965",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_meridian_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_meridian_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_sparrow_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_sparrow_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_sparrow_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_sparrow_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1948",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1977",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1987",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_prairie_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1939",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1949",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1959",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_1992",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_homestead_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_ridgetop_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_ridgetop_2002",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_ridgetop_2011",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_ridgetop_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_halcyon_1950",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_halcyon_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_halcyon_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_halcyon_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_halcyon_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:halden_vista_x_2035",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1937",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1951",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_foreman_2034",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_drayman_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_drayman_1976",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_drayman_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_drayman_2007",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_drayman_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_quarry_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_quarry_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_quarry_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_quarry_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_quarry_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_boxwood_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_boxwood_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:ironside_boxwood_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_stampede_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_bandolier_1957",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_bandolier_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_bandolier_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_bandolier_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_bandolier_1987",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_corral_1953",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_corral_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_corral_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_corral_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_corral_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_thresher_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_thresher_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_longhorn_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_longhorn_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_longhorn_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:brannock_longhorn_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1934",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1947",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1955",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1959",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_belvoir_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_carlisle_1961",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_carlisle_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_carlisle_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_carlisle_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_carlisle_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_grandvoyage_1938",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_grandvoyage_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_grandvoyage_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_grandvoyage_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_promenade_1953",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_promenade_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_summitview_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_summitview_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:marlowe_summitview_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_1946",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_1956",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_trapper_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_lodge_1949",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_lodge_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_lodge_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_lodge_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_timberline_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_packmule_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_packmule_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:tamarack_packmule_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_1959",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_2000",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_penny_2011",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_1976",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_clerk_2007",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_carpool_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_carpool_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_carpool_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:dunmore_carpool_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_coaster_1932",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_coaster_1934",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_coaster_1940",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_nightjar_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_nightjar_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_nightjar_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_nightjar_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_nightjar_2013",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_burnout_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_burnout_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_burnout_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_shopwagon_1955",
+   "required": false
+  },
+  {
+   "id": "motorworks:rourke_shopwagon_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_jetline_1950",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_jetline_1957",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_jetline_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_jetline_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_orbit_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_orbit_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_orbit_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_zenith_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_zenith_1977",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_zenith_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_parallax_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_parallax_2034",
+   "required": false
+  },
+  {
+   "id": "motorworks:lodestar_perihelion_2038",
+   "required": false
+  },
+  {
+   "id": "motorworks:quillon_basalt_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:quillon_basalt_2033",
+   "required": false
+  },
+  {
+   "id": "motorworks:quillon_feldspar_2025",
+   "required": false
+  },
+  {
+   "id": "motorworks:quillon_obsidian_2033",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1931",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1938",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1951",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1959",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_kensington_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_belgravia_1936",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_belgravia_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_belgravia_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_ascot_1952",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_ascot_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_ascot_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_ascot_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_ascot_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_highgrove_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:pemberton_highgrove_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_1936",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_1952",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_1961",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_merlin_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_kite_1949",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_kite_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_kite_1965",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_kite_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_kite_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_falconer_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_falconer_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_falconer_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:thornbury_falconer_2014",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_pip_1957",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_pip_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_pip_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_pip_2002",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_pip_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_hackney_1948",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_hackney_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_hackney_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_hackney_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_parson_1935",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_parson_1953",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_parson_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_parson_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_rambler_s_rest_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:eastwick_rambler_s_rest_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1938",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1953",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1987",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_kanzler_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_graf_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_reisewagen_1976",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_reisewagen_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_reisewagen_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_reisewagen_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_baron_1955",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_baron_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_baron_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_baron_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_gipfel_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_gipfel_2000",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_gipfel_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_gipfel_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_silberpfad_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_silberpfad_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_silberpfad_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:weissberg_silberpfad_2011",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_2000",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_falke_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_sturm_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_sturm_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_sturm_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_sturm_2007",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_sturm_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_eber_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_eber_2014",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_eber_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_rennwerk_r_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_rennwerk_r_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_zugvogel_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_zugvogel_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:bergmann_zugvogel_2013",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_igel_1949",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_igel_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_igel_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_igel_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_mops_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_mops_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_mops_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_mops_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_mops_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_2013",
+   "required": false
+  },
+  {
+   "id": "motorworks:kleinhaus_dachs_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_maestrale_1955",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_maestrale_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_maestrale_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_libeccio_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_libeccio_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_libeccio_2011",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_zefiro_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_zefiro_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:vantera_zefiro_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_tempesta_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_fulmine_1939",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_fulmine_1957",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_fulmine_1964",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_fulmine_1976",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_fulmine_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_saetta_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_saetta_1987",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_saetta_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_saetta_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:orsino_domani_2037",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_1937",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_1948",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_1957",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_1965",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_formica_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_cicala_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_cicala_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_cicala_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_cicala_2007",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_grillo_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_grillo_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_grillo_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_libellula_1959",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_libellula_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:tessaro_libellula_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_duca_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_principe_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_principe_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_principe_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_principe_2013",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_arciere_1975",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_arciere_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:castellan_arciere_2002",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_nuage_1934",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_nuage_1955",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_nuage_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_nuage_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_nuage_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_escargot_1948",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_escargot_1961",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_papillon_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_papillon_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_papillon_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_papillon_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_girafe_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_girafe_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:delacour_avenir_2033",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1936",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1950",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1971",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_1992",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_colline_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_puce_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_moulin_1947",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_moulin_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_moulin_2014",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_sommet_2011",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_sommet_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_fourgon_famille_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:valmont_fourgon_famille_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_skald_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_skald_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_skald_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_holm_1976",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_holm_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_holm_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_holm_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_vidde_2002",
+   "required": false
+  },
+  {
+   "id": "motorworks:nordvik_vidde_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1944",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1956",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1985",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_tyr_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_bjorn_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_bjorn_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_bjorn_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_bjorn_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_bjorn_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_elg_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_elg_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_elg_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_rask_1961",
+   "required": false
+  },
+  {
+   "id": "motorworks:fjellgard_rask_1997",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_1966",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_1974",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_1992",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_sora_2019",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_1981",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_2014",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_kaede_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_tsubame_1973",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_tsubame_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_tsubame_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_tsubame_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_iwao_1960",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_iwao_1980",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_iwao_1995",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_iwao_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_iwao_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_hako_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_hako_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_hako_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_taue_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_taue_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_taue_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:mizuhara_taue_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_1969",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_1989",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_1999",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_2008",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_raijin_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_tora_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_tora_1984",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_tora_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_tora_2002",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_tora_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_shinobi_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_shinobi_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_shinobi_2036",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_kumo_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_kumo_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_kumo_2007",
+   "required": false
+  },
+  {
+   "id": "motorworks:kuroda_kumo_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_mame_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_mame_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_mame_1993",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_mame_2006",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_mame_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_koban_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_koban_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_koban_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_kaze_1991",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_kaze_2003",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_kaze_2015",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_saru_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_saru_1987",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_saru_1998",
+   "required": false
+  },
+  {
+   "id": "motorworks:hayakaze_saru_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_haneul_1988",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_haneul_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_haneul_2004",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_haneul_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_haneul_2020",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baram_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baram_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baram_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baekdu_2001",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baekdu_2010",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_baekdu_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:namsan_mirae_2034",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_osprey_1978",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_osprey_1992",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_osprey_2005",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_osprey_2018",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_buzzard_1952",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_buzzard_1963",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_buzzard_1996",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_windhover_1965",
+   "required": false
+  },
+  {
+   "id": "motorworks:kestrel_windhover_1983",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_ohm_2013",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_ohm_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_ampere_2012",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_ampere_2021",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_joule_2016",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_joule_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:volta_coulomb_2035",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_halo_2017",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_halo_2022",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_prism_2023",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_aurora_2025",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_glow_2024",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_glow_2032",
+   "required": false
+  },
+  {
+   "id": "motorworks:lumenar_photon_2036",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_granit_1956",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_granit_1967",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_granit_1979",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_granit_1990",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_zima_1950",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_zima_1962",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_zima_1977",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_taiga_1954",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_taiga_1972",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_taiga_1986",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_taiga_2009",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_vorona_1968",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_vorona_1982",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_vorona_1994",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_bulka_1958",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_bulka_1970",
+   "required": false
+  },
+  {
+   "id": "motorworks:zavodny_bulka_1995",
+   "required": false
+  }
+ ]
+}

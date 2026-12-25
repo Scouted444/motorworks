@@ -14,12 +14,13 @@ base {
 repositories {
 }
 
-// Stand-ins for the optional computer mods (Devices Mod, MineDevice) so the compatibility code compiles without them.
+// Stand-ins for the optional mods (Devices Mod, MineDevice, Mod Menu, Jade, Team Reborn's Energy API) so the compatibility code compiles without them.
 // They never go in the jar: in game the real mods' classes are used.
 sourceSets.main.java.srcDir 'src/stubs/java'
 def stubPatterns = ['com/ultreon/**', 'com/sammy/minedevice/catstore/**',
 		'com/sammy/minedevice/client/phone/PhoneScreen*', 'com/sammy/minedevice/client/phone/PhoneCanvas*',
-		'com/sammy/minedevice/client/phone/PhoneAppIcons*', 'com/sammy/minedevice/client/phone/PhoneExtraApps*']
+		'com/sammy/minedevice/client/phone/PhoneAppIcons*', 'com/sammy/minedevice/client/phone/PhoneExtraApps*',
+		'com/terraformersmc/**', 'snownee/**', 'team/reborn/**']
 jar { exclude stubPatterns }
 tasks.matching { it.name == 'sourcesJar' }.configureEach { exclude stubPatterns; exclude 'README.md' }
 

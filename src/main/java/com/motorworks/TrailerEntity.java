@@ -37,7 +37,12 @@ import net.minecraft.world.World;
  * campers have a door (open it, then click it again to get in) and three seats, and car haulers pick up any empty car
  * left standing on the deck (sneak-click the hauler to roll it back off).
  */
-public class TrailerEntity extends Entity {
+public class TrailerEntity extends Entity implements HasCargo {
+    @Override
+    public SimpleInventory hold() {
+        return storage();
+    }
+
     private static final TrackedData<Integer> TOW = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Integer> COLOR = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private static final TrackedData<Boolean> DOOR = DataTracker.registerData(TrailerEntity.class, TrackedDataHandlerRegistry.BOOLEAN);

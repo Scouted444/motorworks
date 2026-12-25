@@ -8,10 +8,10 @@
   ],
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:iron_ingots"
     },
     "G": {
-      "item": "minecraft:glass"
+      "tag": "c:glass_blocks"
     },
     "F": {
       "item": "minecraft:furnace"
@@ -26,7 +26,7 @@
       "item": "minecraft:chest"
     },
     "B": {
-      "item": "minecraft:white_bed"
+      "tag": "minecraft:beds"
     }
   },
   "result": {

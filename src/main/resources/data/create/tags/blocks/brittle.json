@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:speed_bump",
+  "motorworks:wheel_stop",
+  "motorworks:road_reflector",
+  "motorworks:shop_light"
+ ]
+}

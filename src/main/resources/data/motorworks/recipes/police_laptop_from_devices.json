@@ -1,27 +1,27 @@
 {
-  "fabric:load_conditions": [
-    {
-      "condition": "fabric:all_mods_loaded",
-      "values": [
-        "devices"
-      ]
-    }
-  ],
-  "type": "motorworks:police_laptop",
-  "category": "misc",
-  "ingredients": [
-    {
-      "tag": "devices:laptops"
-    },
-    {
-      "item": "minecraft:iron_ingot"
-    },
-    {
-      "item": "minecraft:blue_dye"
-    }
-  ],
-  "result": {
-    "item": "motorworks:police_laptop",
-    "count": 1
+ "fabric:load_conditions": [
+  {
+   "condition": "fabric:all_mods_loaded",
+   "values": [
+    "devices"
+   ]
   }
+ ],
+ "type": "motorworks:police_laptop",
+ "category": "misc",
+ "ingredients": [
+  {
+   "tag": "devices:laptops"
+  },
+  {
+   "tag": "c:iron_ingots"
+  },
+  {
+   "tag": "c:blue_dyes"
+  }
+ ],
+ "result": {
+  "item": "motorworks:police_laptop",
+  "count": 1
+ }
 }

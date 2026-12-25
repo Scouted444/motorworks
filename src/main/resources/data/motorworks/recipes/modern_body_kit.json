@@ -1,26 +1,26 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "RGR",
-    "IBI"
-  ],
-  "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "RGR",
+  "IBI"
+ ],
+ "key": {
+  "R": {
+   "item": "minecraft:redstone"
   },
-  "result": {
-    "item": "motorworks:modern_body_kit",
-    "count": 1
+  "G": {
+   "tag": "c:glass_blocks"
+  },
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "B": {
+   "item": "minecraft:book"
   }
+ },
+ "result": {
+  "item": "motorworks:modern_body_kit",
+  "count": 1
+ }
 }

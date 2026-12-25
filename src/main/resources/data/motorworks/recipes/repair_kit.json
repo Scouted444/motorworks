@@ -14,7 +14,7 @@
    "tag": "c:iron_ingots"
   },
   "D": {
-   "item": "minecraft:red_dye"
+   "tag": "c:red_dyes"
   },
   "H": {
    "item": "minecraft:slime_ball"

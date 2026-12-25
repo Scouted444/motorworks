@@ -36,7 +36,7 @@ import net.minecraft.world.World;
 public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
     public static final IntProperty PART = IntProperty.of("part", 0, 4);
     public static final BooleanProperty OPEN = Properties.OPEN, POWERED = Properties.POWERED;
-    private static final VoxelShape POST = Shapes.box(3.6, 0, 3.6, 12.4, 15.5, 12.4);
+    private static final VoxelShape POST = Shapes.box(3.6, 0, 3.6, 12.4, 15.5, 12.4), POST_WALL = Shapes.box(3.6, 0, 3.6, 12.4, 24, 12.4);
     private static final VoxelShape[] ARM = Shapes.turns(Shapes.box(0, 11, 4, 16, 15, 6)), WALL = Shapes.turns(Shapes.box(0, 0, 4, 16, 24, 6));
 
     public BoomGateBlock(Settings settings) {
@@ -129,7 +129,7 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 0 ? POST : state.get(OPEN) ? VoxelShapes.empty() : WALL[state.get(FACING).getHorizontal()];
+        return state.get(PART) == 0 ? POST_WALL : state.get(OPEN) ? VoxelShapes.empty() : WALL[state.get(FACING).getHorizontal()];
     }
 
     @Override

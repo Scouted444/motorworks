@@ -5,8 +5,8 @@
 # Motorworks
 
 **Drivable, paintable, pixel-perfect cars for Minecraft.**
-Ten hand-built vehicles with real cabins, a proper driving model, cruise control and a gearbox, all drawn in a
-blocky style that fits right into vanilla.
+Over 500 cars with real cabins, a proper driving model, roads and garages to build, and support for hundreds of other
+mods, all drawn in a blocky style that fits right into vanilla.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/Scouted444/motorworks/build.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=build)](https://github.com/Scouted444/motorworks/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/Scouted444/motorworks?style=for-the-badge&logo=github&color=e8781e)](https://github.com/Scouted444/motorworks/releases/latest)
@@ -33,7 +33,9 @@ blocky style that fits right into vanilla.
 | 🚗 **Twelve built-in vehicles**: sedan, hatchback, sports car, SUV, pickup, taxi, police car, station wagon, panel van, off-roader, an electric fastback and a mid-engine supercar | 🎨 **Paint with any dye**: all 16 colours, kept when you pick the car up |
 | 🧱 **Minecraft-style models**: straight-edged wedges, tapers and prisms on the 1/16 pixel grid, nothing curved | 🖼️ **Hand-placed pixel-art textures**: lamp cells, slatted grilles, tyre tread, stitched seats, bed-liner ribs |
 | 🪑 **Real hollow cabins**: a sculpted dash with a live instrument cluster, door cards, carpet, headliner and seats sized to the rider | 🪞 **Proper wing mirrors**: tapered arms, aero housings, framed glass and amber indicators |
-| 🏎️ **Grip-limited driving model**: understeer, slides and handbrake drifts; ice really is slippery | ⚙️ **Automatic gearbox** with a live tachometer, and an engine note that follows the revs |
+| 🏎️ **Real tyre physics**: understeer, power slides, wheelspin and handbrake drifts, and every surface grips differently | ⚙️ **Automatic or manual gearbox** with a live tachometer, and an engine note that follows the revs |
+| 🛠️ **Damage and repairs**: crashes wear the car down; fix it with a Repair Kit or on a car lift | 🚧 **Roads and garages**: 36 blocks, from lane markings and traffic lights to roll-up doors and lifts |
+| 🧩 **Gets on with other mods**: started up alongside more than 480 of them, with hooks for energy, fluids, hoppers, Jade and Mod Menu | ⚖️ **Game rules** to switch off fuel, damage or smashing blocks |
 | 🛣️ **Cruise control**: tap <kbd>C</kbd> and hold your speed | ⛰️ **Terrain-hugging suspension**: climbs slabs, stairs and kerbs, and tilts to the ground |
 | 🏷️ **Mock brands and model years**: classic, 2000s and modern versions of every car | 🔧 **Upgrade kits**: engine, tyres, suspension, neon underglow, window tint |
 | 📱 **Live touchscreen**: the dash screen shows the moving map, route, speed and what's playing | 🗺️ **Road Surveyor**: map your roads for turn-by-turn navigation |
@@ -178,6 +180,32 @@ The texture atlas. Every tile is 16×16 and mapped at one texel per model pixel,
 
 </details>
 
+## 🚧 Roads and garages
+
+<img src="docs/roads.png" alt="A street and a garage built from Motorworks blocks" width="100%"/>
+
+Everything is in the **Motorworks: Roads & Garage** creative tab.
+
+| Block | What it does |
+|---|---|
+| **Asphalt**, slab, stairs, **ramp** (1 in 2) and **gentle ramp** (1 in 4) | The grippiest surface there is. Craft it from gravel and Fossil Fuel. Cars drive up the ramps smoothly |
+| **Road Paint Roller** | Right-click asphalt to paint it the way you're facing, and again to clean it. Right-click the air to choose one of 15 markings: lines, dashes, arrows, crossings, stop lines and more |
+| **Paving**, **Kerb**, **Manhole Cover**, **Storm Drain** | Pavements and gutters. The kerb is low enough to drive over |
+| **Speed Bump**, **Wheel Stop**, **Cat's Eye** | The bump really does jolt the car |
+| **Traffic Cone**, **Traffic Barrel**, **Road Barricade** | Cars knock them over; they drop as items |
+| **Concrete Barrier**, **Guard Rail**, **Tyre Stack** | Barriers stop cars. Tyre stacks soften the hit |
+| **Bollard**, **Boom Gate** | Redstone lowers the bollard. The gate opens by hand, by redstone, or when you honk |
+| **Traffic Light** | Lights at one junction stay in step with each other. A redstone signal turns them to flashing amber |
+| **Road Sign** | 16 signs. Right-click for the next, sneak to go back |
+| **Street Lamp**, **Workshop Light** | The street lamp comes on by itself at dusk |
+| **Garage Door** | Place the sections in a rectangle; the whole door rolls up by hand or redstone |
+| **Car Lift** | Park on it and right-click: it raises the car and slowly repairs it |
+| **Showroom Turntable** | Slowly turns the car parked on it |
+| **Tool Chest** | 27 slots |
+| **Fuel Drum** | Holds 200 L. Fill cans from it |
+| **EV Charger** | Charges electric cars. Runs by itself, or off a power mod's cables |
+| **Garage Floor**, **Diamond Plate**, **Corrugated Metal** | Floors and walls for the workshop |
+
 ## 💻 Works with computer mods
 
 If you also have one of these installed, Motorworks adds its own apps to them:
@@ -192,6 +220,25 @@ If you also have one of these installed, Motorworks adds its own apps to them:
 
 Ordered cars cost emeralds (free in creative), and a few seconds later the car is parked right next to you. If
 there's no room, it goes in your inventory instead. Both mods are optional; Motorworks works fine without them.
+
+## 🧩 Other mods
+
+Motorworks needs only Fabric API. If you have any of these, it joins in by itself:
+
+| | |
+|---|---|
+| **Power mods** (Tech Reborn, Modern Industrialization, Powah, Energized Power and anything else on the Team Reborn Energy API) | Their cables power the EV Charger |
+| **Fluid mods** (Create, Modern Industrialization, Tech Reborn...) | Fuel Tanks, Fuel Drums and Fuel Hatches take their pipes and buckets. Diesel, biofuel, petrol, ethanol and so on count as fuel, some better than others |
+| **Hoppers and item pipes** | Load and unload any car or trailer with a boot, just like a chest minecart. Locked cars stay shut |
+| **Jade** | Shows a car's plate, fuel and condition |
+| **Mod Menu** | A settings screen: mph, tyre marks, dust, light beams, key hints and camera shake |
+| **Wrenches** from Create and others | Turn Motorworks blocks round |
+| **Block mods** | Over 1,300 fences, panes, leaves and flowers from 100 mods can be smashed, and their roads, sands, snows and muds grip like the real thing |
+| **Claim mods** | A car can't smash blocks its driver couldn't break |
+| **Carry On** | Won't pick up cars or multi-part blocks |
+
+Pack makers can change all of this with tags: `motorworks:surface/*`, `motorworks:smashable`, `motorworks:flimsy`,
+`motorworks:cushioning`, `motorworks:wrenches`, and the fluid tags `motorworks:fuel/strong`, `regular` and `weak`.
 
 ## 🏷️ Brands and model years
 
@@ -341,6 +388,8 @@ Craft one from `P C P` / `_ S _` / `_ S _` (paper, compass, sticks) and map your
 | <kbd>W</kbd> / <kbd>S</kbd> | Accelerate / brake and reverse |
 | <kbd>A</kbd> / <kbd>D</kbd> | Steer |
 | <kbd>Space</kbd> | Handbrake (lets the tail slide) |
+| <kbd>Y</kbd> | Automatic / manual gearbox |
+| <kbd>.</kbd> / <kbd>,</kbd> | Gear up / down (manual) |
 | <kbd>C</kbd> | Cruise control (above ~10 km/h; hold <kbd>W</kbd> to raise the set speed) |
 | <kbd>N</kbd> | Touchscreen: radio and car settings in every car, plus map and GPS in modern cars |
 | <kbd>H</kbd> | Horn |
@@ -392,13 +441,30 @@ leaving the seat.
 
 ## 🏁 Driving model
 
-- **Grip-limited bicycle model** with its own sideways velocity: push past the tyres' grip and the car understeers and
-  slides. The handbrake unloads the rear for a drift. Ice, packed ice, blue ice and slime cut grip a lot.
-- **Weight transfer**: braking loads the front tyres for sharper turn-in, and hard throttle unloads them for more understeer.
-- **Automatic gearbox** (4, 5 or 6 speeds; the electric Arc has a single speed) with a short torque cut on each upshift. The driver's right hand reaches for the shifter on every change.
-- **Terrain tilt** from four ground probes, plus spring-damper body roll and pitch, a thump on landing, eased ledge
-  climbs and a small bounce off walls.
-- Hitting things hard hurts the riders, and running into mobs or players at speed hurts them.
+- **Tyres**: front and rear grip are worked out separately, from the weight on them and the surface under them. Turn in
+  too fast and the nose runs wide; use too much power in a rear-driven car and the back steps out. Front-, rear- and
+  four-wheel-drive cars each feel different.
+- **Surfaces**: asphalt, concrete and brick grip best, then packed paths, dirt, gravel, sand, snow, mud and ice. Loose ground
+  also slows you down, less so in a 4x4. Rain makes everything slipperier.
+- **Brakes**: older cars lock their wheels and slide; newer ones have ABS, and from the 2000s stability control. The
+  handbrake locks the rear for a drift.
+- **Gearbox**: automatic by default. <kbd>Y</kbd> switches to manual, then <kbd>.</kbd> and <kbd>,</kbd> change gear.
+- **Hills, weight and towing**: slopes slow you down or speed you up, a heavy car pushes a light one, and a loaded trailer
+  dulls everything.
+- **Tyre marks, dust and spray** follow what the tyres are doing.
+- **Water**: fine up to the sills. Deeper than that and a car floods.
+
+### Damage
+
+Crashes wear a car down. Below half it smokes and loses power, below a quarter it limps, and at zero it won't run. Right-click it with a
+**Repair Kit**, or park it on a **Car Lift**. Seat belts matter: the same crash hurts more in a 1930s car.
+Nothing wears out while the driver is in creative mode.
+
+| Game rule | Default | Off means |
+|---|---|---|
+| `carDamage` | true | Crashes never damage cars |
+| `carsUseFuel` | true | Tanks never empty |
+| `carsSmashBlocks` | true | Cars stop at fences, leaves and cones instead of going through |
 
 ## 🧑‍💻 Building from source
 
@@ -417,7 +483,10 @@ Every push to `main` is built by GitHub Actions and published as a new
 
 | Path | What it does |
 |---|---|
-| `CarEntity` | Physics, gearbox, cruise control, seats, dye, pickup and impacts |
+| `CarPhysics`, `Surface` | The tyre model and how each surface grips |
+| `CarEntity` | Cruise control, seats, dye, pickup, damage and impacts |
+| `block/` | Roads and garage blocks (data and meshes written by `tools/blocks.py`) |
+| `compat/`, `tools/compat.py` | Other mods: energy, Jade, Mod Menu, wrenches, and the tags naming their blocks |
 | `CarType` | Per-vehicle speed, handling, hitbox and seat positions |
 | `client/CarModels` | The ten procedural models and the shared cabin kit |
 | `client/DriverPose`, `mixin/client` | Driver and passenger arm poses (steering, shifting) |

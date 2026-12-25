@@ -1,24 +1,24 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "N",
-    "R",
-    "I"
-  ],
-  "key": {
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "R": {
-      "item": "minecraft:redstone_torch"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    }
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "N",
+  "R",
+  "I"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:iron_nugget"
   },
-  "result": {
-    "item": "motorworks:key_fob",
-    "count": 1
+  "R": {
+   "item": "minecraft:redstone_torch"
+  },
+  "I": {
+   "tag": "c:iron_ingots"
   }
+ },
+ "result": {
+  "item": "motorworks:key_fob",
+  "count": 1
+ }
 }

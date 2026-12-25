@@ -2,6 +2,106 @@
  "replace": false,
  "values": [
   "minecraft:gravel",
-  "minecraft:suspicious_gravel"
+  "minecraft:suspicious_gravel",
+  {
+   "id": "chipped:andesite_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:dirty_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:dusty_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:orange_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:rought_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:sandy_gravel",
+   "required": false
+  },
+  {
+   "id": "chipped:sifted_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c0_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c1_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c2_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c3_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c4_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c5_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c6_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c7_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c8_gravel",
+   "required": false
+  },
+  {
+   "id": "compressedblocks:c9_gravel",
+   "required": false
+  },
+  {
+   "id": "dimdoors:gravel_slab",
+   "required": false
+  },
+  {
+   "id": "dimdoors:gravel_stairs",
+   "required": false
+  },
+  {
+   "id": "supplementaries:raked_gravel",
+   "required": false
+  },
+  {
+   "id": "unusual_furniture:bag_of_pebbles",
+   "required": false
+  },
+  {
+   "id": "vs_eureka:ballast",
+   "required": false
+  },
+  {
+   "id": "vs_sails:ballast_block",
+   "required": false
+  },
+  {
+   "id": "vs_sails:magic_ballast_block",
+   "required": false
+  },
+  {
+   "id": "vs_tournament:ballast",
+   "required": false
+  }
  ]
 }

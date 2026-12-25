@@ -1,0 +1,7 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:fossil_fuel_ore",
+  "motorworks:deepslate_fossil_fuel_ore"
+ ]
+}
