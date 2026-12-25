@@ -617,6 +617,66 @@ public final class CarType {
         }
     }
 
+    /** What sort of vehicle it is, for handling: a showroom segment, or the nearest one to a hand-built model. */
+    public String segment() {
+        if (design != null) {
+            return design.segment;
+        }
+        return switch (id) {
+            case "sports", "coupe" -> "sport";
+            case "apex" -> "super";
+            case "hatchback" -> "small";
+            case "wagon" -> "wagon";
+            case "taxi" -> "taxi";
+            case "police" -> "exec";
+            case "pickup" -> "pickup";
+            case "suv" -> "suv";
+            case "offroader" -> "offroad";
+            case "van", "box_truck", "school_bus", "rv" -> "van";
+            case "minivan" -> "mpv";
+            default -> isBike() ? "dirt_bike".equals(id) ? "offroad" : "bike" : "sedan";
+        };
+    }
+
+    /** Share of the engine's push that goes to the front wheels: 0 rear-wheel drive, 1 front-wheel drive, between = all four. */
+    public double driveFront(int era) {
+        int decade = 0;
+        while (decade < CarSpec.DECADES.length - 1 && CarSpec.DECADES[decade] != era) {
+            decade++;
+        }
+        boolean old = decade < Design.E80;
+        return switch (segment()) {
+            case "suv", "offroad", "pickup" -> isBike() ? 0 : 0.45;
+            case "small", "micro", "compact", "mpv" -> old && decade < Design.E70 ? 0 : 1;
+            case "wagon" -> old ? 0 : 0.5;
+            case "sedan" -> old ? 0 : 1;
+            case "super" -> decade >= Design.E20 ? 0.3 : 0;
+            default -> electric ? 0.45 : 0;
+        };
+    }
+
+    /** 0 = low sports car on road tyres .. 1 = built for mud. */
+    public double offroad() {
+        return switch (segment()) {
+            case "offroad" -> 1.0;
+            case "pickup" -> 0.75;
+            case "suv" -> 0.65;
+            case "wagon", "van", "mpv" -> 0.35;
+            case "sport", "coupe", "roadster", "muscle", "hotrod" -> 0.1;
+            case "super" -> 0.0;
+            default -> 0.25;
+        };
+    }
+
+    /** Weight compared with an ordinary saloon, for shunts and towing. */
+    public double mass() {
+        if (isBike()) {
+            return 0.2;
+        }
+        float[] e = extent();
+        return Math.max(0.4, 2 * e[0] * (e[2] - e[1]) * Math.min(3.0, e[3]) / 14.6);
+    }
+
     public boolean isMesh() {
         return render != Render.PROCEDURAL;
     }

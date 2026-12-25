@@ -60,7 +60,7 @@ public class ScannerScreen extends Screen {
         rows.add(new String[]{"Tyres", CarSpec.tyres(spec) == 0 ? "stock" : "stage " + CarSpec.tyres(spec)});
         rows.add(new String[]{"Suspension", new String[]{"stock", "sport", "lifted"}[CarSpec.suspension(spec)]});
         rows.add(new String[]{"Wheels", CarSpec.wheel(spec) < 0 ? "factory" : CarSpec.WHEEL_NAMES[Math.min(CarSpec.WHEEL_NAMES.length - 1, CarSpec.wheel(spec))]});
-        rows.add(new String[]{"Seats", String.valueOf(t.seats.length)});
+        rows.add(new String[]{"Condition", Math.round(car.getCondition()) + "%"});
         int yy = y1 + 28;
         for (String[] r : rows) {
             ctx.drawText(textRenderer, r[0], lx, yy, DIM, false);

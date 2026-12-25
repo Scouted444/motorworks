@@ -29,7 +29,7 @@ public class MotorworksClient implements ClientModInitializer {
     private static KeyBinding hornKey;
     private static KeyBinding cruiseKey;
     private static KeyBinding screenKey;
-    private static KeyBinding leftKey, rightKey, hazardKey, lightsKey, policeKey, radioKey;
+    private static KeyBinding leftKey, rightKey, hazardKey, lightsKey, policeKey, radioKey, manualKey, gearUpKey, gearDownKey;
     private static boolean lastBlink;
     private static int helpTicks;
 
@@ -79,6 +79,29 @@ public class MotorworksClient implements ClientModInitializer {
                     net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, blink ? 1.9f : 1.6f, 0.25f));
         }
         lastBlink = blink;
+    }
+
+    private static void tickGearbox(MinecraftClient client) {
+        CarEntity car = client.player != null && client.player.getVehicle() instanceof CarEntity c
+                && c.getControllingPassenger() == client.player && !c.getCarType().isBoat() ? c : null;
+        while (manualKey.wasPressed()) {
+            if (car != null) {
+                boolean on = car.toggleManual();
+                client.inGameHud.setOverlayMessage(on ? Text.literal("Manual gearbox: ").append(gearUpKey.getBoundKeyLocalizedText())
+                        .append(Text.literal(" up, ")).append(gearDownKey.getBoundKeyLocalizedText()).append(Text.literal(" down"))
+                        : Text.literal("Automatic gearbox"), false);
+            }
+        }
+        while (gearUpKey.wasPressed()) {
+            if (car != null && car.manual) {
+                car.shift(1);
+            }
+        }
+        while (gearDownKey.wasPressed()) {
+            if (car != null && car.manual) {
+                car.shift(-1);
+            }
+        }
     }
 
     private static void sendSetting(int id, int value) {
@@ -141,8 +164,42 @@ public class MotorworksClient implements ClientModInitializer {
                 "key.motorworks.police_lights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.motorworks"));
         radioKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.motorworks.police_radio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.motorworks"));
+        manualKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.manual", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.motorworks"));
+        gearUpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.gear_up", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, "key.categories.motorworks"));
+        gearDownKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.motorworks.gear_down", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, "key.categories.motorworks"));
         PoliceRadioClient.register();
         MdtScreen.register();
+
+        ClientPlayNetworking.registerGlobalReceiver(com.motorworks.MotorRules.RULES_PACKET, (client, handler, buf, responseSender) -> {
+            boolean smash = buf.readBoolean();
+            client.execute(() -> CarEntity.smashAllowed = smash);
+        });
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.INIT.register((handler, client) -> CarEntity.smashAllowed = false);
+        CarEntity.impactHook = (car, vx, vz, hit, landing) -> {
+            net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeBoolean(landing);
+            buf.writeFloat((float) vx);
+            buf.writeFloat((float) vz);
+            buf.writeFloat((float) hit);
+            ClientPlayNetworking.send(Motorworks.IMPACT_PACKET, buf);
+        };
+        CarEntity.smashHook = (car, blocks) -> {
+            net.minecraft.client.world.ClientWorld w = MinecraftClient.getInstance().world;
+            net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+            buf.writeVarInt(blocks.size());
+            for (net.minecraft.util.math.BlockPos p : blocks) {
+                buf.writeBlockPos(p);
+                if (w != null) {                                    // gone straight away here; the server confirms (or puts it back)
+                    w.addBlockBreakParticles(p, w.getBlockState(p));
+                    w.setBlockState(p, w.getFluidState(p).getBlockState(), 19);
+                }
+            }
+            ClientPlayNetworking.send(Motorworks.SMASH_PACKET, buf);
+        };
+        WorldRenderEvents.AFTER_ENTITIES.register(TyreMarks::render);
 
         // road map for navigation and the Road Surveyor overlay
         ClientPlayNetworking.registerGlobalReceiver(com.motorworks.RoadNetwork.SYNC_PACKET, (client, handler, buf, responseSender) -> {
@@ -213,6 +270,8 @@ public class MotorworksClient implements ClientModInitializer {
             SatMap.tick(client);
             SirenSound.tickAll(client);
             tickSignalsAndPolice(client);
+            TyreMarks.tick(client);
+            tickGearbox(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {
@@ -270,7 +329,13 @@ public class MotorworksClient implements ClientModInitializer {
         int color = rpm < 0.7f ? 0xFF55FF55 : rpm < 0.9f ? 0xFFFFD040 : 0xFFFF5555;
         context.fill(x0, y + 12, x0 + fill, y + 15, color);
 
-        String gearText = gear < 0 ? "R" : gear == 0 ? "N" : Integer.toString(gear);
+        String gearText = (gear < 0 ? "R" : gear == 0 ? "N" : Integer.toString(gear)) + (car.manual ? "M" : "");
+        if (car.getCondition() < 60f) {                     // engine warning: amber, then red
+            float c = car.getCondition();
+            boolean blinkOn = c >= 25f || ((client.world.getTime() / 8) & 1) == 0;
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(c <= 0f ? "BROKEN DOWN" : "CHECK ENGINE " + Math.round(c) + "%"),
+                    cx, y - 33, c < 25f ? (blinkOn ? 0xFF5555 : 0x992222) : 0xFFD040);
+        }
         context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(shownSpeed + " " + ClientPrefs.unit()), cx, y, 0xFFFFFF);
         // indicator arrows either side of the speed, flashing with the lamps
         int sig = car.getSignal();

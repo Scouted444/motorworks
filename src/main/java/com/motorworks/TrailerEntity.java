@@ -269,12 +269,32 @@ public class TrailerEntity extends Entity {
         // no jack-knifing past 80 degrees
         float rel = MathHelper.clamp(MathHelper.wrapDegrees(yaw - car.getYaw()), -80f, 80f);
         yaw = car.getYaw() + rel;
-        Vec3d f = fwd(yaw);
-        double y = car.getY();
+        Vec3d f = fwd(yaw), l = left(yaw);
+        double x = hitch.x - f.x * type.hitchZ, z = hitch.z - f.z * type.hitchZ;
+        // its own wheels find their own ground, so it climbs kerbs and hills a moment after the car does
+        double w = type.halfWidth * 0.8, base = Math.max(getY(), car.getY() - 1.2);
+        double a = CarEntity.groundAt(getWorld(), x + l.x * w, z + l.z * w, base), b = CarEntity.groundAt(getWorld(), x - l.x * w, z - l.z * w, base);
+        double want = MathHelper.clamp((a + b) / 2, car.getY() - 1.6, car.getY() + 1.6);
+        double gap = want - getY();
+        double y = Math.abs(gap) > 3 ? car.getY() : getY() + MathHelper.clamp(gap * 0.45, -0.45, 0.45);
         prevYaw = getYaw();
         setYaw(yaw);
-        setPosition(hitch.x - f.x * type.hitchZ, y, hitch.z - f.z * type.hitchZ);
+        setPosition(x, y, z);
         setVelocity(Vec3d.ZERO);
+        double load = switch (type) {
+            case UTILITY -> 0.35;
+            case CAMPER -> 0.9;
+            case HAULER -> 0.7;
+        };
+        if (type == TrailerType.HAULER && getFirstPassenger() instanceof CarEntity carried) {
+            load += carried.getCarType().mass();
+        }
+        car.tow(load);
+    }
+
+    /** Nose-up angle (degrees, positive = nose down) that keeps the tongue on the hitch while the wheels stay on the ground. */
+    public float pitchTo(double carY, double ownY) {
+        return (float) -Math.toDegrees(Math.atan2(carY - ownY, type.hitchZ));
     }
 
     /** Car hauler: an empty car standing still on the deck gets strapped down. */

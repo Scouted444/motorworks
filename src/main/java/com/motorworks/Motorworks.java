@@ -23,6 +23,10 @@ public class Motorworks implements ModInitializer {
     public static final Identifier HORN_PACKET = new Identifier(MOD_ID, "horn");
     /** Client to server: "I just got out of this car, and it was here". */
     public static final Identifier PARK_PACKET = new Identifier(MOD_ID, "park");
+    /** Client to server, from the driver: the car hit something (landing?, velocity x and z, speed lost). */
+    public static final Identifier IMPACT_PACKET = new Identifier(MOD_ID, "impact");
+    /** Client to server, from the driver: the car went through these breakable blocks. */
+    public static final Identifier SMASH_PACKET = new Identifier(MOD_ID, "smash");
     /** Client to server: set this car's number plate. */
     public static final Identifier PLATE_PACKET = new Identifier(MOD_ID, "plate");
     /** Client to server: stamp the License Plate item in this hand. */
@@ -140,6 +144,7 @@ public class Motorworks implements ModInitializer {
     @Override
     public void onInitialize() {
         ModSounds.register();
+        MotorRules.init();
         ImportedCars.load();
         CarLibrary.load();
 
@@ -264,6 +269,23 @@ public class Motorworks implements ModInitializer {
         showroomTab("cars_2020s", "orsino_tempesta_2023", CarSpec.MODERN);
         showroomTab("cars_concept", "lodestar_parallax_2034", CarSpec.CONCEPT);
 
+        ServerPlayNetworking.registerGlobalReceiver(IMPACT_PACKET, (server, player, handler, buf, responseSender) -> {
+            boolean landing = buf.readBoolean();
+            float vx = buf.readFloat(), vz = buf.readFloat(), hit = buf.readFloat();
+            server.execute(() -> {
+                if (player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player) {
+                    car.impact(vx, vz, hit, landing);
+                }
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(SMASH_PACKET, (server, player, handler, buf, responseSender) -> {
+            int n = Math.min(64, buf.readVarInt());
+            java.util.List<net.minecraft.util.math.BlockPos> list = new java.util.ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                list.add(buf.readBlockPos());
+            }
+            server.execute(() -> Smash.blocks(player, list));
+        });
         ServerPlayNetworking.registerGlobalReceiver(SPRAY_PACKET, (server, player, handler, buf, responseSender) -> {
             boolean off = buf.readBoolean();
             int color = buf.readVarInt();
@@ -363,7 +385,10 @@ public class Motorworks implements ModInitializer {
 
         // Road maps follow players around: on joining, changing dimension and respawning.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                server.execute(() -> RoadNetwork.syncTo(handler.getPlayer())));
+                server.execute(() -> {
+                    RoadNetwork.syncTo(handler.getPlayer());
+                    MotorRules.tell(handler.getPlayer());
+                }));
         net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
                 RoadNetwork.syncTo(player));
         net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) ->

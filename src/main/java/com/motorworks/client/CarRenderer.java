@@ -111,7 +111,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         ms.translate(0.0f, 0.45f, 0.0f);
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(pitch));
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(roll));
-        ms.translate(0.0f, -0.45f + car.rideOffset(), 0.0f);   // suspension upgrade: lowered or lifted body
+        ms.translate(0.0f, -0.45f + car.rideOffset() + MathHelper.lerp(tickDelta, car.prevBodyHeave, car.bodyHeave), 0.0f);   // suspension upgrade: lowered or lifted body
         float[] doors = new float[8];
         for (int i = 0; i < 8; i++) {
             doors[i] = MathHelper.lerp(tickDelta, car.prevDoorAnim[i], car.doorAnim[i]);

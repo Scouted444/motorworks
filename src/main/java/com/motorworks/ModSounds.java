@@ -10,6 +10,7 @@ public final class ModSounds {
     public static SoundEvent ENGINE;
     public static SoundEvent SIREN;
     public static SoundEvent RADIO_CHIRP;
+    public static SoundEvent CRASH, SKID, GRAVEL, RATCHET;
 
     private ModSounds() {
     }
@@ -19,6 +20,10 @@ public final class ModSounds {
         ENGINE = register("car_engine");
         SIREN = register("siren");
         RADIO_CHIRP = register("radio_chirp");
+        CRASH = register("car_crash");
+        SKID = register("tyre_skid");
+        GRAVEL = register("loose_ground");
+        RATCHET = register("ratchet");
     }
 
     private static SoundEvent register(String name) {

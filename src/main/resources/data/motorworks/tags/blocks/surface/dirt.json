@@ -1,0 +1,11 @@
+{
+ "replace": false,
+ "values": [
+  "#minecraft:dirt",
+  "minecraft:farmland",
+  "minecraft:clay",
+  "minecraft:moss_carpet",
+  "minecraft:hay_block",
+  "minecraft:dried_kelp_block"
+ ]
+}

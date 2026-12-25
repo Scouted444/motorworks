@@ -35,5 +35,28 @@
     "sounds": [
       "motorworks:radio_chirp"
     ]
+  },
+  "car_crash": {
+    "subtitle": "subtitles.motorworks.crash",
+    "sounds": [
+      "motorworks:car_crash"
+    ]
+  },
+  "tyre_skid": {
+    "subtitle": "subtitles.motorworks.skid",
+    "sounds": [
+      "motorworks:tyre_skid"
+    ]
+  },
+  "loose_ground": {
+    "sounds": [
+      "motorworks:loose_ground"
+    ]
+  },
+  "ratchet": {
+    "subtitle": "subtitles.motorworks.ratchet",
+    "sounds": [
+      "motorworks:ratchet"
+    ]
   }
 }

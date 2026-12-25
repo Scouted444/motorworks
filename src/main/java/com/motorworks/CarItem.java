@@ -74,6 +74,10 @@ public class CarItem extends Item {
         }
         tooltip.add(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
         tooltip.addAll(CarSpec.describe(spec));
+        if (stack.getNbt() != null && stack.getNbt().contains("Condition")) {
+            int c = Math.round(stack.getNbt().getFloat("Condition"));
+            tooltip.add(Text.literal("Condition: " + c + "%").formatted(c < 25 ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.YELLOW));
+        }
     }
 
     /** Boats go on the water: aim at it and use the item. */
@@ -134,6 +138,9 @@ public class CarItem extends Item {
         car.setSpec(specOf(stack));
         if (stack.getNbt() != null && stack.getNbt().contains("Fuel")) {
             car.setFuel(stack.getNbt().getDouble("Fuel"));
+        }
+        if (stack.getNbt() != null && stack.getNbt().contains("Condition")) {
+            car.setCondition(stack.getNbt().getFloat("Condition"));
         }
         if (stack.getNbt() != null && stack.getNbt().contains("Plate")) {
             car.setPlate(stack.getNbt().getString("Plate"));

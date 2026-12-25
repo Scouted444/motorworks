@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "#minecraft:soul_speed_blocks",
+  "minecraft:mud",
+  "minecraft:muddy_mangrove_roots",
+  "minecraft:honey_block",
+  "minecraft:slime_block"
+ ]
+}

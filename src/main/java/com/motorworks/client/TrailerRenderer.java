@@ -47,10 +47,13 @@ public class TrailerRenderer extends EntityRenderer<TrailerEntity> {
             yaw = carYaw + MathHelper.clamp(MathHelper.wrapDegrees(yaw - carYaw), -80f, 80f);
             double ty = Math.toRadians(yaw);
             float len = trailer.type.hitchZ;
-            Vec3d pose = new Vec3d(hitch.x + Math.sin(ty) * len, carPos.y, hitch.z - Math.cos(ty) * len);
+            Vec3d pose = new Vec3d(hitch.x + Math.sin(ty) * len, axle.y, hitch.z - Math.cos(ty) * len);
             ms.translate(pose.x - axle.x, pose.y - axle.y, pose.z - axle.z);
         }
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+        if (car != null) {
+            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(trailer.pitchTo(car.getLerpedPos(tickDelta).y, trailer.getLerpedPos(tickDelta).y)));
+        }
 
         int sky = LightmapTextureManager.getSkyLightCoordinates(light);
         int block = LightmapTextureManager.getBlockLightCoordinates(light);
