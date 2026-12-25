@@ -28,8 +28,9 @@ class Mesh:
                 if hi + s > 16.001: s -= hi + s - 16
                 uv = [tuple(c[j] + s if j == i else c[j] for j in (0, 1)) for c in uv]
         return uv
-    def box(self, a, b, tex, skip='', cull=True, shade=True, fit='', **per):
-        """tex for every face, or per face: n s e w u d = texture. fit: faces stretched over the whole tile."""
+    def box(self, a, b, tex, skip='', cull=True, shade=True, fit='', cut={}, **per):
+        """tex for every face, or per face: n s e w u d = texture. fit: faces stretched over the whole tile.
+        cut: face -> (u0, v0, u1, v1), the piece of the tile to use."""
         x0, y0, z0 = a; x1, y1, z1 = b
         F = dict(
             n=[(x1, y1, z0), (x1, y0, z0), (x0, y0, z0), (x0, y1, z0)], s=[(x0, y1, z1), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1)],
@@ -41,7 +42,8 @@ class Mesh:
             if f in skip: continue
             t = per.get(f, tex)
             uv = None
-            if f in fit or fit == 'all': uv = [(0, 0), (0, 16), (16, 16), (16, 0)]
+            if f in cut: u0, v0, u1, v1 = cut[f]; uv = [(u0, v0), (u0, v1), (u1, v1), (u1, v0)]
+            elif f in fit or fit == 'all': uv = [(0, 0), (0, 16), (16, 16), (16, 0)]
             elif f in 'nse w': 
                 if f == 'n': uv = [(16 - x, 16 - y) for x, y, z in p]
                 if f == 's': uv = [(x, 16 - y) for x, y, z in p]

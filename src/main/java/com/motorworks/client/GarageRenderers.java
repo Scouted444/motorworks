@@ -8,10 +8,12 @@ import com.motorworks.block.TurntableBlock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -24,7 +26,7 @@ final class GarageRenderers {
     private GarageRenderers() {
     }
 
-    private static final int RED = 14, YELLOW = 4, GREY = 7, LIGHT = 8;
+    private static final int CABLE = 9;
 
     private static Gfx gfx(MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay, int color) {
         Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, color, true, false);
@@ -58,32 +60,43 @@ final class GarageRenderers {
             ms.push();
             ms.translate(0.5, 0, 0.5);
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-be.yaw));
-            Gfx g = gfx(ms, vcp, light, overlay, YELLOW);
-            float top = Math.max(0.20f, h), under = top - 0.10f;
+            BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
+            Sprite paint = BlockSkin.sprite("yellow"), plate = BlockSkin.sprite("diamond_plate"), steel = BlockSkin.sprite("steel"), dark = BlockSkin.sprite("steel_dark"), hazard = BlockSkin.sprite("hazard");
+            float top = Math.max(0.20f, h), under = top - 0.125f;
             for (int s = -1; s <= 1; s += 2) {                      // two runways, one under each side's tyres
-                float a = s * 0.52f, b = s * 1.02f, x0 = Math.min(a, b), x1 = Math.max(a, b);
-                g.box(x0, under, -1.95f, x1, top - 0.02f, 1.95f, Gfx.PAINT);
-                g.box(x0 + 0.05f, top - 0.02f, -1.90f, x1 - 0.05f, top, 1.90f, Gfx.MESH);
-                g.hull(new float[][]{{x0, under, 1.95f}, {x1, under, 1.95f}, {x1, top - 0.02f, 1.95f}, {x0, top - 0.02f, 1.95f},       // little ramps at the ends
-                        {x0, under, 2.25f}, {x1, under, 2.25f}, {x1, under + 0.02f, 2.25f}, {x0, under + 0.02f, 2.25f}}, Gfx.PAINT_DARK);
-                g.hull(new float[][]{{x0, under, -2.25f}, {x1, under, -2.25f}, {x1, under + 0.02f, -2.25f}, {x0, under + 0.02f, -2.25f},
-                        {x0, under, -1.95f}, {x1, under, -1.95f}, {x1, top - 0.02f, -1.95f}, {x0, top - 0.02f, -1.95f}}, Gfx.PAINT_DARK);
+                float x0 = s < 0 ? -1.03125f : 0.53125f, x1 = x0 + 0.5f;
+                g.box(x0, under, -1.9375f, x1, top, 1.9375f, paint, plate);
+                for (int e = -1; e <= 1; e += 2) {                  // little ramps at the ends
+                    float z = e * 1.9375f, y = under + 0.02f, len = (float) Math.hypot(0.3125f, top - y);
+                    float[] out = {0, (y - top) / len, e * 0.3125f / len};
+                    g.sheet(hazard, new float[]{e > 0 ? x0 : x1, top, z}, new float[]{e, 0, 0}, out, 0.5f, len, 0, 0);
+                    g.sheet(dark, new float[]{e > 0 ? x0 : x1, under, z + e * 0.3125f}, new float[]{e, 0, 0}, new float[]{0, 0, -e}, 0.5f, 0.3125f, 0, 0);
+                    for (int k = 0; k <= 1; k++) {
+                        float x = k == 0 ? x0 : x1;
+                        float[] hi = {x, top, z}, lo = {x, under, z}, far = {x, under, z + e * 0.3125f}, tip = {x, y, z + e * 0.3125f};
+                        float[][] q = {hi, lo, far, tip}, t = {{0, 0}, {0, 2}, {5, 2}, {5, 1.7f}};
+                        if ((k == 0) != (e > 0)) {
+                            q = new float[][]{hi, tip, far, lo};
+                            t = new float[][]{{0, 0}, {5, 1.7f}, {5, 2}, {0, 2}};
+                        }
+                        g.quad(paint, q, t);
+                    }
+                }
             }
             if (under > 0.18f) {
                 float reach = 1.5f * (float) Math.sqrt(Math.max(0.15, 1 - (under / 1.9f) * (under / 1.9f) * 0.75f));
-                g.box(-0.62f, 0.0f, -1.6f, -0.50f, 0.10f, 1.6f, Gfx.TRIM);
-                g.box(0.50f, 0.0f, -1.6f, 0.62f, 0.10f, 1.6f, Gfx.TRIM);
+                g.box(-0.625f, 0.0f, -1.625f, -0.50f, 0.125f, 1.625f, dark);
+                g.box(0.50f, 0.0f, -1.625f, 0.625f, 0.125f, 1.625f, dark);
                 for (int s = -1; s <= 1; s += 2) {                  // the scissors
-                    g.bar(s * 0.60f, 0.10f, -reach, s * 0.60f, under, reach, 0.07f, 0.12f, Gfx.PAINT_DARK);
-                    g.bar(s * 0.51f, 0.10f, reach, s * 0.51f, under, -reach, 0.07f, 0.12f, Gfx.PAINT_LIGHT);
+                    g.strut(s * 0.60f, 0.10f, -reach, under, reach, 0.0625f, 0.125f, paint);
+                    g.strut(s * 0.51f, 0.10f, reach, under, -reach, 0.0625f, 0.125f, steel);
                 }
                 float mid = (0.10f + under) / 2;
-                g.box(-0.66f, mid - 0.04f, -0.04f, 0.66f, mid + 0.04f, 0.04f, Gfx.CHROME);     // pivot
-                g.bar(0, 0.14f, -0.35f, 0, mid, 0f, 0.12f, 0.12f, Gfx.CHROME);                 // hydraulic ram
-                g.box(-0.60f, under - 0.05f, reach - 0.05f, 0.60f, under, reach + 0.05f, Gfx.PAINT_DARK);
-                g.box(-0.60f, under - 0.05f, -reach - 0.05f, 0.60f, under, -reach + 0.05f, Gfx.PAINT_DARK);
+                g.box(-0.6875f, mid - 0.0625f, -0.0625f, 0.6875f, mid + 0.0625f, 0.0625f, dark);     // pivot
+                g.strut(0, 0.14f, -0.35f, mid, 0f, 0.125f, 0.125f, steel);                          // hydraulic ram
+                g.box(-0.625f, under - 0.0625f, reach - 0.0625f, 0.625f, under, reach + 0.0625f, dark);
+                g.box(-0.625f, under - 0.0625f, -reach - 0.0625f, 0.625f, under, -reach + 0.0625f, dark);
             }
-            g.finish();
             ms.pop();
         }
     }
@@ -102,28 +115,16 @@ final class GarageRenderers {
             }
             ms.push();
             ms.translate(0.5, 0, 0.5);
-            ring(gfx(ms, vcp, light, overlay, GREY), R + 0.10f, R, 0, 0.07f, Gfx.LED_LAMP);        // a ring of light round the edge
+BlockSkin glow = new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);       // a ring of light round the edge
+            glow.walls(BlockSkin.sprite("lamp_on"), BlockSkin.ngon(N, R + 0.0625f), 0, 0.0625f);
+            glow.floor(BlockSkin.sprite("lamp_on"), BlockSkin.ngon(N, R + 0.0625f), 0.0625f);
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-MathHelper.lerp(tickDelta, be.prevAngle, be.angle)));
-            Gfx g = gfx(ms, vcp, light, overlay, LIGHT);
-            ring(g, R, R - 0.22f, 0, H, Gfx.CHROME);
-            ring(g, R - 0.22f, 0.02f, 0, H - 0.004f, Gfx.PAINT);
-            for (int i = 0; i < 4; i++) {                           // joints between the plates
-                double a = Math.PI / 4 * i;
-                float c = (float) Math.cos(a), s = (float) Math.sin(a), w = 0.012f, l = R - 0.22f;
-                g.hull(new float[][]{{-c * l - s * w, H - 0.004f, -s * l + c * w}, {-c * l + s * w, H - 0.004f, -s * l - c * w}, {-c * l + s * w, H, -s * l - c * w}, {-c * l - s * w, H, -s * l + c * w},
-                        {c * l - s * w, H - 0.004f, s * l + c * w}, {c * l + s * w, H - 0.004f, s * l - c * w}, {c * l + s * w, H, s * l - c * w}, {c * l - s * w, H, s * l + c * w}}, Gfx.PAINT_DARK);
-            }
-            g.finish();
+            BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
+            Sprite steel = BlockSkin.sprite("steel");
+            g.walls(steel, BlockSkin.ngon(N, R), 0, H);
+            g.floor(steel, BlockSkin.ngon(N, R), H - 0.004f);
+            g.floor(BlockSkin.sprite("diamond_plate"), BlockSkin.ngon(N, R - 0.1875f), H);
             ms.pop();
-        }
-
-        private static void ring(Gfx g, float out, float in, float y0, float y1, int mat) {
-            for (int i = 0; i < N; i++) {
-                double a = Math.PI * 2 * i / N, b = Math.PI * 2 * (i + 1) / N;
-                float ca = (float) Math.cos(a), sa = (float) Math.sin(a), cb = (float) Math.cos(b), sb = (float) Math.sin(b);
-                g.hull(new float[][]{{ca * out, y0, sa * out}, {cb * out, y0, sb * out}, {cb * in, y0, sb * in}, {ca * in, y0, sa * in},
-                        {ca * out, y1, sa * out}, {cb * out, y1, sb * out}, {cb * in, y1, sb * in}, {ca * in, y1, sa * in}}, mat);
-            }
         }
     }
 
@@ -144,16 +145,10 @@ final class GarageRenderers {
             ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.toDegrees(Math.atan2(-along.getOffsetZ(), along.getOffsetX()))));
             ms.translate(0, 0, 3.0 / 16);
             ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(up * 84f));
-            Gfx g = gfx(ms, vcp, light, overlay, RED);
-            g.box(-0.42f, -0.10f, -0.05f, -0.10f, 0.10f, 0.05f, Gfx.TRIM);                      // counterweight
-            int n = 14;
-            float x0 = -0.10f, len = 4.35f / n;
-            for (int i = 0; i < n; i++) {
-                float t = 0.075f - 0.02f * i / n;
-                g.box(x0 + i * len, -t, -0.03f, x0 + (i + 1) * len, t, 0.03f, i % 2 == 0 ? Gfx.PAINT : Gfx.WHITE);
-            }
-            g.box(4.10f, -0.04f, 0.03f, 4.18f, 0.04f, 0.05f, Gfx.AMBER_LIT);
-            g.finish();
+            BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
+            g.box(-0.4375f, -0.125f, -0.0625f, -0.125f, 0.125f, 0.0625f, BlockSkin.sprite("black_metal"));          // counterweight
+            g.box(-0.125f, -0.0625f, -0.03125f, 4.25f, 0.0625f, 0.03125f, BlockSkin.sprite("gate_stripes"));
+            new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay).box(4.0625f, -0.0625f, 0.03125f, 4.1875f, 0.0625f, 0.0625f, BlockSkin.sprite("reflector"));
             ms.pop();
         }
     }
@@ -172,7 +167,7 @@ final class GarageRenderers {
             Vec3d outlet = base.add(0.5, 1.34, 0.5).add(out.multiply(0.36));
             Vec3d end, dir;
             MinecraftClient mc = MinecraftClient.getInstance();
-            Gfx g = gfx(ms, vcp, light, overlay, 9);
+            Gfx g = gfx(ms, vcp, light, overlay, CABLE);
             if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
                 float yaw = MathHelper.lerp(tickDelta, car.prevYaw, car.getYaw());
                 double r = Math.toRadians(yaw);

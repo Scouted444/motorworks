@@ -159,7 +159,7 @@ def build():
         m = mesh('light_head_%d' % sig, 'black_metal'); pole(m, 0, 15, 'black_metal', 1.5); m.box((4.6, 0.6, 2.6), (11.4, 15.9, 6.6), T('black_metal'))
         m.box((3.8, 0, 6.6), (12.2, 16, 7), T('yellow'))
         for k, c in enumerate(('red', 'amber', 'green')):
-            y = 10.9 - k * 5.0; m.box((6, y, 2.3), (10, y + 4, 2.6), T('signal_%s%s' % (c, '' if c in on else '_off')), skip='s', fit='n', shade=c not in on)
+            y = 10.9 - k * 5.0; m.box((6, y, 2.3), (10, y + 4, 2.6), T('signal_%s%s' % (c, '' if c in on else '_off')), skip='s', cut={'n': (0, 0, 4, 4)}, shade=c not in on)
             m.box((5.6, y + 4, 0.8), (10.4, y + 4.5, 2.6), T('black_metal')); m.box((5.5, y + 1.6, 1.2), (6, y + 4, 2.6), T('black_metal')); m.box((10, y + 1.6, 1.2), (10.5, y + 4, 2.6), T('black_metal'))
     variants('traffic_light', lambda p: (('light_base', 'light_pole', 'light_head_%d' % p['signal'])[p['part']], FACE[p['facing']]), facing=list(FACE), part=[0, 1, 2], signal=[0, 1, 2, 3, 4])
     i = mesh('traffic_light_item', 'black_metal')
@@ -206,14 +206,14 @@ def build():
     for y0, y1, r in ((0, .8, 6.7), (.8, 4, 6.3), (4, 4.8, 6.7), (4.8, 11.2, 6.3), (11.2, 12, 6.7), (12, 15.2, 6.3), (15.2, 16, 6.7)):
         m.ring(8, 8, r, r, y0, y1, T('drum_blue'))
         if r > 6.5: m.disc(8, 8, r, y1, T('drum_blue') if y1 < 16 else T('drum_top')); m.disc(8, 8, r, y0, T('drum_blue'), up=False)
-    m.quad(T('drum_label'), [(10.3, 11, 2.13), (10.3, 5, 2.13), (5.7, 5, 2.13), (5.7, 11, 2.13)], [(4, 3), (4, 13), (12, 13), (12, 3)])
+    m.quad(T('drum_label'), [(10.3, 11, 2.13), (10.3, 5, 2.13), (5.7, 5, 2.13), (5.7, 11, 2.13)], [(6, 5), (6, 11), (10, 11), (10, 5)])
     variants('oil_drum', lambda p: ('oil_drum', FACE[p['facing']]), facing=list(FACE)); item('oil_drum', 'oil_drum', yaw=205); add('oil_drum', 'Fuel Drum', ['IBI', 'I I', 'III'], drop='drum', help='Holds 200 L of fuel and keeps it when broken. Pipes from other mods work with it')
     for n in ('off', 'on'):
         m = mesh('shop_light_' + n, 'white_metal'); m.box((0.5, 14, 5.5), (15.5, 16, 10.5), T('white_metal')); m.box((1, 13.2, 6), (15, 14, 7.6), T('lamp_' + n), shade=n == 'off'); m.box((1, 13.2, 8.4), (15, 14, 10), T('lamp_' + n), shade=n == 'off')
     variants('shop_light', lambda p: ('shop_light_' + ('on' if p['lit'] == 'true' else 'off'), 0 if p['axis'] == 'x' else 90), axis=['x', 'z'], lit=['true', 'false']); item('shop_light', 'shop_light_on'); add('shop_light', 'Workshop Light', ['III', 'LGL'], 4, help='Hangs from the ceiling. A redstone signal switches it off')
     for n in ('off', 'on'):
         m = mesh('charger_lower_' + n, 'white_metal'); m.box((2.6, 0, 3.6), (13.4, 1.4, 12.4), T('steel_dark')); m.box((3.4, 1.4, 4.4), (12.6, 16, 11.6), T('white_metal')); m.box((3.38, 5, 4.38), (12.62, 6.4, 11.62), T('teal' if n == 'on' else 'steel'), skip='ud', shade=n == 'off')
-        m = mesh('charger_upper_' + n, 'white_metal'); m.box((3.4, 0, 4.4), (12.6, 12.5, 11.6), T('white_metal')); m.quad(T('charger_screen'), [(12, 11.6, 4.36), (12, 2.4, 4.36), (4, 2.4, 4.36), (4, 11.6, 4.36)], [(0, 0), (0, 16), (16, 16), (16, 0)], shade=n == 'off')
+        m = mesh('charger_upper_' + n, 'white_metal'); m.box((3.4, 0, 4.4), (12.6, 12.5, 11.6), T('white_metal')); m.quad(T('charger_screen'), [(12, 11.6, 4.36), (12, 2.4, 4.36), (4, 2.4, 4.36), (4, 11.6, 4.36)], [(0, 0), (0, 9), (8, 9), (8, 0)], shade=n == 'off')
         m.box((3, 12.5, 4), (13, 13.8, 12), T('teal' if n == 'on' else 'steel_dark')); m.box((12.6, 3, 6.5), (13.8, 8, 9.5), T('dark_plastic'))
     variants('ev_charger', lambda p: ('charger_%s_%s' % (('lower', 'upper')[p['part']], 'on' if p['charging'] == 'true' else 'off'), FACE[p['facing']]), charging=['true', 'false'], facing=list(FACE), part=[0, 1])
     i = mesh('ev_charger_item', 'white_metal'); i.add(M['charger_lower_on']); x = Mesh(''); x.add(M['charger_upper_on']); i.add(x.moved(0, 16, 0))
@@ -230,7 +230,7 @@ def build():
     STATES['turntable'] = dict(variants={'powered=true': ref('turntable'), 'powered=false': ref('turntable')}); item('turntable', 'turntable_item', 0.55); add('turntable', 'Showroom Turntable', ['NNN', 'IRI'], help='Slowly turns the car parked on it. A redstone signal stops it')
     # the CD player, now a proper boombox
     for n in ('off', 'on'):
-        m = mesh('cd_player_' + n, 'cd_player_case'); m.box((0.5, 0.6, 5), (15.5, 11, 11.5), T('cd_player_case'), n=T('cd_player_front_' + n), fit='n'); m.box((4, 11, 5.6), (12, 11.6, 11), T('cd_player_case'), u=T('cd_player_lid'), fit='u')
+        m = mesh('cd_player_' + n, 'cd_player_case'); m.box((0.5, 0.6, 5), (15.5, 11, 11.5), T('cd_player_case'), n=T('cd_player_front_' + n), cut={'n': (0, 0, 15, 10)}); m.box((4, 11, 5.6), (12, 11.6, 11), T('cd_player_case'), u=T('cd_player_lid'), cut={'u': (0, 0, 8, 5)})
         for x in (1.4, 12.6): m.box((x, 0, 6), (x + 2, 0.6, 10.5), T('rubber'))
         for x in (0.9, 14.1): m.box((x, 11, 7.6), (x + 1, 14.6, 8.8), T('steel'))
         m.box((0.9, 14, 7.6), (15.1, 15, 8.8), T('rubber'))

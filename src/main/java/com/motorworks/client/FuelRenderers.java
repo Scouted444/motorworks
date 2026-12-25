@@ -17,63 +17,55 @@ import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
 
-/** Block entity renderers for the Fuel Tank (2x2x2) and the Gas Pump, built from the same box primitives as the cars. */
+/** Block entity renderers for the Fuel Tank (2x2x2) and the Gas Pump. */
 final class FuelRenderers {
     private FuelRenderers() {
     }
 
     /** Fuel tank model, centred on x = z = 0, standing on y = 0, 2 blocks across and tall. {@code level} is 0..1. */
-    static void tank(Gfx g, float level) {
-        final float a = 0.92f, c = 0.30f;
-        // skids
-        g.box(-0.94f, 0f, -0.70f, 0.94f, 0.12f, -0.46f, Gfx.TRIM);
-        g.box(-0.94f, 0f, 0.46f, 0.94f, 0.12f, 0.70f, Gfx.TRIM);
-        // body: an octagonal prism (flat sides, chamfered corners)
-        octagon(g, a, c, 0.12f, 1.80f, Gfx.PAINT);
-        // reinforcing bands
-        octagon(g, a + 0.025f, c + 0.01f, 0.40f, 0.50f, Gfx.PAINT_DARK);
-        octagon(g, a + 0.025f, c + 0.01f, 1.40f, 1.50f, Gfx.PAINT_DARK);
-        // stepped top and the fill hatch
-        octagon(g, a - 0.12f, c - 0.04f, 1.80f, 1.88f, Gfx.PAINT_LIGHT);
-        g.box(-0.22f, 1.88f, -0.22f, 0.22f, 1.94f, 0.22f, Gfx.TRIM);
-        g.box(-0.16f, 1.94f, -0.16f, 0.16f, 1.98f, 0.16f, Gfx.CHROME);
-        // sight gauge on the front (+z): a dark tube showing the fuel level
-        float z = a, gy0 = 0.62f, gy1 = 1.30f;
-        g.box(-0.10f, gy0 - 0.06f, z, 0.10f, gy1 + 0.06f, z + 0.03f, Gfx.TRIM);
-        float lvl = gy0 + (gy1 - gy0) * Math.max(0f, Math.min(1f, level));
-        if (lvl > gy0 + 0.005f) {
-            g.box(-0.06f, gy0, z + 0.03f, 0.06f, lvl, z + 0.045f, Gfx.AMBER_LIT);
+    private static void tank(MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay, float level) {
+        BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
+        Sprite white = BlockSkin.sprite("white_metal"), steel = BlockSkin.sprite("steel"), dark = BlockSkin.sprite("steel_dark"), black = BlockSkin.sprite("black_metal"), red = BlockSkin.sprite("chest_red");
+        final float a = 0.9375f, c = 0.3125f, px = 0.0625f;
+        for (int s = -1; s <= 1; s += 2) {                                      // skids
+            float z = s < 0 ? -0.6875f : 0.4375f;
+            g.box(-a, 0f, z, a, 2 * px, z + 0.25f, dark);
         }
-        if (lvl < gy1 - 0.005f) {
-            g.box(-0.06f, lvl, z + 0.03f, 0.06f, gy1, z + 0.045f, Gfx.SCREEN_DARK);
+        // body: an octagonal drum with two bands round it and a stepped top
+        float[][] body = BlockSkin.octagon(a - px / 2, c), band = BlockSkin.octagon(a, c), cap = BlockSkin.octagon(a - 0.125f, c - px);
+        g.walls(white, body, 2 * px, 1.8125f);
+        g.floor(white, body, 1.8125f);
+        g.floor(dark, body, 2 * px, true);
+        for (float y = 0.375f; y < 1.5f; y += 1.0f) {
+            g.walls(red, band, y, y + 2 * px);
+            g.floor(red, band, y + 2 * px);
+            g.floor(red, band, y, true);
         }
-        // hazard plate and outlet valve
-        g.box(-0.30f, 1.58f, z, 0.30f, 1.72f, z + 0.02f, Gfx.AMBER);
-        g.box(0.32f, 0.20f, z, 0.50f, 0.36f, z + 0.10f, Gfx.TRIM);
-        g.box(0.36f, 0.36f, z + 0.02f, 0.46f, 0.42f, z + 0.08f, Gfx.TAILLIGHT);
-        // ladder up the right side (+x)
-        float lx0 = a, lx1 = a + 0.08f;
-        g.box(lx0, 0.12f, -0.22f, lx1, 1.88f, -0.17f, Gfx.CHROME);
-        g.box(lx0, 0.12f, 0.17f, lx1, 1.88f, 0.22f, Gfx.CHROME);
-        for (float y = 0.35f; y < 1.8f; y += 0.28f) {
-            g.box(lx0 + 0.01f, y, -0.17f, lx1 - 0.01f, y + 0.04f, 0.17f, Gfx.CHROME);
+        g.walls(steel, cap, 1.8125f, 1.875f);
+        g.floor(BlockSkin.sprite("diamond_plate"), cap, 1.875f);
+        g.box(-0.1875f, 1.875f, -0.1875f, 0.1875f, 1.9375f, 0.1875f, dark);     // the fill hatch
+        g.box(-0.125f, 1.9375f, -0.125f, 0.125f, 2.0f, 0.125f, steel);
+        // sight gauge on the front (+z), showing the level
+        float z = a - px / 2, y0 = 0.625f, y1 = 1.25f, at = y0 + (y1 - y0) * Math.max(0f, Math.min(1f, level));
+        g.box(-0.125f, y0 - px, z, 0.125f, y1 + px, z + px, dark);
+        g.box(-px, y0, z + px, px, y1, z + px + 0.004f, black);
+        if (at > y0 + 0.005f) {
+            new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay).box(-px, y0, z + px, px, at, z + px + 0.010f, BlockSkin.sprite("reflector"));
         }
-    }
-
-    /** Octagonal prism of half-width {@code a} with corner chamfers {@code c}, from y0 to y1. */
-    private static void octagon(Gfx g, float a, float c, float y0, float y1, int mat) {
-        g.box(-a, y0, -a + c, a, y1, a - c, mat);
-        float e = a - c;
-        // front and back trapezoids
-        g.hull(new float[][]{
-                {-a, y0, e}, {a, y0, e}, {e, y0, a}, {-e, y0, a},
-                {-a, y1, e}, {a, y1, e}, {e, y1, a}, {-e, y1, a}}, mat);
-        g.hull(new float[][]{
-                {-e, y0, -a}, {e, y0, -a}, {a, y0, -e}, {-a, y0, -e},
-                {-e, y1, -a}, {e, y1, -a}, {a, y1, -e}, {-a, y1, -e}}, mat);
+        g.box(-0.25f, 1.5625f, z, 0.25f, 1.75f, z + px / 2, BlockSkin.sprite("hazard"));
+        g.box(0.3125f, 0.1875f, z, 0.5f, 0.3125f, z + 2 * px, dark);            // outlet valve
+        g.box(0.375f, 0.3125f, z + px / 2, 0.4375f, 0.375f, z + 1.5f * px, red);
+        for (int s = -1; s <= 1; s += 2) {                                      // ladder up the right side (+x)
+            float lz = s < 0 ? -0.25f : 0.1875f;
+            g.box(z, 2 * px, lz, z + 1.5f * px, 1.875f, lz + px, steel);
+        }
+        for (float y = 0.25f; y < 1.8f; y += 0.25f) {
+            g.box(z + 0.02f, y, -0.1875f, z + 1.3f * px, y + px, 0.1875f, dark);
+        }
     }
 
     static final class Tank implements BlockEntityRenderer<FuelTankBlockEntity> {
@@ -84,10 +76,7 @@ final class FuelRenderers {
         public void render(FuelTankBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             ms.push();
             ms.translate(1.0, 0.0, 1.0);
-            Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 0, false, false);
-            g.setSpec(1, 0, 0xFFFFFF);
-            tank(g, (float) (be.getFuel() / FuelTankBlockEntity.CAPACITY));
-            g.finish();
+            tank(ms, vcp, light, overlay, (float) (be.getFuel() / FuelTankBlockEntity.CAPACITY));
             ms.pop();
         }
 
