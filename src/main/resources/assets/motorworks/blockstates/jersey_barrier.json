@@ -1,0 +1,64 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "OR": [
+     {
+      "north": "true",
+      "east": "true"
+     },
+     {
+      "east": "true",
+      "south": "true"
+     },
+     {
+      "south": "true",
+      "west": "true"
+     },
+     {
+      "west": "true",
+      "north": "true"
+     }
+    ]
+   },
+   "apply": {
+    "model": "motorworks:mesh/jersey_barrier_post"
+   }
+  },
+  {
+   "when": {
+    "north": "true"
+   },
+   "apply": {
+    "model": "motorworks:mesh/jersey_barrier_arm"
+   }
+  },
+  {
+   "when": {
+    "east": "true"
+   },
+   "apply": {
+    "model": "motorworks:mesh/jersey_barrier_arm",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "south": "true"
+   },
+   "apply": {
+    "model": "motorworks:mesh/jersey_barrier_arm",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "west": "true"
+   },
+   "apply": {
+    "model": "motorworks:mesh/jersey_barrier_arm",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "motorworks:mesh/corrugated_metal_slab"
+  },
+  "type=top": {
+   "model": "motorworks:mesh/corrugated_metal_slab_top"
+  },
+  "type=double": {
+   "model": "motorworks:mesh/corrugated_metal"
+  }
+ }
+}

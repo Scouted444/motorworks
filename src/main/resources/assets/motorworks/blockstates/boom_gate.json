@@ -1,0 +1,154 @@
+{
+ "variants": {
+  "facing=north,open=true,part=0": {
+   "model": "motorworks:mesh/boom_gate"
+  },
+  "facing=north,open=false,part=0": {
+   "model": "motorworks:mesh/boom_gate"
+  },
+  "facing=north,open=true,part=1": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=false,part=1": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=true,part=2": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=false,part=2": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=true,part=3": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=false,part=3": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=true,part=4": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=false,part=4": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=east,open=true,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 90
+  },
+  "facing=east,open=false,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 90
+  },
+  "facing=east,open=true,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=false,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=true,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=false,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=true,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=false,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=true,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=false,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=south,open=true,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 180
+  },
+  "facing=south,open=false,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 180
+  },
+  "facing=south,open=true,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=false,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=true,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=false,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=true,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=false,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=true,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=false,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=west,open=true,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 270
+  },
+  "facing=west,open=false,part=0": {
+   "model": "motorworks:mesh/boom_gate",
+   "y": 270
+  },
+  "facing=west,open=true,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=false,part=1": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=true,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=false,part=2": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=true,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=false,part=3": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=true,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=false,part=4": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "LNL",
+  "OWO",
+  "P P"
+ ],
+ "key": {
+  "L": {
+   "item": "minecraft:glowstone_dust"
+  },
+  "N": {
+   "item": "minecraft:iron_nugget"
+  },
+  "O": {
+   "item": "minecraft:orange_dye"
+  },
+  "W": {
+   "item": "minecraft:white_dye"
+  },
+  "P": {
+   "tag": "minecraft:planks"
+  }
+ },
+ "result": {
+  "item": "motorworks:road_barricade",
+  "count": 2
+ }
+}

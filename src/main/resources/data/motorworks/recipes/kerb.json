@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "SSS",
+  "TTT"
+ ],
+ "key": {
+  "S": {
+   "item": "minecraft:smooth_stone"
+  },
+  "T": {
+   "item": "minecraft:stone"
+  }
+ },
+ "result": {
+  "item": "motorworks:kerb",
+  "count": 8
+ }
+}

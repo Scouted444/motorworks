@@ -30,6 +30,10 @@ public class CdPlayerBlockEntity extends BlockEntity {
         markDirty();
         if (world != null) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+            BlockState s = world.getBlockState(pos);
+            if (!world.isClient && s.getBlock() instanceof CdPlayerBlock && s.get(CdPlayerBlock.PLAYING) == this.slot.isEmpty()) {
+                world.setBlockState(pos, s.with(CdPlayerBlock.PLAYING, !this.slot.isEmpty()));
+            }
         }
     }
 

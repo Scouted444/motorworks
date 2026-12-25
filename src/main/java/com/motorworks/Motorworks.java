@@ -184,7 +184,7 @@ public class Motorworks implements ModInitializer {
         BLANK_CD = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "blank_cd"), new BlankCdItem(new Item.Settings().maxCount(16)));
         CD = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd"), new CdItem(new Item.Settings().maxCount(1)));
         CD_PLAYER = Registry.register(Registries.BLOCK, new Identifier(MOD_ID, "cd_player"),
-                new CdPlayerBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.JUKEBOX)));
+                new CdPlayerBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.JUKEBOX).nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.METAL)));
         Registry.register(Registries.ITEM, new Identifier(MOD_ID, "cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, new Item.Settings()));
         CD_PLAYER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(MOD_ID, "cd_player"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(CdPlayerBlockEntity::new, CD_PLAYER).build());
@@ -194,6 +194,7 @@ public class Motorworks implements ModInitializer {
         PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "portable_cd_player"),
                 new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
         registerFuel();
+        com.motorworks.block.ModBlocks.register();
         ROAD_SURVEYOR = Registry.register(Registries.ITEM, new Identifier(MOD_ID, "road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
 
         ItemGroup group = FabricItemGroup.builder()
@@ -257,6 +258,7 @@ public class Motorworks implements ModInitializer {
                 })
                 .build();
         Registry.register(Registries.ITEM_GROUP, new Identifier(MOD_ID, "cars"), group);
+        com.motorworks.block.ModBlocks.registerTab();
 
         showroomTab("cars_1930s", "ironside_foreman_1937", CarSpec.THIRTIES, CarSpec.FORTIES);
         showroomTab("cars_1950s", "marlowe_belvoir_1959", CarSpec.FIFTIES);

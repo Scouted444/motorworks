@@ -1,0 +1,229 @@
+{
+ "variants": {
+  "facing=north,part=0,signal=0": {
+   "model": "motorworks:mesh/light_base"
+  },
+  "facing=north,part=0,signal=1": {
+   "model": "motorworks:mesh/light_base"
+  },
+  "facing=north,part=0,signal=2": {
+   "model": "motorworks:mesh/light_base"
+  },
+  "facing=north,part=0,signal=3": {
+   "model": "motorworks:mesh/light_base"
+  },
+  "facing=north,part=0,signal=4": {
+   "model": "motorworks:mesh/light_base"
+  },
+  "facing=north,part=1,signal=0": {
+   "model": "motorworks:mesh/light_pole"
+  },
+  "facing=north,part=1,signal=1": {
+   "model": "motorworks:mesh/light_pole"
+  },
+  "facing=north,part=1,signal=2": {
+   "model": "motorworks:mesh/light_pole"
+  },
+  "facing=north,part=1,signal=3": {
+   "model": "motorworks:mesh/light_pole"
+  },
+  "facing=north,part=1,signal=4": {
+   "model": "motorworks:mesh/light_pole"
+  },
+  "facing=north,part=2,signal=0": {
+   "model": "motorworks:mesh/light_head_0"
+  },
+  "facing=north,part=2,signal=1": {
+   "model": "motorworks:mesh/light_head_1"
+  },
+  "facing=north,part=2,signal=2": {
+   "model": "motorworks:mesh/light_head_2"
+  },
+  "facing=north,part=2,signal=3": {
+   "model": "motorworks:mesh/light_head_3"
+  },
+  "facing=north,part=2,signal=4": {
+   "model": "motorworks:mesh/light_head_4"
+  },
+  "facing=east,part=0,signal=0": {
+   "model": "motorworks:mesh/light_base",
+   "y": 90
+  },
+  "facing=east,part=0,signal=1": {
+   "model": "motorworks:mesh/light_base",
+   "y": 90
+  },
+  "facing=east,part=0,signal=2": {
+   "model": "motorworks:mesh/light_base",
+   "y": 90
+  },
+  "facing=east,part=0,signal=3": {
+   "model": "motorworks:mesh/light_base",
+   "y": 90
+  },
+  "facing=east,part=0,signal=4": {
+   "model": "motorworks:mesh/light_base",
+   "y": 90
+  },
+  "facing=east,part=1,signal=0": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 90
+  },
+  "facing=east,part=1,signal=1": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 90
+  },
+  "facing=east,part=1,signal=2": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 90
+  },
+  "facing=east,part=1,signal=3": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 90
+  },
+  "facing=east,part=1,signal=4": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 90
+  },
+  "facing=east,part=2,signal=0": {
+   "model": "motorworks:mesh/light_head_0",
+   "y": 90
+  },
+  "facing=east,part=2,signal=1": {
+   "model": "motorworks:mesh/light_head_1",
+   "y": 90
+  },
+  "facing=east,part=2,signal=2": {
+   "model": "motorworks:mesh/light_head_2",
+   "y": 90
+  },
+  "facing=east,part=2,signal=3": {
+   "model": "motorworks:mesh/light_head_3",
+   "y": 90
+  },
+  "facing=east,part=2,signal=4": {
+   "model": "motorworks:mesh/light_head_4",
+   "y": 90
+  },
+  "facing=south,part=0,signal=0": {
+   "model": "motorworks:mesh/light_base",
+   "y": 180
+  },
+  "facing=south,part=0,signal=1": {
+   "model": "motorworks:mesh/light_base",
+   "y": 180
+  },
+  "facing=south,part=0,signal=2": {
+   "model": "motorworks:mesh/light_base",
+   "y": 180
+  },
+  "facing=south,part=0,signal=3": {
+   "model": "motorworks:mesh/light_base",
+   "y": 180
+  },
+  "facing=south,part=0,signal=4": {
+   "model": "motorworks:mesh/light_base",
+   "y": 180
+  },
+  "facing=south,part=1,signal=0": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 180
+  },
+  "facing=south,part=1,signal=1": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 180
+  },
+  "facing=south,part=1,signal=2": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 180
+  },
+  "facing=south,part=1,signal=3": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 180
+  },
+  "facing=south,part=1,signal=4": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 180
+  },
+  "facing=south,part=2,signal=0": {
+   "model": "motorworks:mesh/light_head_0",
+   "y": 180
+  },
+  "facing=south,part=2,signal=1": {
+   "model": "motorworks:mesh/light_head_1",
+   "y": 180
+  },
+  "facing=south,part=2,signal=2": {
+   "model": "motorworks:mesh/light_head_2",
+   "y": 180
+  },
+  "facing=south,part=2,signal=3": {
+   "model": "motorworks:mesh/light_head_3",
+   "y": 180
+  },
+  "facing=south,part=2,signal=4": {
+   "model": "motorworks:mesh/light_head_4",
+   "y": 180
+  },
+  "facing=west,part=0,signal=0": {
+   "model": "motorworks:mesh/light_base",
+   "y": 270
+  },
+  "facing=west,part=0,signal=1": {
+   "model": "motorworks:mesh/light_base",
+   "y": 270
+  },
+  "facing=west,part=0,signal=2": {
+   "model": "motorworks:mesh/light_base",
+   "y": 270
+  },
+  "facing=west,part=0,signal=3": {
+   "model": "motorworks:mesh/light_base",
+   "y": 270
+  },
+  "facing=west,part=0,signal=4": {
+   "model": "motorworks:mesh/light_base",
+   "y": 270
+  },
+  "facing=west,part=1,signal=0": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 270
+  },
+  "facing=west,part=1,signal=1": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 270
+  },
+  "facing=west,part=1,signal=2": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 270
+  },
+  "facing=west,part=1,signal=3": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 270
+  },
+  "facing=west,part=1,signal=4": {
+   "model": "motorworks:mesh/light_pole",
+   "y": 270
+  },
+  "facing=west,part=2,signal=0": {
+   "model": "motorworks:mesh/light_head_0",
+   "y": 270
+  },
+  "facing=west,part=2,signal=1": {
+   "model": "motorworks:mesh/light_head_1",
+   "y": 270
+  },
+  "facing=west,part=2,signal=2": {
+   "model": "motorworks:mesh/light_head_2",
+   "y": 270
+  },
+  "facing=west,part=2,signal=3": {
+   "model": "motorworks:mesh/light_head_3",
+   "y": 270
+  },
+  "facing=west,part=2,signal=4": {
+   "model": "motorworks:mesh/light_head_4",
+   "y": 270
+  }
+ }
+}

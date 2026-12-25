@@ -1,0 +1,9 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:asphalt_slab",
+  "motorworks:paving_slab",
+  "motorworks:diamond_plate_slab",
+  "motorworks:corrugated_metal_slab"
+ ]
+}

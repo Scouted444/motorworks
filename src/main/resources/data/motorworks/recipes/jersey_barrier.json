@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  " J ",
+  "JJJ"
+ ],
+ "key": {
+  "J": {
+   "item": "minecraft:white_concrete"
+  }
+ },
+ "result": {
+  "item": "motorworks:jersey_barrier",
+  "count": 6
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "DRI",
+  "YRI",
+  "NRI"
+ ],
+ "key": {
+  "D": {
+   "item": "minecraft:red_dye"
+  },
+  "Y": {
+   "item": "minecraft:yellow_dye"
+  },
+  "N": {
+   "item": "minecraft:green_dye"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  },
+  "I": {
+   "tag": "c:iron_ingots"
+  }
+ },
+ "result": {
+  "item": "motorworks:traffic_light",
+  "count": 2
+ }
+}

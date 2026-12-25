@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "powered=true": {
+   "model": "motorworks:mesh/turntable"
+  },
+  "powered=false": {
+   "model": "motorworks:mesh/turntable"
+  }
+ }
+}

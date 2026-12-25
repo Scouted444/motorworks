@@ -1,6 +1,15 @@
 {
  "replace": false,
  "values": [
+  "motorworks:asphalt",
+  "motorworks:asphalt_slab",
+  "motorworks:asphalt_stairs",
+  "motorworks:asphalt_ramp",
+  "motorworks:gentle_asphalt_ramp",
+  "motorworks:manhole",
+  "motorworks:storm_drain",
+  "motorworks:speed_bump",
+  "motorworks:garage_floor",
   "minecraft:white_concrete",
   "minecraft:orange_concrete",
   "minecraft:magenta_concrete",

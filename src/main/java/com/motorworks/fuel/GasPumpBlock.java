@@ -143,6 +143,18 @@ public class GasPumpBlock extends BlockWithEntity {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public boolean hasComparatorOutput(BlockState state) {
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+        return world.getBlockEntity(lower(pos, state)) instanceof GasPumpBlockEntity p && p.isPumping() ? 15 : 0;
+    }
+
+    @Override
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
         return state.get(UPPER) ? null : new GasPumpBlockEntity(pos, state);
     }

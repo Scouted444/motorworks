@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "motorworks:block/cd_player_top",
-    "side": "motorworks:block/cd_player_side",
-    "bottom": "motorworks:block/cd_player_bottom"
-  }
-}

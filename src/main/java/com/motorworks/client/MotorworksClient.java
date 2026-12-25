@@ -113,6 +113,7 @@ public class MotorworksClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        BlockMeshes.register();
         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
             try {
                 com.sammy.minedevice.client.phone.MotorworksPhoneApp.install();
@@ -245,6 +246,12 @@ public class MotorworksClient implements ClientModInitializer {
             }
         };
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.FUEL_TANK_ENTITY, FuelRenderers.Tank::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.LIFT_ENTITY, GarageRenderers.Lift::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.TURNTABLE_ENTITY, GarageRenderers.Turntable::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.GATE_ENTITY, GarageRenderers.Gate::new);
+        net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.CHARGER_ENTITY, GarageRenderers.Charger::new);
+        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
+                net.minecraft.registry.Registries.BLOCK.get(new net.minecraft.util.Identifier(Motorworks.MOD_ID, "road_sign")), net.minecraft.client.render.RenderLayer.getCutout());
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,
                 net.minecraft.client.render.RenderLayer.getTranslucent());   // the fuel window is real glass

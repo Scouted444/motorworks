@@ -1,0 +1,10 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:tyre_stack",
+  "minecraft:hay_block",
+  "minecraft:slime_block",
+  "minecraft:honey_block",
+  "#minecraft:wool"
+ ]
+}

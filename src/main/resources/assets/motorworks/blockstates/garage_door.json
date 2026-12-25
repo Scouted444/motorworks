@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "facing=north,open=true,top=true": {
+   "model": "motorworks:mesh/garage_door_open_1"
+  },
+  "facing=north,open=true,top=false": {
+   "model": "motorworks:mesh/empty"
+  },
+  "facing=north,open=false,top=true": {
+   "model": "motorworks:mesh/garage_door_closed_1"
+  },
+  "facing=north,open=false,top=false": {
+   "model": "motorworks:mesh/garage_door_closed_0"
+  },
+  "facing=east,open=true,top=true": {
+   "model": "motorworks:mesh/garage_door_open_1",
+   "y": 90
+  },
+  "facing=east,open=true,top=false": {
+   "model": "motorworks:mesh/empty",
+   "y": 90
+  },
+  "facing=east,open=false,top=true": {
+   "model": "motorworks:mesh/garage_door_closed_1",
+   "y": 90
+  },
+  "facing=east,open=false,top=false": {
+   "model": "motorworks:mesh/garage_door_closed_0",
+   "y": 90
+  },
+  "facing=south,open=true,top=true": {
+   "model": "motorworks:mesh/garage_door_open_1",
+   "y": 180
+  },
+  "facing=south,open=true,top=false": {
+   "model": "motorworks:mesh/empty",
+   "y": 180
+  },
+  "facing=south,open=false,top=true": {
+   "model": "motorworks:mesh/garage_door_closed_1",
+   "y": 180
+  },
+  "facing=south,open=false,top=false": {
+   "model": "motorworks:mesh/garage_door_closed_0",
+   "y": 180
+  },
+  "facing=west,open=true,top=true": {
+   "model": "motorworks:mesh/garage_door_open_1",
+   "y": 270
+  },
+  "facing=west,open=true,top=false": {
+   "model": "motorworks:mesh/empty",
+   "y": 270
+  },
+  "facing=west,open=false,top=true": {
+   "model": "motorworks:mesh/garage_door_closed_1",
+   "y": 270
+  },
+  "facing=west,open=false,top=false": {
+   "model": "motorworks:mesh/garage_door_closed_0",
+   "y": 270
+  }
+ }
+}

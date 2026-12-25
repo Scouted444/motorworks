@@ -3,12 +3,30 @@ package com.motorworks.fuel;
 import com.motorworks.Motorworks;
 import net.minecraft.item.ItemStack;
 
-/** Fuel units: litres. Only Fuel (refined from Fossil Fuel) and Blocks of Fuel go into a Fuel Tank. */
+/**
+ * Fuel units: litres. Fuel (refined from Fossil Fuel), Blocks of Fuel and gasoline go into tanks, and so do other mods'
+ * liquid fuels: the fluid tags motorworks:fuel/strong, regular and weak say which, and how far a litre of each goes.
+ */
 public final class Fuel {
     public static final double PER_FUEL = 5.0;
     public static final double PER_BLOCK = 45.0;
     /** A bucket of Gasoline: four Fuel and a bucket, or drawn from a tank. */
     public static final double PER_BUCKET = 20.0;
+
+    private static net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> tag(String name) {
+        return net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.FLUID, new net.minecraft.util.Identifier("motorworks", "fuel/" + name));
+    }
+
+    public static final net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> STRONG = tag("strong"), REGULAR = tag("regular"), WEAK = tag("weak");
+
+    /** How good a fuel this fluid is, against gasoline (0 = it won't burn in an engine). */
+    @SuppressWarnings("deprecation")
+    public static double quality(net.minecraft.fluid.Fluid fluid) {
+        if (fluid == Motorworks.GASOLINE) {
+            return 1.0;
+        }
+        return fluid.isIn(STRONG) ? 1.5 : fluid.isIn(REGULAR) ? 1.0 : fluid.isIn(WEAK) ? 0.5 : 0.0;
+    }
 
     public static double litres(ItemStack stack) {
         if (stack.isEmpty()) {

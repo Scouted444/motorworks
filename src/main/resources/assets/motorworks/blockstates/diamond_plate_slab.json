@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "motorworks:mesh/diamond_plate_slab"
+  },
+  "type=top": {
+   "model": "motorworks:mesh/diamond_plate_slab_top"
+  },
+  "type=double": {
+   "model": "motorworks:mesh/diamond_plate"
+  }
+ }
+}

@@ -27,7 +27,7 @@ public final class Smash {
             if (state.isAir()) {
                 continue;
             }
-            if (!allowed || !state.isIn(CarEntity.SMASHABLE) || pos.getSquaredDistance(player.getPos()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
+            if (!allowed || !(state.isIn(CarEntity.SMASHABLE) || state.isIn(CarEntity.FLIMSY)) || pos.getSquaredDistance(player.getPos()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
                 player.networkHandler.sendPacket(new BlockUpdateS2CPacket(world, pos));     // no it didn't: put it back
                 continue;
             }

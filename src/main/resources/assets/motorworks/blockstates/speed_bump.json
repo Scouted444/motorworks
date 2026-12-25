@@ -1,0 +1,11 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "motorworks:mesh/speed_bump"
+  },
+  "axis=z": {
+   "model": "motorworks:mesh/speed_bump",
+   "y": 90
+  }
+ }
+}

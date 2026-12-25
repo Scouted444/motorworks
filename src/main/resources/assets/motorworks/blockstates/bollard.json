@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "lowered=true": {
+   "model": "motorworks:mesh/bollard_down"
+  },
+  "lowered=false": {
+   "model": "motorworks:mesh/bollard"
+  }
+ }
+}

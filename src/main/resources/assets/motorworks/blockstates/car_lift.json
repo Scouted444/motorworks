@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "raised=true": {
+   "model": "motorworks:mesh/car_lift"
+  },
+  "raised=false": {
+   "model": "motorworks:mesh/car_lift"
+  }
+ }
+}

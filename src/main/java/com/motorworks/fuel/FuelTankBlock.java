@@ -14,8 +14,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.text.Text;
@@ -130,43 +128,26 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
         if (!(world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity tank)) {
             return ActionResult.PASS;
         }
-        if (held.isOf(net.minecraft.item.Items.BUCKET)) {    // draw a bucket of gasoline
-            if (tank.getFuel() < Fuel.PER_BUCKET) {
-                player.sendMessage(Text.literal("Not enough fuel in the tank for a bucket (" + (int) Fuel.PER_BUCKET + " L)"), true);
-                return ActionResult.SUCCESS;
-            }
-            tank.drain(Fuel.PER_BUCKET);
-            if (!player.getAbilities().creativeMode) {
-                held.decrement(1);
-            }
-            player.getInventory().offerOrDrop(new ItemStack(Motorworks.GASOLINE_BUCKET));
-            world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 0.8f, 0.9f);
-        } else if (held.getItem() instanceof GasCanItem) {         // pour a can in
-            double poured = tank.fill(GasCanItem.fuel(held));
-            GasCanItem.setFuel(held, GasCanItem.fuel(held) - poured);
-            world.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 0.8f, 0.9f);
-        } else {
-            double each = Fuel.litres(held);
-            if (each > 0) {                                 // anything that burns: the whole stack goes in (as much as fits)
-                int n = (int) Math.min(held.getCount(), Math.floor(tank.space() / each));
-                if (n <= 0) {
-                    player.sendMessage(Text.literal("The tank is full"), true);
-                    return ActionResult.SUCCESS;
-                }
-                tank.fill(each * n);
-                if (!player.getAbilities().creativeMode) {
-                    net.minecraft.item.Item rest = held.getItem().getRecipeRemainder();   // a lava bucket leaves a bucket
-                    held.decrement(n);
-                    if (rest != null) {
-                        player.getInventory().offerOrDrop(new ItemStack(rest, n));
-                    }
-                }
-                world.playSound(null, pos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 0.6f, 0.7f);
-            }
+        String said = FuelUse.hand(world, pos, player, hand, tank);
+        if (said != null && !said.isEmpty()) {
+            player.sendMessage(Text.literal(said), true);
+            return ActionResult.SUCCESS;
         }
         player.sendMessage(Text.literal("Fuel tank: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY
                 + " L   (fill it with Fuel, Blocks of Fuel or Gasoline)"), true);
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public boolean hasComparatorOutput(BlockState state) {
+        return true;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+        return world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be ? be.comparator() : 0;
     }
 
     @Override

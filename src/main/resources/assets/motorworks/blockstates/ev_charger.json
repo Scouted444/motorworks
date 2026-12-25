@@ -1,0 +1,64 @@
+{
+ "variants": {
+  "charging=true,facing=north,part=0": {
+   "model": "motorworks:mesh/charger_lower_on"
+  },
+  "charging=true,facing=north,part=1": {
+   "model": "motorworks:mesh/charger_upper_on"
+  },
+  "charging=true,facing=east,part=0": {
+   "model": "motorworks:mesh/charger_lower_on",
+   "y": 90
+  },
+  "charging=true,facing=east,part=1": {
+   "model": "motorworks:mesh/charger_upper_on",
+   "y": 90
+  },
+  "charging=true,facing=south,part=0": {
+   "model": "motorworks:mesh/charger_lower_on",
+   "y": 180
+  },
+  "charging=true,facing=south,part=1": {
+   "model": "motorworks:mesh/charger_upper_on",
+   "y": 180
+  },
+  "charging=true,facing=west,part=0": {
+   "model": "motorworks:mesh/charger_lower_on",
+   "y": 270
+  },
+  "charging=true,facing=west,part=1": {
+   "model": "motorworks:mesh/charger_upper_on",
+   "y": 270
+  },
+  "charging=false,facing=north,part=0": {
+   "model": "motorworks:mesh/charger_lower_off"
+  },
+  "charging=false,facing=north,part=1": {
+   "model": "motorworks:mesh/charger_upper_off"
+  },
+  "charging=false,facing=east,part=0": {
+   "model": "motorworks:mesh/charger_lower_off",
+   "y": 90
+  },
+  "charging=false,facing=east,part=1": {
+   "model": "motorworks:mesh/charger_upper_off",
+   "y": 90
+  },
+  "charging=false,facing=south,part=0": {
+   "model": "motorworks:mesh/charger_lower_off",
+   "y": 180
+  },
+  "charging=false,facing=south,part=1": {
+   "model": "motorworks:mesh/charger_upper_off",
+   "y": 180
+  },
+  "charging=false,facing=west,part=0": {
+   "model": "motorworks:mesh/charger_lower_off",
+   "y": 270
+  },
+  "charging=false,facing=west,part=1": {
+   "model": "motorworks:mesh/charger_upper_off",
+   "y": 270
+  }
+ }
+}

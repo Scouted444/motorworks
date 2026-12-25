@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "###"
+ ],
+ "key": {
+  "#": {
+   "item": "motorworks:asphalt"
+  }
+ },
+ "result": {
+  "item": "motorworks:asphalt_slab",
+  "count": 6
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "variants": {
+  "facing=north,marking=0": {
+   "model": "motorworks:mesh/asphalt"
+  },
+  "facing=north,marking=1": {
+   "model": "motorworks:mesh/asphalt_white_line"
+  },
+  "facing=north,marking=2": {
+   "model": "motorworks:mesh/asphalt_white_dash"
+  },
+  "facing=north,marking=3": {
+   "model": "motorworks:mesh/asphalt_yellow_line"
+  },
+  "facing=north,marking=4": {
+   "model": "motorworks:mesh/asphalt_yellow_dash"
+  },
+  "facing=north,marking=5": {
+   "model": "motorworks:mesh/asphalt_double_yellow"
+  },
+  "facing=north,marking=6": {
+   "model": "motorworks:mesh/asphalt_edge_line"
+  },
+  "facing=north,marking=7": {
+   "model": "motorworks:mesh/asphalt_corner"
+  },
+  "facing=north,marking=8": {
+   "model": "motorworks:mesh/asphalt_junction"
+  },
+  "facing=north,marking=9": {
+   "model": "motorworks:mesh/asphalt_crossing"
+  },
+  "facing=north,marking=10": {
+   "model": "motorworks:mesh/asphalt_stop_line"
+  },
+  "facing=north,marking=11": {
+   "model": "motorworks:mesh/asphalt_arrow_ahead"
+  },
+  "facing=north,marking=12": {
+   "model": "motorworks:mesh/asphalt_arrow_left"
+  },
+  "facing=north,marking=13": {
+   "model": "motorworks:mesh/asphalt_arrow_right"
+  },
+  "facing=north,marking=14": {
+   "model": "motorworks:mesh/asphalt_keep_clear"
+  },
+  "facing=north,marking=15": {
+   "model": "motorworks:mesh/asphalt_cross"
+  },
+  "facing=east,marking=0": {
+   "model": "motorworks:mesh/asphalt"
+  },
+  "facing=east,marking=1": {
+   "model": "motorworks:mesh/asphalt_white_line",
+   "y": 90
+  },
+  "facing=east,marking=2": {
+   "model": "motorworks:mesh/asphalt_white_dash",
+   "y": 90
+  },
+  "facing=east,marking=3": {
+   "model": "motorworks:mesh/asphalt_yellow_line",
+   "y": 90
+  },
+  "facing=east,marking=4": {
+   "model": "motorworks:mesh/asphalt_yellow_dash",
+   "y": 90
+  },
+  "facing=east,marking=5": {
+   "model": "motorworks:mesh/asphalt_double_yellow",
+   "y": 90
+  },
+  "facing=east,marking=6": {
+   "model": "motorworks:mesh/asphalt_edge_line",
+   "y": 90
+  },
+  "facing=east,marking=7": {
+   "model": "motorworks:mesh/asphalt_corner",
+   "y": 90
+  },
+  "facing=east,marking=8": {
+   "model": "motorworks:mesh/asphalt_junction",
+   "y": 90
+  },
+  "facing=east,marking=9": {
+   "model": "motorworks:mesh/asphalt_crossing",
+   "y": 90
+  },
+  "facing=east,marking=10": {
+   "model": "motorworks:mesh/asphalt_stop_line",
+   "y": 90
+  },
+  "facing=east,marking=11": {
+   "model": "motorworks:mesh/asphalt_arrow_ahead",
+   "y": 90
+  },
+  "facing=east,marking=12": {
+   "model": "motorworks:mesh/asphalt_arrow_left",
+   "y": 90
+  },
+  "facing=east,marking=13": {
+   "model": "motorworks:mesh/asphalt_arrow_right",
+   "y": 90
+  },
+  "facing=east,marking=14": {
+   "model": "motorworks:mesh/asphalt_keep_clear",
+   "y": 90
+  },
+  "facing=east,marking=15": {
+   "model": "motorworks:mesh/asphalt_cross",
+   "y": 90
+  },
+  "facing=south,marking=0": {
+   "model": "motorworks:mesh/asphalt"
+  },
+  "facing=south,marking=1": {
+   "model": "motorworks:mesh/asphalt_white_line",
+   "y": 180
+  },
+  "facing=south,marking=2": {
+   "model": "motorworks:mesh/asphalt_white_dash",
+   "y": 180
+  },
+  "facing=south,marking=3": {
+   "model": "motorworks:mesh/asphalt_yellow_line",
+   "y": 180
+  },
+  "facing=south,marking=4": {
+   "model": "motorworks:mesh/asphalt_yellow_dash",
+   "y": 180
+  },
+  "facing=south,marking=5": {
+   "model": "motorworks:mesh/asphalt_double_yellow",
+   "y": 180
+  },
+  "facing=south,marking=6": {
+   "model": "motorworks:mesh/asphalt_edge_line",
+   "y": 180
+  },
+  "facing=south,marking=7": {
+   "model": "motorworks:mesh/asphalt_corner",
+   "y": 180
+  },
+  "facing=south,marking=8": {
+   "model": "motorworks:mesh/asphalt_junction",
+   "y": 180
+  },
+  "facing=south,marking=9": {
+   "model": "motorworks:mesh/asphalt_crossing",
+   "y": 180
+  },
+  "facing=south,marking=10": {
+   "model": "motorworks:mesh/asphalt_stop_line",
+   "y": 180
+  },
+  "facing=south,marking=11": {
+   "model": "motorworks:mesh/asphalt_arrow_ahead",
+   "y": 180
+  },
+  "facing=south,marking=12": {
+   "model": "motorworks:mesh/asphalt_arrow_left",
+   "y": 180
+  },
+  "facing=south,marking=13": {
+   "model": "motorworks:mesh/asphalt_arrow_right",
+   "y": 180
+  },
+  "facing=south,marking=14": {
+   "model": "motorworks:mesh/asphalt_keep_clear",
+   "y": 180
+  },
+  "facing=south,marking=15": {
+   "model": "motorworks:mesh/asphalt_cross",
+   "y": 180
+  },
+  "facing=west,marking=0": {
+   "model": "motorworks:mesh/asphalt"
+  },
+  "facing=west,marking=1": {
+   "model": "motorworks:mesh/asphalt_white_line",
+   "y": 270
+  },
+  "facing=west,marking=2": {
+   "model": "motorworks:mesh/asphalt_white_dash",
+   "y": 270
+  },
+  "facing=west,marking=3": {
+   "model": "motorworks:mesh/asphalt_yellow_line",
+   "y": 270
+  },
+  "facing=west,marking=4": {
+   "model": "motorworks:mesh/asphalt_yellow_dash",
+   "y": 270
+  },
+  "facing=west,marking=5": {
+   "model": "motorworks:mesh/asphalt_double_yellow",
+   "y": 270
+  },
+  "facing=west,marking=6": {
+   "model": "motorworks:mesh/asphalt_edge_line",
+   "y": 270
+  },
+  "facing=west,marking=7": {
+   "model": "motorworks:mesh/asphalt_corner",
+   "y": 270
+  },
+  "facing=west,marking=8": {
+   "model": "motorworks:mesh/asphalt_junction",
+   "y": 270
+  },
+  "facing=west,marking=9": {
+   "model": "motorworks:mesh/asphalt_crossing",
+   "y": 270
+  },
+  "facing=west,marking=10": {
+   "model": "motorworks:mesh/asphalt_stop_line",
+   "y": 270
+  },
+  "facing=west,marking=11": {
+   "model": "motorworks:mesh/asphalt_arrow_ahead",
+   "y": 270
+  },
+  "facing=west,marking=12": {
+   "model": "motorworks:mesh/asphalt_arrow_left",
+   "y": 270
+  },
+  "facing=west,marking=13": {
+   "model": "motorworks:mesh/asphalt_arrow_right",
+   "y": 270
+  },
+  "facing=west,marking=14": {
+   "model": "motorworks:mesh/asphalt_keep_clear",
+   "y": 270
+  },
+  "facing=west,marking=15": {
+   "model": "motorworks:mesh/asphalt_cross",
+   "y": 270
+  }
+ }
+}

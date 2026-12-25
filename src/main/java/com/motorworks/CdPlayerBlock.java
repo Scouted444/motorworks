@@ -20,8 +20,43 @@ import net.minecraft.world.World;
 
 /** CD Player: put a CD or music disc in to play it out loud; right-click again to take it out. */
 public class CdPlayerBlock extends BlockWithEntity {
+    public static final net.minecraft.state.property.DirectionProperty FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
+    public static final net.minecraft.state.property.BooleanProperty PLAYING = net.minecraft.state.property.BooleanProperty.of("playing");
+    private static final net.minecraft.util.shape.VoxelShape NS = createCuboidShape(0.5, 0, 5, 15.5, 11.6, 11.5), EW = createCuboidShape(5, 0, 0.5, 11.5, 11.6, 15.5);
+
     public CdPlayerBlock(Settings settings) {
         super(settings);
+        setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH).with(PLAYING, false));
+    }
+
+    @Override
+    protected void appendProperties(net.minecraft.state.StateManager.Builder<net.minecraft.block.Block, BlockState> builder) {
+        builder.add(FACING, PLAYING);
+    }
+
+    @Override
+    public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
+        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    }
+
+    @Override
+    public net.minecraft.util.shape.VoxelShape getOutlineShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, net.minecraft.block.ShapeContext context) {
+        return state.get(FACING).getAxis() == net.minecraft.util.math.Direction.Axis.Z ? NS : EW;
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, net.minecraft.util.BlockRotation rotation) {
+        return state.with(FACING, rotation.rotate(state.get(FACING)));
+    }
+
+    @Override
+    public boolean hasComparatorOutput(BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+        return state.get(PLAYING) ? 15 : 0;
     }
 
     @Override

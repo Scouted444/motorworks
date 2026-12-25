@@ -319,6 +319,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         markDirty();
         if (world != null && !world.isClient) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+            world.updateComparators(pos, getCachedState().getBlock());
         }
     }
 

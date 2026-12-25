@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "B",
+  "A"
+ ],
+ "key": {
+  "B": {
+   "item": "minecraft:iron_bars"
+  },
+  "A": {
+   "item": "motorworks:asphalt"
+  }
+ },
+ "result": {
+  "item": "motorworks:storm_drain",
+  "count": 1
+ }
+}

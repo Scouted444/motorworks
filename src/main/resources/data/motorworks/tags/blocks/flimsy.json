@@ -1,0 +1,8 @@
+{
+ "replace": false,
+ "values": [
+  "motorworks:traffic_cone",
+  "motorworks:traffic_barrel",
+  "motorworks:road_barricade"
+ ]
+}

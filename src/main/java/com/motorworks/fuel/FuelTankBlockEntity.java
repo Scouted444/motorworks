@@ -15,41 +15,28 @@ import net.minecraft.util.math.Direction;
 
 /**
  * The fuel held by a Fuel Tank (on its bottom-north-west corner block). Hoppers and players feed it anything that burns
- * in a furnace, which it turns into litres of fuel; Gas Pumps linked to it with a Fuel Line Tool draw from it.
+ * in a car, which it turns into litres of fuel; Gas Pumps linked to it with a Fuel Line Tool draw from it.
  */
-public class FuelTankBlockEntity extends BlockEntity implements SidedInventory {
+public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, FuelStore {
     public static final double CAPACITY = 2000;
     private double fuel;
-    private int syncCooldown;
+    private int syncCooldown, lastLevel = -1;
 
     public FuelTankBlockEntity(BlockPos pos, BlockState state) {
         super(Motorworks.FUEL_TANK_ENTITY, pos, state);
     }
 
+    @Override
     public double getFuel() {
         return fuel;
     }
 
-    public double space() {
-        return CAPACITY - fuel;
+    @Override
+    public double fuelCapacity() {
+        return CAPACITY;
     }
 
-    /** Adds fuel; returns how much fitted. */
-    public double fill(double litres) {
-        double add = Math.max(0, Math.min(litres, space()));
-        fuel += add;
-        changed();
-        return add;
-    }
-
-    /** Takes up to {@code litres}; returns how much it gave. */
-    public double drain(double litres) {
-        double take = Math.max(0, Math.min(litres, fuel));
-        fuel -= take;
-        changed();
-        return take;
-    }
-
+    @Override
     public void setFuel(double litres) {
         fuel = Math.max(0, Math.min(CAPACITY, litres));
         changed();
@@ -66,6 +53,13 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory {
     public static void tick(net.minecraft.world.World world, BlockPos pos, BlockState state, FuelTankBlockEntity be) {
         if (be.syncCooldown > 0 && --be.syncCooldown == 0) {
             world.updateListeners(pos, state, state, 3);
+        }
+        int level = be.comparator();
+        if (level != be.lastLevel) {                                // comparators on any side of the tank follow the level
+            be.lastLevel = level;
+            for (int p = 0; p < 8; p++) {
+                world.updateComparators(pos.add(p & 1, p >> 2 & 1, p >> 1 & 1), state.getBlock());
+            }
         }
     }
 

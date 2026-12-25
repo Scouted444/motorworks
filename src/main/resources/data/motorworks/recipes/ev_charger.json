@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "IGI",
+  "ZRZ",
+  "IRI"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "G": {
+   "item": "minecraft:glass_pane"
+  },
+  "Z": {
+   "item": "minecraft:copper_ingot"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "result": {
+  "item": "motorworks:ev_charger",
+  "count": 1
+ }
+}

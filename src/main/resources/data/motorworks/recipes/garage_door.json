@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "III",
+  "GGG",
+  "III"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "G": {
+   "item": "minecraft:glass_pane"
+  }
+ },
+ "result": {
+  "item": "motorworks:garage_door",
+  "count": 9
+ }
+}

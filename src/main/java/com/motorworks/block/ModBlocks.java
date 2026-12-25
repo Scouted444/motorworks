@@ -1,0 +1,215 @@
+package com.motorworks.block;
+
+import com.motorworks.Motorworks;
+import com.motorworks.fuel.FuelFluid;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.block.piston.PistonBehavior;
+import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Language;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.world.BlockView;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Roads, roadside furniture and garage equipment. (Their models, recipes and names come from tools/blocks.py.) */
+public final class ModBlocks {
+    /** In the order they're shown in the creative tab. */
+    public static final List<Item> ITEMS = new ArrayList<>();
+    public static Block PAVING_SLAB, ASPHALT;
+    public static BlockEntityType<OilDrumBlock.Entity> DRUM_ENTITY;
+    public static BlockEntityType<ToolChestBlock.Entity> TOOL_CHEST_ENTITY;
+    public static BlockEntityType<BoomGateBlock.Entity> GATE_ENTITY;
+    public static BlockEntityType<CarLiftBlock.Entity> LIFT_ENTITY;
+    public static BlockEntityType<TurntableBlock.Entity> TURNTABLE_ENTITY;
+    public static BlockEntityType<EvChargerBlock.Entity> CHARGER_ENTITY;
+    public static Item PAINT_ROLLER, REPAIR_KIT;
+
+    private ModBlocks() {
+    }
+
+    private static AbstractBlock.Settings of(MapColor color, float hard, float blast, BlockSoundGroup sound) {
+        return AbstractBlock.Settings.create().mapColor(color).strength(hard, blast).sounds(sound);
+    }
+
+    private static AbstractBlock.Settings stone(MapColor color) {
+        return of(color, 1.6f, 6f, BlockSoundGroup.STONE).requiresTool();
+    }
+
+    private static AbstractBlock.Settings metal(MapColor color) {
+        return of(color, 2.0f, 6f, BlockSoundGroup.METAL);
+    }
+
+    private static AbstractBlock.Settings light(MapColor color) {       // plastic and rubber: comes up in one go
+        return of(color, 0.3f, 0.5f, BlockSoundGroup.WOOL).nonOpaque();
+    }
+
+    private static <B extends Block> B add(String id, B block) {
+        Identifier key = new Identifier(Motorworks.MOD_ID, id);
+        Registry.register(Registries.BLOCK, key, block);
+        ITEMS.add(Registry.register(Registries.ITEM, key, new Info(block, new Item.Settings())));
+        return block;
+    }
+
+    private static <T extends BlockEntity> BlockEntityType<T> entity(String id, FabricBlockEntityTypeBuilder.Factory<T> make, Block... blocks) {
+        return Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(Motorworks.MOD_ID, id), FabricBlockEntityTypeBuilder.create(make, blocks).build());
+    }
+
+    public static void register() {
+        AbstractBlock.Settings road = stone(MapColor.GRAY);
+        // ---- roads
+        ASPHALT = add("asphalt", new AsphaltBlock(road));
+        add("asphalt_slab", new SlabBlock(road));
+        add("asphalt_stairs", new StairsBlock(ASPHALT.getDefaultState(), road) {
+        });
+        add("asphalt_ramp", RampBlock.of(stone(MapColor.GRAY).nonOpaque(), RampBlock.HALVES));
+        add("gentle_asphalt_ramp", RampBlock.of(stone(MapColor.GRAY).nonOpaque(), RampBlock.QUARTERS));
+        add("paving", new Block(stone(MapColor.LIGHT_GRAY)));
+        PAVING_SLAB = add("paving_slab", new SlabBlock(stone(MapColor.LIGHT_GRAY)));
+        add("kerb", new KerbBlock(stone(MapColor.LIGHT_GRAY)));
+        add("manhole", new Block(road));
+        add("storm_drain", new Block(road));
+        add("speed_bump", new AxisBlock(light(MapColor.YELLOW), Shapes.box(0, 0, 3, 16, 2.6, 13), Direction.DOWN));
+        add("wheel_stop", new AxisBlock(stone(MapColor.LIGHT_GRAY).nonOpaque(), Shapes.box(1, 0, 5, 15, 3.2, 11), Direction.DOWN));
+        add("road_reflector", new AxisBlock(light(MapColor.ORANGE).luminance(s -> 4), Shapes.box(6, 0, 6, 10, 1.3, 10), Direction.DOWN) {
+            @Override
+            @SuppressWarnings("deprecation")
+            public VoxelShape getCollisionShape(BlockState state, BlockView world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.ShapeContext context) {
+                return net.minecraft.util.shape.VoxelShapes.empty();
+            }
+        });
+        // ---- roadside
+        add("traffic_cone", new Shaped(light(MapColor.ORANGE), Shapes.box(3, 0, 3, 13, 13.8, 13)));
+        add("traffic_barrel", new Shaped(light(MapColor.ORANGE), Shapes.box(2, 0, 2, 14, 15.8, 14)));
+        add("road_barricade", new FacingBlock(of(MapColor.ORANGE, 0.5f, 1f, BlockSoundGroup.WOOD).nonOpaque().luminance(s -> 5), Shapes.box(0.3, 0, 4, 15.7, 15.6, 12)));
+        add("jersey_barrier", new LinkedBlock(stone(MapColor.LIGHT_GRAY).strength(3f, 12f).nonOpaque(), 4.5, 16));
+        add("guardrail", new LinkedBlock(metal(MapColor.IRON_GRAY).nonOpaque(), 2.2, 12));
+        add("bollard", new BollardBlock(metal(MapColor.IRON_GRAY).nonOpaque()));
+        add("street_lamp", new StreetLampBlock(metal(MapColor.IRON_GRAY).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)
+                .luminance(s -> s.get(StreetLampBlock.LIT) && s.get(StreetLampBlock.PART) == 3 ? 15 : 0)));
+        add("traffic_light", new TrafficLightBlock(metal(MapColor.BLACK).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)
+                .luminance(s -> s.get(TrafficLightBlock.PART) == 2 && s.get(TrafficLightBlock.SIGNAL) != 4 ? 7 : 0)
+                .emissiveLighting((s, w, p) -> s.get(TrafficLightBlock.PART) == 2 && s.get(TrafficLightBlock.SIGNAL) != 4)));
+        add("road_sign", new RoadSignBlock(metal(MapColor.IRON_GRAY).strength(1f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+        BoomGateBlock gate = add("boom_gate", new BoomGateBlock(metal(MapColor.YELLOW).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+        // ---- garage
+        add("garage_floor", new Block(stone(MapColor.WHITE)));
+        add("diamond_plate", new Block(metal(MapColor.IRON_GRAY)));
+        add("diamond_plate_slab", new SlabBlock(metal(MapColor.IRON_GRAY)));
+        add("corrugated_metal", new Block(metal(MapColor.IRON_GRAY)));
+        add("corrugated_metal_slab", new SlabBlock(metal(MapColor.IRON_GRAY)));
+        add("garage_door", new GarageDoorBlock(metal(MapColor.WHITE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+        add("shop_light", new AxisBlock.Light(metal(MapColor.WHITE).strength(0.6f).nonOpaque().luminance(s -> s.get(AxisBlock.Light.LIT) ? 15 : 0), Shapes.box(0.5, 13.2, 5.5, 15.5, 16, 10.5)));
+        CarLiftBlock lift = add("car_lift", new CarLiftBlock(metal(MapColor.IRON_GRAY).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+        TurntableBlock turntable = add("turntable", new TurntableBlock(metal(MapColor.IRON_GRAY).nonOpaque().luminance(s -> 6).pistonBehavior(PistonBehavior.BLOCK)));
+        ToolChestBlock chest = add("tool_chest", new ToolChestBlock(metal(MapColor.RED).nonOpaque()));
+        OilDrumBlock drum = add("oil_drum", new OilDrumBlock(metal(MapColor.BLUE).nonOpaque()));
+        EvChargerBlock charger = add("ev_charger", new EvChargerBlock(metal(MapColor.WHITE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK)
+                .luminance(s -> s.get(EvChargerBlock.CHARGING) ? 6 : 3)));
+        add("tyre_stack", new TyreStackBlock(light(MapColor.BLACK)));
+
+        PAINT_ROLLER = Registry.register(Registries.ITEM, new Identifier(Motorworks.MOD_ID, "road_paint_roller"), new RoadPaintRollerItem(new Item.Settings().maxCount(1)));
+        REPAIR_KIT = Registry.register(Registries.ITEM, new Identifier(Motorworks.MOD_ID, "repair_kit"), new Item(new Item.Settings().maxCount(16)) {
+            @Override
+            public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
+                tooltip.add(Text.literal("Right-click a car to repair half its damage").formatted(Formatting.GRAY));
+            }
+        });
+        ITEMS.add(1, PAINT_ROLLER);
+        ITEMS.add(REPAIR_KIT);
+
+        GATE_ENTITY = entity("boom_gate", BoomGateBlock.Entity::new, gate);
+        LIFT_ENTITY = entity("car_lift", CarLiftBlock.Entity::new, lift);
+        TURNTABLE_ENTITY = entity("turntable", TurntableBlock.Entity::new, turntable);
+        TOOL_CHEST_ENTITY = entity("tool_chest", ToolChestBlock.Entity::new, chest);
+        DRUM_ENTITY = entity("oil_drum", OilDrumBlock.Entity::new, drum);
+        CHARGER_ENTITY = entity("ev_charger", EvChargerBlock.Entity::new, charger);
+
+        // fuel, as other mods' pipes see it: any block of the big tank will do
+        FluidStorage.SIDED.registerForBlockEntity((be, side) -> new FuelFluid(be), DRUM_ENTITY);
+        FluidStorage.SIDED.registerForBlocks((world, pos, state, be, side) ->
+                world.getBlockEntity(com.motorworks.fuel.FuelTankBlock.master(pos, state)) instanceof com.motorworks.fuel.FuelTankBlockEntity t ? new FuelFluid(t) : null, Motorworks.FUEL_TANK_BLOCK);
+
+    }
+
+    /** The creative tab (after the cars' own). */
+    public static void registerTab() {
+        Registry.register(Registries.ITEM_GROUP, new Identifier(Motorworks.MOD_ID, "blocks"), FabricItemGroup.builder()
+                .icon(() -> new ItemStack(Registries.ITEM.get(new Identifier(Motorworks.MOD_ID, "traffic_cone"))))
+                .displayName(Text.translatable("itemGroup.motorworks.blocks"))
+                .entries((context, entries) -> {
+                    ITEMS.forEach(entries::add);
+                    entries.add(Motorworks.GAS_PUMP);
+                    entries.add(Motorworks.PLAIN_GAS_PUMP);
+                    entries.add(Motorworks.FUEL_TANK);
+                    entries.add(Motorworks.FUEL_HATCH);
+                    entries.add(Motorworks.FUEL_LINE_TOOL);
+                    entries.add(Motorworks.CD_PLAYER);
+                })
+                .build());
+    }
+
+    /** Whatever its shape is, and that's all there is to it. */
+    private static class Shaped extends Block {
+        private final VoxelShape shape;
+
+        Shaped(Settings settings, VoxelShape shape) {
+            super(settings);
+            this.shape = shape;
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public VoxelShape getOutlineShape(BlockState state, BlockView world, net.minecraft.util.math.BlockPos pos, net.minecraft.block.ShapeContext context) {
+            return shape;
+        }
+    }
+
+    /** A block item that says what it's for, if its translation has something to say. */
+    private static class Info extends BlockItem {
+        Info(Block block, Settings settings) {
+            super(block, settings);
+        }
+
+        @Override
+        public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
+            super.appendTooltip(stack, world, tooltip, context);
+            if (stack.getNbt() != null && stack.getNbt().getDouble("Fuel") > 0) {
+                tooltip.add(Text.literal(com.motorworks.fuel.Fuel.format(stack.getNbt().getDouble("Fuel")) + " L of fuel").formatted(Formatting.GOLD));
+            }
+            String key = getTranslationKey() + ".tooltip";
+            if (Language.getInstance().hasTranslation(key)) {
+                StringBuilder line = new StringBuilder();
+                for (String word : Language.getInstance().get(key).split(" ")) {
+                    if (line.length() + word.length() > 42) {
+                        tooltip.add(Text.literal(line.toString()).formatted(Formatting.GRAY));
+                        line.setLength(0);
+                    }
+                    line.append(line.length() == 0 ? "" : " ").append(word);
+                }
+                tooltip.add(Text.literal(line.toString()).formatted(Formatting.GRAY));
+            }
+        }
+    }
+}

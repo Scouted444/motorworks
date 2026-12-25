@@ -1,0 +1,13 @@
+{
+ "variants": {
+  "type=bottom": {
+   "model": "motorworks:mesh/asphalt_slab"
+  },
+  "type=top": {
+   "model": "motorworks:mesh/asphalt_slab_top"
+  },
+  "type=double": {
+   "model": "motorworks:mesh/asphalt"
+  }
+ }
+}

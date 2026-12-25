@@ -6,8 +6,6 @@ import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -28,36 +26,19 @@ public class FuelHatchBlock extends TrapdoorBlock {
     @Override
     public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
-        double each = Fuel.litres(held);
-        if (each > 0 || held.getItem() instanceof GasCanItem) {
+        boolean fuel = Fuel.litres(held) > 0 || held.getItem() instanceof GasCanItem
+                || net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.ITEM.find(held, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withConstant(held)) != null
+                && !held.isOf(net.minecraft.item.Items.BUCKET);
+        if (fuel) {
             if (world.isClient) {
                 return ActionResult.SUCCESS;
             }
             FuelTankBlockEntity tank = tankBelow(world, pos);
-            if (tank == null) {
-                player.sendMessage(Text.literal("There's no Fuel Tank under this hatch"), true);
+            String said = tank == null ? "There's no Fuel Tank under this hatch" : FuelUse.hand(world, pos, player, hand, tank);
+            if (said == null) {
                 return ActionResult.SUCCESS;
             }
-            if (held.getItem() instanceof GasCanItem) {
-                double poured = tank.fill(GasCanItem.fuel(held));
-                GasCanItem.setFuel(held, GasCanItem.fuel(held) - poured);
-            } else {
-                int n = (int) Math.min(held.getCount(), Math.floor(tank.space() / each));
-                if (n <= 0) {
-                    player.sendMessage(Text.literal("The tank below is full"), true);
-                    return ActionResult.SUCCESS;
-                }
-                tank.fill(each * n);
-                if (!player.getAbilities().creativeMode) {
-                    net.minecraft.item.Item rest = held.getItem().getRecipeRemainder();   // a gasoline bucket leaves a bucket
-                    held.decrement(n);
-                    if (rest != null) {
-                        player.getInventory().offerOrDrop(new ItemStack(rest, n));
-                    }
-                }
-            }
-            world.playSound(null, pos, SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.BLOCKS, 0.8f, 0.8f);
-            player.sendMessage(Text.literal("Tank below: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY + " L"), true);
+            player.sendMessage(Text.literal(!said.isEmpty() ? said : "Tank below: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY + " L"), true);
             return ActionResult.SUCCESS;
         }
         // open and close by hand (an iron trapdoor would need redstone)

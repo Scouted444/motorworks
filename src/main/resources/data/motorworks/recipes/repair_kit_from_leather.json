@@ -1,0 +1,27 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "NIN",
+  "DHD",
+  "III"
+ ],
+ "key": {
+  "N": {
+   "item": "minecraft:iron_nugget"
+  },
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "D": {
+   "item": "minecraft:red_dye"
+  },
+  "H": {
+   "item": "minecraft:leather"
+  }
+ },
+ "result": {
+  "item": "motorworks:repair_kit",
+  "count": 2
+ }
+}

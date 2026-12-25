@@ -1,0 +1,21 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "IBI",
+  "I I",
+  "III"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "B": {
+   "item": "minecraft:blue_dye"
+  }
+ },
+ "result": {
+  "item": "motorworks:oil_drum",
+  "count": 1
+ }
+}

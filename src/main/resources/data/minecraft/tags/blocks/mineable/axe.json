@@ -1,6 +1,7 @@
 {
-  "replace": false,
-  "values": [
-    "motorworks:cd_player"
-  ]
+ "replace": false,
+ "values": [
+  "motorworks:cd_player",
+  "motorworks:road_barricade"
+ ]
 }

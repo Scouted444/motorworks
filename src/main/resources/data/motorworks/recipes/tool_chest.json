@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "III",
+  "DHD",
+  "III"
+ ],
+ "key": {
+  "I": {
+   "tag": "c:iron_ingots"
+  },
+  "D": {
+   "item": "minecraft:red_dye"
+  },
+  "H": {
+   "item": "minecraft:chest"
+  }
+ },
+ "result": {
+  "item": "motorworks:tool_chest",
+  "count": 1
+ }
+}

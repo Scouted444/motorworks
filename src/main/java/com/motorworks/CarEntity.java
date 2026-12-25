@@ -75,7 +75,7 @@ public class CarEntity extends Entity {
     private float signalStartYaw;
     private int lockFlash, signalBeforeFlash;
     public static final int RADIO_CD = 99;
-    private static final double[] STEP_HEIGHTS = {0.3, 0.5, 0.75, 1.02};
+    private static final double[] STEP_HEIGHTS = {0.07, 0.13, 0.19, 0.3, 0.5, 0.75, 1.02};
 
     /** Set by the client initializer; starts the looping engine sound for a car that just got a driver. */
     public static Consumer<CarEntity> engineSoundHook = car -> {
@@ -98,7 +98,13 @@ public class CarEntity extends Entity {
     private final CarPhysics physics = new CarPhysics();
     private boolean driving;
     private int airTicks;
-    private int bumpTicks;
+    private int bumpTicks, stepTicks;
+    /** Halfway up a slope or a step: not resting on anything this instant, but not flying either. */
+    private boolean holding;
+
+    private boolean grounded() {
+        return isOnGround() || holding;
+    }
     /** A trailer on the hook reports its weight here every tick. */
     private int towTicks;
     private double towMass;
@@ -308,6 +314,31 @@ public class CarEntity extends Entity {
     public void tow(double mass) {
         towTicks = 3;
         towMass = mass;
+    }
+
+    private int hoistTicks;
+    private double hoistY;
+
+    /** Server: a car lift is holding it up at this height. */
+    public void hoist(double y) {
+        hoistTicks = 3;
+        hoistY = y;
+    }
+
+    /** The same, easing it over the middle of the lift as it goes. */
+    public void hoistAt(double x, double y, double z) {
+        hoist(y);
+        setPosition(getX() + (x - getX()) * 0.08, getY(), getZ() + (z - getZ()) * 0.08);
+    }
+
+    public boolean isHoisted() {
+        return hoistTicks > 0;
+    }
+
+    /** Server: standing on a turntable, which eases it to the middle and carries it round. */
+    public void turnWith(double x, double y, double z, float degrees) {
+        hoistAt(x, y, z);
+        setYaw(getYaw() + degrees);
     }
 
     /** Server: another car has run into this one. */
@@ -1027,6 +1058,26 @@ public class CarEntity extends Entity {
             return ActionResult.success(getWorld().isClient);
         }
 
+        if (held.isOf(com.motorworks.block.ModBlocks.REPAIR_KIT)) {
+            if (!getWorld().isClient) {
+                if (getCondition() >= 100f) {
+                    player.sendMessage(net.minecraft.text.Text.literal("There's nothing wrong with it"), true);
+                } else {
+                    setCondition(getCondition() + 50f);
+                    if (!player.getAbilities().creativeMode) {
+                        held.decrement(1);
+                    }
+                    getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.RATCHET, SoundCategory.NEUTRAL, 0.9f, 1f);
+                    player.sendMessage(net.minecraft.text.Text.literal("Repaired: " + Math.round(getCondition()) + "%"), true);
+                }
+            }
+            return ActionResult.success(getWorld().isClient);
+        }
+        // up on a lift: right-clicking the car with an empty hand brings it down again
+        if (held.isEmpty() && hand == Hand.MAIN_HAND && !player.isSneaking() && com.motorworks.block.CarLiftBlock.toggleUnder(this, player)) {
+            return ActionResult.success(getWorld().isClient);
+        }
+
         // A License Plate item: swap it onto the car, and get the old plates back.
         if (held.getItem() instanceof LicensePlateItem) {
             if (!getWorld().isClient) {
@@ -1367,6 +1418,7 @@ public class CarEntity extends Entity {
             return;
         }
         hornCooldown = 8;
+        com.motorworks.block.BoomGateBlock.honked(getWorld(), getBlockPos());
         getWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 2.5f, carType.hornPitch);
     }
 
@@ -1667,7 +1719,7 @@ public class CarEntity extends Entity {
         // Suspension: the body is a sprung mass. Corners roll it outwards, throttle/brake pitch it, landings thump it.
         prevBodyRoll = bodyRoll;
         prevBodyPitch = bodyPitch;
-        boolean grounded = isOnGround();
+        boolean grounded = grounded();
         if (grounded && !wasGrounded && lastVy < -0.85 && driving && getWorld().isClient) {
             impactHook.accept(this, 0, 0, -lastVy, true);              // a big drop lands hard
         }
@@ -1726,7 +1778,7 @@ public class CarEntity extends Entity {
         if (carType.isBoat() || !getWorld().isClient) {
             return;
         }
-        groundState = isOnGround() || airTicks < 3 ? Surface.under(getWorld(), getX(), getY(), getZ()) : null;
+        groundState = grounded() || airTicks < 3 ? Surface.under(getWorld(), getX(), getY(), getZ()) : null;
         if (groundState != null) {
             surface = Surface.of(groundState);
         }
@@ -1881,7 +1933,11 @@ public class CarEntity extends Entity {
             BlockState state = world.getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(world, pos);
             if (!shape.isEmpty()) {
-                double top = pos.getY() + shape.getMax(Direction.Axis.Y);
+                net.minecraft.util.hit.BlockHitResult hit = shape.raycast(new Vec3d(x, pos.getY() + 1.6, z), new Vec3d(x, pos.getY() - 0.01, z), pos);
+                if (hit == null) {
+                    continue;                                   // the wheel's over the lower half of a stair: look further down
+                }
+                double top = hit.getPos().y;
                 if (top <= y0 + 1.1) {
                     return MathHelper.clamp(top, y0 - 1.2, y0 + 1.1);
                 }
@@ -1977,7 +2033,8 @@ public class CarEntity extends Entity {
         final CarPhysics ph = physics;
         final double depth = getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER);
         final boolean water = depth > 0.05;
-        airTicks = isOnGround() ? 0 : airTicks + 1;
+        airTicks = grounded() ? 0 : airTicks + 1;
+        holding = false;
         // the wheels hang down and stay in touch for a moment as the ground drops away
         final boolean ground = airTicks < 4;
         Vec3d vel = getVelocity();
@@ -1992,6 +2049,14 @@ public class CarEntity extends Entity {
         if (driver == null) {                               // parked: the handbrake's on, unless something shoves it
             driving = false;
             cruiseSpeed = 0.0;
+            if (hoistTicks > 0) {
+                hoistTicks--;
+                setPosition(getX(), hoistY, getZ());
+                setVelocity(Vec3d.ZERO);
+                fallDistance = 0;
+                ph.rest();
+                return;
+            }
             if (shoveTicks > 0) {
                 shoveTicks--;
                 double grip = 0.016 * Surface.of(getWorld().getBlockState(BlockPos.ofFloored(getX(), getY() - 0.2, getZ()))).grip;
@@ -2119,6 +2184,7 @@ public class CarEntity extends Entity {
         if (ground && vel.x * vel.x + vel.z * vel.z > 1.0E-4) {
             double before = getY();
             stepped = tryStepUp(vel.x, vel.z);
+            stepTicks = stepped ? 4 : stepTicks;
             double up = getY() - before;
             if (up > 0.2) {                                     // hitting a ledge costs speed and jolts the springs
                 double lost = (up > 0.6 ? 0.13 : 0.03) * up * (1.0 - 0.75 * offroad());
@@ -2137,11 +2203,23 @@ public class CarEntity extends Entity {
         } else {
             vy = (vel.y - 0.08) * 0.98;
             double v = Math.hypot(vel.x, vel.z);
-            if (airTicks == 1 && vy > -0.35 && v < 0.75 && blocked(getBoundingBox().offset(vel.x, v < 0.45 ? -1.05 : -0.62, vel.z))) {
+            if (stepTicks > 0) {
+                stepTicks--;
+            } else if (airTicks == 1 && vy > -0.35 && v < 0.75 && blocked(getBoundingBox().offset(vel.x, v < 0.45 ? -1.05 : -0.62, vel.z))) {
                 vy = -0.45;                             // rolling down a step: follow the ground instead of flying off it
             }
         }
 
+        if (!stepped && ground && vy < 0 && !water) {
+            // climbing a slope: don't sink back into it on the way up, or its next tread would be a wall
+            Box box = getBoundingBox();
+            double dy = net.minecraft.util.shape.VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, getWorld().getBlockCollisions(this, box.stretch(0, vy, 0)), vy);
+            if (dy < -1e-4 && blocked(box.offset(vel.x, dy + 0.002, vel.z)) && !blocked(box.offset(vel.x, 0.002, vel.z))) {
+                vy = 0.0;
+                holding = true;
+            }
+        }
+        holding |= stepped;
         setVelocity(vel.x, vy, vel.z);
         double beforeX = getX(), beforeZ = getZ();
         move(MovementType.SELF, getVelocity());
@@ -2177,6 +2255,9 @@ public class CarEntity extends Entity {
                 setVelocity(vel.x * share, getVelocity().y, vel.z * share);
                 hit *= 1.0 - share * 0.6;
             }
+            if (hit > 0.16 && getWorld().isClient && softWall(vel)) {
+                hit *= 0.3;
+            }
             if (bumpTicks > 0) {
                 hit = 0;                                        // still the same knock
             }
@@ -2193,24 +2274,42 @@ public class CarEntity extends Entity {
         }
     }
 
+    public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> CUSHIONING = net.minecraft.registry.tag.TagKey.of(
+            net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "cushioning"));
+
+    /** Is it a tyre wall (or something as soft) it has just hit? */
+    private boolean softWall(Vec3d vel) {
+        double v = Math.max(1e-6, vel.horizontalLength());
+        Box touch = getBoundingBox().offset(vel.x / v * 0.4, 0.1, vel.z / v * 0.4);
+        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(touch.minX, touch.minY, touch.minZ), BlockPos.ofFloored(touch.maxX, touch.minY + 0.9, touch.maxZ))) {
+            if (getWorld().getBlockState(p).isIn(CUSHIONING)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ------------------------------------------------------------------ smashing through things
 
     public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> SMASHABLE = net.minecraft.registry.tag.TagKey.of(
             net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "smashable"));
+    /** Cones and the like: a nudge is enough. */
+    public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> FLIMSY = net.minecraft.registry.tag.TagKey.of(
+            net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "flimsy"));
     /** Slowest speed that goes through a breakable block, blocks per tick. */
     public static final double SMASH_SPEED = 0.35;
 
     /** Driver's client: leaves, glass, traffic cones and the like don't stop a car that's really moving. Returns the share of its speed it keeps. */
     private double smashThrough(Vec3d vel) {
         double v = Math.hypot(vel.x, vel.z);
-        if (!getWorld().isClient || !smashAllowed || v < SMASH_SPEED) {
+        if (!getWorld().isClient || !smashAllowed || v < 0.08) {
             return 1.0;
         }
         Box ahead = getBoundingBox().stretch(vel.x * 1.6, 0, vel.z * 1.6).expand(0.12, 0, 0.12).withMinY(getY() + 0.05);
         List<BlockPos> hits = null;
         for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(ahead.minX, ahead.minY, ahead.minZ), BlockPos.ofFloored(ahead.maxX, ahead.maxY, ahead.maxZ))) {
             BlockState st = getWorld().getBlockState(p);
-            if (!st.isAir() && st.isIn(SMASHABLE) && !st.getCollisionShape(getWorld(), p).isEmpty()) {
+            if (!st.isAir() && (st.isIn(FLIMSY) || v >= SMASH_SPEED && st.isIn(SMASHABLE)) && !st.getCollisionShape(getWorld(), p).isEmpty()) {
                 if (hits == null) {
                     hits = new java.util.ArrayList<>();
                 }
@@ -2457,11 +2556,11 @@ public class CarEntity extends Entity {
     /** Lifts the car onto a ledge ahead of it (smallest lift that clears it). Returns true if it stepped. */
     private boolean tryStepUp(double dx, double dz) {
         Box box = getBoundingBox();
-        if (!blocked(box.offset(dx, 0.03, dz))) {
+        if (!blocked(box.offset(dx, 0.002, dz))) {
             return false;
         }
         for (double up : STEP_HEIGHTS) {
-            if (!blocked(box.offset(dx, up + 0.03, dz)) && !blocked(box.offset(0.0, up + 0.03, 0.0))) {
+            if (!blocked(box.offset(dx, up + 0.004, dz)) && !blocked(box.offset(0.0, up + 0.004, 0.0))) {
                 setPosition(getX(), getY() + up, getZ());
                 fallDistance = 0.0f;
                 stepOffset -= (float) up;      // draw the car where it was and let it ease up

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "YKY"
+ ],
+ "key": {
+  "Y": {
+   "item": "minecraft:yellow_dye"
+  },
+  "K": {
+   "item": "minecraft:black_dye"
+  }
+ },
+ "result": {
+  "item": "motorworks:speed_bump",
+  "count": 6
+ }
+}

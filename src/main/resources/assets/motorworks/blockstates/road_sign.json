@@ -1,0 +1,484 @@
+{
+ "variants": {
+  "facing=north,part=0,sign=0": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=1": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=2": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=3": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=4": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=5": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=6": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=7": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=8": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=9": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=10": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=11": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=12": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=13": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=14": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=0,sign=15": {
+   "model": "motorworks:mesh/sign_post"
+  },
+  "facing=north,part=1,sign=0": {
+   "model": "motorworks:mesh/sign_stop"
+  },
+  "facing=north,part=1,sign=1": {
+   "model": "motorworks:mesh/sign_yield"
+  },
+  "facing=north,part=1,sign=2": {
+   "model": "motorworks:mesh/sign_limit_30"
+  },
+  "facing=north,part=1,sign=3": {
+   "model": "motorworks:mesh/sign_limit_50"
+  },
+  "facing=north,part=1,sign=4": {
+   "model": "motorworks:mesh/sign_limit_70"
+  },
+  "facing=north,part=1,sign=5": {
+   "model": "motorworks:mesh/sign_limit_90"
+  },
+  "facing=north,part=1,sign=6": {
+   "model": "motorworks:mesh/sign_no_entry"
+  },
+  "facing=north,part=1,sign=7": {
+   "model": "motorworks:mesh/sign_one_way"
+  },
+  "facing=north,part=1,sign=8": {
+   "model": "motorworks:mesh/sign_parking"
+  },
+  "facing=north,part=1,sign=9": {
+   "model": "motorworks:mesh/sign_no_parking"
+  },
+  "facing=north,part=1,sign=10": {
+   "model": "motorworks:mesh/sign_roundabout"
+  },
+  "facing=north,part=1,sign=11": {
+   "model": "motorworks:mesh/sign_crossing"
+  },
+  "facing=north,part=1,sign=12": {
+   "model": "motorworks:mesh/sign_bend_left"
+  },
+  "facing=north,part=1,sign=13": {
+   "model": "motorworks:mesh/sign_bend_right"
+  },
+  "facing=north,part=1,sign=14": {
+   "model": "motorworks:mesh/sign_bump"
+  },
+  "facing=north,part=1,sign=15": {
+   "model": "motorworks:mesh/sign_fuel"
+  },
+  "facing=east,part=0,sign=0": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=1": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=2": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=3": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=4": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=5": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=6": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=7": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=8": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=9": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=10": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=11": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=12": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=13": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=14": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=0,sign=15": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 90
+  },
+  "facing=east,part=1,sign=0": {
+   "model": "motorworks:mesh/sign_stop",
+   "y": 90
+  },
+  "facing=east,part=1,sign=1": {
+   "model": "motorworks:mesh/sign_yield",
+   "y": 90
+  },
+  "facing=east,part=1,sign=2": {
+   "model": "motorworks:mesh/sign_limit_30",
+   "y": 90
+  },
+  "facing=east,part=1,sign=3": {
+   "model": "motorworks:mesh/sign_limit_50",
+   "y": 90
+  },
+  "facing=east,part=1,sign=4": {
+   "model": "motorworks:mesh/sign_limit_70",
+   "y": 90
+  },
+  "facing=east,part=1,sign=5": {
+   "model": "motorworks:mesh/sign_limit_90",
+   "y": 90
+  },
+  "facing=east,part=1,sign=6": {
+   "model": "motorworks:mesh/sign_no_entry",
+   "y": 90
+  },
+  "facing=east,part=1,sign=7": {
+   "model": "motorworks:mesh/sign_one_way",
+   "y": 90
+  },
+  "facing=east,part=1,sign=8": {
+   "model": "motorworks:mesh/sign_parking",
+   "y": 90
+  },
+  "facing=east,part=1,sign=9": {
+   "model": "motorworks:mesh/sign_no_parking",
+   "y": 90
+  },
+  "facing=east,part=1,sign=10": {
+   "model": "motorworks:mesh/sign_roundabout",
+   "y": 90
+  },
+  "facing=east,part=1,sign=11": {
+   "model": "motorworks:mesh/sign_crossing",
+   "y": 90
+  },
+  "facing=east,part=1,sign=12": {
+   "model": "motorworks:mesh/sign_bend_left",
+   "y": 90
+  },
+  "facing=east,part=1,sign=13": {
+   "model": "motorworks:mesh/sign_bend_right",
+   "y": 90
+  },
+  "facing=east,part=1,sign=14": {
+   "model": "motorworks:mesh/sign_bump",
+   "y": 90
+  },
+  "facing=east,part=1,sign=15": {
+   "model": "motorworks:mesh/sign_fuel",
+   "y": 90
+  },
+  "facing=south,part=0,sign=0": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=1": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=2": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=3": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=4": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=5": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=6": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=7": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=8": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=9": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=10": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=11": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=12": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=13": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=14": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=0,sign=15": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 180
+  },
+  "facing=south,part=1,sign=0": {
+   "model": "motorworks:mesh/sign_stop",
+   "y": 180
+  },
+  "facing=south,part=1,sign=1": {
+   "model": "motorworks:mesh/sign_yield",
+   "y": 180
+  },
+  "facing=south,part=1,sign=2": {
+   "model": "motorworks:mesh/sign_limit_30",
+   "y": 180
+  },
+  "facing=south,part=1,sign=3": {
+   "model": "motorworks:mesh/sign_limit_50",
+   "y": 180
+  },
+  "facing=south,part=1,sign=4": {
+   "model": "motorworks:mesh/sign_limit_70",
+   "y": 180
+  },
+  "facing=south,part=1,sign=5": {
+   "model": "motorworks:mesh/sign_limit_90",
+   "y": 180
+  },
+  "facing=south,part=1,sign=6": {
+   "model": "motorworks:mesh/sign_no_entry",
+   "y": 180
+  },
+  "facing=south,part=1,sign=7": {
+   "model": "motorworks:mesh/sign_one_way",
+   "y": 180
+  },
+  "facing=south,part=1,sign=8": {
+   "model": "motorworks:mesh/sign_parking",
+   "y": 180
+  },
+  "facing=south,part=1,sign=9": {
+   "model": "motorworks:mesh/sign_no_parking",
+   "y": 180
+  },
+  "facing=south,part=1,sign=10": {
+   "model": "motorworks:mesh/sign_roundabout",
+   "y": 180
+  },
+  "facing=south,part=1,sign=11": {
+   "model": "motorworks:mesh/sign_crossing",
+   "y": 180
+  },
+  "facing=south,part=1,sign=12": {
+   "model": "motorworks:mesh/sign_bend_left",
+   "y": 180
+  },
+  "facing=south,part=1,sign=13": {
+   "model": "motorworks:mesh/sign_bend_right",
+   "y": 180
+  },
+  "facing=south,part=1,sign=14": {
+   "model": "motorworks:mesh/sign_bump",
+   "y": 180
+  },
+  "facing=south,part=1,sign=15": {
+   "model": "motorworks:mesh/sign_fuel",
+   "y": 180
+  },
+  "facing=west,part=0,sign=0": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=1": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=2": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=3": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=4": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=5": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=6": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=7": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=8": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=9": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=10": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=11": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=12": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=13": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=14": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=0,sign=15": {
+   "model": "motorworks:mesh/sign_post",
+   "y": 270
+  },
+  "facing=west,part=1,sign=0": {
+   "model": "motorworks:mesh/sign_stop",
+   "y": 270
+  },
+  "facing=west,part=1,sign=1": {
+   "model": "motorworks:mesh/sign_yield",
+   "y": 270
+  },
+  "facing=west,part=1,sign=2": {
+   "model": "motorworks:mesh/sign_limit_30",
+   "y": 270
+  },
+  "facing=west,part=1,sign=3": {
+   "model": "motorworks:mesh/sign_limit_50",
+   "y": 270
+  },
+  "facing=west,part=1,sign=4": {
+   "model": "motorworks:mesh/sign_limit_70",
+   "y": 270
+  },
+  "facing=west,part=1,sign=5": {
+   "model": "motorworks:mesh/sign_limit_90",
+   "y": 270
+  },
+  "facing=west,part=1,sign=6": {
+   "model": "motorworks:mesh/sign_no_entry",
+   "y": 270
+  },
+  "facing=west,part=1,sign=7": {
+   "model": "motorworks:mesh/sign_one_way",
+   "y": 270
+  },
+  "facing=west,part=1,sign=8": {
+   "model": "motorworks:mesh/sign_parking",
+   "y": 270
+  },
+  "facing=west,part=1,sign=9": {
+   "model": "motorworks:mesh/sign_no_parking",
+   "y": 270
+  },
+  "facing=west,part=1,sign=10": {
+   "model": "motorworks:mesh/sign_roundabout",
+   "y": 270
+  },
+  "facing=west,part=1,sign=11": {
+   "model": "motorworks:mesh/sign_crossing",
+   "y": 270
+  },
+  "facing=west,part=1,sign=12": {
+   "model": "motorworks:mesh/sign_bend_left",
+   "y": 270
+  },
+  "facing=west,part=1,sign=13": {
+   "model": "motorworks:mesh/sign_bend_right",
+   "y": 270
+  },
+  "facing=west,part=1,sign=14": {
+   "model": "motorworks:mesh/sign_bump",
+   "y": 270
+  },
+  "facing=west,part=1,sign=15": {
+   "model": "motorworks:mesh/sign_fuel",
+   "y": 270
+  }
+ }
+}

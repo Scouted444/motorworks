@@ -1,0 +1,11 @@
+{
+ "variants": {
+  "axis=x": {
+   "model": "motorworks:mesh/wheel_stop"
+  },
+  "axis=z": {
+   "model": "motorworks:mesh/wheel_stop",
+   "y": 90
+  }
+ }
+}

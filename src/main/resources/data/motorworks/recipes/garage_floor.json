@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "building",
+ "pattern": [
+  "JE",
+  "EJ"
+ ],
+ "key": {
+  "J": {
+   "item": "minecraft:white_concrete"
+  },
+  "E": {
+   "item": "minecraft:gray_concrete"
+  }
+ },
+ "result": {
+  "item": "motorworks:garage_floor",
+  "count": 4
+ }
+}
