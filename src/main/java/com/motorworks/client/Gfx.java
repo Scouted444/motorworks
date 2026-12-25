@@ -74,7 +74,7 @@ final class Gfx {
     private final MatrixStack ms;
     private final VertexConsumerProvider vcp;
     private final Identifier texture;
-    private final VertexConsumer solid;
+    private VertexConsumer solid;
     private final int light;
     private final int overlay;
     private final int color;
@@ -540,6 +540,11 @@ final class Gfx {
             return;
         }
         drawGlass(vcp);
+    }
+
+    /** Call after drawing something else (an item, say) in the middle of a model: that closes the batch this one was using. */
+    void resume() {
+        solid = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
     }
 
     /** For models drawn into a screen: the glass goes on straight away. */
