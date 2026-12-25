@@ -133,6 +133,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                 MinecraftClient.getInstance().getItemRenderer().renderItem(model, ModelTransformationMode.NONE,
                         light, OverlayTexture.DEFAULT_UV, ms, vcp, car.getWorld(), car.getId());
                 ms.pop();
+                g.resume();
             }
         }
         DashScreen.render(car, g, tickDelta);                        // live map / speed / music on the dash displays

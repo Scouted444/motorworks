@@ -179,8 +179,6 @@ final class FuelRenderers {
             Vec3d out = local(facing, 1, 0, 0);
             Vec3d end;
             Vec3d endDir = null;
-            Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 14, false, false);
-            g.setSpec(1, 0, 0xFFFFFF);
             if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
                 float yaw = MathHelper.lerp(tickDelta, car.prevYaw, car.getYaw());
                 Vec3d filler = filler(car, yaw, tickDelta);
@@ -216,10 +214,12 @@ final class FuelRenderers {
             } else {
                 end = null;
             }
-            if (end != null) {
+            if (end != null) {                               // (after the nozzle: drawing an item ends any batch already open)
+                Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, 14, false, false);
+                g.setSpec(1, 0, 0xFFFFFF);
                 hose(g, base, outlet, out, end, endDir, bp.getY() + 0.04);
+                g.finish();
             }
-            g.finish();
         }
 
         private static final net.minecraft.item.ItemStack NOZZLE = new net.minecraft.item.ItemStack(com.motorworks.Motorworks.FUEL_NOZZLE);
