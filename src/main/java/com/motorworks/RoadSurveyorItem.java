@@ -14,7 +14,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -38,7 +37,7 @@ public class RoadSurveyorItem extends Item {
     /** The point the current road continues from (client reads it to highlight it), or 0. */
     public static int current(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
-        return nbt != null ? nbt.getInt("Current") : 0;
+        return nbt != null ? nbt.getInt("Current", 0) : 0;
     }
 
     private static void setCurrent(ItemStack stack, int id) {
@@ -86,22 +85,22 @@ public class RoadSurveyorItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
+    public ActionResult use(World world, PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
         if (player.isSneaking()) {
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 setCurrent(stack, 0);
                 player.sendMessage(Text.literal("Road finished"), true);
             }
-            return TypedActionResult.success(stack, world.isClient);
+            return ActionResult.SUCCESS;
         }
-        return TypedActionResult.pass(stack);
+        return ActionResult.PASS;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("Right-click along a road to map it for car navigation").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Click near a point to join roads at a junction").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Sneak + right-click a point to delete it, or the air to finish").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("Right-click along a road to map it for car navigation").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Click near a point to join roads at a junction").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Sneak + right-click a point to delete it, or the air to finish").formatted(Formatting.DARK_GRAY));
     }
 }

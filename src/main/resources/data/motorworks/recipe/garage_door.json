@@ -7,12 +7,8 @@
     "III"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "G": {
-      "tag": "c:glass_panes"
-    }
+    "I": "#c:ingots/iron",
+    "G": "#c:glass_panes"
   },
   "result": {
     "id": "motorworks:garage_door",

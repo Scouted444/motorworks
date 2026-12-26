@@ -1,7 +1,8 @@
 package com.motorworks.block;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.mc.Data;
 import net.minecraft.block.BlockEntityProvider;
@@ -42,15 +43,15 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(pos) instanceof NamedScreenHandlerFactory f) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof NamedScreenHandlerFactory f) {
             player.openHandledScreen(f);
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -62,12 +63,12 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof Inventory inv) {
+    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).isOf(this) && world.getBlockEntity(pos) instanceof Inventory inv) {
             ItemScatterer.spawn(world, pos, inv);
             world.updateComparators(pos, this);
         }
-        super.onStateReplaced(state, world, pos, newState, moved);
+        super.onStateReplaced(state, world, pos, moved);
     }
 
     @Override
@@ -78,7 +79,7 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
         return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
     }
 
@@ -115,35 +116,38 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
         }
 
         @Override
-        public void onOpen(PlayerEntity player) {
-            drawer(player, 1.3f);
+        public void onOpen(net.minecraft.entity.ContainerUser user) {
+            drawer(user.asLivingEntity(), 1.3f);
         }
 
         @Override
-        public void onClose(PlayerEntity player) {
-            drawer(player, 1.0f);
+        public void onClose(net.minecraft.entity.ContainerUser user) {
+            drawer(user.asLivingEntity(), 1.0f);
         }
 
-        private void drawer(PlayerEntity player, float pitch) {
-            if (world != null && !world.isClient && !player.isSpectator()) {
+        private void drawer(net.minecraft.entity.LivingEntity player, float pitch) {
+            if (world != null && !world.isClient() && !player.isSpectator()) {
                 world.playSound(null, pos, pitch > 1.1f ? SoundEvents.BLOCK_BARREL_OPEN : SoundEvents.BLOCK_BARREL_CLOSE, SoundCategory.BLOCKS, 0.4f, pitch);
             }
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.writeNbt(nbt, reg);
-            if (!writeLootTable(nbt)) {
-                Inventories.writeNbt(nbt, items, reg);
+        protected void writeData(WriteView view) {
+            NbtCompound nbt = new NbtCompound();
+            super.writeData(view);
+            if (!writeLootTable(view)) {
+                Inventories.writeData(view, items);
             }
+            Saves.close(view, nbt);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.readNbt(nbt, reg);
+        protected void readData(ReadView view) {
+            NbtCompound nbt = Saves.open(view);
+            super.readData(view);
             items = DefaultedList.ofSize(size(), ItemStack.EMPTY);
-            if (!readLootTable(nbt)) {
-                Inventories.readNbt(nbt, items, reg);
+            if (!readLootTable(view)) {
+                Inventories.readData(view, items);
             }
         }
     }

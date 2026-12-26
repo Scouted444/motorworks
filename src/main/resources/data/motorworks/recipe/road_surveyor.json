@@ -7,15 +7,9 @@
     " S "
   ],
   "key": {
-    "P": {
-      "item": "minecraft:paper"
-    },
-    "C": {
-      "item": "minecraft:compass"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "P": "minecraft:paper",
+    "C": "minecraft:compass",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "motorworks:road_surveyor",

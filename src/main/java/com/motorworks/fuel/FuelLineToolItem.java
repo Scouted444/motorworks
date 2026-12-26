@@ -35,7 +35,7 @@ public class FuelLineToolItem extends Item {
         if (nbt == null || !nbt.contains("FromPos")) {
             return null;
         }
-        return new Object[]{BlockPos.fromLong(nbt.getLong("FromPos")), nbt.getBoolean("FromTank")};
+        return new Object[]{BlockPos.fromLong(nbt.getLong("FromPos", 0L)), nbt.getBoolean("FromTank", false)};
     }
 
     @Override
@@ -53,7 +53,7 @@ public class FuelLineToolItem extends Item {
             }
             return ActionResult.PASS;
         }
-        if (world.isClient) {
+        if (world.isClient()) {
             return ActionResult.SUCCESS;
         }
         BlockPos here = tank ? FuelTankBlock.master(pos, state) : GasPumpBlock.lower(pos, state);
@@ -99,9 +99,9 @@ public class FuelLineToolItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("Click a fuel tank, then a gas pump, to connect them").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Again to disconnect; sneak-click a pump to clear it").formatted(Formatting.DARK_GRAY));
-        tooltip.add(Text.literal("Shows every fuel line while held").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("Click a fuel tank, then a gas pump, to connect them").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Again to disconnect; sneak-click a pump to clear it").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Text.literal("Shows every fuel line while held").formatted(Formatting.DARK_GRAY));
     }
 }

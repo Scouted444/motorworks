@@ -15,7 +15,6 @@ import com.motorworks.fuel.GasPumpBlockEntity;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
@@ -68,12 +67,12 @@ final class FuelRenderers {
         }
     }
 
-    static final class Tank implements BlockEntityRenderer<FuelTankBlockEntity> {
+    static final class Tank extends BlockDraw<FuelTankBlockEntity> {
         Tank(BlockEntityRendererFactory.Context ctx) {
         }
 
         @Override
-        public void render(FuelTankBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(FuelTankBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             ms.push();
             ms.translate(1.0, 0.0, 1.0);
             tank(ms, vcp, light, overlay, (float) (be.getFuel() / FuelTankBlockEntity.CAPACITY));
@@ -81,7 +80,7 @@ final class FuelRenderers {
         }
 
         @Override
-        public boolean rendersOutsideBoundingBox(FuelTankBlockEntity be) {
+        public boolean rendersOutsideBoundingBox() {
             return true;
         }
 
@@ -91,11 +90,11 @@ final class FuelRenderers {
         }
     }
 
-    static final class Pump implements BlockEntityRenderer<GasPumpBlockEntity> {
+    static final class Pump extends BlockDraw<GasPumpBlockEntity> {
         private final TextRenderer text;
 
         Pump(BlockEntityRendererFactory.Context ctx) {
-            this.text = ctx.getTextRenderer();
+            this.text = ctx.textRenderer();
         }
 
         /** World direction of the pump's local +x (its right-hand side, where the nozzle hangs) and +z (front). */
@@ -105,7 +104,7 @@ final class FuelRenderers {
         }
 
         @Override
-        public void render(GasPumpBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(GasPumpBlockEntity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             MinecraftClient mc = MinecraftClient.getInstance();
             Direction facing = be.getCachedState().get(GasPumpBlock.FACING);
             BlockPos bp = be.getPos();
@@ -114,7 +113,7 @@ final class FuelRenderers {
             // ---- front: fuel window, screen, brand
             ms.push();
             ms.translate(0.5, 0.0, 0.5);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
+            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.getPositiveHorizontalDegrees()));
             float level = (float) be.level();
             boolean windowed = be.getCachedState().getBlock() instanceof GasPumpBlock gp && gp.windowed;
             if (windowed && level > 0.005f) {
@@ -169,7 +168,7 @@ final class FuelRenderers {
             Vec3d end;
             Vec3d endDir = null;
             if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
-                float yaw = MathHelper.lerp(tickDelta, car.prevYaw, car.getYaw());
+                float yaw = MathHelper.lerp(tickDelta, car.lastYaw, car.getYaw());
                 Vec3d filler = filler(car, yaw, tickDelta);
                 double r = Math.toRadians(yaw);
                 Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r));
@@ -191,7 +190,7 @@ final class FuelRenderers {
                 // hanging on the side mount, spout up in the hook
                 ms.push();
                 ms.translate(0.5, 0.0, 0.5);
-                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.asRotation()));
+                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-facing.getPositiveHorizontalDegrees()));
                 ms.translate(0.77, 1.0, 0.0375);
                 ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90));
                 ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
@@ -215,12 +214,11 @@ final class FuelRenderers {
 
         /** The nozzle's own item model, centred on the current matrix. */
         private static void drawNozzle(MinecraftClient mc, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-            mc.getItemRenderer().renderItem(NOZZLE, net.minecraft.client.render.model.json.ModelTransformationMode.NONE, light, overlay,
-                    ms, vcp, mc.world, 0);
+            ((Batch) vcp).item(NOZZLE, ms, light);
         }
 
         @Override
-        public boolean rendersOutsideBoundingBox(GasPumpBlockEntity be) {
+        public boolean rendersOutsideBoundingBox() {
             return true;
         }
 
@@ -242,11 +240,11 @@ final class FuelRenderers {
         if (p == mc.player && mc.options.getPerspective().isFirstPerson()) {
             Vec3d eye = p.getCameraPosVec(delta);
             Vec3d fwd = p.getRotationVec(delta);
-            double yaw = Math.toRadians(MathHelper.lerp(delta, p.prevYaw, p.getYaw()));
+            double yaw = Math.toRadians(MathHelper.lerp(delta, p.lastYaw, p.getYaw()));
             Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
             return eye.add(fwd.multiply(0.55)).add(right.multiply(0.32 * side)).add(0, -0.32, 0);
         }
-        double yaw = Math.toRadians(MathHelper.lerp(delta, p.prevBodyYaw, p.bodyYaw));
+        double yaw = Math.toRadians(MathHelper.lerp(delta, p.lastBodyYaw, p.bodyYaw));
         Vec3d fwd = new Vec3d(-Math.sin(yaw), 0, Math.cos(yaw));
         Vec3d right = new Vec3d(-Math.cos(yaw), 0, -Math.sin(yaw));
         return p.getLerpedPos(delta).add(0, p.isInSneakingPose() ? 0.55 : 0.72, 0)

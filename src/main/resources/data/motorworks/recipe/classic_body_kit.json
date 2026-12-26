@@ -6,15 +6,9 @@
     "IBI"
   ],
   "key": {
-    "G": {
-      "tag": "c:ingots/gold"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "B": "minecraft:book"
   },
   "result": {
     "id": "motorworks:classic_body_kit",

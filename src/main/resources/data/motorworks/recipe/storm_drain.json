@@ -6,12 +6,8 @@
     "A"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:iron_bars"
-    },
-    "A": {
-      "item": "motorworks:asphalt"
-    }
+    "B": "minecraft:iron_bars",
+    "A": "motorworks:asphalt"
   },
   "result": {
     "id": "motorworks:storm_drain",

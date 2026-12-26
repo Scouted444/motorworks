@@ -7,24 +7,12 @@
     "W W"
   ],
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "B": {
-      "tag": "minecraft:beds"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "B": "#minecraft:beds",
+    "P": "#minecraft:planks",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:camper_trailer",

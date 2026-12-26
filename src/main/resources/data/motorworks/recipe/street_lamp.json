@@ -7,12 +7,8 @@
     " I "
   ],
   "key": {
-    "L": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "L": "minecraft:glowstone_dust",
+    "I": "#c:ingots/iron"
   },
   "result": {
     "id": "motorworks:street_lamp",

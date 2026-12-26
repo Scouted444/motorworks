@@ -7,15 +7,9 @@
     " B "
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "B": {
-      "tag": "minecraft:boats"
-    }
+    "I": "#c:ingots/iron",
+    "F": "minecraft:furnace",
+    "B": "#minecraft:boats"
   },
   "result": {
     "id": "motorworks:jet_ski",

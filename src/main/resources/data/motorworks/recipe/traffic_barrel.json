@@ -6,15 +6,9 @@
     "VVV"
   ],
   "key": {
-    "O": {
-      "tag": "c:dyes/orange"
-    },
-    "W": {
-      "tag": "c:dyes/white"
-    },
-    "V": {
-      "item": "minecraft:dried_kelp"
-    }
+    "O": "#c:dyes/orange",
+    "W": "#c:dyes/white",
+    "V": "minecraft:dried_kelp"
   },
   "result": {
     "id": "motorworks:traffic_barrel",

@@ -86,7 +86,7 @@ public final class SatMap {
         }
         wanted--;
         if (texture == null) {
-            texture = new NativeImageBackedTexture(new NativeImage(SIZE, SIZE, true));
+            texture = new NativeImageBackedTexture(() -> "motorworks", new NativeImage(SIZE, SIZE, true));
             client.getTextureManager().registerTexture(TEXTURE, texture);
             fullBlit = true;
         }

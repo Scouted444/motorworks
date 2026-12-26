@@ -7,15 +7,9 @@
     " B "
   ],
   "key": {
-    "W": {
-      "item": "minecraft:white_wool"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "B": {
-      "tag": "minecraft:boats"
-    }
+    "W": "minecraft:white_wool",
+    "S": "minecraft:stick",
+    "B": "#minecraft:boats"
   },
   "result": {
     "id": "motorworks:sailboat",

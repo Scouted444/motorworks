@@ -1,7 +1,5 @@
 package com.motorworks;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
@@ -27,7 +25,7 @@ public class CdPlayerBlock extends BlockWithEntity {
         return createCodec(s -> this);
     }
 
-    public static final net.minecraft.state.property.DirectionProperty FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
+    public static final net.minecraft.state.property.EnumProperty<net.minecraft.util.math.Direction> FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
     public static final net.minecraft.state.property.BooleanProperty PLAYING = net.minecraft.state.property.BooleanProperty.of("playing");
     private static final net.minecraft.util.shape.VoxelShape NS = createCuboidShape(0.5, 0, 5, 15.5, 11.6, 11.5), EW = createCuboidShape(5, 0, 0.5, 11.5, 11.6, 15.5);
 
@@ -62,7 +60,7 @@ public class CdPlayerBlock extends BlockWithEntity {
     }
 
     @Override
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
         return state.get(PLAYING) ? 15 : 0;
     }
 
@@ -77,8 +75,8 @@ public class CdPlayerBlock extends BlockWithEntity {
     }
 
     @Override
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -91,7 +89,7 @@ public class CdPlayerBlock extends BlockWithEntity {
             if (slot == null) {
                 return ActionResult.PASS;
             }
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 player1.setSlot(slot);
                 if (!player.getAbilities().creativeMode) {
                     held.decrement(1);
@@ -99,12 +97,12 @@ public class CdPlayerBlock extends BlockWithEntity {
                 player.sendMessage(Text.literal("Now playing: " + CdItem.slotTitle(slot)), true);
                 world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.4f, 1.6f);
             }
-            return ActionResult.success(world.isClient);
+            return ActionResult.SUCCESS;
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             eject(world, pos, player1);
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     private static void eject(World world, BlockPos pos, CdPlayerBlockEntity be) {
@@ -118,15 +116,15 @@ public class CdPlayerBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock()) && world.getBlockEntity(pos) instanceof CdPlayerBlockEntity be && !world.isClient) {
+    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).isOf(this) && world.getBlockEntity(pos) instanceof CdPlayerBlockEntity be && !world.isClient()) {
             eject(world, pos, be);
         }
-        super.onStateReplaced(state, world, pos, newState, moved);
+        super.onStateReplaced(state, world, pos, moved);
     }
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? validateTicker(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
+        return world.isClient() ? validateTicker(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
     }
 }

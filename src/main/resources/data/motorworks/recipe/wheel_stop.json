@@ -5,12 +5,8 @@
     "YSY"
   ],
   "key": {
-    "Y": {
-      "tag": "c:dyes/yellow"
-    },
-    "S": {
-      "item": "minecraft:smooth_stone"
-    }
+    "Y": "#c:dyes/yellow",
+    "S": "minecraft:smooth_stone"
   },
   "result": {
     "id": "motorworks:wheel_stop",

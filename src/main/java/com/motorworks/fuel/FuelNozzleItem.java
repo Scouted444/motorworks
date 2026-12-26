@@ -32,7 +32,7 @@ public class FuelNozzleItem extends Item {
 
     public static BlockPos pump(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
-        return nbt != null && nbt.contains("Pump") ? BlockPos.fromLong(nbt.getLong("Pump")) : null;
+        return nbt != null && nbt.contains("Pump") ? BlockPos.fromLong(nbt.getLong("Pump", 0L)) : null;
     }
 
     public static boolean belongsTo(ItemStack stack, BlockPos pump) {
@@ -50,22 +50,22 @@ public class FuelNozzleItem extends Item {
     }
 
     @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        if (world.isClient || !(entity instanceof PlayerEntity player)) {
+    public void inventoryTick(ItemStack stack, net.minecraft.server.world.ServerWorld world, Entity entity, net.minecraft.entity.EquipmentSlot slot) {
+        if (world.isClient() || !(entity instanceof PlayerEntity player)) {
             return;
         }
         GasPumpBlockEntity pump = pumpFor(world, stack, player);
         if (pump == null) {
             stack.setCount(0);
-        } else if (!selected && player.getOffHandStack() != stack) {
+        } else if (player.getMainHandStack() != stack && player.getOffHandStack() != stack) {
             pump.putBack();                  // you stopped holding it: it springs back onto the pump
             stack.setCount(0);
         }
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("Right-click a car to fill it up").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Right-click the pump to hang it back up").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("Right-click a car to fill it up").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Right-click the pump to hang it back up").formatted(Formatting.DARK_GRAY));
     }
 }

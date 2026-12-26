@@ -7,15 +7,9 @@
     "I"
   ],
   "key": {
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "R": {
-      "item": "minecraft:redstone_torch"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "N": "minecraft:iron_nugget",
+    "R": "minecraft:redstone_torch",
+    "I": "#c:ingots/iron"
   },
   "result": {
     "id": "motorworks:key_fob",

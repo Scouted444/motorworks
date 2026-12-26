@@ -5,12 +5,8 @@
     "YKY"
   ],
   "key": {
-    "Y": {
-      "tag": "c:dyes/yellow"
-    },
-    "K": {
-      "tag": "c:dyes/black"
-    }
+    "Y": "#c:dyes/yellow",
+    "K": "#c:dyes/black"
   },
   "result": {
     "id": "motorworks:speed_bump",

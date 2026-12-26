@@ -1,8 +1,6 @@
 package com.motorworks.block;
 
 import net.minecraft.item.ItemStack;
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -71,7 +69,7 @@ public class GarageDoorBlock extends FacingBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.math.random.Random random) {
         return direction == Direction.UP ? state.with(TOP, !joins(state, neighborState)) : state;
     }
 
@@ -127,24 +125,24 @@ public class GarageDoorBlock extends FacingBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (player.getStackInHand(hand).isOf(asItem())) {
             return ActionResult.PASS;                           // building it
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             roll(world, pos, state, !state.get(OPEN));
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        if (world.isClient || sourceBlock == this) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
+        if (world.isClient() || sourceBlock == this) {
             return;
         }
         boolean power = world.isReceivingRedstonePower(pos);
@@ -164,14 +162,14 @@ public class GarageDoorBlock extends FacingBlock {
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        int f = state.get(FACING).getHorizontal();
+        int f = state.get(FACING).getHorizontalQuarterTurns();
         return !state.get(OPEN) ? SHUT[f] : state.get(TOP) ? ROLL[f] : context.isHolding(asItem()) ? SHUT[f] : VoxelShapes.empty();
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        int f = state.get(FACING).getHorizontal();
+        int f = state.get(FACING).getHorizontalQuarterTurns();
         return !state.get(OPEN) ? SHUT[f] : state.get(TOP) ? ROLL[f] : VoxelShapes.empty();
     }
 }

@@ -7,18 +7,12 @@
       ]
     }
   ],
-  "type": "motorworks:police_laptop",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
   "ingredients": [
-    {
-      "tag": "devices:laptops"
-    },
-    {
-      "tag": "c:ingots/iron"
-    },
-    {
-      "tag": "c:dyes/blue"
-    }
+    "#devices:laptops",
+    "#c:ingots/iron",
+    "#c:dyes/blue"
   ],
   "result": {
     "id": "motorworks:police_laptop",

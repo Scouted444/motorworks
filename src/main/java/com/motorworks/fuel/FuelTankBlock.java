@@ -1,7 +1,5 @@
 package com.motorworks.fuel;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.block.Block;
@@ -91,14 +89,14 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
                 world.setBlockState(q, getDefaultState().with(PART, p), Block.NOTIFY_ALL);
             }
         }
-        if (!world.isClient && Data.of(stack) != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
-            be.setFuel(Data.of(stack).getDouble("Fuel"));
+        if (!world.isClient() && Data.of(stack) != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
+            be.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
         }
     }
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && !player.getAbilities().creativeMode) {
+        if (!world.isClient() && !player.getAbilities().creativeMode) {
             ItemStack drop = new ItemStack(Motorworks.FUEL_TANK);
             if (world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be && be.getFuel() > 0) {
                 Data.putDouble(drop, "Fuel", be.getFuel());
@@ -110,8 +108,8 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
+    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).isOf(this)) {
             BlockPos min = master(pos, state);
             for (int p = 0; p < 8; p++) {
                 BlockPos q = part(min, p);
@@ -120,13 +118,13 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
                 }
             }
         }
-        super.onStateReplaced(state, world, pos, newState, moved);
+        super.onStateReplaced(state, world, pos, moved);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -134,7 +132,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
         if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
             return ActionResult.PASS;                   // the tool handles linking
         }
-        if (world.isClient) {
+        if (world.isClient()) {
             return ActionResult.SUCCESS;
         }
         if (!(world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity tank)) {
@@ -158,7 +156,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
         return world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be ? be.comparator() : 0;
     }
 
@@ -179,6 +177,6 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : validateTicker(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
+        return world.isClient() ? null : validateTicker(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
     }
 }

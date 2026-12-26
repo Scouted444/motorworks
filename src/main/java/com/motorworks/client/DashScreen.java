@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -148,9 +149,8 @@ public final class DashScreen {
         boolean mine = MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.getVehicle() == car;
         if (RearCamera.showing(car)) {                      // reversing: the backup camera fills the map area
             s.layer = 2;
-            boolean soft = RearCamera.soft();               // the built-in camera's picture is already mirrored and upright
-            s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(RearCamera.texture())), mx0, my0, mx1, my1,
-                    soft ? new float[][]{{0f, 0f}, {1f, 0f}, {1f, 1f}, {0f, 1f}} : new float[][]{{1f, 1f}, {0f, 1f}, {0f, 0f}, {1f, 0f}});
+            s.image(s.g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(RearCamera.texture())), mx0, my0, mx1, my1,
+                    new float[][]{{0f, 0f}, {1f, 0f}, {1f, 1f}, {0f, 1f}});
             s.layer = 5;
             s.text("REAR", mx0 + 0.02f, my0 + 0.04f, 0.10f, 0xFFFFFFFF);
         } else {
@@ -163,7 +163,7 @@ public final class DashScreen {
                     double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
                     uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
                 }
-                s.image(s.g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
+                s.image(s.g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
             }
             s.layer = 2;
             for (long[] e : ClientRoads.EDGES) {
@@ -279,11 +279,11 @@ public final class DashScreen {
                         .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
             }
             // the picture has its own texture: switch the shared buffer back, or everything after it is drawn with that
-            g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));
+            g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(g.texture()));
         }
 
         private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float z, int argb) {
-            VertexConsumer vc = g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));      // (asked for each time: text in between closes it)
+            VertexConsumer vc = g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(g.texture()));      // (asked for each time: text in between closes it)
             int a = (argb >>> 24) & 255, rr = (argb >> 16) & 255, gg = (argb >> 8) & 255, b = argb & 255;
             int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             vc.vertex(m, x0, y0, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);

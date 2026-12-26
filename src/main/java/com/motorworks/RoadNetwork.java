@@ -43,8 +43,11 @@ public class RoadNetwork extends PersistentState {
         return (int) key;
     }
 
+    private static final net.minecraft.world.PersistentStateType<RoadNetwork> TYPE = new net.minecraft.world.PersistentStateType<>(KEY, RoadNetwork::new,
+            NbtCompound.CODEC.xmap(RoadNetwork::fromNbt, RoadNetwork::toNbt), null);
+
     public static RoadNetwork get(ServerWorld world) {
-        return world.getPersistentStateManager().getOrCreate(new Type<>(RoadNetwork::new, (nbt, reg) -> fromNbt(nbt), null), KEY);
+        return world.getPersistentStateManager().getOrCreate(TYPE);
     }
 
     /** The node nearest to pos within maxDist blocks, or 0. */
@@ -85,15 +88,15 @@ public class RoadNetwork extends PersistentState {
 
     public static RoadNetwork fromNbt(NbtCompound nbt) {
         RoadNetwork net = new RoadNetwork();
-        net.nextId = Math.max(1, nbt.getInt("NextId"));
-        NbtList list = nbt.getList("Nodes", NbtElement.COMPOUND_TYPE);
+        net.nextId = Math.max(1, nbt.getInt("NextId", 0));
+        NbtList list = nbt.getListOrEmpty("Nodes");
         for (int i = 0; i < list.size(); i++) {
-            NbtCompound n = list.getCompound(i);
-            int id = n.getInt("Id");
-            net.nodes.put(id, new BlockPos(n.getInt("X"), n.getInt("Y"), n.getInt("Z")));
+            NbtCompound n = list.getCompoundOrEmpty(i);
+            int id = n.getInt("Id", 0);
+            net.nodes.put(id, new BlockPos(n.getInt("X", 0), n.getInt("Y", 0), n.getInt("Z", 0)));
             net.nextId = Math.max(net.nextId, id + 1);
         }
-        for (long k : nbt.getLongArray("Edges")) {
+        for (long k : nbt.getLongArray("Edges").orElse(new long[0])) {
             if (net.nodes.containsKey(edgeA(k)) && net.nodes.containsKey(edgeB(k))) {
                 net.edges.add(k);
             }
@@ -101,8 +104,8 @@ public class RoadNetwork extends PersistentState {
         return net;
     }
 
-    @Override
-    public NbtCompound writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup reg) {
+    private NbtCompound toNbt() {
+        NbtCompound nbt = new NbtCompound();
         nbt.putInt("NextId", nextId);
         NbtList list = new NbtList();
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {
@@ -146,6 +149,6 @@ public class RoadNetwork extends PersistentState {
     }
 
     public static void syncTo(ServerPlayerEntity player) {
-        get(player.getServerWorld()).sendTo(player);
+        get(player.getEntityWorld()).sendTo(player);
     }
 }

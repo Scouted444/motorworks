@@ -1,21 +1,11 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "minecraft:bucket"
-    },
-    {
-      "item": "motorworks:fuel"
-    },
-    {
-      "item": "motorworks:fuel"
-    },
-    {
-      "item": "motorworks:fuel"
-    },
-    {
-      "item": "motorworks:fuel"
-    }
+    "minecraft:bucket",
+    "motorworks:fuel",
+    "motorworks:fuel",
+    "motorworks:fuel",
+    "motorworks:fuel"
   ],
   "result": {
     "id": "motorworks:gasoline_bucket"

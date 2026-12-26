@@ -27,9 +27,9 @@ public class LinkedBlock extends Block {
             VoxelShape a = Shapes.box(8 - halfWidth, 0, 8 - halfWidth, 8 + halfWidth, height, 8 + halfWidth);
             VoxelShape b = Shapes.box(8 - halfWidth, 0, 8 - halfWidth, 8 + halfWidth, 24, 8 + halfWidth);
             for (Direction d : Direction.Type.HORIZONTAL) {
-                if ((i & 1 << d.getHorizontal()) != 0) {
-                    a = VoxelShapes.union(a, arm[d.getHorizontal()]);
-                    b = VoxelShapes.union(b, tall[d.getHorizontal()]);
+                if ((i & 1 << d.getHorizontalQuarterTurns()) != 0) {
+                    a = VoxelShapes.union(a, arm[d.getHorizontalQuarterTurns()]);
+                    b = VoxelShapes.union(b, tall[d.getHorizontalQuarterTurns()]);
                 }
             }
             outline[i] = a;
@@ -45,7 +45,7 @@ public class LinkedBlock extends Block {
     private static int bits(BlockState s) {
         int b = 0;
         for (Direction d : Direction.Type.HORIZONTAL) {
-            b |= s.get(side(d)) ? 1 << d.getHorizontal() : 0;
+            b |= s.get(side(d)) ? 1 << d.getHorizontalQuarterTurns() : 0;
         }
         return b;
     }
@@ -80,7 +80,7 @@ public class LinkedBlock extends Block {
 
     @Override
     @SuppressWarnings("deprecation")
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.math.random.Random random) {
         return direction.getAxis().isHorizontal() ? link(state, world, pos, state.get(NORTH) || state.get(SOUTH) ? Direction.NORTH : Direction.EAST) : state;
     }
 

@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import net.minecraft.util.ActionResult;
 import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import net.minecraft.entity.player.PlayerEntity;
@@ -9,7 +10,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -38,19 +38,19 @@ public class LicensePlateItem extends Item {
     }
 
     public static String text(ItemStack s) {
-        return Data.of(s) != null ? Data.of(s).getString("Plate") : "";
+        return Data.of(s) != null ? Data.of(s).getString("Plate", "") : "";
     }
 
     public static int style(ItemStack s) {
-        return Data.of(s) != null ? Math.floorMod(Data.of(s).getInt("Style"), CarEntity.PLATE_STYLES.length) : 0;
+        return Data.of(s) != null ? Math.floorMod(Data.of(s).getInt("Style", 0), CarEntity.PLATE_STYLES.length) : 0;
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        if (world.isClient && openEditor != null) {
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
+        if (world.isClient() && openEditor != null) {
             openEditor.accept(hand);
         }
-        return TypedActionResult.success(user.getStackInHand(hand), world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -60,9 +60,9 @@ public class LicensePlateItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal(CarEntity.PLATE_STYLES[style(stack)] + " style" + (text(stack).isEmpty() ? ", blank" : ""))
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal(CarEntity.PLATE_STYLES[style(stack)] + " style" + (text(stack).isEmpty() ? ", blank" : ""))
                 .formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Right-click to stamp, right-click a car to fit").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Text.literal("Right-click to stamp, right-click a car to fit").formatted(Formatting.DARK_GRAY));
     }
 }

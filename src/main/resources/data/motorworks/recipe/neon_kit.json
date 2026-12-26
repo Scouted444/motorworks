@@ -6,15 +6,9 @@
     "GRG"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "G": {
-      "tag": "c:glass_panes"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "D": "minecraft:glowstone_dust",
+    "G": "#c:glass_panes",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:neon_kit",

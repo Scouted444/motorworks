@@ -6,12 +6,8 @@
     "EJ"
   ],
   "key": {
-    "J": {
-      "item": "minecraft:white_concrete"
-    },
-    "E": {
-      "item": "minecraft:gray_concrete"
-    }
+    "J": "minecraft:white_concrete",
+    "E": "minecraft:gray_concrete"
   },
   "result": {
     "id": "motorworks:garage_floor",

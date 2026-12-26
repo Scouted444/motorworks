@@ -14,10 +14,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.gui.DrawContext;
@@ -53,7 +52,7 @@ public class MotorworksClient implements ClientModInitializer {
                 int next = (car.getLights() + 1) % 4;
                 sendSetting(7, next);
                 client.inGameHud.setOverlayMessage(Text.literal("Headlights: " + Headlights.MODES[next]), false);
-                client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, 1.4f, 0.4f));
+                client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, 1.4f, 0.4f));
             }
         }
         while (hazardKey.wasPressed()) {
@@ -76,7 +75,7 @@ public class MotorworksClient implements ClientModInitializer {
         // the relay clicking in time with the indicators
         boolean blink = client.world != null && ((client.world.getTime() / 8) & 1) == 0;
         if (car != null && car.getSignal() != CarEntity.SIGNAL_OFF && blink != lastBlink) {
-            client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.master(
+            client.getSoundManager().play(net.minecraft.client.sound.PositionedSoundInstance.ui(
                     net.minecraft.sound.SoundEvents.BLOCK_LEVER_CLICK, blink ? 1.9f : 1.6f, 0.25f));
         }
         lastBlink = blink;
@@ -105,6 +104,8 @@ public class MotorworksClient implements ClientModInitializer {
         }
     }
 
+    static final KeyBinding.Category KEYS = KeyBinding.Category.create(com.motorworks.mc.Ids.of("motorworks"));
+
     private static void sendSetting(int id, int value) {
         net.minecraft.network.PacketByteBuf buf = Net.buf();
         buf.writeVarInt(id);
@@ -115,13 +116,6 @@ public class MotorworksClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockMeshes.register();
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
-            try {
-                com.sammy.minedevice.client.phone.MotorworksPhoneApp.install();
-            } catch (Throwable t) {
-                com.motorworks.Motorworks.LOGGER.warn("Motorworks: couldn't add the MineDevice phone app ({})", t.toString());
-            }
-        }
         for (CarType type : CarType.values()) {
             EntityRendererRegistry.register(type.entityType, context -> new CarRenderer(context, type));
         }
@@ -129,50 +123,39 @@ public class MotorworksClient implements ClientModInitializer {
             EntityRendererRegistry.register(tt.entityType, TrailerRenderer::new);
         }
 
-        // Inventory icons: layer 0 is the paint mask, tinted with the car's colour.
-        for (CarType type : CarType.values()) {
-            if (type.isPaintable()) {
-                ColorProviderRegistry.ITEM.register(
-                        (stack, tintIndex) -> tintIndex == 0 ? 0xFF000000 | Palette.rgb(CarItem.colorOf(stack)) : 0xFFFFFFFF,
-                        type.item);
-            }
-        }
-
-        for (com.motorworks.TrailerType tt : com.motorworks.TrailerType.values()) {
-            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex != 0 ? 0xFFFFFFFF
-                    : 0xFF000000 | Palette.rgb(Data.has(stack, "Color") ? Palette.clamp(Data.of(stack).getInt("Color")) : tt.defaultColor), tt.item);
-        }
+        net.minecraft.client.render.item.tint.TintSourceTypes.ID_MAPPER.put(com.motorworks.mc.Ids.of("paint"), PaintTint.CODEC);
+        net.fabricmc.fabric.api.client.rendering.v1.SpecialGuiElementRegistry.register(ctx -> new CarPreview.Renderer(ctx.vertexConsumers()));
 
         CarEntity.shakeHook = ClientPrefs.Pref.SHAKE::on;
         CarEntity.engineSoundHook = car -> MinecraftClient.getInstance().getSoundManager().play(new CarEngineSound(car));
         CarEntity.handbrakeHook = () -> MinecraftClient.getInstance().options.jumpKey.isPressed();
 
         hornKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.horn", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "key.categories.motorworks"));
+                "key.motorworks.horn", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, KEYS));
 
         cruiseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.cruise", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, "key.categories.motorworks"));
+                "key.motorworks.cruise", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_C, KEYS));
 
         screenKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.screen", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, "key.categories.motorworks"));
+                "key.motorworks.screen", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_N, KEYS));
         leftKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.signal_left", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.motorworks"));
+                "key.motorworks.signal_left", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, KEYS));
         rightKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.signal_right", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.motorworks"));
+                "key.motorworks.signal_right", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KEYS));
         hazardKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.hazards", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "key.categories.motorworks"));
+                "key.motorworks.hazards", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KEYS));
         lightsKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.headlights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.motorworks"));
+                "key.motorworks.headlights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, KEYS));
         policeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.police_lights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.motorworks"));
+                "key.motorworks.police_lights", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KEYS));
         radioKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.police_radio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.motorworks"));
+                "key.motorworks.police_radio", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEYS));
         manualKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.manual", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Y, "key.categories.motorworks"));
+                "key.motorworks.manual", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Y, KEYS));
         gearUpKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.gear_up", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, "key.categories.motorworks"));
+                "key.motorworks.gear_up", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, KEYS));
         gearDownKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.motorworks.gear_down", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, "key.categories.motorworks"));
+                "key.motorworks.gear_down", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_COMMA, KEYS));
         PoliceRadioClient.register();
         MdtScreen.register();
 
@@ -220,9 +203,9 @@ public class MotorworksClient implements ClientModInitializer {
             }
             client.execute(() -> ClientRoads.apply(nodes, edges));
         });
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(Headlights::render);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(RoadRenderer::render);
-        WorldRenderEvents.AFTER_TRANSLUCENT.register(FuelLineRenderer::render);
+        WorldRenderEvents.END_MAIN.register(Headlights::render);
+        WorldRenderEvents.END_MAIN.register(RoadRenderer::render);
+        WorldRenderEvents.END_MAIN.register(FuelLineRenderer::render);
         WorldRenderEvents.AFTER_ENTITIES.register(FirstPersonFuel::render);
         CarEntity.localFuelAnim = FirstPersonFuel::start;
         CarEntity.localDoorAnim = FirstPersonFuel::startDoor;
@@ -230,11 +213,6 @@ public class MotorworksClient implements ClientModInitializer {
         com.motorworks.ToolItem.openPalette = hand -> MinecraftClient.getInstance().setScreen(new PaletteScreen(hand));
         com.motorworks.ToolItem.openScanner = car -> MinecraftClient.getInstance().setScreen(new ScannerScreen(car));
         com.motorworks.ToolItem.radarTrigger = RadarGun::trigger;
-        for (com.motorworks.ToolItem tool : Motorworks.TOOLS) {
-            if (tool.kind == com.motorworks.ToolItem.Kind.SPRAY_GUN) {
-                ColorProviderRegistry.ITEM.register((stack, layer) -> layer == 0 ? Palette.rgb(com.motorworks.ToolItem.color(stack)) : 0xFFFFFF, tool);
-            }
-        }
         com.motorworks.LicensePlateItem.openEditor = hand -> MinecraftClient.getInstance().setScreen(new PlateScreen(hand));
         CarEntity.localDriverExit = (car, passenger) -> {
             if (passenger == MinecraftClient.getInstance().player) {
@@ -252,18 +230,18 @@ public class MotorworksClient implements ClientModInitializer {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.TURNTABLE_ENTITY, GarageRenderers.Turntable::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.GATE_ENTITY, GarageRenderers.Gate::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.CHARGER_ENTITY, GarageRenderers.Charger::new);
-        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
-                net.minecraft.registry.Registries.BLOCK.get(Ids.of("road_sign")), net.minecraft.client.render.RenderLayer.getCutout());
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(
+                net.minecraft.registry.Registries.BLOCK.get(Ids.of("road_sign")), net.minecraft.client.render.BlockRenderLayer.CUTOUT);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
-        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,
-                net.minecraft.client.render.RenderLayer.getTranslucent());   // the fuel window is real glass
-        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlocks(net.minecraft.client.render.RenderLayer.getCutout(),
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlock(Motorworks.GAS_PUMP_BLOCK,
+                net.minecraft.client.render.BlockRenderLayer.TRANSLUCENT);   // the fuel window is real glass
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putBlocks(net.minecraft.client.render.BlockRenderLayer.CUTOUT,
                 Motorworks.FOSSIL_FUEL_ORE, Motorworks.DEEPSLATE_FOSSIL_FUEL_ORE, Motorworks.FUEL_HATCH_BLOCK);
         net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(Motorworks.GASOLINE, Motorworks.FLOWING_GASOLINE,
                 new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(
                         Ids.of("block/gasoline_still"),
                         Ids.of("block/gasoline_flow")));
-        net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluids(net.minecraft.client.render.RenderLayer.getTranslucent(),
+        net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap.putFluids(net.minecraft.client.render.BlockRenderLayer.TRANSLUCENT,
                 Motorworks.GASOLINE, Motorworks.FLOWING_GASOLINE);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -303,16 +281,17 @@ public class MotorworksClient implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register(MotorworksClient::renderSpeedometer);
 
-        // Car glass is drawn after every entity, so riders sitting behind the windows stay visible in third person.
-        Gfx.deferGlassToWorldEnd = true;
         com.motorworks.BlankCdItem.openBurner = hand -> MinecraftClient.getInstance().setScreen(new BurnScreen(hand));
         com.motorworks.CdPlayerBlockEntity.clientTick = CarAudio::tickPlayer;
-        WorldRenderEvents.START.register(context -> Gfx.clearQueuedGlass());
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> Gfx.flushQueuedGlass(context.consumers()));
+        WorldRenderEvents.END_MAIN.register(context -> {
+            if (context.consumers() instanceof net.minecraft.client.render.VertexConsumerProvider.Immediate drawn) {
+                drawn.draw();
+            }
+        });
     }
 
     private static void renderSpeedometer(DrawContext context, net.minecraft.client.render.RenderTickCounter clock) {
-        float tickDelta = clock.getTickDelta(true);
+        float tickDelta = clock.getTickProgress(true);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) {
             return;
@@ -344,24 +323,24 @@ public class MotorworksClient implements ClientModInitializer {
             float c = car.getCondition();
             boolean blinkOn = c >= 25f || ((client.world.getTime() / 8) & 1) == 0;
             context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(c <= 0f ? "BROKEN DOWN" : "CHECK ENGINE " + Math.round(c) + "%"),
-                    cx, y - 33, c < 25f ? (blinkOn ? 0xFF5555 : 0x992222) : 0xFFD040);
+                    cx, y - 33, c < 25f ? (blinkOn ? 0xFFFF5555 : 0xFF992222) : 0xFFFFD040);
         }
-        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(shownSpeed + " " + ClientPrefs.unit()), cx, y, 0xFFFFFF);
+        context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(shownSpeed + " " + ClientPrefs.unit()), cx, y, 0xFFFFFFFF);
         // indicator arrows either side of the speed, flashing with the lamps
         int sig = car.getSignal();
         boolean on = client.world != null && ((client.world.getTime() / 8) & 1) == 0;
         if (on && (sig == CarEntity.SIGNAL_LEFT || sig == CarEntity.SIGNAL_HAZARD)) {
-            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("<<"), cx - 40, y, 0x55FF55);
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("<<"), cx - 40, y, 0xFF55FF55);
         }
         if (on && (sig == CarEntity.SIGNAL_RIGHT || sig == CarEntity.SIGNAL_HAZARD)) {
-            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(">>"), cx + 40, y, 0x55FF55);
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(">>"), cx + 40, y, 0xFF55FF55);
         }
         if (car.getCarType() == CarType.POLICE && car.getPoliceMode() > 0) {
             boolean red = ((client.world.getTime() / 5) & 1) == 0;
             context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.getPoliceMode() == 2 ? "SIREN" : "LIGHTS"),
-                    cx + 62, y + 9, red ? 0xFF5555 : 0x5599FF);
+                    cx + 62, y + 9, red ? 0xFFFF5555 : 0xFF5599FF);
         }
-        context.drawTextWithShadow(client.textRenderer, Text.literal(gearText), x0 + barW + 5, y + 9, 0xFFD040);
+        context.drawTextWithShadow(client.textRenderer, Text.literal(gearText), x0 + barW + 5, y + 9, 0xFFFFD040);
         if (!car.getCarType().sail) {
             // fuel gauge: a short bar left of the tacho, with E/F marks; flashes when low
             double fuelFrac = car.getFuel() / car.fuelCapacity();
@@ -370,11 +349,11 @@ public class MotorworksClient implements ClientModInitializer {
             boolean flash = low && client.world != null && ((client.world.getTime() / 10) & 1) == 0;
             context.fill(fx0 - 1, y + 11, fx0 + fw + 1, y + 16, 0xA0000000);
             context.fill(fx0, y + 12, fx0 + (int) Math.round(fw * fuelFrac), y + 15, low ? (flash ? 0xFFFF5555 : 0xFF992222) : 0xFFE8A33C);
-            context.drawTextWithShadow(client.textRenderer, Text.literal("E"), fx0 - 8, y + 9, low ? 0xFF5555 : 0xAAAAAA);
+            context.drawTextWithShadow(client.textRenderer, Text.literal("E"), fx0 - 8, y + 9, low ? 0xFFFF5555 : 0xFFAAAAAA);
             if (fuelFrac <= 0.0) {
-                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "BATTERY FLAT" : "OUT OF GAS"), cx, y - 22, flash ? 0xFF5555 : 0xFFAA00);
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "BATTERY FLAT" : "OUT OF GAS"), cx, y - 22, flash ? 0xFFFF5555 : 0xFFFFAA00);
             } else if (low) {
-                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "LOW BATTERY" : "LOW FUEL"), cx, y - 22, flash ? 0xFF5555 : 0xFFAA00);
+                context.drawCenteredTextWithShadow(client.textRenderer, Text.literal(car.isElectric() ? "LOW BATTERY" : "LOW FUEL"), cx, y - 22, flash ? 0xFFFF5555 : 0xFFFFAA00);
             }
         }
         if (Headlights.on(car) && Headlights.lamps(car.getCarType()) != null) {     // a little lamp: green dipped, blue on high beam
@@ -387,7 +366,7 @@ public class MotorworksClient implements ClientModInitializer {
             }
         }
         if (car.isCruising()) {
-            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), cx, y - 11, 0x55FF55);
+            context.drawCenteredTextWithShadow(client.textRenderer, Text.literal("CRUISE " + ClientPrefs.speed(car.getCruiseSpeed()) + " " + ClientPrefs.unit()), cx, y - 11, 0xFF55FF55);
         }
         Text help = Text.literal("WASD drive  Space brake  ").append(cruiseKey.getBoundKeyLocalizedText())
                 .append(Text.literal(" cruise  ")).append(hornKey.getBoundKeyLocalizedText()).append(Text.literal(" horn  "))
@@ -400,7 +379,7 @@ public class MotorworksClient implements ClientModInitializer {
         }
         if (helpTicks < 20 * 30 && ClientPrefs.Pref.HELP.on()) {                  // the controls line goes away once you've been driving a little while
             helpTicks++;
-            context.drawCenteredTextWithShadow(client.textRenderer, help, cx, y + 19, 0xAAAAAA);
+            context.drawCenteredTextWithShadow(client.textRenderer, help, cx, y + 19, 0xFFAAAAAA);
         }
     }
 }

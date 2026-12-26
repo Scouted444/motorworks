@@ -19,15 +19,15 @@ public class FuelTankItem extends BlockItem {
     }
 
     private static double fuel(ItemStack stack) {
-        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel") : 0.0;
+        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel", 0.0) : 0.0;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("A big 2x2x2 fuel tank: " + Fuel.format(fuel(stack)) + " / " + (int) FuelTankBlockEntity.CAPACITY + " L")
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("A big 2x2x2 fuel tank: " + Fuel.format(fuel(stack)) + " / " + (int) FuelTankBlockEntity.CAPACITY + " L")
                 .formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Fill it with Fuel or Blocks of Fuel").formatted(Formatting.DARK_GRAY));
-        tooltip.add(Text.literal("Connect it to gas pumps with a Fuel Line Tool").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Text.literal("Fill it with Fuel or Blocks of Fuel").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Text.literal("Connect it to gas pumps with a Fuel Line Tool").formatted(Formatting.DARK_GRAY));
     }
 
     @Override

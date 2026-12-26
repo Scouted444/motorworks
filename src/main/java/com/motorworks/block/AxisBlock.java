@@ -27,7 +27,7 @@ public class AxisBlock extends Block {
     public AxisBlock(Settings settings, VoxelShape alongX, Direction rests) {
         super(settings);
         this.x = alongX;
-        this.z = Shapes.turns(alongX)[Direction.EAST.getHorizontal()];
+        this.z = Shapes.turns(alongX)[Direction.EAST.getHorizontalQuarterTurns()];
         this.rests = rests;
         setDefaultState(getStateManager().getDefaultState().with(AXIS, Direction.Axis.X));
     }
@@ -52,7 +52,7 @@ public class AxisBlock extends Block {
 
     @Override
     @SuppressWarnings("deprecation")
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.math.random.Random random) {
         return direction == rests && !state.canPlaceAt(world, pos) ? Blocks.AIR.getDefaultState() : state;
     }
 
@@ -91,9 +91,9 @@ public class AxisBlock extends Block {
 
         @Override
         @SuppressWarnings("deprecation")
-        public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+        public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
             boolean lit = !world.isReceivingRedstonePower(pos);
-            if (!world.isClient && lit != state.get(LIT)) {
+            if (!world.isClient() && lit != state.get(LIT)) {
                 world.setBlockState(pos, state.with(LIT, lit), Block.NOTIFY_LISTENERS);
             }
         }

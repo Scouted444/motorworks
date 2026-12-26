@@ -16,7 +16,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -62,7 +61,7 @@ public class ToolItem extends Item {
     public final Kind kind;
 
     public ToolItem(Kind kind) {
-        super(kind.uses > 0 ? new Settings().maxDamage(kind.uses) : new Settings().maxCount(1));
+        super(kind.uses > 0 ? com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).maxDamage(kind.uses) : com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).maxCount(1));
         this.kind = kind;
     }
 
@@ -70,7 +69,7 @@ public class ToolItem extends Item {
 
     public static int color(ItemStack stack) {
         NbtCompound n = Data.of(stack);
-        return n != null && n.contains("Color") ? Palette.clamp(n.getInt("Color")) : 14;
+        return n != null && n.contains("Color") ? Palette.clamp(n.getInt("Color", 0)) : 14;
     }
 
     public static void setColor(ItemStack stack, int color) {
@@ -80,43 +79,43 @@ public class ToolItem extends Item {
     // ------------------------------------------------------------------ in the air
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         switch (kind) {
             case CATALOGUE -> {
-                if (world.isClient && openCatalogue != null) {
+                if (world.isClient() && openCatalogue != null) {
                     openCatalogue.run();
                 }
             }
             case SPRAY_GUN -> {
-                if (world.isClient && openPalette != null) {
+                if (world.isClient() && openPalette != null) {
                     openPalette.accept(hand);
                 }
             }
             case RADAR_GUN -> {
-                if (world.isClient && radarTrigger != null) {
+                if (world.isClient() && radarTrigger != null) {
                     radarTrigger.run();
                 }
-                return TypedActionResult.consume(stack);
+                return ActionResult.CONSUME;
             }
             case KEY_FOB -> {
                 if (user instanceof ServerPlayerEntity sp) {
                     fob(sp, stack);
                 }
-                user.getItemCooldownManager().set(this, 10);
+                user.getItemCooldownManager().set(user.getStackInHand(hand), 10);
             }
             default -> {
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     user.sendMessage(Text.literal("Use it on a car"), true);
                 }
             }
         }
-        return TypedActionResult.success(stack, world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     /** Points the fob at the paired car, or failing that the nearest car you own. */
     private void fob(ServerPlayerEntity player, ItemStack stack) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getEntityWorld();
         CarEntity car = null;
         java.util.UUID id = Data.uuid(stack, "Car");
         boolean paired = id != null;
@@ -143,9 +142,9 @@ public class ToolItem extends Item {
             return;
         }
         car.flashLights(60);
-        car.getWorld().playSound(null, car.getX(), car.getY(), car.getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 3f, 1.7f);
+        car.getEntityWorld().playSound(null, car.getX(), car.getY(), car.getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 3f, 1.7f);
         for (int i = 0; i < 40; i++) {                              // a column of sparks to walk towards
-            world.spawnParticles(player, ParticleTypes.END_ROD, true, car.getX(), car.getY() + 2 + i * 0.5, car.getZ(), 2, 0.05, 0.1, 0.05, 0.0);
+            world.spawnParticles(player, ParticleTypes.END_ROD, true, true, car.getX(), car.getY() + 2 + i * 0.5, car.getZ(), 2, 0.05, 0.1, 0.05, 0.0);
         }
         double dx = car.getX() - player.getX(), dz = car.getZ() - player.getZ();
         float bearing = MathHelper.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - player.getYaw());
@@ -158,8 +157,8 @@ public class ToolItem extends Item {
 
     /** Using this tool on a car: the result, or null to carry on as if it were an ordinary item. */
     public ActionResult useOnCar(CarEntity car, PlayerEntity player, Hand hand, ItemStack stack) {
-        World world = car.getWorld();
-        boolean client = world.isClient;
+        World world = car.getEntityWorld();
+        boolean client = world.isClient();
         switch (kind) {
             case SCANNER -> {
                 if (client && openScanner != null) {
@@ -180,7 +179,7 @@ public class ToolItem extends Item {
                         car.toggleLock(player);
                     } else {
                         Data.putUuid(stack, "Car", car.getUuid());
-                        Data.putString(stack, "CarName", Text.Serialization.toJsonString(car.modelText(), world.getRegistryManager()));
+                        Data.putString(stack, "CarName", car.modelText().getString());
                         player.sendMessage(Text.literal("Key paired with your ").append(car.modelText()), true);
                         car.flashLights(12);
                         world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.6f, 1.8f);
@@ -204,7 +203,7 @@ public class ToolItem extends Item {
                     car.setColor(c);
                     float[] ext = car.getCarType().extent();
                     double r = Math.toRadians(car.getYaw());
-                    DustParticleEffect dust = new DustParticleEffect(new Vector3f(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f), 1.6f);
+                    DustParticleEffect dust = new DustParticleEffect(rgb & 0xFFFFFF, 1.6f);
                     for (int i = 0; i < 48; i++) {
                         double s = (i & 1) == 0 ? 1 : -1, z = ext[1] + (ext[2] - ext[1]) * (i / 48.0), x = s * (ext[0] + 0.15);
                         sw.spawnParticles(dust, car.getX() + x * Math.cos(r) - z * Math.sin(r), car.getY() + 0.5 + world.random.nextDouble() * 0.8,
@@ -232,7 +231,7 @@ public class ToolItem extends Item {
                 return null;                                        // the catalogue and radar gun don't touch the car
             }
         }
-        return ActionResult.success(client);
+        return ActionResult.SUCCESS;
     }
 
     private static void say(PlayerEntity player, boolean client, String text) {
@@ -244,18 +243,18 @@ public class ToolItem extends Item {
     // ------------------------------------------------------------------ tooltip
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
         if (kind == Kind.SPRAY_GUN) {
-            tooltip.add(Text.literal("Loaded with " + Palette.NAMES[color(stack)]).styled(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
+            tooltip.accept(Text.literal("Loaded with " + Palette.NAMES[color(stack)]).styled(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
         }
         if (kind == Kind.KEY_FOB && Data.has(stack, "CarName")) {
-            Text car = Text.Serialization.fromLenientJson(Data.of(stack).getString("CarName"), context.getRegistryLookup());
+            Text car = Text.literal(Data.of(stack).getString("CarName", ""));
             if (car != null) {
-                tooltip.add(Text.literal("Paired with ").append(car).formatted(Formatting.AQUA));
+                tooltip.accept(Text.literal("Paired with ").append(car).formatted(Formatting.AQUA));
             }
         }
         for (String line : kind.help) {
-            tooltip.add(Text.literal(line).formatted(Formatting.GRAY));
+            tooltip.accept(Text.literal(line).formatted(Formatting.GRAY));
         }
     }
 }

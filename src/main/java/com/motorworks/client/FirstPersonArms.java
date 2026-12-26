@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -49,21 +50,18 @@ public final class FirstPersonArms {
 
     /** Called from CarRenderer inside the car body's transform (car model space: +x left, +y up, +z forward). */
     static void render(CarEntity car, MatrixStack ms, VertexConsumerProvider vcp, int light, float partial) {
-        if (!active() || RearCamera.isRendering() || MinecraftClient.getInstance().player.getVehicle() != car) {
+        if (!active() || MinecraftClient.getInstance().player.getVehicle() != car) {
             return;
         }
         ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        EntityRenderer<? super ClientPlayerEntity> renderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(player);
-        if (!(renderer instanceof PlayerEntityRenderer playerRenderer)) {
-            return;
-        }
+        var playerRenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
         float[][] targets = DriverPose.targets(car, player, partial);
         if (targets == null) {
             return;
         }
         double[] seat = car.getCarType().seats[car.seatOf(player)];
-        PlayerEntityModel<AbstractClientPlayerEntity> model = playerRenderer.getModel();
-        Identifier skin = player.getSkinTextures().texture();
+        PlayerEntityModel model = playerRenderer.getModel();
+        Identifier skin = player.getSkin().body().texturePath();
 
         // camera axes in the car's frame (look direction relative to the car)
         float rel = (MathHelper.wrapDegrees(player.getYaw(partial) - car.getYaw(partial))) * MathHelper.RADIANS_PER_DEGREE;
@@ -84,7 +82,6 @@ public final class FirstPersonArms {
             }
             dir.div(length);
             ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
-            ModelPart sleeve = side < 0 ? model.rightSleeve : model.leftSleeve;
 
             ms.push();
             ms.translate(shoulder.x, shoulder.y, shoulder.z);
@@ -96,29 +93,26 @@ public final class FirstPersonArms {
             // slim, and stretched so the end of the hand sits on the target
             ms.scale(ARM_SCALE, length / HAND_END, ARM_SCALE);
             ms.translate(side < 0 ? 1f / 16f : -1f / 16f, 0f, 0f);   // centre the 4-px arm on its axis
-            drawPart(ms, vcp.getBuffer(RenderLayer.getEntitySolid(skin)), light, arm);
-            if (sleeve.visible) {
-                drawPart(ms, vcp.getBuffer(RenderLayer.getEntityTranslucent(skin)), light, sleeve);
-            }
+            drawPart(ms, vcp.getBuffer(RenderLayers.entityTranslucent(skin)), light, arm);     // the sleeve is part of the arm
             ms.pop();
         }
     }
 
     /** Renders a part at the current transform, ignoring its own pivot and angles for this one draw. */
     static void drawPart(MatrixStack ms, VertexConsumer vc, int light, ModelPart part) {
-        float px = part.pivotX, py = part.pivotY, pz = part.pivotZ, rx = part.pitch, ry = part.yaw, rz = part.roll;
+        float px = part.originX, py = part.originY, pz = part.originZ, rx = part.pitch, ry = part.yaw, rz = part.roll;
         boolean visible = part.visible;
-        part.pivotX = 0f;
-        part.pivotY = 0f;
-        part.pivotZ = 0f;
+        part.originX = 0f;
+        part.originY = 0f;
+        part.originZ = 0f;
         part.pitch = 0f;
         part.yaw = 0f;
         part.roll = 0f;
         part.visible = true;
         part.render(ms, vc, light, OverlayTexture.DEFAULT_UV);
-        part.pivotX = px;
-        part.pivotY = py;
-        part.pivotZ = pz;
+        part.originX = px;
+        part.originY = py;
+        part.originZ = pz;
         part.pitch = rx;
         part.yaw = ry;
         part.roll = rz;

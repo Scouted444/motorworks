@@ -13,13 +13,13 @@ final class Shapes {
         return VoxelShapes.cuboid(x0 / 16, y0 / 16, z0 / 16, x1 / 16, y1 / 16, z1 / 16);
     }
 
-    /** The four turns of a north-facing shape, indexed by Direction.getHorizontal(). */
+    /** The four turns of a north-facing shape, indexed by Direction.getHorizontalQuarterTurns(). */
     static VoxelShape[] turns(VoxelShape north) {
         VoxelShape[] out = new VoxelShape[4];
         VoxelShape s = north;
         Direction d = Direction.NORTH;
         for (int i = 0; i < 4; i++) {
-            out[d.getHorizontal()] = s;
+            out[d.getHorizontalQuarterTurns()] = s;
             VoxelShape[] next = {VoxelShapes.empty()};
             s.forEachBox((x0, y0, z0, x1, y1, z1) -> next[0] = VoxelShapes.union(next[0], VoxelShapes.cuboid(1 - z1, y0, x0, 1 - z0, y1, x1)));
             s = next[0];

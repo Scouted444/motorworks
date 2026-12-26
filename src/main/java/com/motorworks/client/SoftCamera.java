@@ -50,7 +50,7 @@ public final class SoftCamera {
             return;
         }
         if (texture == null) {
-            texture = new NativeImageBackedTexture(new NativeImage(W, H, false));
+            texture = new NativeImageBackedTexture(() -> "motorworks", new NativeImage(W, H, false));
             client.getTextureManager().registerTexture(TEXTURE, texture);
         }
         NativeImage img = texture.getImage();
@@ -156,7 +156,7 @@ public final class SoftCamera {
     }
 
     private static int skyColor(ClientWorld world) {
-        float day = MathHelper.clamp(MathHelper.cos(world.getSkyAngle(1f) * (float) (Math.PI * 2)) * 2 + 0.5f, 0, 1);
+        float day = MathHelper.clamp(MathHelper.cos((((world.getTimeOfDay() % 24000L) / 24000f + 0.75f) % 1f) * (float) (Math.PI * 2)) * 2 + 0.5f, 0, 1);
         int r = (int) (40 + 100 * day), g = (int) (50 + 140 * day), b = (int) (80 + 170 * day);
         return 0xFF000000 | (b << 16) | (g << 8) | r;
     }

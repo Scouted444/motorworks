@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
@@ -32,7 +33,7 @@ final class BlockSkin {
     }
 
     static Sprite sprite(String name) {
-        return MinecraftClient.getInstance().getSpriteAtlas(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE).apply(Ids.of("block/" + name));
+        return MinecraftClient.getInstance().getAtlasManager().getSprite(new net.minecraft.client.util.SpriteIdentifier(net.minecraft.client.texture.SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Ids.of("block/" + name)));
     }
 
     /** One flat piece: corners counter-clockwise from outside, texture position (0..16) for each. */

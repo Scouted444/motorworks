@@ -95,7 +95,7 @@ public final class BikePose {
         float[] feet = {(float) -seat[0], (float) seat[2], (float) seat[1]};
         Fit f = fit(t);
         float torso = seatIndex == 0 ? f.torso() : f.pillionTorso();
-        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.prevBodyYaw, entity.bodyYaw);
+        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.lastBodyYaw, entity.bodyYaw);
         float yawOff = MathHelper.wrapDegrees(bodyYaw - car.getYaw(partial)) * MathHelper.RADIANS_PER_DEGREE;
 
         float[][] hands = handTargets(car, entity, partial);
@@ -116,7 +116,7 @@ public final class BikePose {
         set(model.rightLeg, aim(rightFoot, feet, torso, -HIP_X, HIP_Y, yawOff));
         set(model.leftLeg, aim(leftFoot, feet, torso, HIP_X, HIP_Y, yawOff));
         model.head.pitch -= torso;                       // keep looking ahead while the body leans over
-        model.hat.copyTransform(model.head);
+        model.hat.setTransform(model.head.getTransform());
     }
 
     private static void set(ModelPart part, float[] a) {

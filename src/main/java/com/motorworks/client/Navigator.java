@@ -186,7 +186,7 @@ public final class Navigator {
     /** Next instruction: {arrow, text}. */
     private static String[] instruction(ClientPlayerEntity p) {
         double total = 0;
-        Vec3d at = p.getPos();
+        Vec3d at = p.getEntityPos();
         for (int id : route) {
             BlockPos n = ClientRoads.NODES.get(id);
             if (n == null) {
@@ -249,11 +249,11 @@ public final class Navigator {
         int x = (ctx.getScaledWindowWidth() - w) / 2, y = 6;
         ctx.fill(x, y, x + w, y + 26, 0xC0101820);
         ctx.fill(x, y, x + 26, y + 26, 0xFF2A7FFF);
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(x + 7, y + 5, 0);
-        ctx.getMatrices().scale(2f, 2f, 1f);
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().translate(x + 7, y + 5);
+        ctx.getMatrices().scale(2f, 2f);
         ctx.drawText(client.textRenderer, ins[0], 0, 0, 0xFFFFFFFF, false);
-        ctx.getMatrices().pop();
+        ctx.getMatrices().popMatrix();
         ctx.drawText(client.textRenderer, ins[1], x + 32, y + 9, 0xFFFFFFFF, false);
     }
 }

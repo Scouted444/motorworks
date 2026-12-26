@@ -6,15 +6,9 @@
     "IRI"
   ],
   "key": {
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "N": "minecraft:iron_nugget",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:turntable",

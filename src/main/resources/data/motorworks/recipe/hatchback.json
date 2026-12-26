@@ -7,21 +7,11 @@
     "WRW"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "I": "#c:ingots/iron",
+    "G": "#c:glass_blocks",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:hatchback",

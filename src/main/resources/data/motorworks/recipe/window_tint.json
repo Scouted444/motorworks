@@ -5,12 +5,8 @@
     "PBP"
   ],
   "key": {
-    "P": {
-      "tag": "c:glass_panes"
-    },
-    "B": {
-      "tag": "c:dyes/black"
-    }
+    "P": "#c:glass_panes",
+    "B": "#c:dyes/black"
   },
   "result": {
     "id": "motorworks:window_tint",

@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import net.minecraft.util.ActionResult;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -7,7 +8,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -24,16 +24,16 @@ public class BlankCdItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-        if (world.isClient) {
+    public ActionResult use(World world, PlayerEntity player, Hand hand) {
+        if (world.isClient()) {
             openBurner.accept(hand);
         }
-        return TypedActionResult.success(player.getStackInHand(hand), world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("Right-click to burn a song from your music folder").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal(".minecraft/motorworks_music (MP3 or OGG)").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("Right-click to burn a song from your music folder").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal(".minecraft/motorworks_music (MP3 or OGG)").formatted(Formatting.DARK_GRAY));
     }
 }

@@ -2,7 +2,8 @@
  "textures": {
   "nozzle": "minecraft:block/light_gray_concrete",
   "color": "minecraft:block/red_concrete",
-  "handle": "minecraft:block/gray_concrete"
+  "handle": "minecraft:block/gray_concrete",
+  "particle": "minecraft:block/light_gray_concrete"
  },
  "elements": [
   {

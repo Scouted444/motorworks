@@ -7,18 +7,10 @@
     "III"
   ],
   "key": {
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "D": {
-      "tag": "c:dyes/red"
-    },
-    "H": {
-      "item": "minecraft:leather"
-    }
+    "N": "minecraft:iron_nugget",
+    "I": "#c:ingots/iron",
+    "D": "#c:dyes/red",
+    "H": "minecraft:leather"
   },
   "result": {
     "id": "motorworks:repair_kit",

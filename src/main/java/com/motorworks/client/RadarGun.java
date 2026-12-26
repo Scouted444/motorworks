@@ -53,7 +53,7 @@ final class RadarGun {
             }
         }
         if (hit != null && target == null && !frozen) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.8f, 0.4f));
+            mc.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_NOTE_BLOCK_HAT.value(), 1.8f, 0.4f));
         }
         target = hit;
     }
@@ -70,7 +70,7 @@ final class RadarGun {
         } else {
             return;
         }
-        mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), frozen ? 1.8f : 1.2f, 0.5f));
+        mc.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), frozen ? 1.8f : 1.2f, 0.5f));
     }
 
     static void renderHud(DrawContext ctx) {
@@ -85,11 +85,11 @@ final class RadarGun {
         int w = Math.max(86, mc.textRenderer.getWidth(name) + 12), x = ctx.getScaledWindowWidth() / 2 + 18, y = ctx.getScaledWindowHeight() / 2 + 12;
         ctx.fill(x, y, x + w, y + 44, 0xFF2B2D31);
         ctx.fill(x + 3, y + 3, x + w - 3, y + 28, 0xFF140606);
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(x + 8, y + 7, 0);
-        ctx.getMatrices().scale(2f, 2f, 1f);
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().translate(x + 8, y + 7);
+        ctx.getMatrices().scale(2f, 2f);
         ctx.drawText(mc.textRenderer, speed, 0, 0, any ? 0xFFFF3B2A : 0xFF5C1812, false);
-        ctx.getMatrices().pop();
+        ctx.getMatrices().popMatrix();
         ctx.drawText(mc.textRenderer, ClientPrefs.unit(), x + 12 + mc.textRenderer.getWidth(speed) * 2, y + 14, 0xFFA8281C, false);
         ctx.drawText(mc.textRenderer, range, x + w - 7 - mc.textRenderer.getWidth(range), y + 7, 0xFFA8281C, false);
         if (frozen) {

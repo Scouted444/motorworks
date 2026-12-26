@@ -40,9 +40,9 @@ public class TurntableBlock extends Block implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
         boolean p = world.isReceivingRedstonePower(pos);
-        if (!world.isClient && p != state.get(POWERED)) {
+        if (!world.isClient() && p != state.get(POWERED)) {
             world.setBlockState(pos, state.with(POWERED, p), Block.NOTIFY_LISTENERS);
         }
     }
@@ -81,7 +81,7 @@ public class TurntableBlock extends Block implements BlockEntityProvider {
                 angle -= 360f;
                 prevAngle -= 360f;
             }
-            if (!world.isClient) {
+            if (!world.isClient()) {
                 CarEntity car = CarLiftBlock.carOver(world, pos, 0.5);
                 if (car != null) {
                     car.turnWith(pos.getX() + 0.5, pos.getY() + 0.125, pos.getZ() + 0.5, SPEED);

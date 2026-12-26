@@ -6,18 +6,10 @@
     "IRI"
   ],
   "key": {
-    "U": {
-      "item": "minecraft:iron_block"
-    },
-    "X": {
-      "item": "minecraft:piston"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "U": "minecraft:iron_block",
+    "X": "minecraft:piston",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:car_lift",

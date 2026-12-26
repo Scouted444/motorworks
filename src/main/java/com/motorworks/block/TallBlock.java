@@ -74,7 +74,7 @@ public abstract class TallBlock extends HorizontalFacingBlock {
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         BlockPos foot = foot(pos, state);
-        if (!world.isClient && !foot.equals(pos) && world.getBlockState(foot).isOf(this)) {
+        if (!world.isClient() && !foot.equals(pos) && world.getBlockState(foot).isOf(this)) {
             world.breakBlock(foot, !player.isCreative() && player.canHarvest(state), player);   // the foot has the drop
         }
         return super.onBreak(world, pos, state, player);
@@ -82,8 +82,8 @@ public abstract class TallBlock extends HorizontalFacingBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
+    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).isOf(this)) {
             BlockPos foot = foot(pos, state);
             for (int i = 0; i < parts(); i++) {
                 BlockPos p = foot.offset(grows(state), i);
@@ -93,7 +93,7 @@ public abstract class TallBlock extends HorizontalFacingBlock {
                 }
             }
         }
-        super.onStateReplaced(state, world, pos, newState, moved);
+        super.onStateReplaced(state, world, pos, moved);
     }
 
     /** Changes every part at once. */

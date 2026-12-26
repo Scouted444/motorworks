@@ -1,11 +1,10 @@
 package com.motorworks.mixin.client;
 
-import com.motorworks.client.RearCamera;
 import com.motorworks.client.SeatCamera;
 import net.minecraft.client.render.Camera;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,18 +17,9 @@ public abstract class CameraMixin {
     @Shadow
     protected abstract void setPos(double x, double y, double z);
 
-    @Shadow
-    protected abstract void setRotation(float yaw, float pitch);
-
     @Inject(method = "update", at = @At("TAIL"))
-    private void motorworks$seatEye(BlockView area, Entity focusedEntity, boolean thirdPerson, boolean inverseView,
+    private void motorworks$seatEye(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView,
                                     float tickDelta, CallbackInfo ci) {
-        Vec3d cam = RearCamera.eye(tickDelta);
-        if (cam != null) {                          // the backup camera's own view
-            setRotation(RearCamera.yaw(tickDelta), RearCamera.pitch());
-            setPos(cam.x, cam.y, cam.z);
-            return;
-        }
         if (thirdPerson) {
             return;
         }

@@ -6,7 +6,7 @@ import com.motorworks.CarType;
 import com.motorworks.Design;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -91,7 +91,7 @@ public final class Headlights {
     }
 
     static boolean dark(Entity e) {
-        World w = e.getWorld();
+        World w = e.getEntityWorld();
         BlockPos at = BlockPos.ofFloored(e.getX(), e.getY() + 1.2, e.getZ());
         return CarRenderer.darkOut(w) || Math.max(w.getLightLevel(LightType.SKY, at), w.getLightLevel(LightType.BLOCK, at)) < 9;
     }
@@ -154,7 +154,7 @@ public final class Headlights {
             return was;
         }
         int mine = (int) Math.round(lightAt(pos.getX(), pos.getY(), pos.getZ()));
-        return mine > was && !world.getBlockState(pos).isOpaqueFullCube(world, pos) ? mine : was;
+        return mine > was && !world.getBlockState(pos).isOpaqueFullCube() ? mine : was;
     }
 
     static void tick(MinecraftClient mc) {
@@ -197,8 +197,9 @@ public final class Headlights {
         redo.addAll(sections);
         litSections = sections;
         for (long s : redo) {
-            mc.worldRenderer.scheduleBlockRender(net.minecraft.util.math.ChunkSectionPos.unpackX(s), net.minecraft.util.math.ChunkSectionPos.unpackY(s),
-                    net.minecraft.util.math.ChunkSectionPos.unpackZ(s));
+            int x = net.minecraft.util.math.ChunkSectionPos.unpackX(s) << 4, y = net.minecraft.util.math.ChunkSectionPos.unpackY(s) << 4,
+                    z = net.minecraft.util.math.ChunkSectionPos.unpackZ(s) << 4;
+            mc.worldRenderer.scheduleBlockRenders(x + 1, y + 1, z + 1, x + 14, y + 14, z + 14);        // one section: it adds a block around
         }
         wait = 1;                                                            // every other tick is plenty, and easy on the chunk builder
     }
@@ -266,9 +267,9 @@ public final class Headlights {
         VertexConsumerProvider.Immediate vcp = mc.getBufferBuilders().getEntityVertexConsumers();
         RenderLayer layer = GlassLayer.glow();
         VertexConsumer vc = null;
-        MatrixStack ms = ctx.matrixStack();
-        Vec3d cam = ctx.camera().getPos();
-        float td = ctx.tickCounter().getTickDelta(true);
+        MatrixStack ms = ctx.matrices();
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        float td = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
         for (Entity e : mc.world.getEntities()) {
             if (!(e instanceof CarEntity car) || car.squaredDistanceTo(cam) > 96 * 96 || !on(car)) {
                 continue;

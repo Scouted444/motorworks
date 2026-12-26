@@ -7,21 +7,11 @@
     "WRW"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:chest"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "C": "minecraft:chest",
+    "F": "minecraft:furnace",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:van",

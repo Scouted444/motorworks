@@ -6,18 +6,10 @@
     "IBI"
   ],
   "key": {
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+    "R": "minecraft:redstone",
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "B": "minecraft:book"
   },
   "result": {
     "id": "motorworks:modern_body_kit",

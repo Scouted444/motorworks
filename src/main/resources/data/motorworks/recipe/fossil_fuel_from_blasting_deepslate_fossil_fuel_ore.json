@@ -1,8 +1,6 @@
 {
   "type": "minecraft:blasting",
-  "ingredient": {
-    "item": "motorworks:deepslate_fossil_fuel_ore"
-  },
+  "ingredient": "motorworks:deepslate_fossil_fuel_ore",
   "result": {
     "id": "motorworks:fossil_fuel"
   },

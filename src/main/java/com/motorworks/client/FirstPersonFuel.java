@@ -1,9 +1,10 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -72,16 +73,13 @@ public final class FirstPersonFuel {
         if (!(mc.world.getEntityById(carId) instanceof CarEntity car)) {
             return;
         }
-        EntityRenderer<? super ClientPlayerEntity> renderer = mc.getEntityRenderDispatcher().getRenderer(player);
-        if (!(renderer instanceof PlayerEntityRenderer playerRenderer)) {
-            return;
-        }
-        float delta = ctx.tickCounter().getTickDelta(true);
+        var playerRenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
+        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
         float t = MathHelper.clamp((mc.world.getTime() - start + delta) / DURATION, 0f, 1f);
         float reach = MathHelper.sin(t * MathHelper.PI);                 // out to the filler and back
         reach = reach * reach * (3f - 2f * reach);                       // ease
 
-        Vec3d cam = ctx.camera().getPos();
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
         float yaw = player.getYaw(delta) * MathHelper.RADIANS_PER_DEGREE;
         float pitch = player.getPitch(delta) * MathHelper.RADIANS_PER_DEGREE;
         Vector3f fwd = new Vector3f(-MathHelper.sin(yaw) * MathHelper.cos(pitch), -MathHelper.sin(pitch), MathHelper.cos(yaw) * MathHelper.cos(pitch));
@@ -95,7 +93,7 @@ public final class FirstPersonFuel {
                 .sub(new Vector3f(up).mul(0.46f)).add(new Vector3f(fwd).mul(0.08f));
         Vector3f rest = new Vector3f(shoulder).add(new Vector3f(fwd).mul(0.45f)).add(new Vector3f(up).mul(0.10f));
 
-        float carYaw = MathHelper.lerp(delta, car.prevYaw, car.getYaw());
+        float carYaw = MathHelper.lerp(delta, car.lastYaw, car.getYaw());
         Vec3d capW = modelTarget != null
                 ? car.getLerpedPos(delta).add(0, car.rideOffset() + car.getCarType().bodyLift(), 0)
                         .add(CarEntity.toWorldOffset(new Vec3d(modelTarget[0], modelTarget[1], modelTarget[2]), carYaw, 0f, 0f))
@@ -120,13 +118,12 @@ public final class FirstPersonFuel {
             return;
         }
         dir.div(length);
-        PlayerEntityModel<AbstractClientPlayerEntity> model = playerRenderer.getModel();
-        Identifier skin = player.getSkinTextures().texture();
+        PlayerEntityModel model = playerRenderer.getModel();
+        Identifier skin = player.getSkin().body().texturePath();
         int light = WorldRenderer.getLightmapCoordinates(mc.world, BlockPos.ofFloored(capW));
         ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
-        ModelPart sleeve = side < 0 ? model.rightSleeve : model.leftSleeve;
 
-        MatrixStack ms = ctx.matrixStack();
+        MatrixStack ms = ctx.matrices();
         ms.push();
         ms.translate(shoulder.x, shoulder.y, shoulder.z);
         ms.multiply(new Quaternionf().rotationTo(0f, -1f, 0f, dir.x, dir.y, dir.z));
@@ -134,10 +131,7 @@ public final class FirstPersonFuel {
         ms.scale(-1f, -1f, 1f);
         ms.scale(0.55f, length / (10f / 16f), 0.55f);
         ms.translate(side < 0 ? 1f / 16f : -1f / 16f, 0f, 0f);
-        FirstPersonArms.drawPart(ms, ctx.consumers().getBuffer(RenderLayer.getEntitySolid(skin)), light, arm);
-        if (sleeve.visible) {
-            FirstPersonArms.drawPart(ms, ctx.consumers().getBuffer(RenderLayer.getEntityTranslucent(skin)), light, sleeve);
-        }
+        FirstPersonArms.drawPart(ms, ctx.consumers().getBuffer(RenderLayers.entityTranslucent(skin)), light, arm);
         ms.pop();
     }
 }

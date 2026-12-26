@@ -1,8 +1,9 @@
 package com.motorworks.block;
 
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.item.ItemStack;
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.ModSounds;
@@ -84,11 +85,11 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
 
     /** For clicking the lifted car (or its platform) as well as the lift itself. */
     public static boolean toggleUnder(CarEntity car, PlayerEntity player) {
-        World world = car.getWorld();
+        World world = car.getEntityWorld();
         for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(car.getX() - 1.3, car.getY() - 2.2, car.getZ() - 1.3), BlockPos.ofFloored(car.getX() + 1.3, car.getY(), car.getZ() + 1.3))) {
             BlockState s = world.getBlockState(p);
             if (s.getBlock() instanceof CarLiftBlock lift && s.get(RAISED)) {
-                if (!world.isClient) {
+                if (!world.isClient()) {
                     lift.set(world, p.toImmutable(), s, false, player);
                 }
                 return true;
@@ -99,21 +100,21 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             set(world, pos, state, !state.get(RAISED), player);
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        if (!world.isClient && world.getBlockEntity(pos) instanceof Entity be) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof Entity be) {
             boolean power = world.isReceivingRedstonePower(pos);
             if (power != be.powered) {
                 be.powered = power;
@@ -148,7 +149,7 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
         void tick(World world, BlockPos pos, BlockState state) {
             prevLift = lift;
             lift = MathHelper.clamp(lift + (state.get(RAISED) ? STEP : -STEP), 0, HEIGHT);
-            if (world.isClient) {
+            if (world.isClient()) {
                 return;
             }
             if (lift <= 0) {
@@ -171,7 +172,7 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
                 car.setCondition(car.getCondition() + MEND);
                 if (world.getTime() % 24 == 0) {
                     world.playSound(null, pos, ModSounds.RATCHET, SoundCategory.BLOCKS, 0.5f, 0.9f + world.random.nextFloat() * 0.3f);
-                    Vec3d c = car.getPos();
+                    Vec3d c = car.getEntityPos();
                     ((ServerWorld) world).spawnParticles(ParticleTypes.CRIT, c.x, c.y + 0.3, c.z, 5, 0.6, 0.1, 0.6, 0.1);
                 }
                 if (car.getCondition() >= 100f) {
@@ -186,21 +187,24 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.writeNbt(nbt, reg);
+        protected void writeData(WriteView view) {
+            NbtCompound nbt = new NbtCompound();
+            super.writeData(view);
             nbt.putDouble("Lift", lift);
             nbt.putFloat("Yaw", yaw);
             nbt.putBoolean("Powered", powered);
+            Saves.close(view, nbt);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.readNbt(nbt, reg);
-            if (world == null || !world.isClient || lift == 0) {
-                lift = nbt.getDouble("Lift");
+        protected void readData(ReadView view) {
+            NbtCompound nbt = Saves.open(view);
+            super.readData(view);
+            if (world == null || !world.isClient() || lift == 0) {
+                lift = nbt.getDouble("Lift", 0.0);
             }
-            yaw = nbt.getFloat("Yaw");
-            powered = nbt.getBoolean("Powered");
+            yaw = nbt.getFloat("Yaw", 0f);
+            powered = nbt.getBoolean("Powered", false);
         }
     }
 }

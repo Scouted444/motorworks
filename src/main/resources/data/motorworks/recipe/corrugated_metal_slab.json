@@ -5,9 +5,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "motorworks:corrugated_metal"
-    }
+    "#": "motorworks:corrugated_metal"
   },
   "result": {
     "id": "motorworks:corrugated_metal_slab",

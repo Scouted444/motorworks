@@ -6,9 +6,7 @@
     " AA"
   ],
   "key": {
-    "A": {
-      "item": "motorworks:asphalt"
-    }
+    "A": "motorworks:asphalt"
   },
   "result": {
     "id": "motorworks:asphalt_ramp",

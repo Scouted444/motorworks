@@ -52,7 +52,7 @@ public class TyreStackBlock extends Block {
     }
 
     @Override
-    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, float fallDistance) {
-        super.onLandedUpon(world, state, pos, entity, fallDistance * 0.4f);
+    public void onLandedUpon(World world, BlockState state, BlockPos pos, Entity entity, double fallDistance) {
+        super.onLandedUpon(world, state, pos, entity, fallDistance * 0.4);
     }
 }

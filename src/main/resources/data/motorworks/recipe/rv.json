@@ -7,27 +7,13 @@
     "WRW"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    },
-    "B": {
-      "tag": "minecraft:beds"
-    }
+    "I": "#c:ingots/iron",
+    "G": "#c:glass_blocks",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool",
+    "R": "minecraft:redstone",
+    "C": "minecraft:chest",
+    "B": "#minecraft:beds"
   },
   "result": {
     "id": "motorworks:rv",

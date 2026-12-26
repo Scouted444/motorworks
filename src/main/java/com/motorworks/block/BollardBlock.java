@@ -35,9 +35,9 @@ public class BollardBlock extends Block {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
         boolean down = world.isReceivingRedstonePower(pos);
-        if (!world.isClient && down != state.get(LOWERED)) {
+        if (!world.isClient() && down != state.get(LOWERED)) {
             world.setBlockState(pos, state.with(LOWERED, down), Block.NOTIFY_ALL);
             world.playSound(null, pos, down ? SoundEvents.BLOCK_PISTON_CONTRACT : SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.BLOCKS, 0.4f, 1.3f);
         }

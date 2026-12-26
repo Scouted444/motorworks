@@ -45,7 +45,7 @@ public final class PoliceRadio {
         if (!(player.getVehicle() instanceof CarEntity car) || car.getCarType() != CarType.POLICE) {
             return;
         }
-        long now = player.getServer().getTicks();
+        long now = player.getEntityWorld().getServer().getTicks();
         Long last = LAST.get(player.getUuid());
         if (last != null && now - last < 15) {
             return;                                     // a short cooldown, so the channel can't be flooded
@@ -63,8 +63,8 @@ public final class PoliceRadio {
             return;
         }
         int channel = car.getRadioChannel();
-        for (ServerPlayerEntity listener : player.getServer().getPlayerManager().getPlayerList()) {
-            if (listener.getWorld() != player.getWorld()
+        for (ServerPlayerEntity listener : player.getEntityWorld().getServer().getPlayerManager().getPlayerList()) {
+            if (listener.getEntityWorld() != player.getEntityWorld()
                     || !(listener.getVehicle() instanceof CarEntity other)
                     || other.getCarType() != CarType.POLICE || other.getRadioChannel() != channel) {
                 continue;
@@ -86,7 +86,7 @@ public final class PoliceRadio {
         if (!(player.getVehicle() instanceof CarEntity car) || car.getCarType() != CarType.POLICE || car.getLaptop().isEmpty()) {
             return;
         }
-        net.minecraft.server.world.ServerWorld world = player.getServerWorld();
+        net.minecraft.server.world.ServerWorld world = player.getEntityWorld();
         java.util.List<CarEntity> near = world.getEntitiesByClass(CarEntity.class,
                 car.getBoundingBox().expand(RADAR_RANGE), c -> c != car && c.squaredDistanceTo(car) < RADAR_RANGE * RADAR_RANGE);
         near.sort(java.util.Comparator.comparingDouble(c -> c.squaredDistanceTo(car)));
@@ -100,15 +100,15 @@ public final class PoliceRadio {
             out.writeVarInt(c.getCarType().year(CarSpec.era(c.getSpec())));
             out.writeVarInt(c.getColor());
             out.writeString(plate(c));
-            out.writeString(ownerName(player.getServer(), c.getOwner()));
+            out.writeString(ownerName(player.getEntityWorld().getServer(), c.getOwner()));
             out.writeString(c.getControllingPassenger() != null ? c.getControllingPassenger().getName().getString() : "");
             out.writeVarInt((int) Math.round(Math.abs(c.getMeasuredSpeed()) * 72));
             out.writeVarInt((int) Math.round(c.distanceTo(car)));
             out.writeBoolean(c.isLocked());
         }
         java.util.List<ServerPlayerEntity> units = new java.util.ArrayList<>();
-        for (ServerPlayerEntity p : player.getServer().getPlayerManager().getPlayerList()) {
-            if (p.getWorld() == world && p.getVehicle() instanceof CarEntity pc && pc.getCarType() == CarType.POLICE) {
+        for (ServerPlayerEntity p : player.getEntityWorld().getServer().getPlayerManager().getPlayerList()) {
+            if (p.getEntityWorld() == world && p.getVehicle() instanceof CarEntity pc && pc.getCarType() == CarType.POLICE) {
                 units.add(p);
             }
         }
@@ -138,6 +138,6 @@ public final class PoliceRadio {
         if (online != null) {
             return online.getName().getString();
         }
-        return server.getUserCache() != null ? server.getUserCache().getByUuid(owner).map(com.mojang.authlib.GameProfile::getName).orElse("Unknown") : "Unknown";
+        return server.getApiServices().nameToIdCache().getByUuid(owner).map(net.minecraft.server.PlayerConfigEntry::name).orElse("Unknown");
     }
 }

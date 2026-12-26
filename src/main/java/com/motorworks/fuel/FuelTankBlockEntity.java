@@ -1,5 +1,8 @@
 package com.motorworks.fuel;
 
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
@@ -45,7 +48,7 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
 
     private void changed() {
         markDirty();
-        if (world != null && !world.isClient && syncCooldown <= 0) {
+        if (world != null && !world.isClient() && syncCooldown <= 0) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
             syncCooldown = 10;
         }
@@ -65,15 +68,18 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-        super.writeNbt(nbt, reg);
+    protected void writeData(WriteView view) {
+        NbtCompound nbt = new NbtCompound();
+        super.writeData(view);
         nbt.putDouble("Fuel", fuel);
+        Saves.close(view, nbt);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-        super.readNbt(nbt, reg);
-        fuel = nbt.getDouble("Fuel");
+    protected void readData(ReadView view) {
+        NbtCompound nbt = Saves.open(view);
+        super.readData(view);
+        fuel = nbt.getDouble("Fuel", 0.0);
     }
 
     @Override

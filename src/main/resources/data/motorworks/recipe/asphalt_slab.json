@@ -5,9 +5,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "motorworks:asphalt"
-    }
+    "#": "motorworks:asphalt"
   },
   "result": {
     "id": "motorworks:asphalt_slab",

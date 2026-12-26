@@ -7,18 +7,10 @@
     "W W"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:stick"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "S": "minecraft:stick",
+    "I": "#c:ingots/iron",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:dirt_bike",

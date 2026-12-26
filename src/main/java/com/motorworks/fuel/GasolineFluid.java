@@ -40,7 +40,7 @@ public abstract class GasolineFluid extends FlowableFluid {
     }
 
     @Override
-    protected boolean isInfinite(World world) {
+    protected boolean isInfinite(net.minecraft.server.world.ServerWorld world) {
         return false;
     }
 

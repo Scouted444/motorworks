@@ -1,5 +1,8 @@
 package com.motorworks.fuel;
 
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
@@ -50,7 +53,7 @@ public class GasPumpBlockEntity extends BlockEntity {
     /** Server: the pump whose nozzle is in this car, if any. */
     public static GasPumpBlockEntity dockedIn(CarEntity target) {
         for (GasPumpBlockEntity p : new ArrayList<>(SERVER)) {
-            if (!p.isRemoved() && p.world == target.getWorld() && target.getUuid().equals(p.car)) {
+            if (!p.isRemoved() && p.world == target.getEntityWorld() && target.getUuid().equals(p.car)) {
                 return p;
             }
         }
@@ -157,7 +160,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         if (world == null) {
             return out;
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             tanks.removeIf(p -> world.isChunkLoaded(p) && !(world.getBlockEntity(p) instanceof FuelTankBlockEntity));
         }
         for (BlockPos p : tanks) {
@@ -226,7 +229,7 @@ public class GasPumpBlockEntity extends BlockEntity {
                 removeNozzleItems(p);
             }
         }
-        if (world != null && !world.isClient) {
+        if (world != null && !world.isClient()) {
             for (net.minecraft.entity.ItemEntity e : world.getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
                     new net.minecraft.util.math.Box(pos).expand(HOSE_REACH + 4), e -> FuelNozzleItem.belongsTo(e.getStack(), pos))) {
                 e.discard();
@@ -275,20 +278,20 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, GasPumpBlockEntity be) {
-        if (world.isClient || !(world instanceof ServerWorld sw)) {
+        if (world.isClient() || !(world instanceof ServerWorld sw)) {
             return;
         }
         if (be.holder != null) {
             PlayerEntity p = sw.getPlayerByUuid(be.holder);
             if (p == null || !p.isAlive() || !hasNozzle(p, pos)) {
                 be.putBack();
-            } else if (p.getPos().distanceTo(be.center()) > HOSE_REACH + 1.0) {
+            } else if (p.getEntityPos().distanceTo(be.center()) > HOSE_REACH + 1.0) {
                 p.sendMessage(Text.literal("The hose won't reach that far: the nozzle went back on the pump"), true);
                 be.putBack();
             }
         } else if (be.car != null) {
             Entity e = sw.getEntity(be.car);
-            if (!(e instanceof CarEntity c) || !c.isAlive() || c.getPos().distanceTo(be.center()) > HOSE_REACH + 1.5) {
+            if (!(e instanceof CarEntity c) || !c.isAlive() || c.getEntityPos().distanceTo(be.center()) > HOSE_REACH + 1.5) {
                 be.putBack();                                    // the car drove off with it: it springs back
             } else {
                 if (be.carNetId != c.getId()) {
@@ -317,7 +320,7 @@ public class GasPumpBlockEntity extends BlockEntity {
 
     private void sync() {
         markDirty();
-        if (world != null && !world.isClient) {
+        if (world != null && !world.isClient()) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
             world.updateComparators(pos, getCachedState().getBlock());
         }
@@ -326,7 +329,7 @@ public class GasPumpBlockEntity extends BlockEntity {
     @Override
     public void setWorld(World world) {
         super.setWorld(world);
-        if (world.isClient) {
+        if (world.isClient()) {
             CLIENT.add(this);
         } else {
             SERVER.add(this);
@@ -341,37 +344,40 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-        super.writeNbt(nbt, reg);
+    protected void writeData(WriteView view) {
+        NbtCompound nbt = new NbtCompound();
+        super.writeData(view);
         NbtList list = new NbtList();
         for (BlockPos p : tanks) {
             list.add(net.minecraft.nbt.NbtLong.of(p.asLong()));
         }
         nbt.put("Tanks", list);
         if (holder != null) {
-            nbt.putUuid("Holder", holder);
+            nbt.put("Holder", net.minecraft.util.Uuids.INT_STREAM_CODEC, holder);
         }
         if (car != null) {
-            nbt.putUuid("Car", car);
+            nbt.put("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC, car);
             nbt.putInt("CarId", carNetId);
         }
         nbt.putBoolean("Pumping", pumping);
         nbt.putDouble("Pumped", pumped);
+        Saves.close(view, nbt);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-        super.readNbt(nbt, reg);
+    protected void readData(ReadView view) {
+        NbtCompound nbt = Saves.open(view);
+        super.readData(view);
         tanks.clear();
-        NbtList list = nbt.getList("Tanks", NbtElement.COMPOUND_TYPE);
+        NbtList list = nbt.getListOrEmpty("Tanks");
         for (int i = 0; i < list.size(); i++) {
             tanks.add(BlockPos.fromLong(((net.minecraft.nbt.NbtLong) list.get(i)).longValue()));
         }
-        holder = nbt.containsUuid("Holder") ? nbt.getUuid("Holder") : null;
-        car = nbt.containsUuid("Car") ? nbt.getUuid("Car") : null;
-        carNetId = nbt.contains("CarId") ? nbt.getInt("CarId") : -1;
-        pumping = nbt.getBoolean("Pumping");
-        pumped = nbt.getDouble("Pumped");
+        holder = nbt.get("Holder", net.minecraft.util.Uuids.INT_STREAM_CODEC).orElse(null);
+        car = nbt.get("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC).orElse(null);
+        carNetId = nbt.contains("CarId") ? nbt.getInt("CarId", 0) : -1;
+        pumping = nbt.getBoolean("Pumping", false);
+        pumped = nbt.getDouble("Pumped", 0.0);
     }
 
     @Override

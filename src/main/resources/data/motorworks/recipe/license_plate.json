@@ -1,15 +1,9 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "tag": "c:ingots/iron"
-    },
-    {
-      "item": "minecraft:paper"
-    },
-    {
-      "tag": "c:dyes/black"
-    }
+    "#c:ingots/iron",
+    "minecraft:paper",
+    "#c:dyes/black"
   ],
   "result": {
     "id": "motorworks:license_plate",

@@ -6,9 +6,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "motorworks:fuel"
-    }
+    "#": "motorworks:fuel"
   },
   "result": {
     "id": "motorworks:fuel_block"

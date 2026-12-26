@@ -1,7 +1,5 @@
 package com.motorworks.fuel;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TrapdoorBlock;
@@ -26,8 +24,8 @@ public class FuelHatchBlock extends TrapdoorBlock {
     }
 
     @Override
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -36,7 +34,7 @@ public class FuelHatchBlock extends TrapdoorBlock {
                 || net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.ITEM.find(held, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withConstant(held)) != null
                 && !held.isOf(net.minecraft.item.Items.BUCKET);
         if (fuel) {
-            if (world.isClient) {
+            if (world.isClient()) {
                 return ActionResult.SUCCESS;
             }
             FuelTankBlockEntity tank = tankBelow(world, pos);
@@ -55,7 +53,7 @@ public class FuelHatchBlock extends TrapdoorBlock {
         }
         playToggleSound(player, world, pos, state.get(OPEN));
         world.emitGameEvent(player, state.get(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     /** The first Fuel Tank straight below the hatch (through up to 8 blocks of air, ladders or a room). */

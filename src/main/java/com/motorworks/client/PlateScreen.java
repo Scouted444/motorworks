@@ -70,10 +70,9 @@ public class PlateScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
         Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
         int cx = width / 2, top = height / 2 - 70;
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Stamp your plates, then right-click a car to fit them"), cx, top - 14, 0xFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Stamp your plates, then right-click a car to fit them"), cx, top - 14, 0xFFFFFFFF);
         // preview
         int[] c = STYLE_COLORS[style];
         int w = 120, h = 32, x = cx - w / 2;
@@ -84,11 +83,11 @@ public class PlateScreen extends Screen {
         if (t.isEmpty()) {
             t = "ABC-123";
         }
-        ctx.getMatrices().push();
-        ctx.getMatrices().translate(cx, top + 10, 0);
-        ctx.getMatrices().scale(2f, 2f, 1f);
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().translate(cx, top + 10);
+        ctx.getMatrices().scale(2f, 2f);
         ctx.drawText(textRenderer, t, -textRenderer.getWidth(t) / 2, 0, c[2], false);
-        ctx.getMatrices().pop();
+        ctx.getMatrices().popMatrix();
     }
 
     @Override

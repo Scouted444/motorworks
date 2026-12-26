@@ -145,8 +145,8 @@ public final class CarAudio {
     private static String portableKey(PlayerEntity who, boolean mine) {
         java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
         if (mine) {
-            stacks.addAll(who.getInventory().main);
-            stacks.addAll(who.getInventory().offHand);
+            stacks.addAll(who.getInventory().getMainStacks());
+            stacks.add(who.getOffHandStack());
         } else {
             stacks.add(who.getMainHandStack());
             stacks.add(who.getOffHandStack());
@@ -202,7 +202,7 @@ public final class CarAudio {
             0f, 1f, SoundInstance.createRandom(), false, 0, SoundInstance.AttenuationType.NONE, 0, 0, 0, true);
 
     private static SoundInstance inCar(SoundEvent event) {
-        return new PositionedSoundInstance(event.getId(), SoundCategory.RECORDS, 1.0f, 1.0f, SoundInstance.createRandom(),
+        return new PositionedSoundInstance(event.id(), SoundCategory.RECORDS, 1.0f, 1.0f, SoundInstance.createRandom(),
                 false, 0, SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true);
     }
 

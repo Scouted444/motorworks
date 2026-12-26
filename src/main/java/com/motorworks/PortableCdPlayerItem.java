@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import net.minecraft.util.ActionResult;
 import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import net.minecraft.entity.player.PlayerEntity;
@@ -11,7 +12,6 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.List;
@@ -32,25 +32,25 @@ public class PortableCdPlayerItem extends Item {
 
     public static String slot(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
-        return nbt != null ? nbt.getString("Cd") : "";
+        return nbt != null ? nbt.getString("Cd", "") : "";
     }
 
     public static boolean playing(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
-        return nbt != null && nbt.getBoolean("Playing") && !slot(stack).isEmpty();
+        return nbt != null && nbt.getBoolean("Playing", false) && !slot(stack).isEmpty();
     }
 
     /** Bumped on every play, so pressing play after the end starts the song again. */
     public static int session(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
-        return nbt != null ? nbt.getInt("Session") : 0;
+        return nbt != null ? nbt.getInt("Session", 0) : 0;
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
-        if (world.isClient) {
-            return TypedActionResult.success(stack);
+        if (world.isClient()) {
+            return ActionResult.SUCCESS;
         }
         Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
         ItemStack disc = user.getStackInHand(other);
@@ -87,7 +87,7 @@ public class PortableCdPlayerItem extends Item {
         } else {
             user.sendMessage(Text.literal("Hold a CD or music disc in your other hand and right-click to put it in"), true);
         }
-        return TypedActionResult.success(stack);
+        return ActionResult.SUCCESS;
     }
 
     private static void give(PlayerEntity user, ItemStack item) {
@@ -101,13 +101,13 @@ public class PortableCdPlayerItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
         String s = slot(stack);
         if (s.isEmpty()) {
-            tooltip.add(Text.literal("Empty - right-click with a CD in your other hand").formatted(Formatting.GRAY));
+            tooltip.accept(Text.literal("Empty - right-click with a CD in your other hand").formatted(Formatting.GRAY));
         } else {
-            tooltip.add(Text.literal((playing(stack) ? "▶ " : "■ ") + CdItem.slotTitle(s)).formatted(Formatting.AQUA));
-            tooltip.add(Text.literal("Right-click: play/stop - Sneak: eject").formatted(Formatting.DARK_GRAY));
+            tooltip.accept(Text.literal((playing(stack) ? "▶ " : "■ ") + CdItem.slotTitle(s)).formatted(Formatting.AQUA));
+            tooltip.accept(Text.literal("Right-click: play/stop - Sneak: eject").formatted(Formatting.DARK_GRAY));
         }
     }
 

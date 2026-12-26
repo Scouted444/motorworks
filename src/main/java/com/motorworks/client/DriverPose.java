@@ -116,7 +116,7 @@ public final class DriverPose {
         }
         float partial = MathHelper.fractionalPart(animationProgress);
         float carYaw = car.getYaw(partial);
-        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.prevBodyYaw, entity.bodyYaw);
+        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.lastBodyYaw, entity.bodyYaw);
         Arm[] arms = solve(car, entity, partial, MathHelper.wrapDegrees(bodyYaw - carYaw));
         if (arms == null) {
             return;

@@ -1,11 +1,12 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
 import com.motorworks.fuel.FuelLineToolItem;
 import com.motorworks.fuel.GasPumpBlock;
 import com.motorworks.fuel.GasPumpBlockEntity;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.RenderLayer;
@@ -40,12 +41,12 @@ final class FuelLineRenderer {
         }
         ItemStack tool = player.getMainHandStack().isOf(Motorworks.FUEL_LINE_TOOL) ? player.getMainHandStack()
                 : player.getOffHandStack().isOf(Motorworks.FUEL_LINE_TOOL) ? player.getOffHandStack() : ItemStack.EMPTY;
-        float delta = ctx.tickCounter().getTickDelta(true);
-        Vec3d cam = ctx.camera().getPos();
-        MatrixStack ms = ctx.matrixStack();
+        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        MatrixStack ms = ctx.matrices();
         ms.push();
         ms.translate(-cam.x, -cam.y, -cam.z);
-        VertexConsumer lines = ctx.consumers().getBuffer(RenderLayer.getLines());
+        VertexConsumer lines = ctx.consumers().getBuffer(RenderLayers.lines());
         Matrix4f pos = ms.peek().getPositionMatrix();
         MatrixStack.Entry nrm = ms.peek();
         float pulse = 0.75f + 0.25f * MathHelper.sin((mc.world.getTime() + delta) * 0.25f);
@@ -74,7 +75,7 @@ final class FuelLineRenderer {
                 boolean tank = (Boolean) sel[1];
                 Box box = tank ? new Box(p.getX(), p.getY(), p.getZ(), p.getX() + 2, p.getY() + 2, p.getZ() + 2)
                         : new Box(p.getX() + 0.08, p.getY(), p.getZ() + 0.08, p.getX() + 0.92, p.getY() + 1.95, p.getZ() + 0.92);
-                WorldRenderer.drawBox(ms, lines, box.expand(0.02), 1f, 0.8f * pulse, 0.2f, 1f);
+                Lines.box(ms, lines, box.expand(0.02), 1f, 0.8f * pulse, 0.2f, 1f);
                 Vec3d hand = player.getLerpedPos(delta).add(0, player.getStandingEyeHeight() - 0.45, 0)
                         .add(player.getRotationVec(delta).multiply(0.6));
                 sagLine(lines, pos, nrm, box.getCenter(), hand, 1f, 0.9f, 0.4f);
@@ -123,7 +124,7 @@ final class FuelLineRenderer {
         nx /= len;
         ny /= len;
         nz /= len;
-        lines.vertex(pos, (float) a.x, (float) a.y, (float) a.z).color(r, g, bl, al).normal(nrm, nx, ny, nz);
-        lines.vertex(pos, (float) b.x, (float) b.y, (float) b.z).color(r, g, bl, al).normal(nrm, nx, ny, nz);
+        lines.vertex(pos, (float) a.x, (float) a.y, (float) a.z).color(r, g, bl, al).normal(nrm, nx, ny, nz).lineWidth(Lines.WIDTH);
+        lines.vertex(pos, (float) b.x, (float) b.y, (float) b.z).color(r, g, bl, al).normal(nrm, nx, ny, nz).lineWidth(Lines.WIDTH);
     }
 }

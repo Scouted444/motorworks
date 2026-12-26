@@ -56,7 +56,7 @@ public class StreetLampBlock extends TallBlock {
     @Override
     @SuppressWarnings("deprecation")
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!world.isClient && state.get(PART) == 3 && !oldState.isOf(this)) {
+        if (!world.isClient() && state.get(PART) == 3 && !oldState.isOf(this)) {
             world.scheduleBlockTick(pos, this, 2);
         }
     }
@@ -75,8 +75,8 @@ public class StreetLampBlock extends TallBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        if (!world.isClient && state.get(PART) == 0) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
+        if (!world.isClient() && state.get(PART) == 0) {
             world.scheduleBlockTick(pos.up(3), this, 2);
         }
     }
@@ -84,6 +84,6 @@ public class StreetLampBlock extends TallBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 3 ? HEAD[state.get(FACING).getHorizontal()] : POLE;
+        return state.get(PART) == 3 ? HEAD[state.get(FACING).getHorizontalQuarterTurns()] : POLE;
     }
 }

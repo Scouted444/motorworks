@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "motorworks:cd_player"
-    },
-    {
-      "tag": "c:ingots/iron"
-    },
-    {
-      "item": "minecraft:string"
-    }
+    "motorworks:cd_player",
+    "#c:ingots/iron",
+    "minecraft:string"
   ],
   "result": {
     "id": "motorworks:portable_cd_player",

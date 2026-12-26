@@ -14,10 +14,9 @@ public final class Data {
     }
 
     /** The item's data, or null if it has none. For reading only. */
-    @SuppressWarnings("deprecation")
     public static NbtCompound of(ItemStack stack) {
         NbtComponent c = stack.get(DataComponentTypes.CUSTOM_DATA);
-        return c == null ? null : c.getNbt();
+        return c == null ? null : c.copyNbt();
     }
 
     public static boolean has(ItemStack stack, String key) {
@@ -46,7 +45,7 @@ public final class Data {
     }
 
     public static void putUuid(ItemStack stack, String key, UUID v) {
-        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putUuid(key, v));
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.put(key, net.minecraft.util.Uuids.INT_STREAM_CODEC, v));
     }
 
     public static void putBoolean(ItemStack stack, String key, boolean v) {
@@ -55,7 +54,7 @@ public final class Data {
 
     public static UUID uuid(ItemStack stack, String key) {
         NbtCompound n = of(stack);
-        return n != null && n.containsUuid(key) ? n.getUuid(key) : null;
+        return n == null ? null : n.get(key, net.minecraft.util.Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     public static void remove(ItemStack stack, String key) {

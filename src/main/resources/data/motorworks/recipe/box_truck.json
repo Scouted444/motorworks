@@ -7,24 +7,12 @@
     "WRW"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_block"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    }
+    "I": "minecraft:iron_block",
+    "G": "#c:glass_blocks",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool",
+    "R": "minecraft:redstone",
+    "C": "minecraft:chest"
   },
   "result": {
     "id": "motorworks:box_truck",

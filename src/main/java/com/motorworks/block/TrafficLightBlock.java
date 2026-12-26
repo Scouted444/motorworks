@@ -65,7 +65,7 @@ public class TrafficLightBlock extends TallBlock {
     @Override
     @SuppressWarnings("deprecation")
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!world.isClient && state.get(PART) == 2 && !oldState.isOf(this)) {
+        if (!world.isClient() && state.get(PART) == 2 && !oldState.isOf(this)) {
             world.scheduleBlockTick(pos, this, 1);
         }
     }
@@ -93,7 +93,7 @@ public class TrafficLightBlock extends TallBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
         if (world instanceof ServerWorld sw && state.get(PART) == 0 && sw.getBlockState(pos.up(2)).isOf(this)) {
             BlockState head = sw.getBlockState(pos.up(2));
             boolean flashing = world.isReceivingRedstonePower(pos);
@@ -110,6 +110,6 @@ public class TrafficLightBlock extends TallBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 2 ? HEAD[state.get(FACING).getHorizontal()] : POLE;
+        return state.get(PART) == 2 ? HEAD[state.get(FACING).getHorizontalQuarterTurns()] : POLE;
     }
 }

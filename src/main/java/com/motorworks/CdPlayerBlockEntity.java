@@ -1,5 +1,8 @@
 package com.motorworks;
 
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -32,20 +35,23 @@ public class CdPlayerBlockEntity extends BlockEntity {
         if (world != null) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
             BlockState s = world.getBlockState(pos);
-            if (!world.isClient && s.getBlock() instanceof CdPlayerBlock && s.get(CdPlayerBlock.PLAYING) == this.slot.isEmpty()) {
+            if (!world.isClient() && s.getBlock() instanceof CdPlayerBlock && s.get(CdPlayerBlock.PLAYING) == this.slot.isEmpty()) {
                 world.setBlockState(pos, s.with(CdPlayerBlock.PLAYING, !this.slot.isEmpty()));
             }
         }
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+    protected void writeData(WriteView view) {
+        NbtCompound nbt = new NbtCompound();
         nbt.putString("Cd", slot);
+        Saves.close(view, nbt);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-        slot = nbt.getString("Cd");
+    protected void readData(ReadView view) {
+        NbtCompound nbt = Saves.open(view);
+        slot = nbt.getString("Cd", "");
     }
 
     @Override

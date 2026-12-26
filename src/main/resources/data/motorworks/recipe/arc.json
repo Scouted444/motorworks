@@ -7,24 +7,12 @@
     "WRW"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "C": {
-      "item": "minecraft:copper_block"
-    },
-    "P": {
-      "item": "minecraft:redstone_block"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:lightning_rod"
-    }
+    "I": "#c:ingots/iron",
+    "G": "#c:glass_blocks",
+    "C": "minecraft:copper_block",
+    "P": "minecraft:redstone_block",
+    "W": "minecraft:black_wool",
+    "R": "minecraft:lightning_rod"
   },
   "result": {
     "id": "motorworks:arc",

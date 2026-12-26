@@ -6,15 +6,9 @@
     "LGL"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "L": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "G": {
-      "tag": "c:glass_panes"
-    }
+    "I": "#c:ingots/iron",
+    "L": "minecraft:glowstone_dust",
+    "G": "#c:glass_panes"
   },
   "result": {
     "id": "motorworks:shop_light",

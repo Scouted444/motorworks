@@ -11,7 +11,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
@@ -35,9 +34,9 @@ final class GarageRenderers {
     }
 
     /** Drawn far wider than its own block: keep it on screen when the block itself isn't. */
-    private abstract static class Wide<T extends net.minecraft.block.entity.BlockEntity> implements BlockEntityRenderer<T> {
+    private abstract static class Wide<T extends net.minecraft.block.entity.BlockEntity> extends BlockDraw<T> {
         @Override
-        public boolean rendersOutsideBoundingBox(T be) {
+        public boolean rendersOutsideBoundingBox() {
             return true;
         }
 
@@ -52,7 +51,7 @@ final class GarageRenderers {
         }
 
         @Override
-        public void render(CarLiftBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(CarLiftBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             float h = (float) MathHelper.lerp(tickDelta, be.prevLift, be.lift);
             if (be.getWorld() != null) {
                 light = WorldRenderer.getLightmapCoordinates(be.getWorld(), be.getPos().up());
@@ -109,7 +108,7 @@ final class GarageRenderers {
         }
 
         @Override
-        public void render(TurntableBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(TurntableBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             if (be.getWorld() != null) {
                 light = WorldRenderer.getLightmapCoordinates(be.getWorld(), be.getPos().up());
             }
@@ -133,7 +132,7 @@ BlockSkin glow = new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDIN
         }
 
         @Override
-        public void render(BoomGateBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(BoomGateBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             if (!(be.getCachedState().getBlock() instanceof BoomGateBlock)) {
                 return;
             }
@@ -158,7 +157,7 @@ BlockSkin glow = new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDIN
         }
 
         @Override
-        public void render(EvChargerBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
+        void render(EvChargerBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
             if (!(be.getCachedState().getBlock() instanceof EvChargerBlock)) {
                 return;
             }
@@ -169,7 +168,7 @@ BlockSkin glow = new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDIN
             MinecraftClient mc = MinecraftClient.getInstance();
             Gfx g = gfx(ms, vcp, light, overlay, CABLE);
             if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
-                float yaw = MathHelper.lerp(tickDelta, car.prevYaw, car.getYaw());
+                float yaw = MathHelper.lerp(tickDelta, car.lastYaw, car.getYaw());
                 double r = Math.toRadians(yaw);
                 dir = new Vec3d(-Math.cos(r), 0, -Math.sin(r));
                 Vec3d socket = FuelRenderers.filler(car, yaw, tickDelta);

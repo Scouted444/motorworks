@@ -12,7 +12,7 @@
     "client.BipedEntityModelMixin",
     "client.CameraMixin",
     "client.GameRendererMixin",
-    "client.MinecraftClientAccessor",
+    "client.EntityRenderStateMixin",
     "client.HeldItemRendererMixin",
     "client.LivingEntityRendererMixin",
     "client.WorldRendererMixin",

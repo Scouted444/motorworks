@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Headlight beams brighten the blocks they fall on. */
 @Mixin(WorldRenderer.class)
 public abstract class WorldRendererMixin {
-    @Inject(method = "getLightmapCoordinates(Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)I",
+    @Inject(method = "getLightmapCoordinates(Lnet/minecraft/client/render/WorldRenderer$BrightnessGetter;Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)I",
             at = @At("RETURN"), cancellable = true)
-    private static void motorworks$headlights(BlockRenderView world, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (Headlights.any() && !state.isOpaqueFullCube(world, pos)) {
+    private static void motorworks$headlights(WorldRenderer.BrightnessGetter getter, BlockRenderView world, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        if (Headlights.any() && !state.isOpaqueFullCube()) {
             int was = cir.getReturnValueI(), now = Headlights.mix(was, pos);
             if (now != was) {
                 cir.setReturnValue(now);

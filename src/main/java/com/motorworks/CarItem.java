@@ -35,7 +35,7 @@ public class CarItem extends Item {
     public static int colorOf(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
         if (nbt != null && nbt.contains("Color") && !(stack.getItem() instanceof CarItem ci && !ci.type.isPaintable())) {
-            return Palette.clamp(nbt.getInt("Color"));
+            return Palette.clamp(nbt.getInt("Color", 0));
         }
         if (stack.getItem() instanceof CarItem car) {
             return car.type.defaultColor;
@@ -47,7 +47,7 @@ public class CarItem extends Item {
     public static int specOf(ItemStack stack) {
         NbtCompound nbt = Data.of(stack);
         int plain = stack.getItem() instanceof CarItem car ? car.type.defaultSpec() : CarSpec.DEFAULT;
-        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec") : plain;
+        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec", 0) : plain;
     }
 
     public static ItemStack create(CarType type, int color, int spec) {
@@ -59,7 +59,7 @@ public class CarItem extends Item {
 
     @Override
     public Text getName(ItemStack stack) {
-        Text base = Text.translatable(getTranslationKey(stack));
+        Text base = Text.translatable(getTranslationKey());
         if (type.brand == CarType.Brand.NONE) {
             return type.isPaintable() ? base.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")")) : base;
         }
@@ -69,38 +69,38 @@ public class CarItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, java.util.List<Text> tooltip, TooltipType tip) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
         int spec = specOf(stack);
         if (type.design != null) {
-            tooltip.add(Text.literal(type.design.segmentName() + ", " + type.brand.country).formatted(net.minecraft.util.Formatting.GRAY));
+            tooltip.accept(Text.literal(type.design.segmentName() + ", " + type.brand.country).formatted(net.minecraft.util.Formatting.GRAY));
         }
-        tooltip.add(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
-        tooltip.addAll(CarSpec.describe(spec));
+        tooltip.accept(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+        CarSpec.describe(spec).forEach(tooltip);
         if (Data.has(stack, "Condition")) {
-            int c = Math.round(Data.of(stack).getFloat("Condition"));
-            tooltip.add(Text.literal("Condition: " + c + "%").formatted(c < 25 ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.YELLOW));
+            int c = Math.round(Data.of(stack).getFloat("Condition", 0f));
+            tooltip.accept(Text.literal("Condition: " + c + "%").formatted(c < 25 ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.YELLOW));
         }
     }
 
     /** Boats go on the water: aim at it and use the item. */
     @Override
-    public net.minecraft.util.TypedActionResult<ItemStack> use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {
+    public net.minecraft.util.ActionResult use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!type.isBoat()) {
-            return net.minecraft.util.TypedActionResult.pass(stack);
+            return net.minecraft.util.ActionResult.PASS;
         }
         net.minecraft.util.hit.BlockHitResult hit = raycast(world, user, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY);
         if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK
                 || !world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
-            return net.minecraft.util.TypedActionResult.pass(stack);
+            return net.minecraft.util.ActionResult.PASS;
         }
         if (!(world instanceof ServerWorld serverWorld)) {
-            return net.minecraft.util.TypedActionResult.success(stack);
+            return net.minecraft.util.ActionResult.SUCCESS;
         }
         BlockPos p = hit.getBlockPos();
         double surface = p.getY() + world.getFluidState(p).getHeight(world, p);
         return place(serverWorld, stack, user, p.getX() + 0.5, surface - type.draft, p.getZ() + 0.5, user.getYaw()) == ActionResult.FAIL
-                ? net.minecraft.util.TypedActionResult.fail(stack) : net.minecraft.util.TypedActionResult.consume(stack);
+                ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.CONSUME;
     }
 
     @Override
@@ -131,7 +131,7 @@ public class CarItem extends Item {
 
     private ActionResult place(ServerWorld serverWorld, ItemStack stack, PlayerEntity placer, double x, double y, double z, float yaw) {
         World world = serverWorld;
-        CarEntity car = type.entityType.create(serverWorld);
+        CarEntity car = type.entityType.create(serverWorld, net.minecraft.entity.SpawnReason.SPAWN_ITEM_USE);
         if (car == null) {
             return ActionResult.FAIL;
         }
@@ -139,16 +139,16 @@ public class CarItem extends Item {
         car.setColor(colorOf(stack));
         car.setSpec(specOf(stack));
         if (Data.has(stack, "Fuel")) {
-            car.setFuel(Data.of(stack).getDouble("Fuel"));
+            car.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
         }
         if (Data.has(stack, "Condition")) {
-            car.setCondition(Data.of(stack).getFloat("Condition"));
+            car.setCondition(Data.of(stack).getFloat("Condition", 0f));
         }
         if (Data.has(stack, "Plate")) {
-            car.setPlate(Data.of(stack).getString("Plate"));
+            car.setPlate(Data.of(stack).getString("Plate", ""));
         }
         if (Data.of(stack) != null) {
-            car.setPlateStyle(Data.of(stack).getInt("PlateStyle"));
+            car.setPlateStyle(Data.of(stack).getInt("PlateStyle", 0));
         }
         if (placer != null) {
             car.setOwner(placer.getUuid());
@@ -162,7 +162,7 @@ public class CarItem extends Item {
 
         serverWorld.spawnEntity(car);
         world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0f, 0.8f);
-        world.emitGameEvent(placer, GameEvent.ENTITY_PLACE, car.getPos());
+        world.emitGameEvent(placer, GameEvent.ENTITY_PLACE, car.getEntityPos());
 
         if (placer == null || !placer.getAbilities().creativeMode) {
             stack.decrement(1);

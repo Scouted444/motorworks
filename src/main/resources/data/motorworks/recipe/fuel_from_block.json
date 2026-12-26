@@ -1,9 +1,7 @@
 {
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    {
-      "item": "motorworks:fuel_block"
-    }
+    "motorworks:fuel_block"
   ],
   "result": {
     "id": "motorworks:fuel",

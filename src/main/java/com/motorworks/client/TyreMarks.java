@@ -1,12 +1,13 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.CarEntity;
 import com.motorworks.CarType;
 import com.motorworks.ModSounds;
 import com.motorworks.Surface;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
@@ -101,11 +102,11 @@ public final class TyreMarks {
                 // it always kicks up a bit; more the faster it goes and the more it slides
                 double chance = (v - 0.18) * 0.7 + slip * 0.9;
                 if (back && mc.world.random.nextDouble() < chance && ground.getRenderType() != BlockRenderType.INVISIBLE) {
-                    mc.world.addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), x, y + 0.12, z,
+                    mc.world.addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), x, y + 0.12, z,
                             -fx * v * 0.8 + (mc.world.random.nextDouble() - 0.5) * 0.2, 0.12 + 0.2 * v, -fz * v * 0.8 + (mc.world.random.nextDouble() - 0.5) * 0.2);
                 }
                 if (back && surface != Surface.MUD && surface != Surface.SNOW && !mc.world.hasRain(car.getBlockPos().up()) && mc.world.random.nextDouble() < chance * 0.35) {
-                    mc.world.addParticle(ParticleTypes.POOF, x, y + 0.15, z, -fx * v * 0.15, 0.02, -fz * v * 0.15);
+                    mc.world.addParticleClient(ParticleTypes.POOF, x, y + 0.15, z, -fx * v * 0.15, 0.02, -fz * v * 0.15);
                 }
                 continue;
             }
@@ -114,7 +115,7 @@ public final class TyreMarks {
                 continue;
             }
             if (ClientPrefs.Pref.DUST.on() && mc.world.random.nextFloat() < slip * 0.55f) {
-                mc.world.addParticle(ParticleTypes.POOF, x, y + 0.1, z, (mc.world.random.nextDouble() - 0.5) * 0.04, 0.025, (mc.world.random.nextDouble() - 0.5) * 0.04);
+                mc.world.addParticleClient(ParticleTypes.POOF, x, y + 0.1, z, (mc.world.random.nextDouble() - 0.5) * 0.04, 0.025, (mc.world.random.nextDouble() - 0.5) * 0.04);
             }
             double[] was = last[w];
             last[w] = new double[]{x, y, z};
@@ -141,7 +142,7 @@ public final class TyreMarks {
         if (c >= 50f || !car.hasPassengers() && c > 0f) {
             return;
         }
-        var random = car.getWorld().random;
+        var random = car.getEntityWorld().random;
         if (random.nextFloat() > (c <= 0 ? 0.35f : c < 25f ? 0.5f : 0.2f)) {
             return;
         }
@@ -149,7 +150,7 @@ public final class TyreMarks {
         double yaw = Math.toRadians(car.getYaw()), fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = Math.sin(yaw);
         boolean behind = car.getCarType().design != null && car.getCarType().design.rear == com.motorworks.Design.Rear.MID || car.getCarType() == CarType.APEX;
         double z = behind ? ext[1] + 0.7 : ext[2] - 0.7, x = (random.nextDouble() - 0.5) * 0.9;
-        car.getWorld().addParticle(c < 25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, car.getX() + fx * z + lx * x,
+        car.getEntityWorld().addParticleClient(c < 25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, car.getX() + fx * z + lx * x,
                 car.getY() + Math.min(1.1, ext[3] * 0.62), car.getZ() + fz * z + lz * x, 0, 0.05, 0);
     }
 
@@ -225,10 +226,10 @@ public final class TyreMarks {
             return;
         }
         long now = MinecraftClient.getInstance().world.getTime();
-        Vec3d cam = ctx.camera().getPos();
-        MatrixStack ms = ctx.matrixStack();
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        MatrixStack ms = ctx.matrices();
         Matrix4f m = ms.peek().getPositionMatrix();
-        VertexConsumer vc = ctx.consumers().getBuffer(RenderLayer.getDebugQuads());
+        VertexConsumer vc = ctx.consumers().getBuffer(RenderLayers.debugQuads());
         int i = 0;
         for (Iterator<Mark> it = MARKS.iterator(); it.hasNext(); i++) {
             Mark k = it.next();

@@ -2,11 +2,13 @@ package com.motorworks.mixin.client;
 
 import com.motorworks.client.Headlights;
 import net.minecraft.client.render.entity.EntityRenderer;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Mobs, players and other cars light up in the beams too. */
@@ -20,5 +22,10 @@ public abstract class EntityRendererMixin {
                 cir.setReturnValue(Math.min(15, mine));
             }
         }
+    }
+
+    @Inject(method = "updateRenderState", at = @At("HEAD"))
+    private void motorworks$whose(Entity entity, EntityRenderState state, float delta, CallbackInfo ci) {
+        ((com.motorworks.client.RiderState) state).motorworks$set(entity, delta);
     }
 }

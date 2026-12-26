@@ -7,15 +7,9 @@
     "III"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "D": {
-      "tag": "c:dyes/red"
-    },
-    "H": {
-      "item": "minecraft:chest"
-    }
+    "I": "#c:ingots/iron",
+    "D": "#c:dyes/red",
+    "H": "minecraft:chest"
   },
   "result": {
     "id": "motorworks:tool_chest",

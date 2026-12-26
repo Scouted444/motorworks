@@ -3,7 +3,8 @@
   "0": "minecraft:block/iron_block",
   "1": "minecraft:block/red_concrete",
   "3": "minecraft:block/anvil",
-  "4": "minecraft:block/black_concrete"
+  "4": "minecraft:block/black_concrete",
+  "particle": "minecraft:block/iron_block"
  },
  "display": {
   "gui": {

@@ -57,7 +57,7 @@ public final class Wrenches {
                 }
                 world.playSound(null, pos, com.motorworks.ModSounds.RATCHET, net.minecraft.sound.SoundCategory.BLOCKS, 0.5f, 1.2f);
             }
-            return ActionResult.success(world.isClient);
+            return ActionResult.SUCCESS;
         });
     }
 }

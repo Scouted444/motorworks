@@ -7,18 +7,10 @@
     "BBB"
   ],
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "B": {
-      "tag": "minecraft:boats"
-    }
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "F": "minecraft:furnace",
+    "B": "#minecraft:boats"
   },
   "result": {
     "id": "motorworks:yacht",

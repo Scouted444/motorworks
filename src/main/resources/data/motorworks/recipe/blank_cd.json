@@ -7,12 +7,8 @@
     " N "
   ],
   "key": {
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "G": {
-      "tag": "c:glass_panes"
-    }
+    "N": "minecraft:iron_nugget",
+    "G": "#c:glass_panes"
   },
   "result": {
     "id": "motorworks:blank_cd",

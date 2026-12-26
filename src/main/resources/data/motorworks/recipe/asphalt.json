@@ -7,12 +7,8 @@
     "CCC"
   ],
   "key": {
-    "C": {
-      "item": "minecraft:gravel"
-    },
-    "F": {
-      "item": "motorworks:fossil_fuel"
-    }
+    "C": "minecraft:gravel",
+    "F": "motorworks:fossil_fuel"
   },
   "result": {
     "id": "motorworks:asphalt",

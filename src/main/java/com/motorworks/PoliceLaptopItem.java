@@ -22,12 +22,12 @@ public class PoliceLaptopItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
         if (Data.has(stack, "Model")) {
-            tooltip.add(Text.literal("Made from a ").append(Text.translatable(net.minecraft.registry.Registries.ITEM
-                    .get(Ids.parse(Data.of(stack).getString("Model"))).getTranslationKey())).formatted(Formatting.BLUE));
+            tooltip.accept(Text.literal("Made from a ").append(Text.translatable(net.minecraft.registry.Registries.ITEM
+                    .get(Ids.parse(Data.of(stack).getString("Model", ""))).getTranslationKey())).formatted(Formatting.BLUE));
         }
-        tooltip.add(Text.literal("Right-click a police car to mount it").formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Dispatch, radar, plate lookup, units, map").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Text.literal("Right-click a police car to mount it").formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Dispatch, radar, plate lookup, units, map").formatted(Formatting.DARK_GRAY));
     }
 }

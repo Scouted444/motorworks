@@ -1,7 +1,8 @@
 package com.motorworks.block;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.mc.Data;
 import com.motorworks.fuel.Fuel;
@@ -40,13 +41,13 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (Data.of(stack) != null && world.getBlockEntity(pos) instanceof Entity be) {
-            be.setFuel(Data.of(stack).getDouble("Fuel"));
+            be.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
         }
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-        ItemStack s = super.getPickStack(world, pos, state);
+    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean data) {
+        ItemStack s = super.getPickStack(world, pos, state, data);
         if (world.getBlockEntity(pos) instanceof Entity be && be.fuel > 0) {
             Data.putDouble(s, "Fuel", be.fuel);
         }
@@ -55,15 +56,15 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (hand != Hand.MAIN_HAND) {
             return ActionResult.PASS;
         }
-        if (world.isClient) {
+        if (world.isClient()) {
             return player.getStackInHand(hand).getItem() instanceof net.minecraft.item.BlockItem ? ActionResult.PASS : ActionResult.SUCCESS;
         }
         if (!(world.getBlockEntity(pos) instanceof Entity be)) {
@@ -85,7 +86,7 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
         return world.getBlockEntity(pos) instanceof Entity be ? be.comparator() : 0;
     }
 
@@ -113,15 +114,18 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.writeNbt(nbt, reg);
+        protected void writeData(WriteView view) {
+            NbtCompound nbt = new NbtCompound();
+            super.writeData(view);
             nbt.putDouble("Fuel", fuel);
+            Saves.close(view, nbt);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.readNbt(nbt, reg);
-            fuel = nbt.getDouble("Fuel");
+        protected void readData(ReadView view) {
+            NbtCompound nbt = Saves.open(view);
+            super.readData(view);
+            fuel = nbt.getDouble("Fuel", 0.0);
         }
     }
 }

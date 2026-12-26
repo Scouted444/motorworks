@@ -7,18 +7,10 @@
     " N "
   ],
   "key": {
-    "W": {
-      "tag": "c:dyes/white"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "D": {
-      "tag": "c:dyes/red"
-    },
-    "N": {
-      "item": "minecraft:iron_nugget"
-    }
+    "W": "#c:dyes/white",
+    "I": "#c:ingots/iron",
+    "D": "#c:dyes/red",
+    "N": "minecraft:iron_nugget"
   },
   "result": {
     "id": "motorworks:road_sign",

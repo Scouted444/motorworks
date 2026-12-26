@@ -7,21 +7,11 @@
     "NRI"
   ],
   "key": {
-    "D": {
-      "tag": "c:dyes/red"
-    },
-    "Y": {
-      "tag": "c:dyes/yellow"
-    },
-    "N": {
-      "tag": "c:dyes/green"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "D": "#c:dyes/red",
+    "Y": "#c:dyes/yellow",
+    "N": "#c:dyes/green",
+    "R": "minecraft:redstone",
+    "I": "#c:ingots/iron"
   },
   "result": {
     "id": "motorworks:traffic_light",

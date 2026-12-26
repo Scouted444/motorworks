@@ -6,12 +6,8 @@
     "IBI"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "B": {
-      "item": "minecraft:book"
-    }
+    "I": "#c:ingots/iron",
+    "B": "minecraft:book"
   },
   "result": {
     "id": "motorworks:2000s_body_kit",

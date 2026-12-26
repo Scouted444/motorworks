@@ -7,15 +7,9 @@
     "PRP"
   ],
   "key": {
-    "P": {
-      "tag": "minecraft:planks"
-    },
-    "J": {
-      "item": "minecraft:jukebox"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "P": "#minecraft:planks",
+    "J": "minecraft:jukebox",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:cd_player",

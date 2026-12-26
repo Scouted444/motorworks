@@ -7,18 +7,10 @@
     "W W"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    },
-    "C": {
-      "item": "minecraft:chest"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "I": "#c:ingots/iron",
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:utility_trailer",

@@ -133,7 +133,7 @@ public class JadeCompat implements IWailaPlugin {
             }
             NbtCompound data = accessor.getServerData();
             if (be instanceof FuelStore s) {
-                double f = data.contains("MotorworksFuel") ? data.getDouble("MotorworksFuel") : s.getFuel();
+                double f = data.contains("MotorworksFuel") ? data.getDouble("MotorworksFuel", 0.0) : s.getFuel();
                 tip.add(line("Fuel", Fuel.format(f) + " / " + (int) s.fuelCapacity() + " L", Formatting.WHITE));
             } else if (be instanceof GasPumpBlockEntity p) {
                 tip.add(p.getTanks().isEmpty() ? Text.literal("No fuel line").formatted(Formatting.RED)
@@ -143,8 +143,8 @@ public class JadeCompat implements IWailaPlugin {
                 }
             } else if (state.getBlock() instanceof EvChargerBlock) {
                 tip.add(Text.literal(state.get(EvChargerBlock.CHARGING) ? "Charging" : "Ready").formatted(state.get(EvChargerBlock.CHARGING) ? Formatting.GREEN : Formatting.GRAY));
-                if (data.getLong("MotorworksEnergy") > 0) {
-                    tip.add(line("Energy", data.getLong("MotorworksEnergy") + " / " + EvChargerBlock.Entity.ENERGY_CAPACITY + " E", Formatting.WHITE));
+                if (data.getLong("MotorworksEnergy", 0L) > 0) {
+                    tip.add(line("Energy", data.getLong("MotorworksEnergy", 0L) + " / " + EvChargerBlock.Entity.ENERGY_CAPACITY + " E", Formatting.WHITE));
                 }
             }
         }

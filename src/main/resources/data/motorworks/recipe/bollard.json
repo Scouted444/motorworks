@@ -7,15 +7,9 @@
     "X"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "L": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "X": {
-      "item": "minecraft:piston"
-    }
+    "I": "#c:ingots/iron",
+    "L": "minecraft:glowstone_dust",
+    "X": "minecraft:piston"
   },
   "result": {
     "id": "motorworks:bollard",

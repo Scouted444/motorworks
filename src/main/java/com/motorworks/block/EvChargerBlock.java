@@ -1,8 +1,9 @@
 package com.motorworks.block;
 
+import net.minecraft.storage.WriteView;
+import net.minecraft.storage.ReadView;
+import com.motorworks.mc.Saves;
 import net.minecraft.item.ItemStack;
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.fuel.Fuel;
@@ -67,20 +68,20 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return (state.get(PART) == 0 ? LOWER : UPPER)[state.get(FACING).getHorizontal()];
+        return (state.get(PART) == 0 ? LOWER : UPPER)[state.get(FACING).getHorizontalQuarterTurns()];
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(foot(pos, state)) instanceof Entity be) {
+        if (!world.isClient() && world.getBlockEntity(foot(pos, state)) instanceof Entity be) {
             player.sendMessage(Text.literal(be.toggle(player)), true);
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -91,7 +92,7 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return !world.isClient && type == ModBlocks.CHARGER_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.tick((ServerWorld) w, p, s) : null;
+        return !world.isClient() && type == ModBlocks.CHARGER_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.tick((ServerWorld) w, p, s) : null;
     }
 
     public static class Entity extends SyncedBlockEntity {
@@ -188,21 +189,24 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.writeNbt(nbt, reg);
+        protected void writeData(WriteView view) {
+            NbtCompound nbt = new NbtCompound();
+            super.writeData(view);
             nbt.putLong("Energy", energy);
             if (car != null) {
-                nbt.putUuid("Car", car);
+                nbt.put("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC, car);
                 nbt.putInt("CarId", carId);
             }
+            Saves.close(view, nbt);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
-            super.readNbt(nbt, reg);
-            energy = nbt.getLong("Energy");
-            car = nbt.containsUuid("Car") ? nbt.getUuid("Car") : null;
-            carId = nbt.contains("CarId") ? nbt.getInt("CarId") : -1;
+        protected void readData(ReadView view) {
+            NbtCompound nbt = Saves.open(view);
+            super.readData(view);
+            energy = nbt.getLong("Energy", 0L);
+            car = nbt.get("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC).orElse(null);
+            carId = nbt.contains("CarId") ? nbt.getInt("CarId", 0) : -1;
         }
     }
 }

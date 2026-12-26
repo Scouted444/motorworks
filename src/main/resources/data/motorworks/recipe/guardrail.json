@@ -6,12 +6,8 @@
     "N N"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "N": {
-      "item": "minecraft:iron_nugget"
-    }
+    "I": "#c:ingots/iron",
+    "N": "minecraft:iron_nugget"
   },
   "result": {
     "id": "motorworks:guardrail",

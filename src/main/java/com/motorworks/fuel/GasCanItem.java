@@ -23,7 +23,7 @@ public class GasCanItem extends Item {
     }
 
     public static double fuel(ItemStack stack) {
-        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel") : 0;
+        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel", 0.0) : 0;
     }
 
     public static void setFuel(ItemStack stack, double litres) {
@@ -46,8 +46,8 @@ public class GasCanItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal(Fuel.format(fuel(stack)) + " / " + (int) CAPACITY + " L of fuel").formatted(Formatting.GOLD));
-        tooltip.add(Text.literal("Fill it at a pump; right-click a car to pour it in").formatted(Formatting.GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal(Fuel.format(fuel(stack)) + " / " + (int) CAPACITY + " L of fuel").formatted(Formatting.GOLD));
+        tooltip.accept(Text.literal("Fill it at a pump; right-click a car to pour it in").formatted(Formatting.GRAY));
     }
 }

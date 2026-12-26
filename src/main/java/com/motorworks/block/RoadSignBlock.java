@@ -1,8 +1,6 @@
 package com.motorworks.block;
 
 import net.minecraft.item.ItemStack;
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -53,27 +51,27 @@ public class RoadSignBlock extends TallBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!player.getStackInHand(hand).isEmpty() || !player.canModifyBlocks()) {
             return ActionResult.PASS;
         }
-        if (!world.isClient) {
+        if (!world.isClient()) {
             int next = Math.floorMod(state.get(SIGN) + (player.isSneaking() ? -1 : 1), NAMES.length);
             setAll(world, pos, state, s -> s.with(SIGN, next));
             world.playSound(null, pos, SoundEvents.ENTITY_ITEM_FRAME_ROTATE_ITEM, SoundCategory.BLOCKS, 0.8f, 1.2f);
             player.sendMessage(Text.literal(NAMES[next]), true);
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 1 ? PLATE[state.get(FACING).getHorizontal()] : POST;
+        return state.get(PART) == 1 ? PLATE[state.get(FACING).getHorizontalQuarterTurns()] : POST;
     }
 
     @Override

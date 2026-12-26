@@ -57,12 +57,12 @@ public final class FuelUse {
             if (n <= 0) {
                 return "It's full";
             }
-            net.minecraft.item.Item rest = held.getItem().getRecipeRemainder();    // a gasoline bucket leaves a bucket
+            ItemStack rest = held.getItem().getRecipeRemainder();    // a gasoline bucket leaves a bucket
             store.fill(each * n);
             if (!player.getAbilities().creativeMode) {
                 held.decrement(n);
-                if (rest != null) {
-                    player.getInventory().offerOrDrop(new ItemStack(rest, n));
+                if (!rest.isEmpty()) {
+                    player.getInventory().offerOrDrop(rest.copyWithCount(n));
                 }
             }
             world.playSound(null, pos, SoundEvents.BLOCK_BREWING_STAND_BREW, SoundCategory.BLOCKS, 0.6f, 0.7f);

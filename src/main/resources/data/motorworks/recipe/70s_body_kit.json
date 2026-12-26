@@ -6,15 +6,9 @@
     "ILI"
   ],
   "key": {
-    "G": {
-      "tag": "c:ingots/gold"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    }
+    "G": "#c:ingots/gold",
+    "I": "#c:ingots/iron",
+    "L": "minecraft:leather"
   },
   "result": {
     "id": "motorworks:70s_body_kit",

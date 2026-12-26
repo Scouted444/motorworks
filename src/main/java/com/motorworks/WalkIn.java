@@ -214,7 +214,7 @@ public final class WalkIn {
                 LIVE.remove(v);
                 continue;
             }
-            if (v == mover || v.getWorld() != mover.getWorld() || v == mover.getVehicle() || v.hasPassenger(mover)
+            if (v == mover || v.getEntityWorld() != mover.getEntityWorld() || v == mover.getVehicle() || v.hasPassenger(mover)
                     || v.squaredDistanceTo(box.getCenter()) > 100) {
                 continue;
             }
@@ -286,7 +286,7 @@ public final class WalkIn {
         if (room == null || e.hasVehicle()) {
             return false;
         }
-        double[] l = toLocal(v, e.getPos());
+        double[] l = toLocal(v, e.getEntityPos());
         float[] in = room.inner;
         return l[0] > in[0] * P - 0.05 && l[0] < in[3] * P + 0.05 && l[2] > in[2] * P - 0.05 && l[2] < in[5] * P + 0.05
                 && l[1] > in[1] * P - 0.4 && l[1] < in[4] * P - 0.5;
@@ -298,7 +298,7 @@ public final class WalkIn {
         if (room == null || e.hasVehicle()) {
             return false;
         }
-        double[] l = toLocal(v, e.getPos());
+        double[] l = toLocal(v, e.getEntityPos());
         float[] f = room.solid[0];
         float roof = room.inner[4] + 2;
         return l[0] > f[0] * P - 0.1 && l[0] < f[3] * P + 0.1 && l[2] > f[2] * P - 0.1 && l[2] < f[5] * P + 0.1
@@ -308,7 +308,7 @@ public final class WalkIn {
     /** Any walk-in vehicle this entity is standing in or on (for the server's "flying" check). */
     public static boolean standingOnAny(Entity e) {
         for (Entity v : LIVE) {
-            if (!v.isRemoved() && v.getWorld() == e.getWorld() && onBoard(v, e)) {
+            if (!v.isRemoved() && v.getEntityWorld() == e.getEntityWorld() && onBoard(v, e)) {
                 return true;
             }
         }
@@ -441,7 +441,7 @@ public final class WalkIn {
         if (dx * dx + dy * dy + dz * dz < 1e-8 && Math.abs(dyaw) < 1e-3) {
             return;
         }
-        for (PlayerEntity p : v.getWorld().getPlayers()) {
+        for (PlayerEntity p : v.getEntityWorld().getPlayers()) {
             if (!p.isMainPlayer() || p.hasVehicle()) {
                 continue;
             }
@@ -458,7 +458,7 @@ public final class WalkIn {
             Vec3d to = toWorld(v, lx, ly, lz);
             p.setPosition(to.x, to.y, to.z);
             p.setYaw(p.getYaw() + dyaw);
-            p.prevYaw += dyaw;
+            p.lastYaw += dyaw;
             p.setHeadYaw(p.getHeadYaw() + dyaw);
             p.setBodyYaw(p.getBodyYaw() + dyaw);
         }

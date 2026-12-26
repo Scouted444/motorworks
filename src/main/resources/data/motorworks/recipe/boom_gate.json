@@ -7,18 +7,10 @@
     "I  "
   ],
   "key": {
-    "D": {
-      "tag": "c:dyes/red"
-    },
-    "W": {
-      "tag": "c:dyes/white"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "D": "#c:dyes/red",
+    "W": "#c:dyes/white",
+    "R": "minecraft:redstone",
+    "I": "#c:ingots/iron"
   },
   "result": {
     "id": "motorworks:boom_gate",

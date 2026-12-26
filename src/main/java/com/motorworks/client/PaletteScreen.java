@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.gui.Click;
 import com.motorworks.mc.Net;
 import com.motorworks.Motorworks;
 import com.motorworks.Palette;
@@ -43,7 +44,6 @@ public class PaletteScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
         int x = x0(), y = y0(), at = chipAt(mouseX, mouseY), now = ToolItem.color(client.player.getStackInHand(hand));
         Paper.sheet(ctx, x, y, w(), h());
         ctx.drawText(textRenderer, "Paint chart", x + 10, y + 8, Paper.INK, false);
@@ -60,16 +60,18 @@ public class PaletteScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean twice) {
+        double mouseX = click.x(), mouseY = click.y();
+        int button = click.button();
         int at = chipAt(mouseX, mouseY);
         if (at < 0) {
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(click, twice);
         }
         PacketByteBuf buf = Net.buf();
         buf.writeBoolean(hand == Hand.OFF_HAND);
         buf.writeVarInt(at);
         NetClient.toServer(Motorworks.SPRAY_PACKET, buf);
-        client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.2f));
+        client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.2f));
         close();
         return true;
     }

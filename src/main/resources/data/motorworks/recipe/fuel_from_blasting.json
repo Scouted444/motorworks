@@ -1,8 +1,6 @@
 {
   "type": "minecraft:blasting",
-  "ingredient": {
-    "item": "motorworks:fossil_fuel"
-  },
+  "ingredient": "motorworks:fossil_fuel",
   "result": {
     "id": "motorworks:fuel"
   },

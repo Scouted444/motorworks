@@ -18,7 +18,7 @@ abstract class SyncedBlockEntity extends BlockEntity {
 
     protected void sync() {
         markDirty();
-        if (world != null && !world.isClient) {
+        if (world != null && !world.isClient()) {
             world.updateListeners(pos, getCachedState(), getCachedState(), 3);
         }
     }

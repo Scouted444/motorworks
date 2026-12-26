@@ -6,12 +6,8 @@
     "A"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "A": {
-      "item": "motorworks:asphalt"
-    }
+    "I": "#c:ingots/iron",
+    "A": "motorworks:asphalt"
   },
   "result": {
     "id": "motorworks:manhole",

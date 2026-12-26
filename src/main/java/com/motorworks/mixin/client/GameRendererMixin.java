@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
     private void motorworks$rearCamera(net.minecraft.client.render.RenderTickCounter clock, boolean tick, CallbackInfo ci) {
-        RearCamera.beforeFrame(clock.getTickDelta(true));
+        RearCamera.beforeFrame(clock.getTickProgress(true));
     }
 
     /** Long vehicles can be clicked anywhere along their body, not just inside their square hitbox. */

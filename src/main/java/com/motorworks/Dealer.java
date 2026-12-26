@@ -158,8 +158,8 @@ public final class Dealer {
     }
 
     private static void deliver(ServerPlayerEntity player, Pending p) {
-        ServerWorld world = player.getServerWorld();
-        CarEntity car = p.type.entityType.create(world);
+        ServerWorld world = player.getEntityWorld();
+        CarEntity car = p.type.entityType.create(world, net.minecraft.entity.SpawnReason.SPAWN_ITEM_USE);
         Text name = Text.literal(p.type.year(CarSpec.era(p.spec)) + " ").append(Text.translatable("item.motorworks." + p.type.id));
         if (car != null) {
             car.setColor(p.color);

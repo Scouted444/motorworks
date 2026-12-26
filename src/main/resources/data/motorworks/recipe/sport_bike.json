@@ -7,18 +7,10 @@
     "W W"
   ],
   "key": {
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "G": "#c:glass_blocks",
+    "I": "#c:ingots/iron",
+    "F": "minecraft:furnace",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:sport_bike",

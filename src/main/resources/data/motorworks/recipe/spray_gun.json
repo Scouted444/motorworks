@@ -7,15 +7,9 @@
     " I "
   ],
   "key": {
-    "B": {
-      "item": "minecraft:glass_bottle"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "B": "minecraft:glass_bottle",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:spray_gun",

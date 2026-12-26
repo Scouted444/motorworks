@@ -23,6 +23,12 @@ def recipe(j):
     j = tags(j); r = j.get('result')
     if isinstance(r, str): j['result'] = {'id': r}
     elif isinstance(r, dict) and 'item' in r: j['result'] = {'id': r.pop('item'), **r}
+    # since 1.21.2 an ingredient is just its id, or #tag
+    ing = lambda o: [ing(x) for x in o] if isinstance(o, list) else ('#' + o['tag'] if 'tag' in o else o['item']) if isinstance(o, dict) else o
+    if 'key' in j: j['key'] = {k: ing(v) for k, v in j['key'].items()}
+    if 'ingredients' in j: j['ingredients'] = [ing(v) for v in j['ingredients']]
+    if 'ingredient' in j: j['ingredient'] = ing(j['ingredient'])
+    if j.get('type') == 'motorworks:police_laptop': j['type'] = 'minecraft:crafting_shaped'      # (Devices Mod is only on 1.20.1)
     return j
 def loot(o):
     if isinstance(o, list): return [loot(x) for x in o]

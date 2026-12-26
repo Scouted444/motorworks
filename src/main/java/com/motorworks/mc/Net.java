@@ -74,7 +74,7 @@ public final class Net {
 
     /** Read everything you need straight away, then do the work in server.execute. */
     public static void onServer(Identifier id, Handler handler) {
-        ServerPlayNetworking.registerGlobalReceiver(incoming(id), (raw, ctx) -> handler.got(ctx.player().server, ctx.player(), raw.open()));
+        ServerPlayNetworking.registerGlobalReceiver(incoming(id), (raw, ctx) -> handler.got(ctx.server(), ctx.player(), raw.open()));
     }
 
     public static void toClient(ServerPlayerEntity player, Identifier id, PacketByteBuf buf) {

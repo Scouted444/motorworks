@@ -7,18 +7,10 @@
     " S "
   ],
   "key": {
-    "W": {
-      "item": "minecraft:white_wool"
-    },
-    "Y": {
-      "tag": "c:dyes/yellow"
-    },
-    "N": {
-      "item": "minecraft:iron_nugget"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "W": "minecraft:white_wool",
+    "Y": "#c:dyes/yellow",
+    "N": "minecraft:iron_nugget",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "motorworks:road_paint_roller",

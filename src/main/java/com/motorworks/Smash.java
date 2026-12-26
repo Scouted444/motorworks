@@ -19,15 +19,15 @@ public final class Smash {
     }
 
     static void blocks(ServerPlayerEntity player, List<BlockPos> list) {
-        ServerWorld world = player.getServerWorld();
+        ServerWorld world = player.getEntityWorld();
         boolean allowed = player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player
-                && world.getGameRules().getBoolean(MotorRules.CAR_SMASH);
+                && MotorRules.on(world, MotorRules.CAR_SMASH);
         for (BlockPos pos : list) {
             BlockState state = world.getBlockState(pos);
             if (state.isAir()) {
                 continue;
             }
-            if (!allowed || !(state.isIn(CarEntity.SMASHABLE) || state.isIn(CarEntity.FLIMSY)) || pos.getSquaredDistance(player.getPos()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
+            if (!allowed || !(state.isIn(CarEntity.SMASHABLE) || state.isIn(CarEntity.FLIMSY)) || pos.getSquaredDistance(player.getEntityPos()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
                 player.networkHandler.sendPacket(new BlockUpdateS2CPacket(world, pos));     // no it didn't: put it back
                 continue;
             }
@@ -39,7 +39,7 @@ public final class Smash {
 
     /** Whether this player could break the block by hand here, asking the same questions the game (and claim mods) ask. */
     public static boolean mayBreak(ServerWorld world, ServerPlayerEntity player, BlockPos pos, BlockState state) {
-        if (!world.canPlayerModifyAt(player, pos) || player.isSpectator() || !player.canModifyBlocks()) {
+        if (!world.canEntityModifyAt(player, pos) || player.isSpectator() || !player.canModifyBlocks()) {
             return false;
         }
         BlockEntity be = world.getBlockEntity(pos);

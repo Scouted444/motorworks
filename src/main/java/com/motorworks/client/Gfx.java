@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -217,7 +218,7 @@ final class Gfx {
         this.ms = ms;
         this.vcp = vcp;
         this.texture = texture;
-        this.solid = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
+        this.solid = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
         this.light = light;
         this.overlay = overlay;
         this.color = color;
@@ -543,7 +544,7 @@ final class Gfx {
 
     /** Call after drawing something else (an item, say) in the middle of a model: that closes the batch this one was using. */
     void resume() {
-        solid = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
+        solid = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
     }
 
     /** For models drawn into a screen: the glass goes on straight away. */
@@ -587,7 +588,7 @@ final class Gfx {
         }
         // glowing strips under the sills
         float wu0 = (WHITE & 15) * 16f / 256f + 0.002f, wv0 = (WHITE >> 4) * 16f / 256f + 0.002f;
-        VertexConsumer sv = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(texture));
+        VertexConsumer sv = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
         for (int side = -1; side <= 1; side += 2) {
             float x0 = side * (halfWidth - 0.06f), x1 = side * (halfWidth - 0.01f);
             float[][] q = {{x0, sillY, rear}, {x1, sillY, rear}, {x1, sillY, front}, {x0, sillY, front}};

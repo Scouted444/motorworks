@@ -6,9 +6,7 @@
     "JJJ"
   ],
   "key": {
-    "J": {
-      "item": "minecraft:white_concrete"
-    }
+    "J": "minecraft:white_concrete"
   },
   "result": {
     "id": "motorworks:jersey_barrier",

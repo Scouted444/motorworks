@@ -1,7 +1,5 @@
 package com.motorworks.fuel;
 
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
 import net.minecraft.block.Block;
@@ -20,7 +18,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -44,7 +42,7 @@ public class GasPumpBlock extends BlockWithEntity {
         return createCodec(s -> this);
     }
 
-    public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty UPPER = BooleanProperty.of("upper");
     /** The nozzle is out of its holster, filling a car (the lower half's model hides it). */
     public static final BooleanProperty FUELING = BooleanProperty.of("fueling");
@@ -91,7 +89,7 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient && !player.getAbilities().creativeMode) {
+        if (!world.isClient() && !player.getAbilities().creativeMode) {
             Block.dropStack(world, pos, new ItemStack(asItem()));
         }
         return super.onBreak(world, pos, state, player);
@@ -99,20 +97,20 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        if (!state.isOf(newState.getBlock())) {
+    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).isOf(this)) {
             BlockPos other = state.get(UPPER) ? pos.down() : pos.up();
             if (world.getBlockState(other).isOf(this) && world.getBlockState(other).get(UPPER) != state.get(UPPER)) {
                 world.removeBlock(other, false);
             }
         }
-        super.onStateReplaced(state, world, pos, newState, moved);
+        super.onStateReplaced(state, world, pos, moved);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -120,7 +118,7 @@ public class GasPumpBlock extends BlockWithEntity {
         if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
             return ActionResult.PASS;
         }
-        if (world.isClient) {
+        if (world.isClient()) {
             return ActionResult.SUCCESS;
         }
         BlockPos base = lower(pos, state);
@@ -161,7 +159,7 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
         return world.getBlockEntity(lower(pos, state)) instanceof GasPumpBlockEntity p && p.isPumping() ? 15 : 0;
     }
 

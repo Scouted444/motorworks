@@ -7,18 +7,10 @@
     " I "
   ],
   "key": {
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "S": {
-      "item": "minecraft:spyglass"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:repeater"
-    }
+    "A": "minecraft:amethyst_shard",
+    "S": "minecraft:spyglass",
+    "I": "#c:ingots/iron",
+    "R": "minecraft:repeater"
   },
   "result": {
     "id": "motorworks:radar_gun",

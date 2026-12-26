@@ -7,21 +7,11 @@
     "WRW"
   ],
   "key": {
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "L": {
-      "item": "minecraft:redstone_lamp"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "F": "minecraft:furnace",
+    "I": "#c:ingots/iron",
+    "L": "minecraft:redstone_lamp",
+    "R": "minecraft:redstone",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:police",

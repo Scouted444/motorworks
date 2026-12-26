@@ -1,5 +1,7 @@
 package com.motorworks.client;
 
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.gui.Click;
 import com.motorworks.mc.Net;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
@@ -106,7 +108,7 @@ public class CarScreen extends Screen {
             }).dimensions(cx + 240, cy + 15, 60, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Set home here"), b -> {
                 if (p != null) {
-                    Navigator.setHome(p.getPos());
+                    Navigator.setHome(p.getEntityPos());
                 }
             }).dimensions(cx, cy + 56, 120, 20).build());
             addDrawableChild(ButtonWidget.builder(Text.literal("Drive home"), b -> {
@@ -225,12 +227,13 @@ public class CarScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput press) {
+        int keyCode = press.key();
         if (tab == 4 && radioField != null && radioField.isFocused() && (keyCode == 257 || keyCode == 335)) {   // Enter sends
             sendRadio();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(press);
     }
 
     private static boolean police() {
@@ -287,7 +290,6 @@ public class CarScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
         // the tablet: bezel, glass, status bar
         ctx.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0xFF0A0A0C);
         ctx.fill(left, top, left + W, top + H, 0xFF141A24);
@@ -389,7 +391,7 @@ public class CarScreen extends Screen {
         if (satellite && SatMap.ready()) {          // the satellite picture under everything
             int tx = (int) Math.round(mx + (SatMap.originX() - cxw) * s), ty = (int) Math.round(my + (SatMap.originZ() - czw) * s);
             int ts = Math.round(SatMap.SIZE * s);
-            ctx.drawTexture(SatMap.TEXTURE, tx, ty, ts, ts, 0f, 0f, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE);
+            ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SatMap.TEXTURE, tx, ty, 0f, 0f, ts, ts, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE);
         }
         // roads
         for (long[] e : ClientRoads.EDGES) {
@@ -439,8 +441,10 @@ public class CarScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (super.mouseClicked(mouseX, mouseY, button)) {
+    public boolean mouseClicked(Click click, boolean twice) {
+        double mouseX = click.x(), mouseY = click.y();
+        int button = click.button();
+        if (super.mouseClicked(click, twice)) {
             return true;
         }
         ClientPlayerEntity p = MinecraftClient.getInstance().player;

@@ -22,7 +22,7 @@ public class CdItem extends Item {
     }
 
     public static String track(ItemStack stack) {
-        return Data.of(stack) != null ? Data.of(stack).getString("Track") : "";
+        return Data.of(stack) != null ? Data.of(stack).getString("Track", "") : "";
     }
 
     public static ItemStack burned(String track) {
@@ -83,8 +83,8 @@ public class CdItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal("Song file: " + track(stack)).formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Play it in a car or a CD Player").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal("Song file: " + track(stack)).formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Play it in a car or a CD Player").formatted(Formatting.DARK_GRAY));
     }
 }

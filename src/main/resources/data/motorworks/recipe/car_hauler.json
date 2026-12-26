@@ -7,15 +7,9 @@
     "WIW"
   ],
   "key": {
-    "I": {
-      "item": "minecraft:iron_block"
-    },
-    "P": {
-      "tag": "minecraft:planks"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "I": "minecraft:iron_block",
+    "P": "#minecraft:planks",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:car_hauler",

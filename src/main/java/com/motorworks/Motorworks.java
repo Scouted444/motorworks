@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Reg;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Net;
 import com.motorworks.mc.Ids;
@@ -76,43 +77,45 @@ public class Motorworks implements ModInitializer {
         net.minecraft.block.AbstractBlock.Settings metal = net.minecraft.block.AbstractBlock.Settings.create()
                 .mapColor(net.minecraft.block.MapColor.IRON_GRAY).strength(2.5f, 6.0f)
                 .sounds(net.minecraft.sound.BlockSoundGroup.METAL).nonOpaque();
-        FUEL_TANK_BLOCK = Registry.register(Registries.BLOCK, Ids.of("fuel_tank"), new com.motorworks.fuel.FuelTankBlock(metal));
-        GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, Ids.of("gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal, true));
-        PLAIN_GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, Ids.of("plain_gas_pump"), new com.motorworks.fuel.GasPumpBlock(metal, false));
-        PLAIN_GAS_PUMP = Registry.register(Registries.ITEM, Ids.of("plain_gas_pump"), new net.minecraft.item.BlockItem(PLAIN_GAS_PUMP_BLOCK, new Item.Settings()));
+        FUEL_TANK_BLOCK = Registry.register(Registries.BLOCK, Ids.of("fuel_tank"), new com.motorworks.fuel.FuelTankBlock(Reg.block(Ids.of("fuel_tank"), metal)));
+        GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, Ids.of("gas_pump"), new com.motorworks.fuel.GasPumpBlock(Reg.block(Ids.of("gas_pump"), metal), true));
+        PLAIN_GAS_PUMP_BLOCK = Registry.register(Registries.BLOCK, Ids.of("plain_gas_pump"), new com.motorworks.fuel.GasPumpBlock(Reg.block(Ids.of("plain_gas_pump"), metal), false));
+        PLAIN_GAS_PUMP = Registry.register(Registries.ITEM, Ids.of("plain_gas_pump"), new net.minecraft.item.BlockItem(PLAIN_GAS_PUMP_BLOCK, Reg.blockItem(Ids.of("plain_gas_pump"))));
         FUEL_HATCH_BLOCK = Registry.register(Registries.BLOCK, Ids.of("fuel_hatch"),
-                new com.motorworks.fuel.FuelHatchBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.IRON_TRAPDOOR)));
-        FUEL_HATCH = Registry.register(Registries.ITEM, Ids.of("fuel_hatch"), new net.minecraft.item.BlockItem(FUEL_HATCH_BLOCK, new Item.Settings()));
+                new com.motorworks.fuel.FuelHatchBlock(Reg.block(Ids.of("fuel_hatch"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.IRON_TRAPDOOR))));
+        FUEL_HATCH = Registry.register(Registries.ITEM, Ids.of("fuel_hatch"), new net.minecraft.item.BlockItem(FUEL_HATCH_BLOCK, Reg.blockItem(Ids.of("fuel_hatch"))));
         FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, Ids.of("fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
-                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE)));
+                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), Reg.block(Ids.of("fossil_fuel_ore"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE))));
         DEEPSLATE_FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, Ids.of("deepslate_fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
-                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE)));
+                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), Reg.block(Ids.of("deepslate_fossil_fuel_ore"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE))));
         FUEL_BLOCK = Registry.register(Registries.BLOCK, Ids.of("fuel_block"),
-                new net.minecraft.block.Block(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_BLOCK)));
-        Registry.register(Registries.ITEM, Ids.of("fossil_fuel_ore"), new net.minecraft.item.BlockItem(FOSSIL_FUEL_ORE, new Item.Settings()));
-        Registry.register(Registries.ITEM, Ids.of("deepslate_fossil_fuel_ore"), new net.minecraft.item.BlockItem(DEEPSLATE_FOSSIL_FUEL_ORE, new Item.Settings()));
-        FUEL_BLOCK_ITEM = Registry.register(Registries.ITEM, Ids.of("fuel_block"), new net.minecraft.item.BlockItem(FUEL_BLOCK, new Item.Settings()));
-        FOSSIL_FUEL = Registry.register(Registries.ITEM, Ids.of("fossil_fuel"), new Item(new Item.Settings()));
-        FUEL = Registry.register(Registries.ITEM, Ids.of("fuel"), new Item(new Item.Settings()));
+                new net.minecraft.block.Block(Reg.block(Ids.of("fuel_block"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_BLOCK))));
+        Registry.register(Registries.ITEM, Ids.of("fossil_fuel_ore"), new net.minecraft.item.BlockItem(FOSSIL_FUEL_ORE, Reg.blockItem(Ids.of("fossil_fuel_ore"))));
+        Registry.register(Registries.ITEM, Ids.of("deepslate_fossil_fuel_ore"), new net.minecraft.item.BlockItem(DEEPSLATE_FOSSIL_FUEL_ORE, Reg.blockItem(Ids.of("deepslate_fossil_fuel_ore"))));
+        FUEL_BLOCK_ITEM = Registry.register(Registries.ITEM, Ids.of("fuel_block"), new net.minecraft.item.BlockItem(FUEL_BLOCK, Reg.blockItem(Ids.of("fuel_block"))));
+        FOSSIL_FUEL = Registry.register(Registries.ITEM, Ids.of("fossil_fuel"), new Item(Reg.item(Ids.of("fossil_fuel"))));
+        FUEL = Registry.register(Registries.ITEM, Ids.of("fuel"), new Item(Reg.item(Ids.of("fuel"))));
         GASOLINE = Registry.register(Registries.FLUID, Ids.of("gasoline"), new com.motorworks.fuel.GasolineFluid.Still());
         FLOWING_GASOLINE = Registry.register(Registries.FLUID, Ids.of("flowing_gasoline"), new com.motorworks.fuel.GasolineFluid.Flowing());
         GASOLINE_BLOCK = Registry.register(Registries.BLOCK, Ids.of("gasoline"),
-                new net.minecraft.block.FluidBlock(GASOLINE, net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.WATER)
+                new net.minecraft.block.FluidBlock(GASOLINE, Reg.block(Ids.of("gasoline"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.WATER))
                         .mapColor(net.minecraft.block.MapColor.ORANGE)) { });
         GASOLINE_BUCKET = Registry.register(Registries.ITEM, Ids.of("gasoline_bucket"),
-                new net.minecraft.item.BucketItem(GASOLINE, new Item.Settings().recipeRemainder(net.minecraft.item.Items.BUCKET).maxCount(1)));
-        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FOSSIL_FUEL, 1600);
-        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL, 2400);
-        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(FUEL_BLOCK_ITEM, 20000);
+                new net.minecraft.item.BucketItem(GASOLINE, Reg.item(Ids.of("gasoline_bucket")).recipeRemainder(net.minecraft.item.Items.BUCKET).maxCount(1)));
+        net.fabricmc.fabric.api.registry.FuelRegistryEvents.BUILD.register((burn, ctx) -> {
+            burn.add(FOSSIL_FUEL, 1600);
+            burn.add(FUEL, 2400);
+            burn.add(FUEL_BLOCK_ITEM, 20000);
+        });
         net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(net.fabricmc.fabric.api.biome.v1.BiomeSelectors.foundInOverworld(),
                 net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_ORES,
                 net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Ids.of("fossil_fuel_ore")));
-        FUEL_TANK = Registry.register(Registries.ITEM, Ids.of("fuel_tank"), new com.motorworks.fuel.FuelTankItem(FUEL_TANK_BLOCK, new Item.Settings().maxCount(1)));
-        GAS_PUMP = Registry.register(Registries.ITEM, Ids.of("gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, new Item.Settings()));
-        GAS_CAN = Registry.register(Registries.ITEM, Ids.of("gas_can"), new com.motorworks.fuel.GasCanItem(new Item.Settings().maxCount(1)));
-        FUEL_LINE_TOOL = Registry.register(Registries.ITEM, Ids.of("fuel_line_tool"), new com.motorworks.fuel.FuelLineToolItem(new Item.Settings().maxCount(1)));
-        LICENSE_PLATE = Registry.register(Registries.ITEM, Ids.of("license_plate"), new LicensePlateItem(new Item.Settings().maxCount(16)));
-        FUEL_NOZZLE = Registry.register(Registries.ITEM, Ids.of("fuel_nozzle"), new com.motorworks.fuel.FuelNozzleItem(new Item.Settings().maxCount(1)));
+        FUEL_TANK = Registry.register(Registries.ITEM, Ids.of("fuel_tank"), new com.motorworks.fuel.FuelTankItem(FUEL_TANK_BLOCK, Reg.blockItem(Ids.of("fuel_tank")).maxCount(1)));
+        GAS_PUMP = Registry.register(Registries.ITEM, Ids.of("gas_pump"), new net.minecraft.item.BlockItem(GAS_PUMP_BLOCK, Reg.blockItem(Ids.of("gas_pump"))));
+        GAS_CAN = Registry.register(Registries.ITEM, Ids.of("gas_can"), new com.motorworks.fuel.GasCanItem(Reg.item(Ids.of("gas_can")).maxCount(1)));
+        FUEL_LINE_TOOL = Registry.register(Registries.ITEM, Ids.of("fuel_line_tool"), new com.motorworks.fuel.FuelLineToolItem(Reg.item(Ids.of("fuel_line_tool")).maxCount(1)));
+        LICENSE_PLATE = Registry.register(Registries.ITEM, Ids.of("license_plate"), new LicensePlateItem(Reg.item(Ids.of("license_plate")).maxCount(16)));
+        FUEL_NOZZLE = Registry.register(Registries.ITEM, Ids.of("fuel_nozzle"), new com.motorworks.fuel.FuelNozzleItem(Reg.item(Ids.of("fuel_nozzle")).maxCount(1)));
         FUEL_TANK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Ids.of("fuel_tank"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(com.motorworks.fuel.FuelTankBlockEntity::new, FUEL_TANK_BLOCK).build());
         GAS_PUMP_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Ids.of("gas_pump"),
@@ -159,10 +162,10 @@ public class Motorworks implements ModInitializer {
                             .trackRangeBlocks(128)
                             .trackedUpdateRate(1)
                             .fireImmune()
-                            .build());
+                            .build(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.ENTITY_TYPE, id)));
             type.entityType = entityType;
 
-            type.item = Registry.register(Registries.ITEM, id, new CarItem(new Item.Settings().maxCount(1), type));
+            type.item = Registry.register(Registries.ITEM, id, new CarItem(Reg.item(id).maxCount(1), type));
         }
 
         for (TrailerType tt : TrailerType.values()) {
@@ -173,28 +176,27 @@ public class Motorworks implements ModInitializer {
                             .trackRangeBlocks(128)
                             .trackedUpdateRate(1)
                             .fireImmune()
-                            .build());
-            tt.item = Registry.register(Registries.ITEM, id, new TrailerItem(new Item.Settings().maxCount(1), tt));
+                            .build(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.ENTITY_TYPE, id)));
+            tt.item = Registry.register(Registries.ITEM, id, new TrailerItem(Reg.item(id).maxCount(1), tt));
         }
 
         for (UpgradeKitItem.Kind kind : UpgradeKitItem.Kind.values()) {
-            KITS.add(Registry.register(Registries.ITEM, Ids.of(kind.id), new UpgradeKitItem(new Item.Settings().maxCount(16), kind)));
+            KITS.add(Registry.register(Registries.ITEM, Ids.of(kind.id), new UpgradeKitItem(Reg.item(Ids.of(kind.id)).maxCount(16), kind)));
         }
         for (ToolItem.Kind kind : ToolItem.Kind.values()) {
             TOOLS.add(Registry.register(Registries.ITEM, Ids.of(kind.id), new ToolItem(kind)));
         }
-        BLANK_CD = Registry.register(Registries.ITEM, Ids.of("blank_cd"), new BlankCdItem(new Item.Settings().maxCount(16)));
-        CD = Registry.register(Registries.ITEM, Ids.of("cd"), new CdItem(new Item.Settings().maxCount(1)));
+        BLANK_CD = Registry.register(Registries.ITEM, Ids.of("blank_cd"), new BlankCdItem(Reg.item(Ids.of("blank_cd")).maxCount(16)));
+        CD = Registry.register(Registries.ITEM, Ids.of("cd"), new CdItem(Reg.item(Ids.of("cd")).maxCount(1)));
         CD_PLAYER = Registry.register(Registries.BLOCK, Ids.of("cd_player"),
-                new CdPlayerBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.JUKEBOX).nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.METAL)));
-        Registry.register(Registries.ITEM, Ids.of("cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, new Item.Settings()));
+                new CdPlayerBlock(Reg.block(Ids.of("cd_player"), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.JUKEBOX)).nonOpaque().sounds(net.minecraft.sound.BlockSoundGroup.METAL)));
+        Registry.register(Registries.ITEM, Ids.of("cd_player"), new net.minecraft.item.BlockItem(CD_PLAYER, Reg.blockItem(Ids.of("cd_player"))));
         CD_PLAYER_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, Ids.of("cd_player"),
                 net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(CdPlayerBlockEntity::new, CD_PLAYER).build());
-        Registry.register(Registries.RECIPE_SERIALIZER, Ids.of("police_laptop"), PoliceLaptopRecipe.SERIALIZER);
         POLICE_LAPTOP = Registry.register(Registries.ITEM, Ids.of("police_laptop"),
-                new PoliceLaptopItem(new Item.Settings().maxCount(1)));
+                new PoliceLaptopItem(Reg.item(Ids.of("police_laptop")).maxCount(1)));
         PORTABLE_CD_PLAYER = Registry.register(Registries.ITEM, Ids.of("portable_cd_player"),
-                new PortableCdPlayerItem(new Item.Settings().maxCount(1)));
+                new PortableCdPlayerItem(Reg.item(Ids.of("portable_cd_player")).maxCount(1)));
         registerFuel();
         com.motorworks.block.ModBlocks.register();
         com.motorworks.compat.Wrenches.register();
@@ -205,7 +207,7 @@ public class Motorworks implements ModInitializer {
                 LOGGER.warn("Motorworks: couldn't connect the EV Charger to the energy API ({})", t.toString());
             }
         }
-        ROAD_SURVEYOR = Registry.register(Registries.ITEM, Ids.of("road_surveyor"), new RoadSurveyorItem(new Item.Settings().maxCount(1)));
+        ROAD_SURVEYOR = Registry.register(Registries.ITEM, Ids.of("road_surveyor"), new RoadSurveyorItem(Reg.item(Ids.of("road_surveyor")).maxCount(1)));
 
         ItemGroup group = FabricItemGroup.builder()
                 .icon(() -> {
@@ -387,13 +389,6 @@ public class Motorworks implements ModInitializer {
 
         Dealer.register();
         PoliceRadio.register();
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("minedevice")) {
-            try {
-                com.motorworks.compat.MineDeviceCompat.registerCatalog();
-            } catch (Throwable t) {
-                LOGGER.warn("Motorworks: couldn't add the MineDevice phone app ({})", t.toString());
-            }
-        }
 
         // Road maps follow players around: on joining, changing dimension and respawning.
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
@@ -422,7 +417,7 @@ public class Motorworks implements ModInitializer {
             String text = buf.readString(32);
             int style = buf.readVarInt();
             server.execute(() -> {
-                if (player.getWorld().getEntityById(id) instanceof CarEntity car && car.squaredDistanceTo(player) < 10 * 10 && car.allows(player)) {
+                if (player.getEntityWorld().getEntityById(id) instanceof CarEntity car && car.squaredDistanceTo(player) < 10 * 10 && car.allows(player)) {
                     car.setPlate(text);
                     car.setPlateStyle(style);
                 }
@@ -433,7 +428,7 @@ public class Motorworks implements ModInitializer {
             double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
             float yaw = buf.readFloat();
             server.execute(() -> {
-                if (player.getWorld().getEntityById(id) instanceof CarEntity car) {
+                if (player.getEntityWorld().getEntityById(id) instanceof CarEntity car) {
                     car.parkAt(player, x, y, z, yaw);
                 }
             });

@@ -53,7 +53,7 @@ public final class PoliceRadioClient {
                     .append(Text.literal(text).formatted(Formatting.WHITE))
                     .append(Text.literal(pos != null ? "  (N > Police > Go there)" : "").formatted(Formatting.GRAY)), false);
         }
-        client.getSoundManager().play(PositionedSoundInstance.master(ModSounds.RADIO_CHIRP, 1.0f, 0.8f));
+        client.getSoundManager().play(PositionedSoundInstance.ui(ModSounds.RADIO_CHIRP, 1.0f, 0.8f));
     }
 
     public static void send(String text) {

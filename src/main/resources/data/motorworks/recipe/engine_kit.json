@@ -7,15 +7,9 @@
     "IRI"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "P": {
-      "item": "minecraft:piston"
-    }
+    "I": "#c:ingots/iron",
+    "R": "minecraft:redstone",
+    "P": "minecraft:piston"
   },
   "result": {
     "id": "motorworks:engine_kit",

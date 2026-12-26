@@ -7,24 +7,12 @@
     "WRW"
   ],
   "key": {
-    "D": {
-      "item": "minecraft:diamond"
-    },
-    "G": {
-      "tag": "c:glass_blocks"
-    },
-    "N": {
-      "item": "minecraft:netherite_scrap"
-    },
-    "F": {
-      "item": "minecraft:blast_furnace"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    }
+    "D": "minecraft:diamond",
+    "G": "#c:glass_blocks",
+    "N": "minecraft:netherite_scrap",
+    "F": "minecraft:blast_furnace",
+    "W": "minecraft:black_wool",
+    "R": "minecraft:redstone"
   },
   "result": {
     "id": "motorworks:apex",

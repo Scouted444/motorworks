@@ -1,5 +1,7 @@
 package com.motorworks.client;
 
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.client.gui.Click;
 import com.motorworks.mc.Net;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
@@ -170,16 +172,19 @@ public class MdtScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput press) {
+        int keyCode = press.key();
         if (tab == 0 && field != null && field.isFocused() && (keyCode == 257 || keyCode == 335)) {
             send();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(press);
     }
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(Click click, boolean twice) {
+        double mx = click.x(), my = click.y();
+        int button = click.button();
         int rowTop = top + 60;
         if (tab == 1 && mx >= left + 6 && mx <= left + W - 6 && my >= rowTop) {
             int i = (int) ((my - rowTop) / 11);
@@ -199,12 +204,11 @@ public class MdtScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(click, twice);
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
         ctx.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0xFF2A2E36);               // rugged case
         ctx.fill(left, top, left + W, top + H, BG);
         ctx.fill(left, top, left + W, top + 18, HEAD);
@@ -310,7 +314,7 @@ public class MdtScreen extends Screen {
         ctx.enableScissor(x0, y0, x1, y1);
         if (SatMap.ready()) {
             int tx = (int) Math.round(mx + (SatMap.originX() - px)), ty = (int) Math.round(my + (SatMap.originZ() - pz));
-            ctx.drawTexture(SatMap.TEXTURE, tx, ty, SatMap.SIZE, SatMap.SIZE, 0f, 0f, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE);
+            ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SatMap.TEXTURE, tx, ty, 0f, 0f, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE, SatMap.SIZE);
         }
         for (Unit u : UNITS) {
             int ux = (int) Math.round(mx + (u.x() + 0.5 - px)), uz = (int) Math.round(my + (u.z() + 0.5 - pz));

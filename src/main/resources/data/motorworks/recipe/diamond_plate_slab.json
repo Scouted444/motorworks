@@ -5,9 +5,7 @@
     "###"
   ],
   "key": {
-    "#": {
-      "item": "motorworks:diamond_plate"
-    }
+    "#": "motorworks:diamond_plate"
   },
   "result": {
     "id": "motorworks:diamond_plate_slab",

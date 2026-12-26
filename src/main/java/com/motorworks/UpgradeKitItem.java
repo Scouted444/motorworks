@@ -66,8 +66,8 @@ public class UpgradeKitItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
-        tooltip.add(Text.literal(kind.help).formatted(Formatting.GRAY));
-        tooltip.add(Text.literal("Right-click a car to fit").formatted(Formatting.DARK_GRAY));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+        tooltip.accept(Text.literal(kind.help).formatted(Formatting.GRAY));
+        tooltip.accept(Text.literal("Right-click a car to fit").formatted(Formatting.DARK_GRAY));
     }
 }

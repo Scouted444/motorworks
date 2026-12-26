@@ -6,12 +6,8 @@
     "TTT"
   ],
   "key": {
-    "S": {
-      "item": "minecraft:smooth_stone"
-    },
-    "T": {
-      "item": "minecraft:stone"
-    }
+    "S": "minecraft:smooth_stone",
+    "T": "minecraft:stone"
   },
   "result": {
     "id": "motorworks:kerb",

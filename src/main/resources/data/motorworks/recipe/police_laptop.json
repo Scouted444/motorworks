@@ -7,21 +7,11 @@
     "BCB"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "G": {
-      "tag": "c:glass_panes"
-    },
-    "R": {
-      "item": "minecraft:redstone"
-    },
-    "B": {
-      "tag": "c:dyes/blue"
-    },
-    "C": {
-      "item": "minecraft:comparator"
-    }
+    "I": "#c:ingots/iron",
+    "G": "#c:glass_panes",
+    "R": "minecraft:redstone",
+    "B": "#c:dyes/blue",
+    "C": "minecraft:comparator"
   },
   "result": {
     "id": "motorworks:police_laptop",

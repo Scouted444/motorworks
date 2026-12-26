@@ -6,12 +6,8 @@
     "S  "
   ],
   "key": {
-    "C": {
-      "tag": "c:ingots/copper"
-    },
-    "S": {
-      "item": "minecraft:stick"
-    }
+    "C": "#c:ingots/copper",
+    "S": "minecraft:stick"
   },
   "result": {
     "id": "motorworks:fuel_line_tool",

@@ -1,8 +1,6 @@
 package com.motorworks.block;
 
 import net.minecraft.item.ItemStack;
-import com.motorworks.mc.Uses;
-import net.minecraft.util.ItemActionResult;
 import com.motorworks.CarEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
@@ -103,21 +101,21 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        return Uses.result(use(state, world, pos, player, hand, hit));
+    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return use(state, world, pos, player, hand, hit);
     }
 
     private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient) {
+        if (!world.isClient()) {
             swing(world, pos, state, !state.get(OPEN));
         }
-        return ActionResult.success(world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
-        if (world.isClient || state.get(PART) != 0) {
+    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
+        if (world.isClient() || state.get(PART) != 0) {
             return;
         }
         boolean power = world.isReceivingRedstonePower(pos);
@@ -130,13 +128,13 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 0 ? POST : state.get(OPEN) ? VoxelShapes.empty() : ARM[state.get(FACING).getHorizontal()];
+        return state.get(PART) == 0 ? POST : state.get(OPEN) ? VoxelShapes.empty() : ARM[state.get(FACING).getHorizontalQuarterTurns()];
     }
 
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 0 ? POST_WALL : state.get(OPEN) ? VoxelShapes.empty() : WALL[state.get(FACING).getHorizontal()];
+        return state.get(PART) == 0 ? POST_WALL : state.get(OPEN) ? VoxelShapes.empty() : WALL[state.get(FACING).getHorizontalQuarterTurns()];
     }
 
     @Override
@@ -147,7 +145,7 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
     @Override
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient && type == ModBlocks.GATE_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.swing(s) : null;
+        return world.isClient() && type == ModBlocks.GATE_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.swing(s) : null;
     }
 
     /** Only there to swing the arm smoothly on the client. */

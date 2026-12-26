@@ -7,18 +7,10 @@
     "W W"
   ],
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "F": {
-      "item": "minecraft:furnace"
-    },
-    "L": {
-      "item": "minecraft:leather"
-    },
-    "W": {
-      "item": "minecraft:black_wool"
-    }
+    "I": "#c:ingots/iron",
+    "F": "minecraft:furnace",
+    "L": "minecraft:leather",
+    "W": "minecraft:black_wool"
   },
   "result": {
     "id": "motorworks:cruiser",

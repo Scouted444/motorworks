@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import net.minecraft.client.render.RenderLayers;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
@@ -13,9 +14,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import com.motorworks.Palette;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
@@ -23,7 +22,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
-public class CarRenderer extends EntityRenderer<CarEntity> {
+public class CarRenderer extends EntityDraw<CarEntity> {
     static final Identifier TEXTURE = Ids.of("textures/entity/car_atlas.png");
 
     private final CarType type;
@@ -44,7 +43,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         if (!Data.has(police, "Model")) {
             return net.minecraft.item.ItemStack.EMPTY;
         }
-        Identifier id = Identifier.tryParse(Data.of(police).getString("Model"));
+        Identifier id = Identifier.tryParse(Data.of(police).getString("Model", ""));
         if (id == null || !net.minecraft.registry.Registries.ITEM.containsId(id)) {
             return net.minecraft.item.ItemStack.EMPTY;
         }
@@ -52,12 +51,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
     }
 
     @Override
-    public Identifier getTexture(CarEntity car) {
-        return type.isMesh() ? meshTexture : TEXTURE;
-    }
-
-    @Override
-    public void render(CarEntity car, float entityYaw, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light) {
+    void render(CarEntity car, float entityYaw, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light) {
         ms.push();
         // Ledge climbs ease up instead of popping, and the whole car tilts to follow the ground under its four wheels.
         ms.translate(0.0, MathHelper.lerp(tickDelta, car.prevStepOffset, car.stepOffset), 0.0);
@@ -68,7 +62,6 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         if (type.isMesh()) {
             renderMesh(car, tickDelta, ms, vcp, light);
             ms.pop();
-            super.render(car, entityYaw, tickDelta, ms, vcp, light);
             return;
         }
 
@@ -88,7 +81,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         g.running = car.getControllingPassenger() != null;
         g.plateStyle = car.getPlateStyle();
         g.setAnimation(car.age + tickDelta, car.getPoliceMode() > 0);   // police light bar: switched with the lights key
-        g.setSignals(car.getSignal(), ((car.getWorld().getTime() / 8) & 1) == 0);
+        g.setSignals(car.getSignal(), ((car.getEntityWorld().getTime() / 8) & 1) == 0);
         int spec = car.getSpec();
         g.literal = type.design != null;
         g.setSpec(com.motorworks.CarSpec.family(com.motorworks.CarSpec.era(spec)), com.motorworks.CarSpec.tint(spec), type.brand.badge);
@@ -102,7 +95,6 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
             g.finish();
             letterPlates(g, car.getPlate(), PlateScreen.STYLE_COLORS[Math.min(4, car.getPlateStyle())][2], vcp, light);
             ms.pop();
-            super.render(car, entityYaw, tickDelta, ms, vcp, light);
             return;
         }
 
@@ -132,8 +124,9 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
                 ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t[3] + 180f));    // its keyboard towards the driver
                 ms.scale(0.26f, 0.26f, 0.26f);
                 ms.translate(0.0, 0.5, 0.0);                         // item models are centred: sit it on the tray
-                MinecraftClient.getInstance().getItemRenderer().renderItem(model, ModelTransformationMode.NONE,
-                        light, OverlayTexture.DEFAULT_UV, ms, vcp, car.getWorld(), car.getId());
+                if (vcp instanceof Batch b) {
+                    b.item(model, ms, light);
+                }
                 ms.pop();
                 g.resume();
             }
@@ -154,7 +147,6 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         letter(g.signs, "SCHOOL BUS", 0xFF141414, vcp, light);
 
         ms.pop();
-        super.render(car, entityYaw, tickDelta, ms, vcp, light);
     }
 
     /** Time to put the lights on? (World.isNight always says no on the client.) */
@@ -165,7 +157,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
     /** The cockpit floor sits below the waterline: an invisible lid (as vanilla boats use) stops the sea being drawn inside. */
     private static void keepSeaOut(MatrixStack ms, VertexConsumerProvider vcp, float x, float y, float z0, float z1) {
-        net.minecraft.client.render.VertexConsumer lid = vcp.getBuffer(net.minecraft.client.render.RenderLayer.getWaterMask());
+        net.minecraft.client.render.VertexConsumer lid = vcp.getBuffer(RenderLayers.waterMask());
         org.joml.Matrix4f m = ms.peek().getPositionMatrix();
         float u = 1 / 16f;
         lid.vertex(m, -x * u, y * u, z0 * u);
@@ -214,7 +206,7 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
             boolean fromLeft = car.windFromLeft();
             // the boom eases out to leeward: close-hauled it's nearly central, running it's well out
             float boom = (fromLeft ? -1f : 1f) * MathHelper.clamp((off - 25f) * 0.5f, 6f, 75f);
-            float vane = com.motorworks.CarEntity.windYaw(car.getWorld()) - car.getYaw(tickDelta);
+            float vane = com.motorworks.CarEntity.windYaw(car.getEntityWorld()) - car.getYaw(tickDelta);
             BoatModels.sailboat(g, steer, boom, !fromLeft, -vane, car.sailDraw, lamps);
             keepSeaOut(ms, vcp, 14.4f, 12.8f, -43.8f, -12f);       // (last: it ends the hull's own draw batch)
         }
@@ -270,10 +262,10 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
 
         // Opaque geometry first; glass (if any) in a second pass, because fetching the translucent buffer flushes the first.
         drawModel(model, false, steer, spin, roll, pitch, ms,
-                vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(meshTexture)), light, tint, color);
+                vcp.getBuffer(RenderLayers.entityCutoutNoCull(meshTexture)), light, tint, color);
         if (model.hasTranslucent) {
             drawModel(model, true, steer, spin, roll, pitch, ms,
-                    vcp.getBuffer(RenderLayer.getEntityTranslucent(meshTexture)), light, tint, color);
+                    vcp.getBuffer(RenderLayers.entityTranslucent(meshTexture)), light, tint, color);
         }
     }
 

@@ -72,7 +72,7 @@ public class RampBlock extends HorizontalFacingBlock {
     @Override
     @SuppressWarnings("deprecation")
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return shapes[state.get(part)][state.get(FACING).getHorizontal()];
+        return shapes[state.get(part)][state.get(FACING).getHorizontalQuarterTurns()];
     }
 
     @Override
