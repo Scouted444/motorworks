@@ -25,15 +25,25 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: 1.20.1, java: 17, ref: "" }
+          - { mc: 1.21.1, java: 21, ref: mc/1.21.1 }
+          - { mc: 1.21.11, java: 21, ref: mc/1.21.11 }
+          - { mc: 26.4.1, java: 25, ref: mc/26.4 }
     env:
       MOD_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -60,13 +70,13 @@ jobs:
 
           files: |
             build/libs/!(*-@(dev|sources|javadoc)).jar
-          name: Motorworks ${{ inputs.version }}
-          version: ${{ inputs.version }}
+          name: Motorworks ${{ inputs.version }} (${{ matrix.mc }})
+          version: ${{ inputs.version }}+mc${{ matrix.mc }}
           version-type: ${{ inputs.channel }}
           changelog-file: changelog.md
 
           loaders: fabric quilt
-          game-versions: 1.20.1
-          java: 17
+          game-versions: ${{ matrix.mc }}
+          java: ${{ matrix.java }}
           dependencies: |
             fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}

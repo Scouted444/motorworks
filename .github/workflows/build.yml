@@ -1,5 +1,8 @@
 name: Build & Release
 
+# One branch per Minecraft version: this one is 1.20.1, the others live on mc/<version> and are built from there.
+# The Bedrock add-on is made from the same models and textures (bedrock/).
+
 on:
   push:
     branches: [main, dev]
@@ -9,18 +12,30 @@ on:
 permissions:
   contents: write
 
+env:
+  MOD_VERSION: 1.0.${{ github.run_number }}
+
 jobs:
-  build:
+  java:
+    name: Java ${{ matrix.mc }}
     runs-on: ubuntu-latest
-    env:
-      MOD_VERSION: 1.0.${{ github.run_number }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: 1.20.1, java: 17, ref: "" }
+          - { mc: 1.21.1, java: 21, ref: mc/1.21.1 }
+          - { mc: 1.21.11, java: 21, ref: mc/1.21.11 }
+          - { mc: 26.4.1, java: 25, ref: mc/26.4 }
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -39,35 +54,66 @@ jobs:
           exit $status
 
       - name: Collect jar
-        id: jar
         run: |
-          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
-          cp "$JAR" "motorworks-${MOD_VERSION}+mc1.20.1.jar"
-          echo "file=motorworks-${MOD_VERSION}+mc1.20.1.jar" >> "$GITHUB_OUTPUT"
+          mkdir dist
+          cp "$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)" "dist/motorworks-${MOD_VERSION}+mc${{ matrix.mc }}.jar"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: motorworks-${{ env.MOD_VERSION }}
-          path: ${{ steps.jar.outputs.file }}
+          name: java-${{ matrix.mc }}
+          path: dist/*
 
-      - name: Release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+  bedrock:
+    name: Bedrock add-on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          pip install numpy pillow
+          python bedrock/build.py "$MOD_VERSION"
+          cd bedrock/dist
+          for f in *.mcaddon; do mv "$f" "${f/motorworks-bedrock/motorworks-${MOD_VERSION}-bedrock}"; done
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: bedrock
+          path: bedrock/dist/*
+
+  release:
+    name: Release
+    needs: [java, bedrock]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.MOD_VERSION }}
-          name: Motorworks ${{ env.MOD_VERSION }} (Minecraft 1.20.1)
+          name: Motorworks ${{ env.MOD_VERSION }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          files: ${{ steps.jar.outputs.file }}
+          files: dist/*
           body: |
             ## Motorworks ${{ env.MOD_VERSION }}
 
-            **Minecraft 1.20.1 · Fabric Loader ≥ 0.14.21 · Fabric API required**
+            ### Java (Fabric)
+            Take the jar that ends in your Minecraft version: **1.20.1**, **1.21.1**, **1.21.11** or **26.4.1**.
+            Put it in `.minecraft/mods` with [Fabric API](https://modrinth.com/mod/fabric-api/versions) for the same version, and start the [Fabric](https://fabricmc.net/use/installer/) profile.
 
-            ### Install
-            1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for 1.20.1.
-            2. Drop [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=1.20.1) and the jar below into `.minecraft/mods`.
-            3. Launch the Fabric profile and find the cars in the **Motorworks** creative tab.
+            ### Bedrock (1.26.10 or newer)
+            Open `motorworks-${{ env.MOD_VERSION }}-bedrock.mcaddon` and turn on **Motorworks** in your world's behaviour packs.
+            The four `showroom` files add the other 528 cars, by decade. They need the main one.
 
             ### What changed
             ${{ github.event.head_commit.message }}

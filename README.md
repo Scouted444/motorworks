@@ -12,9 +12,9 @@ mods, all drawn in a blocky style that fits right into vanilla.
 [![Release](https://img.shields.io/github/v/release/Scouted444/motorworks?style=for-the-badge&logo=github&color=e8781e)](https://github.com/Scouted444/motorworks/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/Scouted444/motorworks/total?style=for-the-badge&color=1e96a0)](https://github.com/Scouted444/motorworks/releases)
 <br/>
-![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-62b47a?style=for-the-badge&logo=minecraft&logoColor=white)
-![Fabric](https://img.shields.io/badge/Fabric-0.14.21%2B-dbd0b4?style=for-the-badge)
-![Java](https://img.shields.io/badge/Java-17-f89820?style=for-the-badge&logo=openjdk&logoColor=white)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21.1%20%7C%201.21.11%20%7C%2026.4.1-62b47a?style=for-the-badge&logo=minecraft&logoColor=white)
+![Bedrock](https://img.shields.io/badge/Bedrock-1.26.10%2B-3c8527?style=for-the-badge)
+![Fabric](https://img.shields.io/badge/Fabric-required%20on%20Java-dbd0b4?style=for-the-badge)
 [![License](https://img.shields.io/github/license/Scouted444/motorworks?style=for-the-badge&color=5a5f64)](LICENSE)
 
 ### [⬇ Download the latest release](https://github.com/Scouted444/motorworks/releases/latest)
@@ -376,10 +376,42 @@ Craft one from `P C P` / `_ S _` / `_ S _` (paper, compass, sticks) and map your
 
 ## 📦 Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for **Minecraft 1.20.1**.
-2. Put [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=1.20.1) in your `.minecraft/mods` folder.
-3. Download `motorworks-x.y.z+mc1.20.1.jar` from the [latest release](https://github.com/Scouted444/motorworks/releases/latest) into `mods` too.
+### Java
+
+| Minecraft | Fabric Loader | File |
+|---|---|---|
+| **1.20.1** | 0.14.21 or newer | `motorworks-x.y.z+mc1.20.1.jar` |
+| **1.21.1** | 0.16.14 or newer | `motorworks-x.y.z+mc1.21.1.jar` |
+| **1.21.11** | 0.18.4 or newer | `motorworks-x.y.z+mc1.21.11.jar` |
+| **26.4.1** | 0.20.1 or newer | `motorworks-x.y.z+mc26.4.1.jar` |
+
+1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for your Minecraft version.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api/versions) for that version in your `.minecraft/mods` folder.
+3. Download the matching jar from the [latest release](https://github.com/Scouted444/motorworks/releases/latest) into `mods` too.
 4. Launch the Fabric profile. The cars are in the **Motorworks** creative tab.
+
+What differs between them: the laptop and phone apps and the Police Laptop aren't in the 1.21.11 and 26.4.1 versions, and
+there the backup camera always uses its built-in renderer. Their game rules are called `motorworks:car_damage`,
+`motorworks:cars_use_fuel` and `motorworks:cars_smash_blocks`.
+
+### Bedrock
+
+For Bedrock **1.26.10 or newer**, no experiments needed. Download `motorworks-x.y.z-bedrock.mcaddon` from the
+[latest release](https://github.com/Scouted444/motorworks/releases/latest), open it, and turn on **Motorworks** under
+Behaviour Packs in your world's settings. Want the showroom cars too? Add the `showroom` files for the decades you like
+(1: 1930s to 1960s, 2: 1970s to 1980s, 3: 1990s to 2000s, 4: 2010s and beyond).
+
+The add-on has the same car models, driving model, roads and signs as the Java mod:
+
+- **Drive**: tap a car to open its doors, tap again to get in. Move to accelerate, brake and steer; **Jump** is the handbrake.
+- **Car menu**: press **Jump** while stopped for the headlights, horn, siren and lock.
+- **Pick a car up**: sneak and tap it with an empty hand. Dyes and the Spray Gun repaint it.
+- **Fuel**: pour Buckets of Gasoline into a Gas Pump, park next to it and tap the pump. EV Chargers do the same for electric cars.
+- **Trailers**: back up to one and tap it to hitch or unhitch.
+- **Boats**: use the item on water.
+
+Not on Bedrock: walk-in interiors, the touchscreen, GPS, radio and CDs, upgrade and body kits, editable plates, fuel tanks
+and lines, the car lift, turntable and boom gate, and the hand tools other than the ones above.
 
 ## 🎮 Controls
 
