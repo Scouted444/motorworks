@@ -4,13 +4,13 @@ import com.motorworks.mc.Ids;
 import com.motorworks.mc.Net;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleEvents;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
-import net.minecraft.world.rule.GameRule;
-import net.minecraft.world.rule.GameRuleCategory;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
 
 /** Game rules for servers and worlds that want cars gentler, or simpler. */
 public final class MotorRules {
@@ -35,18 +35,18 @@ public final class MotorRules {
         GameRuleEvents.changeCallback(CAR_SMASH).register((value, server) -> tellEveryone(server));
     }
 
-    public static boolean on(World world, GameRule<Boolean> rule) {
+    public static boolean on(Level world, GameRule<Boolean> rule) {
         MinecraftServer server = world.getServer();
-        return server == null || server.getOverworld().getGameRules().getValue(rule);
+        return server == null || server.overworld().getGameRules().get(rule);
     }
 
-    public static void tell(ServerPlayerEntity player) {
-        PacketByteBuf buf = Net.buf();
-        buf.writeBoolean(on(player.getEntityWorld(), CAR_SMASH));
+    public static void tell(ServerPlayer player) {
+        FriendlyByteBuf buf = Net.buf();
+        buf.writeBoolean(on(player.level(), CAR_SMASH));
         Net.toClient(player, RULES_PACKET, buf);
     }
 
     private static void tellEveryone(MinecraftServer server) {
-        server.getPlayerManager().getPlayerList().forEach(MotorRules::tell);
+        server.getPlayerList().getPlayers().forEach(MotorRules::tell);
     }
 }

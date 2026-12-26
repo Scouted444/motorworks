@@ -3,10 +3,11 @@ package com.motorworks.client;
 import static com.motorworks.client.CarModels.*;
 import static com.motorworks.client.Gfx.*;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.motorworks.Design;
 import com.motorworks.Design.Rear;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
+import com.motorworks.client.CarModels.Cab;
 
 /**
  * Builds the showroom cars from their {@link Design}: the same flat, straight-edged solids as the hand-built models,
@@ -33,7 +34,7 @@ final class StudioModels {
 
     static void wheels(Gfx g, Design d, int fitted, float steer, float spin) {
         float[] w = wheelSpec(d);
-        MatrixStack ms = g.stack();
+        PoseStack ms = g.stack();
         g.setSeventies(false, d.whitewalls);
         int design = fitted >= 0 ? fitted : d.wheel;
         int rim = d.decade <= Design.E60 ? (design == 0 || design == 13 ? PAINT : SILVER) : d.blackTrim || d.decade == Design.FUTURE ? GRILLE
@@ -41,18 +42,18 @@ final class StudioModels {
         for (int k = 0; k < 4; k++) {
             int side = (k & 1) == 0 ? 1 : -1;
             boolean front = k < 2;
-            ms.push();
+            ms.pushPose();
             float r = w[0];
             ms.translate(side * w[2], r, front ? w[3] : w[4]);
             if (front && steer != 0f) {
-                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(steer));
+                ms.rotate(Axis.YP.rotationDegrees(steer));
             }
             if (w[7] == CALIPER) {
                 g.caliper(side, r, w[1], CALIPER);
             }
-            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(spin));
+            ms.rotate(Axis.XP.rotationDegrees(spin));
             g.wheel(side, r, w[1], design, rim);
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -1165,12 +1166,12 @@ final class StudioModels {
             zp(g, d.tail, -1, spare ? -9f : -1.6f, f.y0 + F - 0.75f, spare ? -6f : 1.6f, f.y0 + F - 0.3f, d.chromeTrim ? CHROME : GLOSS_BLACK, 3);
         }
         if (spare) {
-            MatrixStack ms = g.stack();
-            ms.push();
+            PoseStack ms = g.stack();
+            ms.pushPose();
             ms.translate(-1.5f * U, (d.sill + 9.4f) * U, (d.tail - 2.4f) * U);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+            ms.rotate(Axis.YP.rotationDegrees(90f));
             g.wheel(1, Math.min(d.wr, 6.4f) * U, 4.4f * U, d.wheel, d.blackTrim ? GRILLE : SILVER);
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -1416,12 +1417,12 @@ final class StudioModels {
             taper(g, d.tail + 1.5f, new float[][]{{-6, y0 + 2}, {6, y0 + 2}, {5.4f, bl - 4}, {-5.4f, bl - 4}}, zr, new float[][]{{-hw + 1, y0}, {hw - 1, y0}, {hw - 1, bl}, {-hw + 1, bl}}, PAINT);
         } else {
             taper(g, d.tail + 3f, new float[][]{{-hw + 1.6f, y0 + 1}, {hw - 1.6f, y0 + 1}, {hw - 2.4f, bl - 4.5f}, {-hw + 2.4f, bl - 4.5f}}, zr, new float[][]{{-hw + 0.4f, y0}, {hw - 0.4f, y0}, {hw - 0.8f, bl - 0.4f}, {-hw + 0.8f, bl - 0.4f}}, d.twoTone ? GLOSS_BLACK : PAINT);
-            MatrixStack ms = g.stack();
-            ms.push();
+            PoseStack ms = g.stack();
+            ms.pushPose();
             ms.translate(0, (y0 + 7.2f) * U, (d.tail + 1.6f) * U);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+            ms.rotate(Axis.YP.rotationDegrees(90f));
             g.wheel(1, 5.4f * U, 3.4f * U, d.wheel, SILVER);
-            ms.pop();
+            ms.popPose();
         }
         // wings: five flat facets over each wheel
         int wm = d.twoTone ? GLOSS_BLACK : PAINT;

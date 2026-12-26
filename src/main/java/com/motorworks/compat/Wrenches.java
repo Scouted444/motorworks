@@ -6,58 +6,57 @@ import com.motorworks.block.TallBlock;
 import com.motorworks.fuel.FuelTankBlock;
 import com.motorworks.fuel.GasPumpBlock;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.BlockRotation;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /** Any mod's wrench turns our blocks round, and (sneaking) takes them down in one go. */
 public final class Wrenches {
-    private static final TagKey<Item> WRENCHES = TagKey.of(RegistryKeys.ITEM, Ids.of("motorworks", "wrenches"));
+    private static final TagKey<Item> WRENCHES = TagKey.create(Registries.ITEM, Ids.of("motorworks", "wrenches"));
 
     private Wrenches() {
     }
 
     public static void register() {
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
-            ItemStack held = player.getStackInHand(hand);
-            if (held.isEmpty() || !held.isIn(WRENCHES) || player.isSpectator() || !player.canModifyBlocks()) {
-                return ActionResult.PASS;
+            ItemStack held = player.getItemInHand(hand);
+            if (held.isEmpty() || !held.is(WRENCHES) || player.isSpectator() || !player.mayBuild()) {
+                return InteractionResult.PASS;
             }
             BlockPos pos = hit.getBlockPos();
             BlockState state = world.getBlockState(pos);
             Block block = state.getBlock();
-            if (!Registries.BLOCK.getId(block).getNamespace().equals(Motorworks.MOD_ID)) {
-                return ActionResult.PASS;
+            if (!BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Motorworks.MOD_ID)) {
+                return InteractionResult.PASS;
             }
-            boolean apart = player.isSneaking();
+            boolean apart = player.isShiftKeyDown();
             boolean fixed = block instanceof TallBlock || block instanceof GasPumpBlock || block instanceof FuelTankBlock;
-            boolean turns = !fixed && (state.contains(Properties.HORIZONTAL_FACING) || state.contains(Properties.HORIZONTAL_AXIS));
+            boolean turns = !fixed && (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING) || state.hasProperty(BlockStateProperties.HORIZONTAL_AXIS));
             if (!apart && !turns) {
-                return ActionResult.PASS;
+                return InteractionResult.PASS;
             }
-            if (world instanceof ServerWorld sw && player instanceof ServerPlayerEntity sp) {
+            if (world instanceof ServerLevel sw && player instanceof ServerPlayer sp) {
                 if (!com.motorworks.Smash.mayBreak(sw, sp, pos, state)) {
-                    return ActionResult.FAIL;
+                    return InteractionResult.FAIL;
                 }
                 if (apart) {
-                    sp.interactionManager.tryBreakBlock(pos);
+                    sp.gameMode.destroyBlock(pos);
                 } else {
-                    world.setBlockState(pos, state.rotate(BlockRotation.CLOCKWISE_90));
+                    world.setBlockAndUpdate(pos, state.rotate(Rotation.CLOCKWISE_90));
                 }
-                world.playSound(null, pos, com.motorworks.ModSounds.RATCHET, net.minecraft.sound.SoundCategory.BLOCKS, 0.5f, 1.2f);
+                world.playSound(null, pos, com.motorworks.ModSounds.RATCHET, net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1.2f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         });
     }
 }

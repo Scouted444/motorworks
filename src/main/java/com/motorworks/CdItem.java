@@ -1,28 +1,26 @@
 package com.motorworks;
 
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.World;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 /**
  * A burned CD: holds the file name of a song in your .minecraft/motorworks_music folder (MP3 or OGG). Play it in a
  * car's CD slot or a CD Player. Players who have the same file in their own music folder hear it too.
  */
 public class CdItem extends Item {
-    public CdItem(Settings settings) {
+    public CdItem(Properties settings) {
         super(settings);
     }
 
     public static String track(ItemStack stack) {
-        return Data.of(stack) != null ? Data.of(stack).getString("Track", "") : "";
+        return Data.of(stack) != null ? Data.of(stack).getStringOr("Track", "") : "";
     }
 
     public static ItemStack burned(String track) {
@@ -42,8 +40,8 @@ public class CdItem extends Item {
         if (stack.getItem() instanceof CdItem && !track(stack).isEmpty()) {
             return "file:" + track(stack);
         }
-        if (stack.contains(net.minecraft.component.DataComponentTypes.JUKEBOX_PLAYABLE)) {
-            return "disc:" + Registries.ITEM.getId(stack.getItem());
+        if (stack.has(net.minecraft.core.component.DataComponents.JUKEBOX_PLAYABLE)) {
+            return "disc:" + BuiltInRegistries.ITEM.getKey(stack.getItem());
         }
         return null;
     }
@@ -58,7 +56,7 @@ public class CdItem extends Item {
         }
         if (slot.startsWith("disc:")) {
             Identifier id = Identifier.tryParse(slot.substring(5));
-            Item item = id != null ? Registries.ITEM.get(id) : null;
+            Item item = id != null ? BuiltInRegistries.ITEM.getValue(id) : null;
             return item != null ? new ItemStack(item) : ItemStack.EMPTY;
         }
         return ItemStack.EMPTY;
@@ -77,14 +75,14 @@ public class CdItem extends Item {
     }
 
     @Override
-    public Text getName(ItemStack stack) {
+    public Component getName(ItemStack stack) {
         String t = track(stack);
-        return t.isEmpty() ? super.getName(stack) : Text.literal("CD - " + title(t));
+        return t.isEmpty() ? super.getName(stack) : Component.literal("CD - " + title(t));
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
-        tooltip.accept(Text.literal("Song file: " + track(stack)).formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal("Play it in a car or a CD Player").formatted(Formatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
+        tooltip.accept(Component.literal("Song file: " + track(stack)).withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal("Play it in a car or a CD Player").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

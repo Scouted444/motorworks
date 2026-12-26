@@ -1,8 +1,5 @@
 package com.motorworks.client;
 
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.client.gui.Click;
 import com.motorworks.mc.Net;
 import com.motorworks.CarItem;
 import com.motorworks.CarLibrary;
@@ -12,15 +9,18 @@ import com.motorworks.Dealer;
 import com.motorworks.Palette;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.MathHelper;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,7 +39,7 @@ public class CatalogueScreen extends Screen {
     private final List<Dealer.Version> all = new ArrayList<>(), shown = new ArrayList<>();
     private final List<CarType.Brand> brands = new ArrayList<>();
     private final List<String> kinds = new ArrayList<>();
-    private TextFieldWidget field;
+    private EditBox field;
     private int scroll;
     private boolean dragBar, dragCar;
     private float yaw = 35f, spin = 35f, lastYaw = 35f;
@@ -47,7 +47,7 @@ public class CatalogueScreen extends Screen {
     private int x, y, w, h;
 
     public CatalogueScreen() {
-        super(Text.literal("Showroom Catalogue"));
+        super(Component.literal("Showroom Catalogue"));
         for (Dealer.Line line : Dealer.lines()) {
             all.addAll(line.versions());
         }
@@ -62,7 +62,7 @@ public class CatalogueScreen extends Screen {
     }
 
     private static String plainName(Dealer.Version v) {
-        return Text.translatable("item.motorworks." + v.type().id).getString();
+        return Component.translatable("item.motorworks." + v.type().id).getString();
     }
 
     private static String name(Dealer.Version v) {
@@ -96,22 +96,22 @@ public class CatalogueScreen extends Screen {
         h = Math.min(height - 14, 252);
         x = (width - w) / 2;
         y = (height - h) / 2;
-        field = new TextFieldWidget(textRenderer, x + 12, y + 12, LIST_W - 18, 10, Text.literal("Search"));
-        field.setDrawsBackground(false);
-        field.setEditableColor(0xFF2A2520);
+        field = new EditBox(font, x + 12, y + 12, LIST_W - 18, 10, Component.literal("Search"));
+        field.setBordered(false);
+        field.setTextColor(0xFF2A2520);
         field.setMaxLength(40);
-        field.setText(search);
-        field.setChangedListener(s -> {
+        field.setValue(search);
+        field.setResponder(s -> {
             search = s;
             filter(true);
         });
-        addSelectableChild(field);
+        addWidget(field);
         filter(false);
         if (chosen == null || !shown.contains(chosen)) {
             choose(shown.isEmpty() ? null : shown.get(0));
         }
         int at = shown.indexOf(chosen);
-        scroll = MathHelper.clamp(at - rows() / 2, 0, maxScroll());
+        scroll = Math.clamp(at - rows() / 2, 0, maxScroll());
     }
 
     private void filter(boolean top) {
@@ -185,7 +185,7 @@ public class CatalogueScreen extends Screen {
     }
 
     private void click() {
-        client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.ITEM_BOOK_PAGE_TURN, 1.2f));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.2f, 0.25f));
     }
 
     private int spec() {
@@ -193,7 +193,7 @@ public class CatalogueScreen extends Screen {
     }
 
     private boolean free() {
-        return client.player.getAbilities().creativeMode;
+        return minecraft.player.getAbilities().instabuild;
     }
 
     private boolean canOrder() {
@@ -216,21 +216,22 @@ public class CatalogueScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mouseX = ctx.mouseX(), mouseY = ctx.mouseY();
         Paper.sheet(ctx, x, y, w, h);
 
         // search line
         ctx.fill(x + 8, y + 22, x + LIST_W, y + 23, Paper.INK);
-        if (field.getText().isEmpty() && !field.isFocused()) {
-            ctx.drawText(textRenderer, "Search...", x + 12, y + 12, Paper.FADED, false);
+        if (field.getValue().isEmpty() && !field.isFocused()) {
+            ctx.text(font, "Search...", x + 12, y + 12, Paper.FADED, false);
         }
-        if (!field.getText().isEmpty() || field.isFocused()) {               // (drawn here: the vanilla field adds a shadow)
+        if (!field.getValue().isEmpty() || field.isFocused()) {               // (drawn here: the vanilla field adds a shadow)
             boolean blink = field.isFocused() && System.currentTimeMillis() / 500 % 2 == 0;
-            String t = field.getText();
-            while (textRenderer.getWidth(t) > LIST_W - 20) {
+            String t = field.getValue();
+            while (font.width(t) > LIST_W - 20) {
                 t = t.substring(1);
             }
-            ctx.drawText(textRenderer, t + (blink ? "_" : ""), x + 12, y + 12, Paper.INK, false);
+            ctx.text(font, t + (blink ? "_" : ""), x + 12, y + 12, Paper.INK, false);
         }
 
         // maker / years / kind
@@ -240,10 +241,10 @@ public class CatalogueScreen extends Screen {
             if (over) {
                 ctx.fill(x + 8, fy, x + LIST_W, fy + 12, Paper.HOVER);
             }
-            ctx.drawText(textRenderer, "<", x + 11, fy + 2, Paper.SPOT, false);
-            ctx.drawText(textRenderer, ">", x + LIST_W - 8, fy + 2, Paper.SPOT, false);
+            ctx.text(font, "<", x + 11, fy + 2, Paper.SPOT, false);
+            ctx.text(font, ">", x + LIST_W - 8, fy + 2, Paper.SPOT, false);
             String t = filterText(i);
-            ctx.drawText(textRenderer, t, x + 8 + (LIST_W - 8 - textRenderer.getWidth(t)) / 2, fy + 2, Paper.INK, false);
+            ctx.text(font, t, x + 8 + (LIST_W - 8 - font.width(t)) / 2, fy + 2, Paper.INK, false);
         }
         ctx.fill(x + 8, y + 67, x + LIST_W, y + 68, Paper.RULE);
 
@@ -257,11 +258,11 @@ public class CatalogueScreen extends Screen {
                 ctx.fill(x + 8, ry, x + LIST_W - 6, ry + ROW, sel ? Paper.SPOT : Paper.HOVER);
             }
             String year = String.valueOf(v.type().year(v.era()));
-            ctx.drawText(textRenderer, year, x + 11, ry + 2, sel ? 0xFFF3C9B8 : Paper.FADED, false);
-            ctx.drawText(textRenderer, textRenderer.trimToWidth(plainName(v), LIST_W - 48), x + 38, ry + 2, sel ? 0xFFFFFFFF : Paper.INK, false);
+            ctx.text(font, year, x + 11, ry + 2, sel ? 0xFFF3C9B8 : Paper.FADED, false);
+            ctx.text(font, font.plainSubstrByWidth(plainName(v), LIST_W - 48), x + 38, ry + 2, sel ? 0xFFFFFFFF : Paper.INK, false);
         }
         if (shown.isEmpty()) {
-            ctx.drawText(textRenderer, "Nothing like that here", x + 11, ly + 4, Paper.FADED, false);
+            ctx.text(font, "Nothing like that here", x + 11, ly + 4, Paper.FADED, false);
         }
         if (maxScroll() > 0) {
             int track = n * ROW, bar = Math.max(10, track * n / shown.size()), by = ly + (track - bar) * scroll / maxScroll();
@@ -282,21 +283,21 @@ public class CatalogueScreen extends Screen {
         if (CarPreview.supports(t)) {
             float[] ext = t.extent();
             float len = ext[2] - ext[1], scale = Math.min((pw - 14) / (len * 0.98f), (ph - 8) / (ext[3] * 0.95f + len * 0.30f));
-            CarPreview.draw(ctx, t, color, spec(), px + pw / 2f, py + ph / 2f + 1, scale, MathHelper.lerp(delta, lastYaw, yaw), 14f);
+            CarPreview.draw(ctx, t, color, spec(), px + pw / 2f, py + ph / 2f + 1, scale, Mth.lerp(ctx.partialTicks(), lastYaw, yaw), 14f);
         } else {
-            ctx.getMatrices().pushMatrix();
-            ctx.getMatrices().translate(px + pw / 2f - 32, py + ph / 2f - 34);
-            ctx.getMatrices().scale(4f, 4f);
-            ctx.drawItem(CarItem.create(t, color, spec()), 0, 0);
-            ctx.getMatrices().popMatrix();
+            ctx.pose().pushMatrix();
+            ctx.pose().translate(px + pw / 2f - 32, py + ph / 2f - 34);
+            ctx.pose().scale(4f, 4f);
+            ctx.item(CarItem.create(t, color, spec()), 0, 0);
+            ctx.pose().popMatrix();
         }
         ctx.disableScissor();
 
         // the words
         int iy = infoY();
-        ctx.drawText(textRenderer, textRenderer.trimToWidth(name(chosen), pw), px, iy, Paper.INK, false);
+        ctx.text(font, font.plainSubstrByWidth(name(chosen), pw), px, iy, Paper.INK, false);
         String kindLine = kindOf(t) + (t.brand.country.isEmpty() ? "" : ", " + t.brand.country) + (t.electric ? ", electric" : "") + ", " + t.seats.length + (t.seats.length == 1 ? " seat" : " seats");
-        ctx.drawText(textRenderer, textRenderer.trimToWidth(kindLine, pw), px, iy + 10, Paper.FADED, false);
+        ctx.text(font, font.plainSubstrByWidth(kindLine, pw), px, iy + 10, Paper.FADED, false);
         int half = (pw - 8) / 2;
         int spec = spec();
         bar(ctx, px, iy + 22, half, "Speed", t.maxSpeed * CarSpec.speedMul(spec) / 2.1, ClientPrefs.speed(t.maxSpeed * CarSpec.speedMul(spec)) + " " + ClientPrefs.unit());
@@ -316,26 +317,26 @@ public class CatalogueScreen extends Screen {
         int oy = y + h - 21, bw = 74;
         String price = free() ? "Free in creative" : Dealer.price(t, chosen.era()) + " emeralds";
         int over = chipAt(mouseX, mouseY);
-        ctx.drawText(textRenderer, over >= 0 ? Palette.NAMES[over] : price, px, oy + 4, over >= 0 ? Paper.FADED : canOrder() ? Paper.INK : Paper.SPOT, false);
+        ctx.text(font, over >= 0 ? Palette.NAMES[over] : price, px, oy + 4, over >= 0 ? Paper.FADED : canOrder() ? Paper.INK : Paper.SPOT, false);
         if (!free() && over < 0) {
             String have = "you have " + Showroom.emeralds();
-            int wx = px + textRenderer.getWidth(price) + 6;
-            if (wx + textRenderer.getWidth(have) < px + pw - bw - 4) {
-                ctx.drawText(textRenderer, have, wx, oy + 4, Paper.FADED, false);
+            int wx = px + font.width(price) + 6;
+            if (wx + font.width(have) < px + pw - bw - 4) {
+                ctx.text(font, have, wx, oy + 4, Paper.FADED, false);
             }
         }
         boolean can = canOrder(), hov = Paper.in(mouseX, mouseY, px + pw - bw, oy, bw, 15);
         ctx.fill(px + pw - bw, oy, px + pw, oy + 15, !can ? Paper.RULE : hov ? 0xFFCB3A2D : Paper.SPOT);
-        ctx.drawText(textRenderer, "Order", px + pw - bw / 2 - textRenderer.getWidth("Order") / 2, oy + 4, can ? 0xFFFFFFFF : Paper.SHEET, false);
+        ctx.text(font, "Order", px + pw - bw / 2 - font.width("Order") / 2, oy + 4, can ? 0xFFFFFFFF : Paper.SHEET, false);
     }
 
-    private void bar(DrawContext ctx, int bx, int by, int bw, String label, double part, String value) {
-        ctx.drawText(textRenderer, label, bx, by, Paper.FADED, false);
+    private void bar(GuiGraphicsExtractor ctx, int bx, int by, int bw, String label, double part, String value) {
+        ctx.text(font, label, bx, by, Paper.FADED, false);
         if (!value.isEmpty()) {
-            ctx.drawText(textRenderer, value, bx + bw - textRenderer.getWidth(value), by, Paper.INK, false);
+            ctx.text(font, value, bx + bw - font.width(value), by, Paper.INK, false);
         }
         ctx.fill(bx, by + 10, bx + bw, by + 13, Paper.HOVER);
-        ctx.fill(bx, by + 10, bx + (int) (bw * MathHelper.clamp(part, 0.04, 1)), by + 13, Paper.INK);
+        ctx.fill(bx, by + 10, bx + (int) (bw * Math.clamp(part, 0.04, 1)), by + 13, Paper.INK);
     }
 
     private int chipAt(double mx, double my) {
@@ -348,7 +349,7 @@ public class CatalogueScreen extends Screen {
     // ------------------------------------------------------------------ input
 
     @Override
-    public boolean mouseClicked(Click click, boolean twice) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean twice) {
         double mx = click.x(), my = click.y();
         int button = click.button();
         boolean onField = Paper.in(mx, my, x + 8, y + 6, LIST_W - 8, 17);
@@ -383,7 +384,7 @@ public class CatalogueScreen extends Screen {
         int c = chipAt(mx, my);
         if (c >= 0) {
             color = c;
-            client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1.3f));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.3f, 0.25f));
             return true;
         }
         if (Paper.in(mx, my, px(), y + 10, pw(), ph())) {
@@ -391,13 +392,13 @@ public class CatalogueScreen extends Screen {
             return true;
         }
         if (Paper.in(mx, my, px() + pw() - 74, y + h - 21, 74, 15) && canOrder()) {
-            PacketByteBuf buf = Net.buf();
-            buf.writeString(chosen.type().id);
+            FriendlyByteBuf buf = Net.buf();
+            buf.writeUtf(chosen.type().id);
             buf.writeVarInt(chosen.era());
             buf.writeVarInt(color);
             NetClient.toServer(Dealer.ORDER_PACKET, buf);
-            client.getSoundManager().play(PositionedSoundInstance.ui(SoundEvents.UI_BUTTON_CLICK, 1f));
-            close();
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1f, 0.25f));
+            onClose();
             return true;
         }
         return false;
@@ -405,11 +406,11 @@ public class CatalogueScreen extends Screen {
 
     private void dragTo(double my) {
         int track = rows() * ROW, bar = Math.max(10, track * rows() / Math.max(1, shown.size()));
-        scroll = MathHelper.clamp((int) Math.round((my - listY() - bar / 2.0) / Math.max(1, track - bar) * maxScroll()), 0, maxScroll());
+        scroll = Math.clamp((int) Math.round((my - listY() - bar / 2.0) / Math.max(1, track - bar) * maxScroll()), 0, maxScroll());
     }
 
     @Override
-    public boolean mouseDragged(Click click, double dx, double dy) {
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy) {
         double mx = click.x(), my = click.y();
         int button = click.button();
         if (dragBar) {
@@ -425,7 +426,7 @@ public class CatalogueScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         double mx = click.x(), my = click.y();
         int button = click.button();
         dragBar = dragCar = false;
@@ -434,18 +435,18 @@ public class CatalogueScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sideways, double amount) {
-        scroll = MathHelper.clamp(scroll - (int) Math.signum(amount) * 3, 0, maxScroll());
+        scroll = Math.clamp(scroll - (int) Math.signum(amount) * 3, 0, maxScroll());
         return true;
     }
 
     @Override
-    public boolean keyPressed(KeyInput press) {
+    public boolean keyPressed(KeyEvent press) {
         int key = press.key();
-        if (key == GLFW.GLFW_KEY_DOWN || key == GLFW.GLFW_KEY_UP) {
-            int i = MathHelper.clamp(shown.indexOf(chosen) + (key == GLFW.GLFW_KEY_DOWN ? 1 : -1), 0, shown.size() - 1);
+        if (key == InputConstants.KEY_DOWN || key == InputConstants.KEY_UP) {
+            int i = Math.clamp(shown.indexOf(chosen) + (key == InputConstants.KEY_DOWN ? 1 : -1), 0, shown.size() - 1);
             if (!shown.isEmpty()) {
                 choose(shown.get(i));
-                scroll = MathHelper.clamp(scroll, Math.max(0, i - rows() + 1), Math.max(0, Math.min(i, maxScroll())));
+                scroll = Math.clamp(scroll, Math.max(0, i - rows() + 1), Math.max(0, Math.min(i, maxScroll())));
             }
             return true;
         }
@@ -454,7 +455,7 @@ public class CatalogueScreen extends Screen {
 
     /** Just start typing to search. */
     @Override
-    public boolean charTyped(CharInput typed) {
+    public boolean charTyped(CharacterEvent typed) {
         if (!field.isFocused()) {
             field.setFocused(true);
             setFocused(field);
@@ -463,7 +464,7 @@ public class CatalogueScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

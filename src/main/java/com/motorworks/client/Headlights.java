@@ -1,26 +1,25 @@
 package com.motorworks.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
 import com.motorworks.CarType;
 import com.motorworks.Design;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.LightType;
-import net.minecraft.world.RaycastContext;
-import net.minecraft.world.World;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -60,17 +59,17 @@ public final class Headlights {
             }
             double v = by - (y + f * slope);
             double top = up + Math.max(0, f) * (up > 1 ? 0.16 : 0.03);
-            double lv = MathHelper.clamp(top + 1.0 - v, 0, 1) * MathHelper.clamp((v + 4.5 + f * 0.2), 0, 1);
+            double lv = Math.clamp(top + 1.0 - v, 0, 1) * Math.clamp((v + 4.5 + f * 0.2), 0, 1);
             if (lv <= 0) {
                 return 0;
             }
             double r = (dx * fz - dz * fx) / w;                              // which ray this block is on: does it get past the walls?
-            double i = MathHelper.clamp((r + 1) / 2 * (RAYS - 1), 0, RAYS - 1);
+            double i = Math.clamp((r + 1) / 2 * (RAYS - 1), 0, RAYS - 1);
             int a = (int) i, b = Math.min(RAYS - 1, a + 1);
             double far = reach[a] + (reach[b] - reach[a]) * (i - a);
-            double block = MathHelper.clamp(far + 1.2 - f, 0, 1);
-            double edge = MathHelper.clamp((1.3 - side) / 0.6, 0, 1), k = f / range;
-            return 15 * block * lv * edge * (1 - k * k * k) * MathHelper.clamp(f + 0.6, 0, 1);
+            double block = Math.clamp(far + 1.2 - f, 0, 1);
+            double edge = Math.clamp((1.3 - side) / 0.6, 0, 1), k = f / range;
+            return 15 * block * lv * edge * (1 - k * k * k) * Math.clamp(f + 0.6, 0, 1);
         }
     }
 
@@ -91,9 +90,9 @@ public final class Headlights {
     }
 
     static boolean dark(Entity e) {
-        World w = e.getEntityWorld();
-        BlockPos at = BlockPos.ofFloored(e.getX(), e.getY() + 1.2, e.getZ());
-        return CarRenderer.darkOut(w) || Math.max(w.getLightLevel(LightType.SKY, at), w.getLightLevel(LightType.BLOCK, at)) < 9;
+        Level w = e.level();
+        BlockPos at = BlockPos.containing(e.getX(), e.getY() + 1.2, e.getZ());
+        return CarRenderer.darkOut(w) || Math.max(w.getBrightness(LightLayer.SKY, at), w.getBrightness(LightLayer.BLOCK, at)) < 9;
     }
 
     /** Where the lamps are: {x either side, y, z} in blocks, model space; x 0 is a single lamp; null for none. */
@@ -149,16 +148,16 @@ public final class Headlights {
     }
 
     /** The same for a plain light level (0..15). */
-    public static int level(int was, net.minecraft.world.BlockRenderView world, BlockPos pos) {
+    public static int level(int was, net.minecraft.client.renderer.block.BlockAndTintGetter world, BlockPos pos) {
         if (was >= 15) {
             return was;
         }
         int mine = (int) Math.round(lightAt(pos.getX(), pos.getY(), pos.getZ()));
-        return mine > was && !world.getBlockState(pos).isOpaqueFullCube() ? mine : was;
+        return mine > was && !world.getBlockState(pos).isSolidRender() ? mine : was;
     }
 
-    static void tick(MinecraftClient mc) {
-        if (mc.world == null || mc.player == null) {
+    static void tick(Minecraft mc) {
+        if (mc.level == null || mc.player == null) {
             beams = new Beam[0];
             litSections.clear();
             last.clear();
@@ -169,19 +168,19 @@ public final class Headlights {
             return;
         }
         List<CarEntity> lit = new ArrayList<>();
-        for (Entity e : mc.world.getEntities()) {
-            if (ClientPrefs.Pref.BEAMS.on() && e instanceof CarEntity c && c.squaredDistanceTo(mc.player) < WATCH * WATCH && on(c) && lamps(c.getCarType()) != null
-                    && (CarRenderer.darkOut(mc.world) || dark(c))) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (ClientPrefs.Pref.BEAMS.on() && e instanceof CarEntity c && c.distanceToSqr(mc.player) < WATCH * WATCH && on(c) && lamps(c.getCarType()) != null
+                    && (CarRenderer.darkOut(mc.level) || dark(c))) {
                 lit.add(c);
             }
         }
-        lit.sort(java.util.Comparator.comparingDouble(c -> c.squaredDistanceTo(mc.player)));
+        lit.sort(java.util.Comparator.comparingDouble(c -> c.distanceToSqr(mc.player)));
         if (lit.size() > 12) {
             lit = lit.subList(0, 12);
         }
         List<double[]> now = new ArrayList<>();
         for (CarEntity c : lit) {
-            now.add(new double[]{c.getId(), c.getX(), c.getY(), c.getZ(), c.getYaw(), c.getLights() == 2 ? 1 : 0, c.groundPitch});
+            now.add(new double[]{c.getId(), c.getX(), c.getY(), c.getZ(), c.getYRot(), c.getLights() == 2 ? 1 : 0, c.groundPitch});
         }
         if (same(now)) {
             return;
@@ -197,9 +196,8 @@ public final class Headlights {
         redo.addAll(sections);
         litSections = sections;
         for (long s : redo) {
-            int x = net.minecraft.util.math.ChunkSectionPos.unpackX(s) << 4, y = net.minecraft.util.math.ChunkSectionPos.unpackY(s) << 4,
-                    z = net.minecraft.util.math.ChunkSectionPos.unpackZ(s) << 4;
-            mc.worldRenderer.scheduleBlockRenders(x + 1, y + 1, z + 1, x + 14, y + 14, z + 14);        // one section: it adds a block around
+            int x = net.minecraft.core.SectionPos.x(s), y = net.minecraft.core.SectionPos.y(s), z = net.minecraft.core.SectionPos.z(s);
+            mc.level.setSectionRangeDirty(x, y, z, x, y, z);
         }
         wait = 1;                                                            // every other tick is plenty, and easy on the chunk builder
     }
@@ -211,25 +209,25 @@ public final class Headlights {
         for (int i = 0; i < now.size(); i++) {
             double[] a = now.get(i), b = last.get(i);
             if (a[0] != b[0] || a[5] != b[5] || Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) + Math.abs(a[3] - b[3]) > 0.12
-                    || Math.abs(MathHelper.wrapDegrees(a[4] - b[4])) > 0.7 || Math.abs(a[6] - b[6]) > 2) {
+                    || Math.abs(Mth.wrapDegrees(a[4] - b[4])) > 0.7 || Math.abs(a[6] - b[6]) > 2) {
                 return false;
             }
         }
         return true;
     }
 
-    private static Beam beam(MinecraftClient mc, CarEntity car, Set<Long> sections) {
+    private static Beam beam(Minecraft mc, CarEntity car, Set<Long> sections) {
         CarType t = car.getCarType();
         float[] p = lamps(t);
         boolean high = car.getLights() == 2, bike = p[0] == 0;
         Beam b = new Beam();
-        double r = Math.toRadians(car.getYaw());
+        double r = Math.toRadians(car.getYRot());
         b.fx = -Math.sin(r);
         b.fz = Math.cos(r);
         b.x = car.getX() + b.fx * p[2];
         b.y = car.getY() + p[1] + car.rideOffset();
         b.z = car.getZ() + b.fz * p[2];
-        b.slope = -Math.tan(Math.toRadians(MathHelper.clamp(car.groundPitch, -40, 40)));
+        b.slope = -Math.tan(Math.toRadians(Math.clamp(car.groundPitch, -40, 40)));
         int family = t.design != null ? CarSpec.family(t.onlyEra) : CarSpec.era(car.getSpec());
         double age = t.design != null && t.design.decade <= Design.E50 ? 0.7 : family == CarSpec.SEVENTIES ? 0.8 : family == CarSpec.CLASSIC ? 0.88 : family == CarSpec.MODERN ? 1.12 : 1;
         b.range = (high ? 44 : 25) * age * (bike ? 0.9 : 1);
@@ -237,10 +235,10 @@ public final class Headlights {
         b.up = high ? 1.6 : 0.7;
         for (int i = 0; i < RAYS; i++) {
             double side = (i / (double) (RAYS - 1) * 2 - 1), w = 1.1 + b.range * b.spread;
-            Vec3d from = new Vec3d(b.x, b.y + 0.15, b.z);
-            Vec3d to = from.add(b.fx * b.range + b.fz * side * w, b.slope * b.range + 0.2, b.fz * b.range - b.fx * side * w);
-            HitResult hit = mc.world.raycast(new RaycastContext(from, to, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, car));
-            Vec3d d = hit.getPos().subtract(from);
+            Vec3 from = new Vec3(b.x, b.y + 0.15, b.z);
+            Vec3 to = from.add(b.fx * b.range + b.fz * side * w, b.slope * b.range + 0.2, b.fz * b.range - b.fx * side * w);
+            HitResult hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, car));
+            Vec3 d = hit.getLocation().subtract(from);
             b.reach[i] = hit.getType() == HitResult.Type.MISS ? b.range + 2 : d.x * b.fx + d.z * b.fz;
         }
         for (double f = 0; f <= b.range + 3; f += 4) {
@@ -248,8 +246,8 @@ public final class Headlights {
             for (double l = -w; l <= w + 3.9; l += 4) {
                 double ll = Math.min(l, w);
                 for (double v = -4; v <= 5; v += 4.5) {
-                    sections.add(net.minecraft.util.math.ChunkSectionPos.asLong(MathHelper.floor(b.x + b.fx * f + b.fz * ll) >> 4,
-                            MathHelper.floor(b.y + b.slope * f + v) >> 4, MathHelper.floor(b.z + b.fz * f - b.fx * ll) >> 4));
+                    sections.add(net.minecraft.core.SectionPos.asLong(Mth.floor(b.x + b.fx * f + b.fz * ll) >> 4,
+                            Mth.floor(b.y + b.slope * f + v) >> 4, Mth.floor(b.z + b.fz * f - b.fx * ll) >> 4));
                 }
             }
         }
@@ -258,20 +256,20 @@ public final class Headlights {
 
     // ------------------------------------------------------------------ the shafts and the glare
 
-    static void render(WorldRenderContext ctx) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.world == null || ctx.consumers() == null) {
+    static void render(LevelSubmitContext ctx) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
             return;
         }
-        boolean night = CarRenderer.darkOut(mc.world);
-        VertexConsumerProvider.Immediate vcp = mc.getBufferBuilders().getEntityVertexConsumers();
-        RenderLayer layer = GlassLayer.glow();
+        boolean night = CarRenderer.darkOut(mc.level);
+        Batch vcp = new Batch(ctx.submitNodeCollector());
+        RenderType layer = GlassLayer.glow();
         VertexConsumer vc = null;
-        MatrixStack ms = ctx.matrices();
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-        float td = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
-        for (Entity e : mc.world.getEntities()) {
-            if (!(e instanceof CarEntity car) || car.squaredDistanceTo(cam) > 96 * 96 || !on(car)) {
+        PoseStack ms = ctx.poseStack();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        float td = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (!(e instanceof CarEntity car) || car.distanceToSqr(cam) > 96 * 96 || !on(car)) {
                 continue;
             }
             float[] p = lamps(car.getCarType());
@@ -282,20 +280,20 @@ public final class Headlights {
             if (vc == null) {
                 vc = vcp.getBuffer(layer);
             }
-            Vec3d at = car.getLerpedPos(td);
-            ms.push();
-            ms.translate(at.x - cam.x, at.y - cam.y + MathHelper.lerp(td, car.prevStepOffset, car.stepOffset), at.z - cam.z);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-car.getYaw(td)));
-            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.lerp(td, car.prevGroundPitch, car.groundPitch)));
-            ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(td, car.prevGroundRoll, car.groundRoll)));
+            Vec3 at = car.getPosition(td);
+            ms.pushPose();
+            ms.translate(at.x - cam.x, at.y - cam.y + Mth.lerp(td, car.prevStepOffset, car.stepOffset), at.z - cam.z);
+            ms.rotate(Axis.YP.rotationDegrees(-car.getViewYRot(td)));
+            ms.rotate(Axis.XP.rotationDegrees(Mth.lerp(td, car.prevGroundPitch, car.groundPitch)));
+            ms.rotate(Axis.ZP.rotationDegrees(Mth.lerp(td, car.prevGroundRoll, car.groundRoll)));
             ms.translate(0, car.rideOffset(), 0);
-            Matrix4f m = ms.peek().getPositionMatrix();
+            Matrix4f m = ms.last().pose();
             int family = CarSpec.family(CarSpec.era(car.getSpec()));
             int[] c = family == CarSpec.SEVENTIES ? new int[]{255, 214, 150} : family == CarSpec.CLASSIC ? new int[]{255, 228, 178}
                     : family == CarSpec.MID ? new int[]{255, 242, 214} : new int[]{222, 236, 255};
-            double r = Math.toRadians(car.getYaw(td));
-            Vec3d fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r)), look = cam.subtract(at.add(fwd.multiply(p[2]))).normalize();
-            float facing = (float) MathHelper.clamp(look.dotProduct(fwd) * 1.6, 0, 1);
+            double r = Math.toRadians(car.getViewYRot(td));
+            Vec3 fwd = new Vec3(-Math.sin(r), 0, Math.cos(r)), look = cam.subtract(at.add(fwd.scale(p[2]))).normalize();
+            float facing = (float) Math.clamp(look.dot(fwd) * 1.6, 0, 1);
             boolean high = car.getLights() == 2;
             for (int s = p[0] == 0 ? 1 : -1; s <= 1; s += 2) {
                 float x = s * p[0];
@@ -308,10 +306,10 @@ public final class Headlights {
                     glare(vc, m, x, p[1], p[2] + 0.06f, high ? 0.8f : 0.6f, c, (int) (22 * facing * strength));
                 }
             }
-            ms.pop();
+            ms.popPose();
         }
         if (vc != null) {
-            vcp.draw(layer);
+            vcp.send();
         }
     }
 
@@ -325,10 +323,10 @@ public final class Headlights {
     }
 
     private static void fan(VertexConsumer vc, Matrix4f m, float x, float y, float z, float x1, float y1, float z1, float nx, float ny, float fx, float fy, int[] c, int a) {
-        vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
-        vc.vertex(m, x + nx, y + ny, z).color(c[0], c[1], c[2], 0);
-        vc.vertex(m, x1 + fx, y1 + fy, z1).color(c[0], c[1], c[2], 0);
-        vc.vertex(m, x1, y1, z1).color(c[0], c[1], c[2], 0);
+        vc.addVertex(m, x, y, z).setColor(c[0], c[1], c[2], a);
+        vc.addVertex(m, x + nx, y + ny, z).setColor(c[0], c[1], c[2], 0);
+        vc.addVertex(m, x1 + fx, y1 + fy, z1).setColor(c[0], c[1], c[2], 0);
+        vc.addVertex(m, x1, y1, z1).setColor(c[0], c[1], c[2], 0);
     }
 
     /** An octagonal glow facing forwards, bright in the middle. */
@@ -337,10 +335,10 @@ public final class Headlights {
         float[][] o = {{r, -k}, {r, k}, {k, r}, {-k, r}, {-r, k}, {-r, -k}, {-k, -r}, {k, -r}};
         for (int i = 0; i < 8; i++) {
             float[] p = o[i], q = o[(i + 1) % 8];
-            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
-            vc.vertex(m, x + p[0], y + p[1], z).color(c[0], c[1], c[2], 0);
-            vc.vertex(m, x + q[0], y + q[1], z).color(c[0], c[1], c[2], 0);
-            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
+            vc.addVertex(m, x, y, z).setColor(c[0], c[1], c[2], a);
+            vc.addVertex(m, x + p[0], y + p[1], z).setColor(c[0], c[1], c[2], 0);
+            vc.addVertex(m, x + q[0], y + q[1], z).setColor(c[0], c[1], c[2], 0);
+            vc.addVertex(m, x, y, z).setColor(c[0], c[1], c[2], a);
         }
     }
 }

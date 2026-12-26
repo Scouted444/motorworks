@@ -7,28 +7,22 @@
     {
      "type": "minecraft:item",
      "name": "motorworks:asphalt_slab",
-     "functions": [
-      {
-       "function": "minecraft:set_count",
-       "count": 2,
-       "conditions": [
-        {
-         "condition": "minecraft:block_state_property",
-         "block": "motorworks:asphalt_slab",
-         "properties": {
-          "type": "double"
-         }
-        }
-       ]
+     "modifier": {
+      "type": "minecraft:set_count",
+      "count": 2,
+      "condition": {
+       "type": "minecraft:match_block",
+       "blocks": "motorworks:asphalt_slab",
+       "state": {
+        "type": "double"
+       }
       }
-     ]
+     }
     }
    ],
-   "conditions": [
-    {
-     "condition": "minecraft:survives_explosion"
-    }
-   ]
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   }
   }
  ]
 }

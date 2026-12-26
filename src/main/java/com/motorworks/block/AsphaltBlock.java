@@ -1,31 +1,26 @@
 package com.motorworks.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /** Asphalt, plain or painted. The Road Paint Roller chooses the marking and which way it points. */
-public class AsphaltBlock extends HorizontalFacingBlock {
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends HorizontalFacingBlock> getCodec() {
-        return createCodec(s -> this);
-    }
-
+public class AsphaltBlock extends HorizontalDirectionalBlock {
     /** 0 = no paint; the rest in the order of NAMES. */
-    public static final IntProperty MARKING = IntProperty.of("marking", 0, 15);
+    public static final IntegerProperty MARKING = IntegerProperty.create("marking", 0, 15);
     public static final String[] NAMES = {"Bare asphalt", "White line", "White dash", "Yellow line", "Yellow dash", "Double yellow line", "Edge line", "Corner",
             "T-junction", "Zebra crossing", "Stop line", "Arrow ahead", "Arrow left", "Arrow right", "Keep clear", "Cross"};
 
-    public AsphaltBlock(Settings settings) {
+    public AsphaltBlock(Properties settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(MARKING, 0));
+        registerDefaultState(getStateDefinition().any().setValue(FACING, Direction.NORTH).setValue(MARKING, 0));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, MARKING);
     }
 }

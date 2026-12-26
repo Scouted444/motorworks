@@ -1,18 +1,17 @@
 package com.motorworks;
 
-import net.minecraft.storage.WriteView;
-import net.minecraft.storage.ReadView;
 import com.motorworks.mc.Saves;
-import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.util.math.BlockPos;
-
 import java.util.function.Consumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 /** Holds the CD in a CD Player and syncs it to clients, which play it (see client.CarAudio). */
 public class CdPlayerBlockEntity extends BlockEntity {
@@ -31,36 +30,36 @@ public class CdPlayerBlockEntity extends BlockEntity {
 
     public void setSlot(String slot) {
         this.slot = slot == null ? "" : slot;
-        markDirty();
-        if (world != null) {
-            world.updateListeners(pos, getCachedState(), getCachedState(), 3);
-            BlockState s = world.getBlockState(pos);
-            if (!world.isClient() && s.getBlock() instanceof CdPlayerBlock && s.get(CdPlayerBlock.PLAYING) == this.slot.isEmpty()) {
-                world.setBlockState(pos, s.with(CdPlayerBlock.PLAYING, !this.slot.isEmpty()));
+        setChanged();
+        if (level != null) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+            BlockState s = level.getBlockState(worldPosition);
+            if (!level.isClientSide() && s.getBlock() instanceof CdPlayerBlock && s.getValue(CdPlayerBlock.PLAYING) == this.slot.isEmpty()) {
+                level.setBlockAndUpdate(worldPosition, s.setValue(CdPlayerBlock.PLAYING, !this.slot.isEmpty()));
             }
         }
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        NbtCompound nbt = new NbtCompound();
+    protected void saveAdditional(ValueOutput view) {
+        CompoundTag nbt = new CompoundTag();
         nbt.putString("Cd", slot);
         Saves.close(view, nbt);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        NbtCompound nbt = Saves.open(view);
-        slot = nbt.getString("Cd", "");
+    protected void loadAdditional(ValueInput view) {
+        CompoundTag nbt = Saves.open(view);
+        slot = nbt.getStringOr("Cd", "");
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
-        return createNbt(reg);
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider reg) {
+        return saveWithoutMetadata(reg);
     }
 }

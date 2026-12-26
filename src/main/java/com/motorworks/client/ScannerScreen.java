@@ -7,10 +7,9 @@ import com.motorworks.Palette;
 import com.motorworks.fuel.Fuel;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.text.Text;
-
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,14 +21,15 @@ public class ScannerScreen extends Screen {
     private final CarEntity car;
 
     public ScannerScreen(CarEntity car) {
-        super(Text.literal("Diagnostic scanner"));
+        super(Component.literal("Diagnostic scanner"));
         this.car = car;
     }
 
     @Override
-    public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mouseX = ctx.mouseX(), mouseY = ctx.mouseY();
         if (car.isRemoved()) {
-            close();
+            onClose();
             return;
         }
         int x = (width - W) / 2, y = (height - H) / 2;
@@ -46,9 +46,9 @@ public class ScannerScreen extends Screen {
 
         CarType t = car.getCarType();
         int spec = car.getSpec(), lx = x + 17, y1 = y + 17;
-        ctx.drawText(textRenderer, textRenderer.trimToWidth(car.modelText().getString(), W - 34), lx, y1, SEG, false);
+        ctx.text(font, font.plainSubstrByWidth(car.modelText().getString(), W - 34), lx, y1, SEG, false);
         String kind = t.design != null ? t.design.segmentName() + ", " + t.brand.country : CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model";
-        ctx.drawText(textRenderer, kind, lx, y1 + 11, DIM, false);
+        ctx.text(font, kind, lx, y1 + 11, DIM, false);
         ctx.fill(lx, y1 + 22, x + W - 17, y1 + 23, SEG);
 
         List<String[]> rows = new ArrayList<>();
@@ -62,25 +62,25 @@ public class ScannerScreen extends Screen {
         rows.add(new String[]{"Condition", Math.round(car.getCondition()) + "%"});
         int yy = y1 + 28;
         for (String[] r : rows) {
-            ctx.drawText(textRenderer, r[0], lx, yy, DIM, false);
-            ctx.drawText(textRenderer, r[1], x + W - 17 - textRenderer.getWidth(r[1]), yy, SEG, false);
+            ctx.text(font, r[0], lx, yy, DIM, false);
+            ctx.text(font, r[1], x + W - 17 - font.width(r[1]), yy, SEG, false);
             yy += 10;
         }
         if (!t.sail) {                                              // the tank, as a bar of LCD segments
             double full = car.getFuel() / Math.max(1, car.fuelCapacity());
             String amount = Fuel.format(car.getFuel()) + " / " + (int) car.fuelCapacity() + (t.electric ? "" : " L");
-            ctx.drawText(textRenderer, t.electric ? "Charge" : "Fuel", lx, yy + 1, DIM, false);
-            ctx.drawText(textRenderer, amount, x + W - 17 - textRenderer.getWidth(amount), yy + 1, SEG, false);
-            int bx = lx + 42, bw = x + W - 23 - textRenderer.getWidth(amount) - bx, n = bw / 5;
+            ctx.text(font, t.electric ? "Charge" : "Fuel", lx, yy + 1, DIM, false);
+            ctx.text(font, amount, x + W - 17 - font.width(amount), yy + 1, SEG, false);
+            int bx = lx + 42, bw = x + W - 23 - font.width(amount) - bx, n = bw / 5;
             for (int i = 0; i < n; i++) {
                 ctx.fill(bx + i * 5, yy, bx + i * 5 + 4, yy + 8, (i + 0.5) / n <= full ? SEG : 0xFF8CA07A);
             }
         }
-        ctx.drawText(textRenderer, "Esc to close", x + W / 2 - textRenderer.getWidth("Esc to close") / 2, y + H - 15, 0xFF9AA0AA, false);
+        ctx.text(font, "Esc to close", x + W / 2 - font.width("Esc to close") / 2, y + H - 15, 0xFF9AA0AA, false);
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

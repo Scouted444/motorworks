@@ -1,28 +1,27 @@
 package com.motorworks;
 
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.particle.DustParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
 import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 /** The hand tools you use on (or around) cars. What each one does is decided by {@link Kind}. */
 public class ToolItem extends Item {
@@ -53,7 +52,7 @@ public class ToolItem extends Item {
 
     /** Screens and sounds that only exist on the client, filled in by MotorworksClient. */
     public static Runnable openCatalogue, radarTrigger;
-    public static Consumer<Hand> openPalette;
+    public static Consumer<InteractionHand> openPalette;
     public static Consumer<CarEntity> openScanner;
 
     private static final double FOB_RANGE = 128;
@@ -61,15 +60,15 @@ public class ToolItem extends Item {
     public final Kind kind;
 
     public ToolItem(Kind kind) {
-        super(kind.uses > 0 ? com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).maxDamage(kind.uses) : com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).maxCount(1));
+        super(kind.uses > 0 ? com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).durability(kind.uses) : com.motorworks.mc.Reg.item(com.motorworks.mc.Ids.of(kind.id)).stacksTo(1));
         this.kind = kind;
     }
 
     // ------------------------------------------------------------------ spray gun colour
 
     public static int color(ItemStack stack) {
-        NbtCompound n = Data.of(stack);
-        return n != null && n.contains("Color") ? Palette.clamp(n.getInt("Color", 0)) : 14;
+        CompoundTag n = Data.of(stack);
+        return n != null && n.contains("Color") ? Palette.clamp(n.getIntOr("Color", 0)) : 14;
     }
 
     public static void setColor(ItemStack stack, int color) {
@@ -79,43 +78,43 @@ public class ToolItem extends Item {
     // ------------------------------------------------------------------ in the air
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
         switch (kind) {
             case CATALOGUE -> {
-                if (world.isClient() && openCatalogue != null) {
+                if (world.isClientSide() && openCatalogue != null) {
                     openCatalogue.run();
                 }
             }
             case SPRAY_GUN -> {
-                if (world.isClient() && openPalette != null) {
+                if (world.isClientSide() && openPalette != null) {
                     openPalette.accept(hand);
                 }
             }
             case RADAR_GUN -> {
-                if (world.isClient() && radarTrigger != null) {
+                if (world.isClientSide() && radarTrigger != null) {
                     radarTrigger.run();
                 }
-                return ActionResult.CONSUME;
+                return InteractionResult.CONSUME;
             }
             case KEY_FOB -> {
-                if (user instanceof ServerPlayerEntity sp) {
+                if (user instanceof ServerPlayer sp) {
                     fob(sp, stack);
                 }
-                user.getItemCooldownManager().set(user.getStackInHand(hand), 10);
+                user.getCooldowns().addCooldown(user.getItemInHand(hand), 10);
             }
             default -> {
-                if (!world.isClient()) {
-                    user.sendMessage(Text.literal("Use it on a car"), true);
+                if (!world.isClientSide()) {
+                    user.sendOverlayMessage(Component.literal("Use it on a car"));
                 }
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     /** Points the fob at the paired car, or failing that the nearest car you own. */
-    private void fob(ServerPlayerEntity player, ItemStack stack) {
-        ServerWorld world = player.getEntityWorld();
+    private void fob(ServerPlayer player, ItemStack stack) {
+        ServerLevel world = player.level();
         CarEntity car = null;
         java.util.UUID id = Data.uuid(stack, "Car");
         boolean paired = id != null;
@@ -124,72 +123,72 @@ public class ToolItem extends Item {
         }
         if (car == null && !paired) {
             double best = FOB_RANGE * FOB_RANGE;
-            for (CarEntity c : world.getEntitiesByClass(CarEntity.class, player.getBoundingBox().expand(FOB_RANGE), c -> player.getUuid().equals(c.getOwner()))) {
-                if (c.squaredDistanceTo(player) < best) {
-                    best = c.squaredDistanceTo(player);
+            for (CarEntity c : world.getEntitiesOfClass(CarEntity.class, player.getBoundingBox().inflate(FOB_RANGE), c -> player.getUUID().equals(c.getOwner()))) {
+                if (c.distanceToSqr(player) < best) {
+                    best = c.distanceToSqr(player);
                     car = c;
                 }
             }
         }
-        if (car == null || car.squaredDistanceTo(player) > FOB_RANGE * FOB_RANGE) {
-            player.sendMessage(Text.literal(paired ? "No signal: your car is out of range" : "None of your cars are in range"), true);
-            world.playSound(null, player.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.3f, 0.7f);
+        if (car == null || car.distanceToSqr(player) > FOB_RANGE * FOB_RANGE) {
+            player.sendOverlayMessage(Component.literal(paired ? "No signal: your car is out of range" : "None of your cars are in range"));
+            world.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3f, 0.7f);
             return;
         }
-        world.playSound(null, player.getBlockPos(), SoundEvents.UI_BUTTON_CLICK.value(), SoundCategory.PLAYERS, 0.3f, 1.8f);
-        if (!player.isSneaking()) {
+        world.playSound(null, player.blockPosition(), SoundEvents.UI_BUTTON_CLICK.value(), SoundSource.PLAYERS, 0.3f, 1.8f);
+        if (!player.isShiftKeyDown()) {
             car.toggleLock(player);
             return;
         }
         car.flashLights(60);
-        car.getEntityWorld().playSound(null, car.getX(), car.getY(), car.getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 3f, 1.7f);
+        car.level().playSound(null, car.getX(), car.getY(), car.getZ(), ModSounds.HORN, SoundSource.NEUTRAL, 3f, 1.7f);
         for (int i = 0; i < 40; i++) {                              // a column of sparks to walk towards
-            world.spawnParticles(player, ParticleTypes.END_ROD, true, true, car.getX(), car.getY() + 2 + i * 0.5, car.getZ(), 2, 0.05, 0.1, 0.05, 0.0);
+            world.sendParticles(player, ParticleTypes.END_ROD, true, true, car.getX(), car.getY() + 2 + i * 0.5, car.getZ(), 2, 0.05, 0.1, 0.05, 0.0);
         }
         double dx = car.getX() - player.getX(), dz = car.getZ() - player.getZ();
-        float bearing = MathHelper.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - player.getYaw());
+        float bearing = Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-dx, dz)) - player.getYRot());
         String way = Math.abs(bearing) < 30 ? "straight ahead" : Math.abs(bearing) > 150 ? "behind you"
                 : (Math.abs(bearing) < 60 ? "ahead to the " : Math.abs(bearing) > 120 ? "behind to the " : "to the ") + (bearing > 0 ? "right" : "left");
-        player.sendMessage(Text.literal("Your car is " + Math.round(Math.sqrt(dx * dx + dz * dz)) + " blocks away, " + way), true);
+        player.sendOverlayMessage(Component.literal("Your car is " + Math.round(Math.sqrt(dx * dx + dz * dz)) + " blocks away, " + way));
     }
 
     // ------------------------------------------------------------------ on a car
 
     /** Using this tool on a car: the result, or null to carry on as if it were an ordinary item. */
-    public ActionResult useOnCar(CarEntity car, PlayerEntity player, Hand hand, ItemStack stack) {
-        World world = car.getEntityWorld();
-        boolean client = world.isClient();
+    public InteractionResult useOnCar(CarEntity car, Player player, InteractionHand hand, ItemStack stack) {
+        Level world = car.level();
+        boolean client = world.isClientSide();
         switch (kind) {
             case SCANNER -> {
                 if (client && openScanner != null) {
                     openScanner.accept(car);
                 }
                 if (!client) {
-                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_BIT.value(), SoundCategory.PLAYERS, 0.5f, 1.6f);
+                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.PLAYERS, 0.5f, 1.6f);
                 }
             }
             case KEY_FOB -> {
                 if (!client) {
                     if (car.getOwner() == null) {
-                        car.setOwner(player.getUuid());
+                        car.setOwner(player.getUUID());
                     }
-                    if (!car.getOwner().equals(player.getUuid())) {
-                        player.sendMessage(Text.literal("This isn't your car"), true);
-                    } else if (car.getUuid().equals(Data.uuid(stack, "Car"))) {
+                    if (!car.getOwner().equals(player.getUUID())) {
+                        player.sendOverlayMessage(Component.literal("This isn't your car"));
+                    } else if (car.getUUID().equals(Data.uuid(stack, "Car"))) {
                         car.toggleLock(player);
                     } else {
-                        Data.putUuid(stack, "Car", car.getUuid());
+                        Data.putUuid(stack, "Car", car.getUUID());
                         Data.putString(stack, "CarName", car.modelText().getString());
-                        player.sendMessage(Text.literal("Key paired with your ").append(car.modelText()), true);
+                        player.sendOverlayMessage(Component.literal("Key paired with your ").append(car.modelText()));
                         car.flashLights(12);
-                        world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.6f, 1.8f);
+                        world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 0.6f, 1.8f);
                     }
                 }
             }
             case SPRAY_GUN -> {
                 if (!car.getCarType().isPaintable()) {
                     say(player, client, "This one can't be repainted");
-                } else if (player.isSneaking()) {
+                } else if (player.isShiftKeyDown()) {
                     if (!client) {
                         setColor(stack, car.getColor());
                     }
@@ -198,20 +197,20 @@ public class ToolItem extends Item {
                     say(player, client, "This car is locked");
                 } else if (car.getColor() == color(stack)) {
                     say(player, client, "It's already " + Palette.NAMES[color(stack)]);
-                } else if (world instanceof ServerWorld sw) {
+                } else if (world instanceof ServerLevel sw) {
                     int c = color(stack), rgb = Palette.rgb(c);
                     car.setColor(c);
                     float[] ext = car.getCarType().extent();
-                    double r = Math.toRadians(car.getYaw());
-                    DustParticleEffect dust = new DustParticleEffect(rgb & 0xFFFFFF, 1.6f);
+                    double r = Math.toRadians(car.getYRot());
+                    DustParticleOptions dust = new DustParticleOptions(rgb & 0xFFFFFF, 1.6f);
                     for (int i = 0; i < 48; i++) {
                         double s = (i & 1) == 0 ? 1 : -1, z = ext[1] + (ext[2] - ext[1]) * (i / 48.0), x = s * (ext[0] + 0.15);
-                        sw.spawnParticles(dust, car.getX() + x * Math.cos(r) - z * Math.sin(r), car.getY() + 0.5 + world.random.nextDouble() * 0.8,
+                        sw.sendParticles(dust, car.getX() + x * Math.cos(r) - z * Math.sin(r), car.getY() + 0.5 + world.getRandom().nextDouble() * 0.8,
                                 car.getZ() + x * Math.sin(r) + z * Math.cos(r), 2, 0.08, 0.15, 0.08, 0);
                     }
-                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.35f, 1.9f);
+                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.35f, 1.9f);
                     say(player, false, "Resprayed in " + Palette.NAMES[c]);
-                    stack.damage(1, player, hand == Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
+                    stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND ? net.minecraft.world.entity.EquipmentSlot.MAINHAND : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
                 }
             }
             case RIM_WRENCH -> {
@@ -220,41 +219,41 @@ public class ToolItem extends Item {
                 } else if (!car.allows(player)) {
                     say(player, client, "This car is locked");
                 } else if (!client) {
-                    int count = CarSpec.WHEEL_NAMES.length + 1, w = Math.floorMod(CarSpec.wheel(car.getSpec()) + 1 + (player.isSneaking() ? -1 : 1), count) - 1;
+                    int count = CarSpec.WHEEL_NAMES.length + 1, w = Math.floorMod(CarSpec.wheel(car.getSpec()) + 1 + (player.isShiftKeyDown() ? -1 : 1), count) - 1;
                     car.setSpec(CarSpec.withWheel(car.getSpec(), w));
                     say(player, false, "Wheels: " + (w < 0 ? "Factory" : CarSpec.WHEEL_NAMES[w]));
-                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.ITEM_SPYGLASS_USE, SoundCategory.PLAYERS, 0.8f, 0.7f);
-                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.9f, 1.2f);
+                    world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.8f, 0.7f);
+                    world.playSound(null, car.getX(), car.getY(), car.getZ(), com.motorworks.mc.Sounds.CHAIN_PLACE, SoundSource.PLAYERS, 0.9f, 1.2f);
                 }
             }
             default -> {
                 return null;                                        // the catalogue and radar gun don't touch the car
             }
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
-    private static void say(PlayerEntity player, boolean client, String text) {
+    private static void say(Player player, boolean client, String text) {
         if (!client) {
-            player.sendMessage(Text.literal(text), true);
+            player.sendOverlayMessage(Component.literal(text));
         }
     }
 
     // ------------------------------------------------------------------ tooltip
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
         if (kind == Kind.SPRAY_GUN) {
-            tooltip.accept(Text.literal("Loaded with " + Palette.NAMES[color(stack)]).styled(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
+            tooltip.accept(Component.literal("Loaded with " + Palette.NAMES[color(stack)]).withStyle(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
         }
         if (kind == Kind.KEY_FOB && Data.has(stack, "CarName")) {
-            Text car = Text.literal(Data.of(stack).getString("CarName", ""));
+            Component car = Component.literal(Data.of(stack).getStringOr("CarName", ""));
             if (car != null) {
-                tooltip.accept(Text.literal("Paired with ").append(car).formatted(Formatting.AQUA));
+                tooltip.accept(Component.literal("Paired with ").append(car).withStyle(ChatFormatting.AQUA));
             }
         }
         for (String line : kind.help) {
-            tooltip.accept(Text.literal(line).formatted(Formatting.GRAY));
+            tooltip.accept(Component.literal(line).withStyle(ChatFormatting.GRAY));
         }
     }
 }

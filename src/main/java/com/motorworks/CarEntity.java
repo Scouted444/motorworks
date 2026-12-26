@@ -1,38 +1,37 @@
 package com.motorworks;
 
-import net.minecraft.storage.WriteView;
-import net.minecraft.storage.ReadView;
 import com.motorworks.mc.Saves;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Ids;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.MovementType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.DyeItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A drivable car.
@@ -42,7 +41,7 @@ import net.minecraft.world.World;
  */
 public class CarEntity extends Entity implements HasCargo {
     @Override
-    public net.minecraft.inventory.SimpleInventory hold() {
+    public net.minecraft.world.SimpleContainer hold() {
         return locked ? null : cargo();                          // (a locked car keeps hoppers out as well)
     }
 
@@ -64,37 +63,37 @@ public class CarEntity extends Entity implements HasCargo {
         }
     };
 
-    private static final TrackedData<Integer> COLOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Model year and upgrades, packed by {@link CarSpec}. */
-    private static final TrackedData<Integer> SPEC = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> SPEC = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Car audio: -1 off, 0..n radio station, RADIO_CD = the CD in the slot. Everyone in the car hears it. */
-    private static final TrackedData<Integer> RADIO = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> RADIO = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** The CD in the slot: "" empty, "file:<song file>" a burned CD, or "disc:<item id>" a music disc. */
-    private static final TrackedData<String> CD = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final EntityDataAccessor<String> CD = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     /** Indicators: 0 off, 1 left, 2 right, 3 hazards. */
-    private static final TrackedData<Integer> SIGNAL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> SIGNAL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Police cars: 0 off, 1 lights, 2 lights and siren. */
-    private static final TrackedData<Integer> LIGHTS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> POLICE_MODE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> LIGHTS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> POLICE_MODE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Police radio channel 1..9. */
-    private static final TrackedData<Integer> RADIO_CHANNEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> RADIO_CHANNEL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** The laptop mounted in a police car (empty if none). */
-    private static final TrackedData<ItemStack> LAPTOP = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
+    private static final EntityDataAccessor<ItemStack> LAPTOP = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.ITEM_STACK);
     /** Litres in the tank; -1 = never set (a brand new car comes full). */
-    private static final TrackedData<Float> FUEL = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final EntityDataAccessor<Float> FUEL = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     /** The fuel filler door is open; a pump's nozzle is in the filler. */
-    private static final TrackedData<Boolean> FUEL_DOOR = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> NOZZLE_IN = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> FUEL_DOOR = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> NOZZLE_IN = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.BOOLEAN);
     /** The number plate; empty = the car's own registration, made from its id. */
-    private static final TrackedData<String> PLATE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final EntityDataAccessor<String> PLATE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     /** Number plate style: 0 classic, 1 yellow, 2 black, 3 blue, 4 green. */
-    private static final TrackedData<Integer> PLATE_STYLE = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> PLATE_STYLE = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Open doors: bit (2 * door + side), side 0 left / 1 right. */
-    private static final TrackedData<Integer> DOORS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> DOORS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.INT);
     /** Who sits where: "entityId:seat,..." (the driver is whoever is in seat 0). */
-    private static final TrackedData<String> SEATS = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final EntityDataAccessor<String> SEATS = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.STRING);
     /** Mechanical condition, 100 = as new. Crashes wear it down; a Repair Kit or a Car Lift puts it right. */
-    private static final TrackedData<Float> CONDITION = DataTracker.registerData(CarEntity.class, TrackedDataHandlerRegistry.FLOAT);
+    private static final EntityDataAccessor<Float> CONDITION = SynchedEntityData.defineId(CarEntity.class, EntityDataSerializers.FLOAT);
     public static final int SIGNAL_OFF = 0, SIGNAL_LEFT = 1, SIGNAL_RIGHT = 2, SIGNAL_HAZARD = 3;
 
     /** Whoever placed (or bought) the car; only they can lock and unlock it. */
@@ -133,7 +132,7 @@ public class CarEntity extends Entity implements HasCargo {
     private boolean holding;
 
     private boolean grounded() {
-        return isOnGround() || holding;
+        return onGround() || holding;
     }
     /** A trailer on the hook reports its weight here every tick. */
     private int towTicks;
@@ -186,102 +185,102 @@ public class CarEntity extends Entity implements HasCargo {
     private float trailYaw, paceYaw;
     private boolean engineStarted;
 
-    public CarEntity(EntityType<?> type, World world, CarType carType) {
+    public CarEntity(EntityType<?> type, Level world, CarType carType) {
         super(type, world);
         this.carType = carType;
-        this.dataTracker.set(COLOR, carType.defaultColor);
-        this.dataTracker.set(SPEC, carType.defaultSpec());
+        this.entityData.set(COLOR, carType.defaultColor);
+        this.entityData.set(SPEC, carType.defaultSpec());
     }
 
     // ------------------------------------------------------------------ data
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
         // NOTE: runs from the Entity constructor, before our fields are assigned.
-        builder.add(COLOR, 14);
-        builder.add(SPEC, CarSpec.DEFAULT);
-        builder.add(RADIO, -1);
-        builder.add(CD, "");
-        builder.add(SIGNAL, 0);
-        builder.add(POLICE_MODE, 0);
-        builder.add(LIGHTS, 0);
-        builder.add(RADIO_CHANNEL, 1);
-        builder.add(LAPTOP, ItemStack.EMPTY);
-        builder.add(FUEL, -1f);
-        builder.add(FUEL_DOOR, false);
-        builder.add(NOZZLE_IN, false);
-        builder.add(PLATE, "");
-        builder.add(PLATE_STYLE, 0);
-        builder.add(DOORS, 0);
-        builder.add(SEATS, "");
-        builder.add(CONDITION, 100f);
+        builder.define(COLOR, 14);
+        builder.define(SPEC, CarSpec.DEFAULT);
+        builder.define(RADIO, -1);
+        builder.define(CD, "");
+        builder.define(SIGNAL, 0);
+        builder.define(POLICE_MODE, 0);
+        builder.define(LIGHTS, 0);
+        builder.define(RADIO_CHANNEL, 1);
+        builder.define(LAPTOP, ItemStack.EMPTY);
+        builder.define(FUEL, -1f);
+        builder.define(FUEL_DOOR, false);
+        builder.define(NOZZLE_IN, false);
+        builder.define(PLATE, "");
+        builder.define(PLATE_STYLE, 0);
+        builder.define(DOORS, 0);
+        builder.define(SEATS, "");
+        builder.define(CONDITION, 100f);
     }
 
     @Override
-    protected void readCustomData(ReadView view) {
-        NbtCompound nbt = Saves.open(view);
+    protected void readAdditionalSaveData(ValueInput view) {
+        CompoundTag nbt = Saves.open(view);
         if (nbt.contains("Color")) {
-            setColor(nbt.getInt("Color", 0));
+            setColor(nbt.getIntOr("Color", 0));
         }
         if (nbt.contains("Spec")) {
-            setSpec(nbt.getInt("Spec", 0));
+            setSpec(nbt.getIntOr("Spec", 0));
         }
         if (nbt.contains("Radio")) {
-            setRadio(nbt.getInt("Radio", 0));
+            setRadio(nbt.getIntOr("Radio", 0));
         }
-        setCd(nbt.getString("Cd", ""));
-        nbt.get("Owner", net.minecraft.util.Uuids.INT_STREAM_CODEC).ifPresent(id -> owner = id);
-        locked = nbt.getBoolean("Locked", false);
-        setLights(nbt.getInt("Lights", 0));
+        setCd(nbt.getStringOr("Cd", ""));
+        nbt.read("Owner", net.minecraft.core.UUIDUtil.CODEC).ifPresent(id -> owner = id);
+        locked = nbt.getBooleanOr("Locked", false);
+        setLights(nbt.getIntOr("Lights", 0));
         if (nbt.contains("RadioChannel")) {
-            setRadioChannel(nbt.getInt("RadioChannel", 0));
+            setRadioChannel(nbt.getIntOr("RadioChannel", 0));
         }
         setLaptop(nbt.contains("Laptop") ? view.read("Laptop", ItemStack.CODEC).orElse(ItemStack.EMPTY) : ItemStack.EMPTY);
         if (nbt.contains("Fuel")) {
-            setFuel(nbt.getDouble("Fuel", 0.0));
+            setFuel(nbt.getDoubleOr("Fuel", 0.0));
         }
         if (nbt.contains("Condition")) {
-            setCondition(nbt.getFloat("Condition", 0f));
+            setCondition(nbt.getFloatOr("Condition", 0f));
         }
-        setPlate(nbt.getString("Plate", ""));
-        setPlateStyle(nbt.getInt("PlateStyle", 0));
+        setPlate(nbt.getStringOr("Plate", ""));
+        setPlateStyle(nbt.getIntOr("PlateStyle", 0));
         if (cargo() != null && nbt.contains("Cargo")) {
-            net.minecraft.util.collection.DefaultedList<ItemStack> list = net.minecraft.util.collection.DefaultedList.ofSize(cargo.size(), ItemStack.EMPTY);
-            net.minecraft.inventory.Inventories.readData(view.getReadView("Cargo"), list);
+            net.minecraft.core.NonNullList<ItemStack> list = net.minecraft.core.NonNullList.withSize(cargo.getContainerSize(), ItemStack.EMPTY);
+            net.minecraft.world.ContainerHelper.loadAllItems(view.childOrEmpty("Cargo"), list);
             for (int i = 0; i < list.size(); i++) {
-                cargo.setStack(i, list.get(i));
+                cargo.setItem(i, list.get(i));
             }
         }
     }
 
     @Override
-    protected void writeCustomData(WriteView view) {
-        NbtCompound nbt = new NbtCompound();
+    protected void addAdditionalSaveData(ValueOutput view) {
+        CompoundTag nbt = new CompoundTag();
         nbt.putInt("Color", getColor());
         nbt.putInt("Spec", getSpec());
         nbt.putInt("Radio", getRadio());
         nbt.putString("Cd", getCd());
         if (owner != null) {
-            nbt.put("Owner", net.minecraft.util.Uuids.INT_STREAM_CODEC, owner);
+            nbt.store("Owner", net.minecraft.core.UUIDUtil.CODEC, owner);
         }
         nbt.putBoolean("Locked", locked);
         nbt.putInt("Lights", getLights());
         nbt.putInt("RadioChannel", getRadioChannel());
         if (!getLaptop().isEmpty()) {
-            view.put("Laptop", ItemStack.CODEC, getLaptop());
+            view.store("Laptop", ItemStack.CODEC, getLaptop());
         }
         nbt.putDouble("Fuel", getFuel());
         nbt.putFloat("Condition", getCondition());
-        if (!this.dataTracker.get(PLATE).isEmpty()) {
-            nbt.putString("Plate", this.dataTracker.get(PLATE));
+        if (!this.entityData.get(PLATE).isEmpty()) {
+            nbt.putString("Plate", this.entityData.get(PLATE));
         }
         nbt.putInt("PlateStyle", getPlateStyle());
         if (cargo != null) {
-            net.minecraft.util.collection.DefaultedList<ItemStack> list = net.minecraft.util.collection.DefaultedList.ofSize(cargo.size(), ItemStack.EMPTY);
-            for (int i = 0; i < cargo.size(); i++) {
-                list.set(i, cargo.getStack(i));
+            net.minecraft.core.NonNullList<ItemStack> list = net.minecraft.core.NonNullList.withSize(cargo.getContainerSize(), ItemStack.EMPTY);
+            for (int i = 0; i < cargo.getContainerSize(); i++) {
+                list.set(i, cargo.getItem(i));
             }
-            net.minecraft.inventory.Inventories.writeData(view.get("Cargo"), list);
+            net.minecraft.world.ContainerHelper.saveAllItems(view.child("Cargo"), list);
         }
         Saves.close(view, nbt);
     }
@@ -293,12 +292,12 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     public double getFuel() {
-        float f = this.dataTracker.get(FUEL);
+        float f = this.entityData.get(FUEL);
         return f < 0f ? fuelCapacity() : f;
     }
 
     public void setFuel(double litres) {
-        this.dataTracker.set(FUEL, (float) MathHelper.clamp(litres, 0.0, fuelCapacity()));
+        this.entityData.set(FUEL, (float) Math.clamp(litres, 0.0, fuelCapacity()));
     }
 
     public boolean hasFuel() {
@@ -308,11 +307,11 @@ public class CarEntity extends Entity implements HasCargo {
     // ------------------------------------------------------------------ condition
 
     public float getCondition() {
-        return this.dataTracker.get(CONDITION);
+        return this.entityData.get(CONDITION);
     }
 
     public void setCondition(float condition) {
-        this.dataTracker.set(CONDITION, MathHelper.clamp(condition, 0f, 100f));
+        this.entityData.set(CONDITION, Math.clamp(condition, 0f, 100f));
     }
 
     /** Too battered to run at all. */
@@ -322,23 +321,23 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** A knock: takes some condition off (unless the server has damage switched off, or the driver is in creative). */
     public void wear(float amount) {
-        if (getEntityWorld().isClient() || amount <= 0 || !MotorRules.on(getEntityWorld(), MotorRules.CAR_DAMAGE)
-                || getControllingPassenger() instanceof PlayerEntity p && p.getAbilities().creativeMode) {
+        if (level().isClientSide() || amount <= 0 || !MotorRules.on(level(), MotorRules.CAR_DAMAGE)
+                || getControllingPassenger() instanceof Player p && p.getAbilities().instabuild) {
             return;
         }
         boolean was = isBroken();
         setCondition(getCondition() - amount);
         if (!was && isBroken()) {
-            getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.NEUTRAL, 1f, 0.5f);
-            if (getControllingPassenger() instanceof PlayerEntity p) {
-                p.sendMessage(net.minecraft.text.Text.literal("It's broken down! Use a Repair Kit, or put it on a Car Lift"), true);
+            level().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BREAK, SoundSource.NEUTRAL, 1f, 0.5f);
+            if (getControllingPassenger() instanceof Player p) {
+                p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("It's broken down! Use a Repair Kit, or put it on a Car Lift"));
             }
         }
     }
 
     /** How good it is off the tarmac, 0..1: the model, plus its suspension. */
     public double offroad() {
-        return MathHelper.clamp(carType.offroad() + new double[]{0, -0.2, 0.25}[CarSpec.suspension(getSpec())], 0, 1);
+        return Math.clamp(carType.offroad() + new double[]{0, -0.2, 0.25}[CarSpec.suspension(getSpec())], 0, 1);
     }
 
     /** Called every tick by a trailer on the hook. */
@@ -359,7 +358,7 @@ public class CarEntity extends Entity implements HasCargo {
     /** The same, easing it over the middle of the lift as it goes. */
     public void hoistAt(double x, double y, double z) {
         hoist(y);
-        setPosition(getX() + (x - getX()) * 0.08, getY(), getZ() + (z - getZ()) * 0.08);
+        setPos(getX() + (x - getX()) * 0.08, getY(), getZ() + (z - getZ()) * 0.08);
     }
 
     public boolean isHoisted() {
@@ -369,14 +368,14 @@ public class CarEntity extends Entity implements HasCargo {
     /** Server: standing on a turntable, which eases it to the middle and carries it round. */
     public void turnWith(double x, double y, double z, float degrees) {
         hoistAt(x, y, z);
-        setYaw(getYaw() + degrees);
+        setYRot(getYRot() + degrees);
     }
 
     /** Server: another car has run into this one. */
     public void shove(double vx, double vz) {
-        Vec3d v = getVelocity();
-        setVelocity(v.x + vx, v.y, v.z + vz);
-        velocityDirty = true;
+        Vec3 v = getDeltaMovement();
+        setDeltaMovement(v.x + vx, v.y, v.z + vz);
+        needsSync = true;
         shoveTicks = 30;
     }
 
@@ -403,11 +402,11 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** What's on the number plates: the owner's choice, or a registration made from the car's id (like ABC-123). */
     public String getPlate() {
-        String p = this.dataTracker.get(PLATE);
+        String p = this.entityData.get(PLATE);
         if (!p.isEmpty()) {
             return p;
         }
-        long h = Math.abs(getUuid().getLeastSignificantBits() ^ getUuid().getMostSignificantBits());
+        long h = Math.abs(getUUID().getLeastSignificantBits() ^ getUUID().getMostSignificantBits());
         String letters = "ABCDEFGHJKLMNPRSTUVWXYZ";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 3; i++) {
@@ -418,17 +417,17 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     public void setPlate(String plate) {
-        this.dataTracker.set(PLATE, cleanPlate(plate == null ? "" : plate));
+        this.entityData.set(PLATE, cleanPlate(plate == null ? "" : plate));
     }
 
     public static final String[] PLATE_STYLES = {"Classic", "Yellow", "Black", "Blue", "Green"};
 
     public int getPlateStyle() {
-        return this.dataTracker.get(PLATE_STYLE);
+        return this.entityData.get(PLATE_STYLE);
     }
 
     public void setPlateStyle(int style) {
-        this.dataTracker.set(PLATE_STYLE, Math.floorMod(style, PLATE_STYLES.length));
+        this.entityData.set(PLATE_STYLE, Math.floorMod(style, PLATE_STYLES.length));
     }
 
     // ------------------------------------------------------------------ doors and seats
@@ -445,16 +444,16 @@ public class CarEntity extends Entity implements HasCargo {
     public static java.util.function.BiConsumer<CarEntity, double[]> localDoorAnim;
 
     public boolean isDoorOpen(int i) {
-        return (this.dataTracker.get(DOORS) & (1 << i)) != 0;
+        return (this.entityData.get(DOORS) & (1 << i)) != 0;
     }
 
     public void setDoorOpen(int i, boolean open) {
-        int bits = this.dataTracker.get(DOORS);
+        int bits = this.entityData.get(DOORS);
         int nb = open ? bits | (1 << i) : bits & ~(1 << i);
         if (nb != bits) {
-            this.dataTracker.set(DOORS, nb);
-            getEntityWorld().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.BLOCK_IRON_DOOR_OPEN : SoundEvents.BLOCK_IRON_DOOR_CLOSE,
-                    SoundCategory.NEUTRAL, 0.45f, open ? 1.5f : 1.7f);
+            this.entityData.set(DOORS, nb);
+            level().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE,
+                    SoundSource.NEUTRAL, 0.45f, open ? 1.5f : 1.7f);
         }
         if (open) {
             doorTimer[i] = 0;
@@ -464,23 +463,23 @@ public class CarEntity extends Entity implements HasCargo {
     /** Which door (2 * door + side) this player is looking at from outside, within reach; -1 for none. */
     // ------------------------------------------------------------ cargo (box truck)
 
-    private net.minecraft.inventory.SimpleInventory cargo;
+    private net.minecraft.world.SimpleContainer cargo;
 
     /** The cargo hold, or null for vehicles without one. */
-    public net.minecraft.inventory.SimpleInventory cargo() {
+    public net.minecraft.world.SimpleContainer cargo() {
         if (cargo == null && carType.cargoSlots() > 0) {
-            cargo = new net.minecraft.inventory.SimpleInventory(carType.cargoSlots());
+            cargo = new net.minecraft.world.SimpleContainer(carType.cargoSlots());
         }
         return cargo;
     }
 
     /** Is the player standing behind the vehicle, facing its back (the cargo doors)? */
-    public boolean lookingAtRear(PlayerEntity player) {
-        double r = Math.toRadians(getYaw());
-        Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
-        Vec3d e = player.getCameraPosVec(1f).subtract(getEntityPos()), d = player.getRotationVec(1f);
+    public boolean lookingAtRear(Player player) {
+        double r = Math.toRadians(getYRot());
+        Vec3 left = new Vec3(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3(-Math.sin(r), 0, Math.cos(r));
+        Vec3 e = player.getEyePosition(1f).subtract(position()), d = player.getViewVector(1f);
         float[] ext = carType.extent();
-        double ex = e.dotProduct(left), ez = e.dotProduct(fwd), dz = d.dotProduct(fwd), dx = d.dotProduct(left);
+        double ex = e.dot(left), ez = e.dot(fwd), dz = d.dot(fwd), dx = d.dot(left);
         if (ez > ext[1] + 0.1 || dz <= 0.05) {
             return false;
         }
@@ -489,14 +488,14 @@ public class CarEntity extends Entity implements HasCargo {
         return t < 4 && Math.abs(hx) < ext[0] && hy > 0.2 && hy < ext[3];
     }
 
-    private void openCargo(PlayerEntity player) {
-        net.minecraft.inventory.SimpleInventory inv = cargo();
-        boolean small = inv.size() <= 27;
-        player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
-                (id, pinv, p) -> small ? net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x3(id, pinv, inv)
-                        : net.minecraft.screen.GenericContainerScreenHandler.createGeneric9x6(id, pinv, inv),
-                net.minecraft.text.Text.literal(carType == CarType.RV ? "Pantry" : carType.design != null ? carType.design.cargoName() : "Cargo")));
-        getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_BARREL_OPEN, SoundCategory.NEUTRAL, 1f, 0.8f);
+    private void openCargo(Player player) {
+        net.minecraft.world.SimpleContainer inv = cargo();
+        boolean small = inv.getContainerSize() <= 27;
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, pinv, p) -> small ? net.minecraft.world.inventory.ChestMenu.threeRows(id, pinv, inv)
+                        : net.minecraft.world.inventory.ChestMenu.sixRows(id, pinv, inv),
+                net.minecraft.network.chat.Component.literal(carType == CarType.RV ? "Pantry" : carType.design != null ? carType.design.cargoName() : "Cargo")));
+        level().playSound(null, getX(), getY(), getZ(), SoundEvents.BARREL_OPEN, SoundSource.NEUTRAL, 1f, 0.8f);
     }
 
     /** How far from a door (blocks, from the side of your body) you can open it. */
@@ -504,19 +503,19 @@ public class CarEntity extends Entity implements HasCargo {
     /** Set by lookedAtDoor: a door was in your sights but you were too far from it. */
     private boolean tooFar;
 
-    public int lookedAtDoor(PlayerEntity player) {
+    public int lookedAtDoor(Player player) {
         CarType.Door[] ds = carType.doors();
         if (ds.length == 0) {
             return -1;
         }
-        double r = Math.toRadians(getYaw());
-        Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
-        Vec3d e = player.getCameraPosVec(1f).subtract(getEntityPos()), d = player.getRotationVec(1f);
+        double r = Math.toRadians(getYRot());
+        Vec3 left = new Vec3(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3(-Math.sin(r), 0, Math.cos(r));
+        Vec3 e = player.getEyePosition(1f).subtract(position()), d = player.getViewVector(1f);
         double base = stepOffset + rideOffset() + carType.bodyLift();
-        double ex = e.dotProduct(left), ez = e.dotProduct(fwd), ey = e.y - base;
-        double dx = d.dotProduct(left), dz = d.dotProduct(fwd), dy = d.y;
-        Vec3d feet = player.getEntityPos().subtract(getEntityPos());
-        double fx = feet.dotProduct(left), fz = feet.dotProduct(fwd);
+        double ex = e.dot(left), ez = e.dot(fwd), ey = e.y - base;
+        double dx = d.dot(left), dz = d.dot(fwd), dy = d.y;
+        Vec3 feet = player.position().subtract(position());
+        double fx = feet.dot(left), fz = feet.dot(fwd);
         int best = -1;
         double bestT = 4.0;
         tooFar = false;
@@ -557,15 +556,15 @@ public class CarEntity extends Entity implements HasCargo {
         if (st != null && st < carType.seats.length) {
             return st;
         }
-        int i = getPassengerList().indexOf(passenger);
+        int i = getPassengers().indexOf(passenger);
         return Math.max(0, Math.min(i, carType.seats.length - 1));
     }
 
     private java.util.Map<Integer, Integer> seats() {
-        if (!getEntityWorld().isClient()) {
+        if (!level().isClientSide()) {
             return seatMap;
         }
-        String str = this.dataTracker.get(SEATS);
+        String str = this.entityData.get(SEATS);
         if (!str.equals(seatCache)) {
             seatCache = str;
             seatParsed.clear();
@@ -590,11 +589,11 @@ public class CarEntity extends Entity implements HasCargo {
             }
             sb.append(en.getKey()).append(':').append(en.getValue());
         }
-        this.dataTracker.set(SEATS, sb.toString());
+        this.entityData.set(SEATS, sb.toString());
     }
 
     public boolean seatTaken(int seat) {
-        for (Entity p : getPassengerList()) {
+        for (Entity p : getPassengers()) {
             if (seatOf(p) == seat) {
                 return true;
             }
@@ -660,7 +659,7 @@ public class CarEntity extends Entity implements HasCargo {
     @Override
     protected void addPassenger(Entity passenger) {
         super.addPassenger(passenger);
-        if (!getEntityWorld().isClient()) {
+        if (!level().isClientSide()) {
             int seat = pendingSeat;
             if (seat < 0 || seatMap.containsValue(seat)) {
                 seat = 0;
@@ -677,49 +676,49 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     public boolean isFuelDoorOpen() {
-        return this.dataTracker.get(FUEL_DOOR);
+        return this.entityData.get(FUEL_DOOR);
     }
 
     public void setFuelDoorOpen(boolean open) {
         if (open != isFuelDoorOpen()) {
-            this.dataTracker.set(FUEL_DOOR, open);
-            getEntityWorld().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN : SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE,
-                    SoundCategory.NEUTRAL, 0.35f, 1.9f);
+            this.entityData.set(FUEL_DOOR, open);
+            level().playSound(null, getX(), getY(), getZ(), open ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE,
+                    SoundSource.NEUTRAL, 0.35f, 1.9f);
         }
     }
 
     public boolean isNozzleIn() {
-        return this.dataTracker.get(NOZZLE_IN);
+        return this.entityData.get(NOZZLE_IN);
     }
 
     public void setNozzleIn(boolean in) {
-        this.dataTracker.set(NOZZLE_IN, in);
+        this.entityData.set(NOZZLE_IN, in);
     }
 
     /** The fuel filler in world space (relative to the car's position), at the given yaw. */
-    public Vec3d fuelCapOffset(float yaw) {
+    public Vec3 fuelCapOffset(float yaw) {
         float[] c = carType.fuelCap();
-        return toWorldOffset(new Vec3d(c[0] - 0.02, c[1] + rideOffset(), c[2]), yaw, 0f, 0f);
+        return toWorldOffset(new Vec3(c[0] - 0.02, c[1] + rideOffset(), c[2]), yaw, 0f, 0f);
     }
 
     /** How close you have to stand to the fuel filler to reach it: one block. */
     public static final double FUEL_CAP_REACH = 1.0;
 
     /** Is this player standing by the fuel filler and looking right at it? */
-    public boolean lookingAtFuelCap(PlayerEntity player) {
-        Vec3d eye = player.getCameraPosVec(1f);
-        Vec3d dir = player.getRotationVec(1f);
-        Vec3d cap = getEntityPos().add(fuelCapOffset(getYaw()));
+    public boolean lookingAtFuelCap(Player player) {
+        Vec3 eye = player.getEyePosition(1f);
+        Vec3 dir = player.getViewVector(1f);
+        Vec3 cap = position().add(fuelCapOffset(getYRot()));
         double dx = cap.x - player.getX(), dz = cap.z - player.getZ();
         if (dx * dx + dz * dz > FUEL_CAP_REACH * FUEL_CAP_REACH) {
             return false;                                // too far away: walk up to it
         }
-        Vec3d rel = cap.subtract(eye);
-        double t = rel.dotProduct(dir);
+        Vec3 rel = cap.subtract(eye);
+        double t = rel.dot(dir);
         if (t < 0.1 || t > 2.6) {
             return false;
         }
-        return rel.subtract(dir.multiply(t)).length() < 0.32;
+        return rel.subtract(dir.scale(t)).length() < 0.32;
     }
 
     /** Client: fuel door swing for the renderer, 0 shut .. 1 open. */
@@ -731,8 +730,8 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Server: burns fuel while someone is driving. Roughly 3-5 km of driving on a full tank. */
     private void tickFuel() {
-        if (carType.sail || !(getControllingPassenger() instanceof PlayerEntity driver)
-                || !MotorRules.on(getEntityWorld(), MotorRules.CAR_FUEL)) {
+        if (carType.sail || !(getControllingPassenger() instanceof Player driver)
+                || !MotorRules.on(level(), MotorRules.CAR_FUEL)) {
             return;
         }
         if (isFuelDoorOpen() && !isNozzleIn() && Math.abs(measuredSpeed) > 0.08) {
@@ -740,9 +739,9 @@ public class CarEntity extends Entity implements HasCargo {
         }
         double fuel = getFuel();
         if (fuel <= 0.0) {
-            if (driver.forwardSpeed != 0f && outOfGasNag-- <= 0) {
-                driver.sendMessage(net.minecraft.text.Text.literal(isElectric() ? "Battery flat! Charge up at a gas pump"
-                        : "Out of gas! Fill up at a gas pump or pour in a gas can"), true);
+            if (driver.zza != 0f && outOfGasNag-- <= 0) {
+                driver.sendOverlayMessage(net.minecraft.network.chat.Component.literal(isElectric() ? "Battery flat! Charge up at a gas pump"
+                        : "Out of gas! Fill up at a gas pump or pour in a gas can"));
                 outOfGasNag = 40;
             }
             return;
@@ -750,7 +749,7 @@ public class CarEntity extends Entity implements HasCargo {
         double moving = Math.abs(measuredSpeed);
         double use = (0.0008                                          // idling
                 + moving * 0.0050                                     // per block travelled
-                + Math.max(0f, driver.forwardSpeed) * 0.0014)         // foot on the gas
+                + Math.max(0f, driver.zza) * 0.0014)         // foot on the gas
                 * carType.fuelUse();                                  // and how thirsty this car is
         int spec = getSpec();
         if (carType.design != null) {
@@ -773,39 +772,39 @@ public class CarEntity extends Entity implements HasCargo {
     // ---------------------------------------------------------- signals, police, locks
 
     public int getSignal() {
-        return this.dataTracker.get(SIGNAL);
+        return this.entityData.get(SIGNAL);
     }
 
     /** Driver's indicator keys: pressing the same side again cancels it; hazards toggle. */
     public void setSignal(int signal) {
         int now = getSignal();
         int next = signal == now ? SIGNAL_OFF : signal;
-        this.dataTracker.set(SIGNAL, MathHelper.clamp(next, 0, 3));
-        signalStartYaw = getYaw();
+        this.entityData.set(SIGNAL, Math.clamp(next, 0, 3));
+        signalStartYaw = getYRot();
     }
 
     public int getPoliceMode() {
-        return this.dataTracker.get(POLICE_MODE);
+        return this.entityData.get(POLICE_MODE);
     }
 
     public void setPoliceMode(int mode) {
-        this.dataTracker.set(POLICE_MODE, carType == CarType.POLICE ? Math.floorMod(mode, 3) : 0);
+        this.entityData.set(POLICE_MODE, carType == CarType.POLICE ? Math.floorMod(mode, 3) : 0);
     }
 
     public int getRadioChannel() {
-        return this.dataTracker.get(RADIO_CHANNEL);
+        return this.entityData.get(RADIO_CHANNEL);
     }
 
     public void setRadioChannel(int ch) {
-        this.dataTracker.set(RADIO_CHANNEL, MathHelper.clamp(ch, 1, 9));
+        this.entityData.set(RADIO_CHANNEL, Math.clamp(ch, 1, 9));
     }
 
     public ItemStack getLaptop() {
-        return this.dataTracker.get(LAPTOP);
+        return this.entityData.get(LAPTOP);
     }
 
     public void setLaptop(ItemStack stack) {
-        this.dataTracker.set(LAPTOP, stack.copy());
+        this.entityData.set(LAPTOP, stack.copy());
     }
 
     public void setOwner(java.util.UUID owner) {
@@ -818,11 +817,11 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** The lights switch: 0 auto (on after dark while driven), 1 on, 2 high beam, 3 off. */
     public int getLights() {
-        return this.dataTracker.get(LIGHTS);
+        return this.entityData.get(LIGHTS);
     }
 
     public void setLights(int mode) {
-        this.dataTracker.set(LIGHTS, Math.floorMod(mode, 4));
+        this.entityData.set(LIGHTS, Math.floorMod(mode, 4));
     }
 
     public boolean isLocked() {
@@ -830,17 +829,17 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     /** Locks or unlocks the car for its owner (by hand or with the key fob); an unclaimed car becomes theirs. */
-    public void toggleLock(PlayerEntity player) {
+    public void toggleLock(Player player) {
         if (owner == null) {
-            owner = player.getUuid();
+            owner = player.getUUID();
         }
-        if (!owner.equals(player.getUuid())) {
-            player.sendMessage(net.minecraft.text.Text.literal("This isn't your car"), true);
+        if (!owner.equals(player.getUUID())) {
+            player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This isn't your car"));
             return;
         }
         locked = !locked;
-        player.sendMessage(net.minecraft.text.Text.literal(locked ? "Locked" : "Unlocked"), true);
-        getEntityWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 0.5f, locked ? 1.9f : 1.6f);
+        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(locked ? "Locked" : "Unlocked"));
+        level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundSource.NEUTRAL, 0.5f, locked ? 1.9f : 1.6f);
         flashLights(locked ? 12 : 22);                              // the indicators flash to confirm
     }
 
@@ -848,28 +847,28 @@ public class CarEntity extends Entity implements HasCargo {
         if (lockFlash == 0) {
             signalBeforeFlash = getSignal();
         }
-        this.dataTracker.set(SIGNAL, SIGNAL_HAZARD);
+        this.entityData.set(SIGNAL, SIGNAL_HAZARD);
         lockFlash = ticks;
     }
 
     /** Whether this player may use the car (it's unlocked, or it's theirs). */
-    public boolean allows(PlayerEntity player) {
-        return !locked || owner == null || owner.equals(player.getUuid()) || player.isCreativeLevelTwoOp();
+    public boolean allows(Player player) {
+        return !locked || owner == null || owner.equals(player.getUUID()) || player.canUseGameMasterBlocks();
     }
 
     /** Indicators switch themselves off once a turn is finished, like the real thing. */
     private void tickSignals() {
         if (lockFlash > 0) {
             if (--lockFlash == 0) {
-                this.dataTracker.set(SIGNAL, signalBeforeFlash);
+                this.entityData.set(SIGNAL, signalBeforeFlash);
             }
             return;
         }
         int s = getSignal();
         if (s == SIGNAL_LEFT || s == SIGNAL_RIGHT) {
-            float turned = MathHelper.wrapDegrees(getYaw() - signalStartYaw);
+            float turned = Mth.wrapDegrees(getYRot() - signalStartYaw);
             if (Math.abs(turned) > 50f && Math.abs(yawVelocity) < 0.8f) {
-                this.dataTracker.set(SIGNAL, SIGNAL_OFF);
+                this.entityData.set(SIGNAL, SIGNAL_OFF);
             }
         }
     }
@@ -879,47 +878,47 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     public int getColor() {
-        return Palette.clamp(this.dataTracker.get(COLOR));
+        return Palette.clamp(this.entityData.get(COLOR));
     }
 
     public void setColor(int color) {
-        this.dataTracker.set(COLOR, Palette.clamp(color));
+        this.entityData.set(COLOR, Palette.clamp(color));
     }
 
     public int getSpec() {
-        return this.dataTracker.get(SPEC);
+        return this.entityData.get(SPEC);
     }
 
     public void setSpec(int spec) {
-        this.dataTracker.set(SPEC, carType.onlyEra >= 0 ? CarSpec.withEra(spec, carType.onlyEra) : spec);
+        this.entityData.set(SPEC, carType.onlyEra >= 0 ? CarSpec.withEra(spec, carType.onlyEra) : spec);
     }
 
     /** "1959 Marlowe Belvoir" */
-    public net.minecraft.text.Text modelText() {
-        net.minecraft.text.MutableText name = net.minecraft.text.Text.translatable("item.motorworks." + carType.id);
-        return carType.brand == CarType.Brand.NONE ? name : net.minecraft.text.Text.literal(carType.year(getEra()) + " ").append(name);
+    public net.minecraft.network.chat.Component modelText() {
+        net.minecraft.network.chat.MutableComponent name = net.minecraft.network.chat.Component.translatable("item.motorworks." + carType.id);
+        return carType.brand == CarType.Brand.NONE ? name : net.minecraft.network.chat.Component.literal(carType.year(getEra()) + " ").append(name);
     }
 
     public int getRadio() {
-        return this.dataTracker.get(RADIO);
+        return this.entityData.get(RADIO);
     }
 
     public void setRadio(int radio) {
-        this.dataTracker.set(RADIO, radio);
+        this.entityData.set(RADIO, radio);
     }
 
     public String getCd() {
-        return this.dataTracker.get(CD);
+        return this.entityData.get(CD);
     }
 
     public void setCd(String cd) {
-        this.dataTracker.set(CD, cd == null ? "" : cd);
+        this.entityData.set(CD, cd == null ? "" : cd);
     }
 
     /** Pops the CD out of the slot as an item next to the car. */
     public void ejectCd() {
         ItemStack stack = CdItem.fromSlot(getCd());
-        if (!stack.isEmpty() && !getEntityWorld().isClient()) {
+        if (!stack.isEmpty() && !level().isClientSide()) {
             spill(stack, 1.0f);
         }
         setCd("");
@@ -954,12 +953,12 @@ public class CarEntity extends Entity implements HasCargo {
      * Turns an offset in the car's own frame (x = left, y = up, z = forward) into a world offset, using the same
      * order as the renderer: roll, then pitch (positive = nose down), then yaw.
      */
-    public static net.minecraft.util.math.Vec3d toWorldOffset(net.minecraft.util.math.Vec3d local, float yawDeg, float pitchDeg, float rollDeg) {
+    public static net.minecraft.world.phys.Vec3 toWorldOffset(net.minecraft.world.phys.Vec3 local, float yawDeg, float pitchDeg, float rollDeg) {
         double r = Math.toRadians(rollDeg), p = Math.toRadians(pitchDeg), yaw = Math.toRadians(-yawDeg);
         double x1 = local.x * Math.cos(r) - local.y * Math.sin(r), y1 = local.x * Math.sin(r) + local.y * Math.cos(r), z1 = local.z;
         double y2 = y1 * Math.cos(p) - z1 * Math.sin(p), z2 = y1 * Math.sin(p) + z1 * Math.cos(p);
         double x3 = x1 * Math.cos(yaw) + z2 * Math.sin(yaw), z3 = -x1 * Math.sin(yaw) + z2 * Math.cos(yaw);
-        return new net.minecraft.util.math.Vec3d(x3, y2, z3);
+        return new net.minecraft.world.phys.Vec3(x3, y2, z3);
     }
 
     public double getMeasuredSpeed() {
@@ -1000,7 +999,7 @@ public class CarEntity extends Entity implements HasCargo {
             cruiseSpeed = 0.0;
             return true;
         }
-        if (measuredSpeed < 0.15 || !isOnGround()) {
+        if (measuredSpeed < 0.15 || !onGround()) {
             return false;
         }
         cruiseSpeed = Math.min(maxSpeed(), measuredSpeed);
@@ -1023,8 +1022,8 @@ public class CarEntity extends Entity implements HasCargo {
         if (getCondition() < 100f) {
             Data.putFloat(stack, "Condition", getCondition());
         }
-        if (!this.dataTracker.get(PLATE).isEmpty()) {
-            Data.putString(stack, "Plate", this.dataTracker.get(PLATE));
+        if (!this.entityData.get(PLATE).isEmpty()) {
+            Data.putString(stack, "Plate", this.entityData.get(PLATE));
         }
         if (getPlateStyle() != 0) {
             Data.putInt(stack, "PlateStyle", getPlateStyle());
@@ -1036,19 +1035,19 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     @Override
-    public ItemStack getPickBlockStack() {
+    public ItemStack getPickResult() {
         return toStack();
     }
 
     // ------------------------------------------------------------ properties
 
     @Override
-    public boolean canHit() {
+    public boolean isPickable() {
         return !isRemoved();
     }
 
     @Override
-    public boolean isCollidable(Entity other) {
+    public boolean canBeCollidedWith(Entity other) {
         return WalkIn.roomOf(this) == null;          // walk-in vehicles collide through their room boxes instead
     }
 
@@ -1058,62 +1057,62 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     @Override
-    protected MoveEffect getMoveEffect() {
-        return MoveEffect.NONE;
+    protected MovementEmission getMovementEmission() {
+        return MovementEmission.NONE;
     }
 
     // ----------------------------------------------------------- interaction
 
     @Override
-    public ActionResult interact(PlayerEntity player, Hand hand) {
-        ItemStack held = player.getStackInHand(hand);
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 where) {
+        ItemStack held = player.getItemInHand(hand);
 
         // Owner: sneak + right-click with an empty hand locks or unlocks the car.
-        if (player.isSneaking() && held.isEmpty() && hand == Hand.MAIN_HAND) {
-            if (!getEntityWorld().isClient()) {
+        if (player.isShiftKeyDown() && held.isEmpty() && hand == InteractionHand.MAIN_HAND) {
+            if (!level().isClientSide()) {
                 toggleLock(player);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (held.getItem() instanceof ToolItem tool) {
-            ActionResult used = tool.useOnCar(this, player, hand, held);
+            InteractionResult used = tool.useOnCar(this, player, hand, held);
             if (used != null) {
                 return used;
             }
         }
         if (!allows(player)) {
-            if (!getEntityWorld().isClient()) {
-                player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
-                getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_IRON_DOOR_CLOSE, SoundCategory.NEUTRAL, 0.4f, 1.6f);
+            if (!level().isClientSide()) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This car is locked"));
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.IRON_DOOR_CLOSE, SoundSource.NEUTRAL, 0.4f, 1.6f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
-        if (held.isOf(com.motorworks.block.ModBlocks.REPAIR_KIT)) {
-            if (!getEntityWorld().isClient()) {
+        if (held.is(com.motorworks.block.ModBlocks.REPAIR_KIT)) {
+            if (!level().isClientSide()) {
                 if (getCondition() >= 100f) {
-                    player.sendMessage(net.minecraft.text.Text.literal("There's nothing wrong with it"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("There's nothing wrong with it"));
                 } else {
                     setCondition(getCondition() + 50f);
-                    if (!player.getAbilities().creativeMode) {
-                        held.decrement(1);
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
                     }
-                    getEntityWorld().playSound(null, getX(), getY(), getZ(), ModSounds.RATCHET, SoundCategory.NEUTRAL, 0.9f, 1f);
-                    player.sendMessage(net.minecraft.text.Text.literal("Repaired: " + Math.round(getCondition()) + "%"), true);
+                    level().playSound(null, getX(), getY(), getZ(), ModSounds.RATCHET, SoundSource.NEUTRAL, 0.9f, 1f);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Repaired: " + Math.round(getCondition()) + "%"));
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         // up on a lift: right-clicking the car with an empty hand brings it down again
-        if (held.isEmpty() && hand == Hand.MAIN_HAND && !player.isSneaking() && com.motorworks.block.CarLiftBlock.toggleUnder(this, player)) {
-            return ActionResult.SUCCESS;
+        if (held.isEmpty() && hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown() && com.motorworks.block.CarLiftBlock.toggleUnder(this, player)) {
+            return InteractionResult.SUCCESS;
         }
 
         // A License Plate item: swap it onto the car, and get the old plates back.
         if (held.getItem() instanceof LicensePlateItem) {
-            if (!getEntityWorld().isClient()) {
+            if (!level().isClientSide()) {
                 if (!allows(player)) {
-                    player.sendMessage(net.minecraft.text.Text.literal("This car is locked: only its owner can change the plates"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This car is locked: only its owner can change the plates"));
                 } else {
                     String text = LicensePlateItem.text(held);
                     int style = LicensePlateItem.style(held);
@@ -1122,15 +1121,15 @@ public class CarEntity extends Entity implements HasCargo {
                         setPlate(text);
                     }
                     setPlateStyle(style);
-                    if (!player.getAbilities().creativeMode) {
-                        held.decrement(1);
-                        player.getInventory().offerOrDrop(old);
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
+                        player.getInventory().placeItemBackInInventory(old, net.minecraft.util.Prediction.SERVER_ONLY);
                     }
-                    getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.NEUTRAL, 0.8f, 1.3f);
-                    player.sendMessage(net.minecraft.text.Text.literal("New plates fitted: " + getPlate()), true);
+                    level().playSound(null, getX(), getY(), getZ(), com.motorworks.mc.Sounds.CHAIN_PLACE, SoundSource.NEUTRAL, 0.8f, 1.3f);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("New plates fitted: " + getPlate()));
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // The fuel filler on the right-hand rear quarter: open its door with your other hand, then put the nozzle in.
@@ -1141,72 +1140,72 @@ public class CarEntity extends Entity implements HasCargo {
             int anim = -1;
             if (!open) {
                 anim = 0;
-                if (!getEntityWorld().isClient()) {
+                if (!level().isClientSide()) {
                     setFuelDoorOpen(true);
                 }
             } else if (nozzle) {
                 anim = 1;
-                if (!getEntityWorld().isClient()) {
-                    com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.FuelNozzleItem.pumpFor(getEntityWorld(), held, player);
+                if (!level().isClientSide()) {
+                    com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.FuelNozzleItem.pumpFor(level(), held, player);
                     if (pump == null) {
                         held.setCount(0);
                     } else {
-                        player.sendMessage(net.minecraft.text.Text.literal(pump.insert(player, this)), true);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(pump.insert(player, this)));
                     }
                 }
             } else if (held.isEmpty() && isNozzleIn()) {
                 anim = 1;                                            // take the nozzle back out into your hand
-                if (!getEntityWorld().isClient()) {
+                if (!level().isClientSide()) {
                     com.motorworks.fuel.GasPumpBlockEntity pump = com.motorworks.fuel.GasPumpBlockEntity.dockedIn(this);
                     if (pump != null) {
-                        player.sendMessage(net.minecraft.text.Text.literal(pump.takeFromCar(player, hand)), true);
+                        player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(pump.takeFromCar(player, hand)));
                     } else {
                         setNozzleIn(false);
                     }
                 }
             } else if (held.isEmpty()) {
                 anim = 2;
-                if (!getEntityWorld().isClient()) {
+                if (!level().isClientSide()) {
                     setFuelDoorOpen(false);
                 }
             }
             if (anim >= 0) {
-                if (getEntityWorld().isClient() && localFuelAnim != null) {
+                if (level().isClientSide() && localFuelAnim != null) {
                     localFuelAnim.accept(this, anim);
                 }
-                return ActionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
         if (nozzle) {
-            if (!getEntityWorld().isClient()) {
-                player.sendMessage(net.minecraft.text.Text.literal(isFuelDoorOpen() ? "Stand by the open filler and aim the nozzle at it"
-                        : "The filler's on the right-hand side, just ahead of the back wheel: walk up to it and right-click to open it"), true);
+            if (!level().isClientSide()) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(isFuelDoorOpen() ? "Stand by the open filler and aim the nozzle at it"
+                        : "The filler's on the right-hand side, just ahead of the back wheel: walk up to it and right-click to open it"));
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // A gas can pours into the tank.
         if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && com.motorworks.fuel.GasCanItem.fuel(held) > 0.0 && isFuelDoorOpen()) {
-            if (!getEntityWorld().isClient()) {
+            if (!level().isClientSide()) {
                 double space = fuelCapacity() - getFuel();
                 double poured = Math.min(space, com.motorworks.fuel.GasCanItem.fuel(held));
                 if (poured < 0.05) {
-                    player.sendMessage(net.minecraft.text.Text.literal("The tank is already full"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("The tank is already full"));
                 } else {
                     setFuel(getFuel() + poured);
                     com.motorworks.fuel.GasCanItem.setFuel(held, com.motorworks.fuel.GasCanItem.fuel(held) - poured);
-                    player.sendMessage(net.minecraft.text.Text.literal("Poured in " + com.motorworks.fuel.Fuel.format(poured) + " L  ("
-                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L)"), true);
-                    getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_BUCKET_EMPTY, SoundCategory.NEUTRAL, 0.8f, 0.9f);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Poured in " + com.motorworks.fuel.Fuel.format(poured) + " L  ("
+                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L)"));
+                    level().playSound(null, getX(), getY(), getZ(), SoundEvents.BUCKET_EMPTY, SoundSource.NEUTRAL, 0.8f, 0.9f);
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // Buckets of fuel, and other mods' canisters and buckets of it, pour in too.
-        if (atCap && isFuelDoorOpen() && !isElectric() && !carType.sail && !held.isEmpty() && !held.isOf(net.minecraft.item.Items.BUCKET)
+        if (atCap && isFuelDoorOpen() && !isElectric() && !carType.sail && !held.isEmpty() && !held.is(net.minecraft.world.item.Items.BUCKET)
                 && !(held.getItem() instanceof com.motorworks.fuel.GasCanItem)) {
-            boolean fuel = held.isOf(Motorworks.GASOLINE_BUCKET);
+            boolean fuel = held.is(Motorworks.GASOLINE_BUCKET);
             net.fabricmc.fabric.api.transfer.v1.storage.Storage<net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant> in = fuel ? null
                     : net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.ITEM.find(held, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withConstant(held));
             if (in != null) {
@@ -1215,33 +1214,33 @@ public class CarEntity extends Entity implements HasCargo {
                 }
             }
             if (fuel) {
-                if (!getEntityWorld().isClient()) {
-                    String said = com.motorworks.fuel.FuelUse.hand(getEntityWorld(), getBlockPos(), player, hand, tank);
-                    player.sendMessage(net.minecraft.text.Text.literal(said != null && !said.isEmpty() ? said : said == null ? "There isn't room for all of that" : "Fuel: "
-                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L"), true);
+                if (!level().isClientSide()) {
+                    String said = com.motorworks.fuel.FuelUse.hand(level(), blockPosition(), player, hand, tank);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(said != null && !said.isEmpty() ? said : said == null ? "There isn't room for all of that" : "Fuel: "
+                            + com.motorworks.fuel.Fuel.format(getFuel()) + " / " + (int) fuelCapacity() + " L"));
                 }
-                return ActionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
         }
 
         if (held.getItem() instanceof com.motorworks.fuel.GasCanItem && !isFuelDoorOpen()) {
-            if (!getEntityWorld().isClient()) {
-                player.sendMessage(net.minecraft.text.Text.literal("Open the filler first: it's on the right-hand rear side"), true);
+            if (!level().isClientSide()) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Open the filler first: it's on the right-hand rear side"));
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // Police cars: a Police Laptop goes on the stand over the centre console.
-        if (carType == CarType.POLICE && held.isOf(Motorworks.POLICE_LAPTOP) && getLaptop().isEmpty()) {
-            if (!getEntityWorld().isClient()) {
+        if (carType == CarType.POLICE && held.is(Motorworks.POLICE_LAPTOP) && getLaptop().isEmpty()) {
+            if (!level().isClientSide()) {
                 setLaptop(held.copyWithCount(1));
-                if (!player.getAbilities().creativeMode) {
-                    held.decrement(1);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-                player.sendMessage(net.minecraft.text.Text.literal("Laptop mounted - open it with the police radio key or the touchscreen"), true);
-                getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_METAL_PLACE, SoundCategory.NEUTRAL, 0.8f, 1.2f);
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Laptop mounted - open it with the police radio key or the touchscreen"));
+                level().playSound(null, getX(), getY(), getZ(), com.motorworks.mc.Sounds.METAL_PLACE, SoundSource.NEUTRAL, 0.8f, 1.2f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // Upgrade kits.
@@ -1249,114 +1248,114 @@ public class CarEntity extends Entity implements HasCargo {
             boolean olderKit = kit.kind == UpgradeKitItem.Kind.SEVENTIES || kit.kind == UpgradeKitItem.Kind.CLASSIC || kit.kind == UpgradeKitItem.Kind.MID;
             boolean body = olderKit || kit.kind == UpgradeKitItem.Kind.MODERN;
             if (body && carType.onlyEra >= 0) {
-                if (!getEntityWorld().isClient()) {
-                    player.sendMessage(net.minecraft.text.Text.literal("There's no body kit for this one: it only ever came as the "
-                            + carType.year(0) + " model"), true);
+                if (!level().isClientSide()) {
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("There's no body kit for this one: it only ever came as the "
+                            + carType.year(0) + " model"));
                 }
-                return ActionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
             UpgradeKitItem.Result result = olderKit && carType.modernOnly ? null : kit.apply(getSpec());
-            if (!getEntityWorld().isClient()) {
+            if (!level().isClientSide()) {
                 if (result == null) {
-                    player.sendMessage(net.minecraft.text.Text.literal("This car already has that"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This car already has that"));
                 } else {
                     setSpec(result.spec());
-                    player.sendMessage(net.minecraft.text.Text.literal(result.message()), true);
-                    if (!player.getAbilities().creativeMode) {
-                        held.decrement(1);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(result.message()));
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
                     }
-                    getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+                    level().playSound(null, getX(), getY(), getZ(), SoundEvents.SMITHING_TABLE_USE, SoundSource.NEUTRAL, 1.0f, 1.0f);
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // Sneak + dye recolours the neon (if fitted).
-        if (player.isSneaking() && held.getItem() instanceof DyeItem neonDye && CarSpec.neon(getSpec()) >= 0) {
-            if (!getEntityWorld().isClient()) {
-                setSpec(CarSpec.withNeon(getSpec(), neonDye.getColor().getIndex()));
-                if (!player.getAbilities().creativeMode) {
-                    held.decrement(1);
+        if (player.isShiftKeyDown() && held.getItem() instanceof DyeItem neonDye && CarSpec.neon(getSpec()) >= 0) {
+            if (!level().isClientSide()) {
+                setSpec(CarSpec.withNeon(getSpec(), neonDye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE).getId()));
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-                player.sendMessage(net.minecraft.text.Text.literal("Neon: " + Palette.NAMES[neonDye.getColor().getIndex()]), true);
-                getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_DYE_USE, SoundCategory.NEUTRAL, 1.0f, 1.4f);
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("Neon: " + Palette.NAMES[neonDye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE).getId()]));
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1.0f, 1.4f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // CDs and music discs go in the car's CD slot.
         String slot = CdItem.toSlot(held);
-        if (slot != null && !player.isSneaking()) {
-            if (!getEntityWorld().isClient()) {
+        if (slot != null && !player.isShiftKeyDown()) {
+            if (!level().isClientSide()) {
                 if (!getCd().isEmpty()) {
-                    player.sendMessage(net.minecraft.text.Text.literal("There's already a CD in - eject it from the touchscreen (N)"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("There's already a CD in - eject it from the touchscreen (N)"));
                 } else {
                     setCd(slot);
                     setRadio(RADIO_CD);
-                    if (!player.getAbilities().creativeMode) {
-                        held.decrement(1);
+                    if (!player.getAbilities().instabuild) {
+                        held.shrink(1);
                     }
-                    player.sendMessage(net.minecraft.text.Text.literal("CD in: " + CdItem.slotTitle(slot)), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("CD in: " + CdItem.slotTitle(slot)));
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         // Dye repaints the car.
         if (carType.isPaintable() && held.getItem() instanceof DyeItem dye) {
-            int newColor = dye.getColor().getIndex();
+            int newColor = dye.getDefaultInstance().get(net.minecraft.core.component.DataComponents.DYE).getId();
             if (newColor == getColor()) {
-                return ActionResult.PASS;
+                return InteractionResult.PASS;
             }
-            if (!getEntityWorld().isClient()) {
+            if (!level().isClientSide()) {
                 setColor(newColor);
-                if (!player.getAbilities().creativeMode) {
-                    held.decrement(1);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-                getEntityWorld().playSound(null, getX(), getY(), getZ(), SoundEvents.ITEM_DYE_USE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+                level().playSound(null, getX(), getY(), getZ(), SoundEvents.DYE_USE, SoundSource.NEUTRAL, 1.0f, 1.0f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         WalkIn.Room room = WalkIn.roomOf(this);
         if (room != null && WalkIn.inside(this, player)) {
             return interactInside(player, room);
         }
-        if (carType.cargoSlots() > 0 && room == null && !player.shouldCancelInteraction() && lookingAtRear(player)) {
-            if (!getEntityWorld().isClient()) {
+        if (carType.cargoSlots() > 0 && room == null && !player.isSecondaryUseActive() && lookingAtRear(player)) {
+            if (!level().isClientSide()) {
                 if (!allows(player)) {
-                    player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
+                    player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This car is locked"));
                 } else {
                     openCargo(player);
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         int door = lookedAtDoor(player);
-        if (player.shouldCancelInteraction()) {
+        if (player.isSecondaryUseActive()) {
             if (door >= 0 && isDoorOpen(door)) {                 // sneak-click an open door to shut it
-                if (!getEntityWorld().isClient()) {
+                if (!level().isClientSide()) {
                     setDoorOpen(door, false);
                 }
-                return ActionResult.SUCCESS;
+                return InteractionResult.SUCCESS;
             }
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
         if (carType.doors().length == 0) {                      // bikes and imported models: hop straight on
-            if (!getEntityWorld().isClient()) {
-                return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
+            if (!level().isClientSide()) {
+                return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (door < 0) {
-            if (!getEntityWorld().isClient()) {
-                player.sendMessage(net.minecraft.text.Text.literal(tooFar ? "Get closer to the door"
-                        : "Open a door to get in: look at one and right-click"), true);
+            if (!level().isClientSide()) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal(tooFar ? "Get closer to the door"
+                        : "Open a door to get in: look at one and right-click"));
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (!isDoorOpen(door)) {
-            if (getEntityWorld().isClient()) {
+            if (level().isClientSide()) {
                 if (localDoorAnim != null) {
                     CarType.Door d = carType.doors()[door / 2];
                     double sx = door % 2 == 0 ? 1 : -1;
@@ -1365,46 +1364,46 @@ public class CarEntity extends Entity implements HasCargo {
             } else {
                 setDoorOpen(door, true);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (room != null && door == 3) {                        // the RV's own door: walk in, or click it shut
-            if (!getEntityWorld().isClient()) {
+            if (!level().isClientSide()) {
                 setDoorOpen(door, false);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         int seat = seatForDoor(door);
         if (seat < 0) {
-            if (!getEntityWorld().isClient()) {
-                player.sendMessage(net.minecraft.text.Text.literal("No free seat by this door"), true);
+            if (!level().isClientSide()) {
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("No free seat by this door"));
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        if (!getEntityWorld().isClient()) {
+        if (!level().isClientSide()) {
             pendingSeat = seat;
             boolean ok = player.startRiding(this);
             pendingSeat = -1;
             if (ok) {
                 doorTimer[door] = 10;                            // and pull it shut behind you
             }
-            return ok ? ActionResult.CONSUME : ActionResult.PASS;
+            return ok ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     /** Clicking things from inside the RV: the door, a seat, the kitchen cupboards. */
-    private ActionResult interactInside(PlayerEntity player, WalkIn.Room room) {
-        double[] hit = WalkIn.lookInside(this, player.getCameraPosVec(1f), player.getRotationVec(1f));
-        boolean client = getEntityWorld().isClient();
+    private InteractionResult interactInside(Player player, WalkIn.Room room) {
+        double[] hit = WalkIn.lookInside(this, player.getEyePosition(1f), player.getViewVector(1f));
+        boolean client = level().isClientSide();
         if (hit == null || hit[3] > 4.5) {
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
         int what = (int) hit[4];
         if (what == 1 || what == 3) {
             if (!client) {
                 setDoorOpen(room.doorBit, what == 1);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         int seat = WalkIn.seatNear(room, carType.seats, hit, i -> !seatTaken(i));
         if (seat >= 0) {
@@ -1413,20 +1412,20 @@ public class CarEntity extends Entity implements HasCargo {
                 player.startRiding(this);
                 pendingSeat = -1;
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
         if (what == 2) {
             if (!client) {
                 openCargo(player);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        return ActionResult.PASS;
+        return InteractionResult.PASS;
     }
 
     private void spill(ItemStack stack, float up) {
-        if (getEntityWorld() instanceof net.minecraft.server.world.ServerWorld sw) {
-            dropStack(sw, stack, up);
+        if (level() instanceof net.minecraft.server.level.ServerLevel sw) {
+            spawnAtLocation(sw, stack, up);
         }
     }
 
@@ -1436,27 +1435,27 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Punching an empty car picks it back up as an item. */
     @Override
-    public boolean damage(net.minecraft.server.world.ServerWorld world, DamageSource source, float amount) {
-        if (isAlwaysInvulnerableTo(source)) {
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel world, DamageSource source, float amount) {
+        if (isInvulnerableToBase(source)) {
             return false;
         }
-        if (getEntityWorld().isClient() || isRemoved()) {
+        if (level().isClientSide() || isRemoved()) {
             return true;
         }
-        if (source.getAttacker() instanceof PlayerEntity inside && WalkIn.inside(this, inside)) {
+        if (source.getEntity() instanceof Player inside && WalkIn.inside(this, inside)) {
             return false;                                        // punching the walls from inside does nothing
         }
-        if (source.getAttacker() instanceof PlayerEntity player) {
+        if (source.getEntity() instanceof Player player) {
             if (!allows(player)) {
-                player.sendMessage(net.minecraft.text.Text.literal("This car is locked"), true);
+                player.sendOverlayMessage(net.minecraft.network.chat.Component.literal("This car is locked"));
                 return false;
             }
-            if (!hasPassengers()) {
+            if (!isVehicle()) {
                 ejectLaptop();
                 if (cargo != null) {
-                    net.minecraft.util.ItemScatterer.spawn(getEntityWorld(), this, cargo);   // the load tips out
+                    net.minecraft.world.Containers.dropContents(level(), this, cargo);   // the load tips out
                 }
-                if (!player.getAbilities().creativeMode) {
+                if (!player.getAbilities().instabuild) {
                     spill(toStack());
                 }
                 ejectCd();
@@ -1469,7 +1468,7 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Takes the laptop off the mount and drops it (picking the car up, or "Take laptop"). */
     public void ejectLaptop() {
-        if (!getLaptop().isEmpty() && !getEntityWorld().isClient()) {
+        if (!getLaptop().isEmpty() && !level().isClientSide()) {
             spill(getLaptop());
             setLaptop(ItemStack.EMPTY);
         }
@@ -1480,20 +1479,20 @@ public class CarEntity extends Entity implements HasCargo {
             return;
         }
         hornCooldown = 8;
-        com.motorworks.block.BoomGateBlock.honked(getEntityWorld(), getBlockPos());
-        getEntityWorld().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundCategory.NEUTRAL, 2.5f, carType.hornPitch);
+        com.motorworks.block.BoomGateBlock.honked(level(), blockPosition());
+        level().playSound(null, getX(), getY(), getZ(), ModSounds.HORN, SoundSource.NEUTRAL, 2.5f, carType.hornPitch);
     }
 
     // ------------------------------------------------------------ passengers
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return getPassengerList().size() < carType.seats.length;
+        return getPassengers().size() < carType.seats.length;
     }
 
     @Override
     public LivingEntity getControllingPassenger() {
-        for (Entity p : getPassengerList()) {
+        for (Entity p : getPassengers()) {
             if (seatOf(p) == 0) {
                 return p instanceof LivingEntity living ? living : null;
             }
@@ -1502,7 +1501,7 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     @Override
-    protected void updatePassengerPosition(Entity passenger, PositionUpdater positionUpdater) {
+    protected void positionRider(Entity passenger, MoveFunction positionUpdater) {
         if (!hasPassenger(passenger)) {
             return;
         }
@@ -1510,38 +1509,38 @@ public class CarEntity extends Entity implements HasCargo {
         double[] seat = carType.seats[index];
         // The seat rides on the car body, which tilts to follow the ground (and eases up ledges): turn the seat offset
         // the same way the renderer turns the body (roll, then pitch, then yaw) so riders move with their seats.
-        net.minecraft.util.math.Vec3d off = toWorldOffset(new net.minecraft.util.math.Vec3d(-seat[0], seat[2] + rideOffset(), seat[1]),
-                getYaw(), groundPitch, groundRoll);
+        net.minecraft.world.phys.Vec3 off = toWorldOffset(new net.minecraft.world.phys.Vec3(-seat[0], seat[2] + rideOffset(), seat[1]),
+                getYRot(), groundPitch, groundRoll);
         positionUpdater.accept(passenger, getX() + off.x, getY() + stepOffset + off.y, getZ() + off.z);
 
         // Turn the rider's view with the car, like a boat does.
-        passenger.setYaw(passenger.getYaw() + yawVelocity);
-        passenger.setHeadYaw(passenger.getHeadYaw() + yawVelocity);
+        passenger.setYRot(passenger.getYRot() + yawVelocity);
+        passenger.setYHeadRot(passenger.getYHeadRot() + yawVelocity);
         clampPassengerYaw(passenger);
     }
 
     @Override
-    public void onPassengerLookAround(Entity passenger) {
+    public void onPassengerTurned(Entity passenger) {
         clampPassengerYaw(passenger);
     }
 
     private void clampPassengerYaw(Entity passenger) {
         if (passenger instanceof LivingEntity living) {
-            living.lastBodyYaw = lastYaw;
-            living.bodyYaw = getYaw();
+            living.yBodyRotO = yRotO;
+            living.yBodyRot = getYRot();
         }
-        float relative = MathHelper.wrapDegrees(passenger.getYaw() - getYaw());
-        float clamped = MathHelper.clamp(relative, -120.0f, 120.0f);
-        passenger.lastYaw += clamped - relative;
-        passenger.setYaw(passenger.getYaw() + clamped - relative);
-        passenger.setHeadYaw(passenger.getYaw());
+        float relative = Mth.wrapDegrees(passenger.getYRot() - getYRot());
+        float clamped = Math.clamp(relative, -120.0f, 120.0f);
+        passenger.yRotO += clamped - relative;
+        passenger.setYRot(passenger.getYRot() + clamped - relative);
+        passenger.setYHeadRot(passenger.getYRot());
     }
 
     /** Getting out of the driver's seat parks the car right there: no rolling on, no drifting off. */
     @Override
     protected void removePassenger(Entity passenger) {
         boolean wasDriver = passenger == getControllingPassenger();
-        if (!getEntityWorld().isClient()) {
+        if (!level().isClientSide()) {
             Integer seat = seatMap.remove(passenger.getId());
             if (seat != null) {
                 leftSeat.put(passenger.getId(), seat);           // dismounting asks where they sat after this
@@ -1558,19 +1557,19 @@ public class CarEntity extends Entity implements HasCargo {
         if (wasDriver) {
             driving = false;
             physics.rest();
-            Vec3d v = getVelocity();
-            setVelocity(0.0, Math.min(0.0, v.y), 0.0);
+            Vec3 v = getDeltaMovement();
+            setDeltaMovement(0.0, Math.min(0.0, v.y), 0.0);
             cruiseSpeed = 0.0;
-            velocityDirty = true;
-            if (getEntityWorld().isClient()) {
+            needsSync = true;
+            if (level().isClientSide()) {
                 lerpSteps = 0;                                   // stay exactly where we were driving it
                 if (localDriverExit != null) {
                     localDriverExit.accept(this, passenger);     // tell the server where that was
                 }
             } else {
-                if (passenger instanceof PlayerEntity p) {
-                    parkDriver = p.getUuid();
-                    parkTime = getEntityWorld().getTime();
+                if (passenger instanceof Player p) {
+                    parkDriver = p.getUUID();
+                    parkTime = level().getGameTime();
                 }
                 syncPositionExactly();
             }
@@ -1583,33 +1582,33 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Server: send everyone the car's exact position (not a relative nudge), so every client's base is right again. */
     private void syncPositionExactly() {
-        if (getEntityWorld() instanceof net.minecraft.server.world.ServerWorld sw) {
-            sw.getChunkManager().sendToNearbyPlayers(this, net.minecraft.network.packet.s2c.play.EntityPositionSyncS2CPacket.create(this));
+        if (level() instanceof net.minecraft.server.level.ServerLevel sw) {
+            sw.getChunkSource().sendToTrackingPlayersAndSelf(this, net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket.of(this));
         }
     }
     private java.util.UUID parkDriver;
     private long parkTime;
 
     /** Server: park the car where its last driver's game had it. */
-    public void parkAt(net.minecraft.server.network.ServerPlayerEntity player, double x, double y, double z, float yaw) {
-        if (parkDriver == null || !parkDriver.equals(player.getUuid()) || getEntityWorld().getTime() - parkTime > 60
-                || getControllingPassenger() != null || squaredDistanceTo(x, y, z) > 12 * 12) {
+    public void parkAt(net.minecraft.server.level.ServerPlayer player, double x, double y, double z, float yaw) {
+        if (parkDriver == null || !parkDriver.equals(player.getUUID()) || level().getGameTime() - parkTime > 60
+                || getControllingPassenger() != null || distanceToSqr(x, y, z) > 12 * 12) {
             return;
         }
         parkDriver = null;
         double dx = x - getX(), dy = y - getY(), dz = z - getZ();
-        refreshPositionAndAngles(x, y, z, yaw, getPitch());
-        setVelocity(0.0, 0.0, 0.0);
-        velocityDirty = true;
+        snapTo(x, y, z, yaw, getXRot());
+        setDeltaMovement(0.0, 0.0, 0.0);
+        needsSync = true;
         syncPositionExactly();
-        if (dx * dx + dy * dy + dz * dz > 0.01 && player.getVehicle() == null && player.squaredDistanceTo(this) < 16 * 16) {
-            player.networkHandler.requestTeleport(player.getX() + dx, player.getY() + dy, player.getZ() + dz, player.getYaw(), player.getPitch());
+        if (dx * dx + dy * dy + dz * dz > 0.01 && player.getVehicle() == null && player.distanceToSqr(this) < 16 * 16) {
+            player.connection.teleport(player.getX() + dx, player.getY() + dy, player.getZ() + dz, player.getYRot(), player.getXRot());
         }
     }
 
     /** Let people step out beside the car instead of on the roof. */
     @Override
-    public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         Integer left = leftSeat.remove(passenger.getId());
         int index = left != null ? left : seatOf(passenger);
         WalkIn.Room room = WalkIn.roomOf(this);
@@ -1617,85 +1616,95 @@ public class CarEntity extends Entity implements HasCargo {
             return WalkIn.standUpSpot(this, room, carType.seats[index][0], carType.seats[index][1]);   // stand up inside
         }
         double side = (index >= 0 && index < carType.seats.length && carType.seats[index][0] > 0) ? 1.0 : -1.0;
-        double yawRad = Math.toRadians(getYaw());
+        double yawRad = Math.toRadians(getYRot());
         double rx = -Math.cos(yawRad), rz = -Math.sin(yawRad);
         double dist = carType.width / 2.0 + 0.9;
         for (double s : new double[]{side, -side}) {
-            Vec3d spot = new Vec3d(getX() + rx * s * dist, getY() + 0.05, getZ() + rz * s * dist);
-            Box box = passenger.getBoundingBox().offset(spot.x - passenger.getX(), spot.y - passenger.getY(), spot.z - passenger.getZ());
+            Vec3 spot = new Vec3(getX() + rx * s * dist, getY() + 0.05, getZ() + rz * s * dist);
+            AABB box = passenger.getBoundingBox().move(spot.x - passenger.getX(), spot.y - passenger.getY(), spot.z - passenger.getZ());
             if (!blocked(box)) {
                 return spot;
             }
         }
-        return super.updatePassengerForDismount(passenger);
+        return super.getDismountLocationForPassenger(passenger);
     }
 
     // ------------------------------------------------------------------ tick
 
-    private final net.minecraft.entity.PositionInterpolator follow = new net.minecraft.entity.PositionInterpolator(this) {
-        @Override
-        public void refreshPositionAndAngles(Vec3d to, float yaw, float pitch) {
-            lerpX = to.x;
-            lerpY = to.y;
-            lerpZ = to.z;
-            lerpYaw = yaw;
-            lerpSteps = 2;
-        }
-
-        @Override
-        public Vec3d getLerpedPos() {
-            return lerpSteps > 0 ? new Vec3d(lerpX, lerpY, lerpZ) : getEntityPos();
-        }
-    };
-
     /** Where the server says the car is: eased towards over a couple of ticks (see tick). */
     @Override
-    public net.minecraft.entity.PositionInterpolator getInterpolator() {
-        return follow;
+    protected net.minecraft.world.entity.InterpolationHandler createInterpolationHandler() {
+        return new com.motorworks.mc.Following() {
+        @Override
+        public boolean interpolateTo(net.minecraft.world.entity.PositionPath to, float yaw, float pitch, boolean teleport) {
+            Vec3 end = to == null ? position() : to.endPosition();
+            lerpX = end.x;
+            lerpY = end.y;
+            lerpZ = end.z;
+            lerpYaw = yaw;
+            lerpSteps = 2;
+            return true;
+        }
+
+        @Override
+        public net.minecraft.core.PositionAndRotation target() {
+            return net.minecraft.core.PositionAndRotation.of(lerpSteps > 0 ? new Vec3(lerpX, lerpY, lerpZ) : position(), lerpSteps > 0 ? (float) lerpYaw : getYRot(), getXRot());
+        }
+
+        @Override
+        public boolean hasActiveInterpolation() {
+            return lerpSteps > 0;
+        }
+
+        @Override
+        public void cancel() {
+            lerpSteps = 0;
+        }
+        };
     }
 
     @Override
     public void tick() {
         final double ox = getX(), oy = getY(), oz = getZ();
-        final float oyaw = getYaw();
+        final float oyaw = getYRot();
         super.tick();
-        final World world = getEntityWorld();
+        final Level world = level();
 
         if (hornCooldown > 0) {
             hornCooldown--;
         }
 
         // strapped down on a car hauler: the trailer carries it, nothing to drive
-        final boolean simulatedHere = isLogicalSideForUpdatingMovement() && !(getVehicle() instanceof TrailerEntity);
+        final boolean simulatedHere = isLocalInstanceAuthoritative() && !(getVehicle() instanceof TrailerEntity);
         if (simulatedHere) {
             lerpSteps = 0;
             drive();
-            if (world.isClient()) {
+            if (world.isClientSide()) {
                 // The server's small position updates are relative to this tracked base. The game ignores them while
                 // we drive, so keep the base where the car really is: otherwise, the moment we get out, the next
                 // update lands on an old base and the car jumps back to where the drive started.
-                updateTrackedPosition(getX(), getY(), getZ());
+                syncPacketPositionCodec(getX(), getY(), getZ());
             }
-        } else if (world.isClient() && lerpSteps > 0) {
+        } else if (world.isClientSide() && lerpSteps > 0) {
             double k = 1.0 / lerpSteps;
             double nx = getX() + (lerpX - getX()) * k;
             double ny = getY() + (lerpY - getY()) * k;
             double nz = getZ() + (lerpZ - getZ()) * k;
-            float dyaw = MathHelper.wrapDegrees(lerpYaw - getYaw());
-            setYaw(getYaw() + dyaw * (float) k);
+            float dyaw = Mth.wrapDegrees(lerpYaw - getYRot());
+            setYRot(getYRot() + dyaw * (float) k);
             lerpSteps--;
-            setPosition(nx, ny, nz);
-            setRotation(getYaw(), getPitch());
+            setPos(nx, ny, nz);
+            setRot(getYRot(), getXRot());
         }
 
         updateVisualState();
-        if (world.isClient() && WalkIn.roomOf(this) != null) {
+        if (world.isClientSide() && WalkIn.roomOf(this) != null) {
             WalkIn.carry(this, ox, oy, oz, oyaw);                  // whoever's standing inside rides along
         }
         if (WalkIn.roomOf(this) != null) {
             WalkIn.register(this);
         }
-        if (!world.isClient()) {
+        if (!world.isClientSide()) {
             tickSignals();
             boolean moving = Math.abs(measuredSpeed) > 0.12;
             for (int i = 0; i < 8; i++) {
@@ -1706,8 +1715,8 @@ public class CarEntity extends Entity implements HasCargo {
             tickFuel();
         }
 
-        if (world.isClient()) {
-            if (hasPassengers()) {
+        if (world.isClientSide()) {
+            if (isVehicle()) {
                 if (!engineStarted && !carType.sail) {
                     engineStarted = true;
                     engineSoundHook.accept(this);
@@ -1725,24 +1734,24 @@ public class CarEntity extends Entity implements HasCargo {
         for (int i = 0; i < 8; i++) {
             prevDoorAnim[i] = doorAnim[i];
             float target = isDoorOpen(i) ? 1f : 0f;
-            doorAnim[i] += MathHelper.clamp(target - doorAnim[i], -0.16f, 0.16f);
+            doorAnim[i] += Math.clamp(target - doorAnim[i], -0.16f, 0.16f);
         }
         prevFuelDoorAnim = fuelDoorAnim;
         float doorTarget = isFuelDoorOpen() ? 1f : 0f;
-        fuelDoorAnim += MathHelper.clamp(doorTarget - fuelDoorAnim, -0.2f, 0.2f);
-        double dx = getX() - lastX;
-        double dz = getZ() - lastZ;
-        if (!getEntityWorld().isClient()) {
+        fuelDoorAnim += Math.clamp(doorTarget - fuelDoorAnim, -0.2f, 0.2f);
+        double dx = getX() - xo;
+        double dz = getZ() - zo;
+        if (!level().isClientSide()) {
             // the driver's position reports land between ticks (sometimes none, sometimes two), and reset lastX as they
             // do: so the server keeps its own trail, evened out over a few ticks
             double rx = getX() - trailX, rz = getZ() - trailZ;
-            float ry = MathHelper.wrapDegrees(getYaw() - trailYaw);
-            if (age < 2 || rx * rx + rz * rz > 36) {
+            float ry = Mth.wrapDegrees(getYRot() - trailYaw);
+            if (tickCount < 2 || rx * rx + rz * rz > 36) {
                 rx = rz = ry = 0;                                        // just placed, or teleported
             }
             trailX = getX();
             trailZ = getZ();
-            trailYaw = getYaw();
+            trailYaw = getYRot();
             paceX += (rx - paceX) * 0.4;
             paceZ += (rz - paceZ) * 0.4;
             paceYaw += (ry - paceYaw) * 0.4f;
@@ -1750,9 +1759,9 @@ public class CarEntity extends Entity implements HasCargo {
             dz = paceZ;
             yawVelocity = paceYaw;
         } else {
-            yawVelocity = MathHelper.wrapDegrees(getYaw() - lastYaw);
+            yawVelocity = Mth.wrapDegrees(getYRot() - yRotO);
         }
-        double yawRad = Math.toRadians(getYaw());
+        double yawRad = Math.toRadians(getYRot());
         double forward = dx * -Math.sin(yawRad) + dz * Math.cos(yawRad);
 
         prevMeasuredSpeed = measuredSpeed;
@@ -1770,7 +1779,7 @@ public class CarEntity extends Entity implements HasCargo {
         float targetSteer = 0f;
         if (Math.abs(forward) > 0.03) {
             double turnLeftRad = Math.toRadians(-yawVelocity);
-            targetSteer = (float) MathHelper.clamp(Math.toDegrees(Math.atan(turnLeftRad * carType.wheelbase / forward)), -40.0, 40.0);
+            targetSteer = (float) Math.clamp(Math.toDegrees(Math.atan(turnLeftRad * carType.wheelbase / forward)), -40.0, 40.0);
         }
         updateTyres(dx, dz, yawRad, forward);
         if (driving && !carType.isBoat()) {
@@ -1778,7 +1787,7 @@ public class CarEntity extends Entity implements HasCargo {
         } else if (!carType.isBoat() && !carType.isBike() && rearSkid > 0.05f && forward > 0.1) {
             // sliding: the front wheels point where the nose is actually going (opposite lock)
             double lat = dx * Math.cos(yawRad) + dz * Math.sin(yawRad);
-            targetSteer = (float) MathHelper.clamp(Math.toDegrees(Math.atan2(lat + Math.toRadians(-yawVelocity) * carType.wheelbase / 2, forward)), -40, 40);
+            targetSteer = (float) Math.clamp(Math.toDegrees(Math.atan2(lat + Math.toRadians(-yawVelocity) * carType.wheelbase / 2, forward)), -40, 40);
         }
         visualSteer += (targetSteer - visualSteer) * 0.45f;
 
@@ -1795,24 +1804,24 @@ public class CarEntity extends Entity implements HasCargo {
         prevBodyRoll = bodyRoll;
         prevBodyPitch = bodyPitch;
         boolean grounded = grounded();
-        if (grounded && !wasGrounded && lastVy < -0.85 && driving && getEntityWorld().isClient()) {
+        if (grounded && !wasGrounded && lastVy < -0.85 && driving && level().isClientSide()) {
             impactHook.accept(this, 0, 0, -lastVy, true);              // a big drop lands hard
         }
         if (grounded && !wasGrounded && lastVy < -0.2) {
-            pitchVel += (float) MathHelper.clamp(-lastVy * 3.0, 0.0, 2.5);
-            heaveVel -= (float) MathHelper.clamp(-lastVy * 0.10, 0.0, 0.10);
+            pitchVel += (float) Math.clamp(-lastVy * 3.0, 0.0, 2.5);
+            heaveVel -= (float) Math.clamp(-lastVy * 0.10, 0.0, 0.10);
         }
         wasGrounded = grounded;
-        lastVy = getVelocity().y;
+        lastVy = getDeltaMovement().y;
         // 70s cars ride soft: they lean further in corners, squat and dive more, and bounce a little longer
         boolean soft = CarSpec.family(CarSpec.era(getSpec())) == CarSpec.SEVENTIES;
         float lean = soft ? 1.7f : 1.0f, damp = soft ? 0.70f : 0.62f;
-        float targetRoll = MathHelper.clamp((float) (forward * -yawVelocity * 0.9 * lean), -4.0f * lean, 4.0f * lean);
-        float targetPitch = MathHelper.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0 * lean), -3.0f * lean, 3.0f * lean);
+        float targetRoll = Math.clamp((float) (forward * -yawVelocity * 0.9 * lean), -4.0f * lean, 4.0f * lean);
+        float targetPitch = Math.clamp((float) (-(measuredSpeed - prevMeasuredSpeed) * 55.0 * lean), -3.0f * lean, 3.0f * lean);
         rollVel = rollVel * damp + (targetRoll - bodyRoll) * 0.16f;
         pitchVel = pitchVel * damp + (targetPitch - bodyPitch) * 0.16f;
-        bodyRoll = MathHelper.clamp(bodyRoll + rollVel, -5.0f * lean, 5.0f * lean);
-        bodyPitch = MathHelper.clamp(bodyPitch + pitchVel, -4.0f * lean, 4.0f * lean);
+        bodyRoll = Math.clamp(bodyRoll + rollVel, -5.0f * lean, 5.0f * lean);
+        bodyPitch = Math.clamp(bodyPitch + pitchVel, -4.0f * lean, 4.0f * lean);
 
         // the springs up and down: landings and ledges squash them, rough ground keeps them busy
         prevBodyHeave = bodyHeave;
@@ -1821,7 +1830,7 @@ public class CarEntity extends Entity implements HasCargo {
                 heaveVel += (float) ((random.nextFloat() - 0.5) * 0.022 * surface.rough * Math.min(1.0, Math.abs(forward)) * (1.0 - 0.4 * offroad()));
             }
             heaveVel = heaveVel * (soft ? 0.74f : 0.62f) - bodyHeave * 0.22f;
-            bodyHeave = MathHelper.clamp(bodyHeave + heaveVel, -0.09f, 0.07f);
+            bodyHeave = Math.clamp(bodyHeave + heaveVel, -0.09f, 0.07f);
         }
 
         if (carType.isBoat()) {
@@ -1830,12 +1839,12 @@ public class CarEntity extends Entity implements HasCargo {
             // bob on the water: a slow roll and pitch, the bow lifting as the hull gets up on the plane
             prevGroundPitch = groundPitch;
             prevGroundRoll = groundRoll;
-            float tt = age + getId() * 7;
+            float tt = tickCount + getId() * 7;
             float swell = afloat ? 1f : 0f;
             float plane = carType == CarType.SPEEDBOAT ? 5f : carType == CarType.YACHT ? 2f : carType == CarType.SAILBOAT ? 1f : 0f;
-            float bow = (float) MathHelper.clamp(measuredSpeed / maxSpeed(), 0.0, 1.0);
-            groundPitch = swell * (MathHelper.sin(tt * 0.07f) * 0.9f - plane * bow * (1.4f - bow));
-            groundRoll = swell * MathHelper.sin(tt * 0.05f + 1.3f) * (carType == CarType.JET_SKI ? 0.6f : 1.4f);
+            float bow = (float) Math.clamp(measuredSpeed / maxSpeed(), 0.0, 1.0);
+            groundPitch = swell * (Mth.sin(tt * 0.07f) * 0.9f - plane * bow * (1.4f - bow));
+            groundRoll = swell * Mth.sin(tt * 0.05f + 1.3f) * (carType == CarType.JET_SKI ? 0.6f : 1.4f);
             if (carType.sail && afloat) {
                 groundRoll += (windFromLeft() ? -1f : 1f) * sailDraw * 9f;   // heeling over under sail
             }
@@ -1850,10 +1859,10 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Client and server: reads the ground under the car and works out, from how it's really moving, what the tyres are up to. */
     private void updateTyres(double dx, double dz, double yawRad, double forward) {
-        if (carType.isBoat() || !getEntityWorld().isClient()) {
+        if (carType.isBoat() || !level().isClientSide()) {
             return;
         }
-        groundState = grounded() || airTicks < 3 ? Surface.under(getEntityWorld(), getX(), getY(), getZ()) : null;
+        groundState = grounded() || airTicks < 3 ? Surface.under(level(), getX(), getY(), getZ()) : null;
         if (groundState != null) {
             surface = Surface.of(groundState);
         }
@@ -1865,7 +1874,7 @@ public class CarEntity extends Entity implements HasCargo {
             spin = (float) physics.wheelspin;
         } else if (v > 0.15 && !carType.isBike()) {
             double lat = dx * Math.cos(yawRad) + dz * Math.sin(yawRad), turn = Math.toRadians(-yawVelocity) * carType.wheelbase / 2;
-            rear = (float) MathHelper.clamp((Math.abs(Math.atan2(lat - turn, Math.abs(forward))) - 0.14) / 0.24, 0, 1);
+            rear = (float) Math.clamp((Math.abs(Math.atan2(lat - turn, Math.abs(forward))) - 0.14) / 0.24, 0, 1);
             double slowing = Math.abs(prevMeasuredSpeed) - Math.abs(measuredSpeed);
             if (slowing > brake() * 0.75) {
                 front = 0.6f;
@@ -1903,10 +1912,10 @@ public class CarEntity extends Entity implements HasCargo {
         int n = gearCount();
         double frac = Math.abs(forward) / maxSpeed();
         if (manual && driving) {
-            manualGear = MathHelper.clamp(manualGear, -1, n);
+            manualGear = Math.clamp(manualGear, -1, n);
             gear = manualGear;
             double top = gear < 0 ? 0.35 : gearTop(Math.max(1, gear), n);
-            float target = (float) MathHelper.clamp(0.14 + 0.86 * frac / top, 0.12, 1.0);
+            float target = (float) Math.clamp(0.14 + 0.86 * frac / top, 0.12, 1.0);
             rpm += (target - rpm) * 0.5f;
             return;
         }
@@ -1915,7 +1924,7 @@ public class CarEntity extends Entity implements HasCargo {
             rpm = (float) Math.min(1.0, 0.2 + frac / 0.35 * 0.8);
             return;
         }
-        if (frac < 0.005 && !hasPassengers()) {
+        if (frac < 0.005 && !isVehicle()) {
             gear = 0;
             rpm = 0f;
             return;
@@ -1933,7 +1942,7 @@ public class CarEntity extends Entity implements HasCargo {
             gear--;
         }
         double lo = gear > 1 ? gearTop(gear - 1, n) * 0.62 : 0.0, hi = gearTop(gear, n);
-        float target = (float) MathHelper.clamp(0.18 + 0.82 * (frac - lo) / (hi - lo), 0.12, 1.0);
+        float target = (float) Math.clamp(0.18 + 0.82 * (frac - lo) / (hi - lo), 0.12, 1.0);
         rpm += (target - rpm) * 0.5f;
     }
 
@@ -1951,7 +1960,7 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Manual gearbox: up or down a gear (down past first is neutral, then reverse). */
     public void shift(int by) {
-        int next = MathHelper.clamp(manualGear + by, -1, gearCount());
+        int next = Math.clamp(manualGear + by, -1, gearCount());
         if (next < 0 && measuredSpeed > 0.08) {
             return;                                             // not while you're rolling forwards
         }
@@ -1970,7 +1979,7 @@ public class CarEntity extends Entity implements HasCargo {
         prevGroundRoll = groundRoll;
         float targetPitch, targetRoll;
         if (grounded) {
-            double yawRad = Math.toRadians(getYaw());
+            double yawRad = Math.toRadians(getYRot());
             double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);   // forward
             double lx = Math.cos(yawRad), lz = Math.sin(yawRad);    // left
             double half = carType.wheelbase / 2.0, track = Math.max(0.6, carType.width * 0.40);
@@ -1983,38 +1992,38 @@ public class CarEntity extends Entity implements HasCargo {
             targetPitch = (float) -Math.toDegrees(Math.atan2(front - rear, carType.wheelbase));
             targetRoll = (float) Math.toDegrees(Math.atan2(left - right, track * 2));
         } else {
-            double vy = getVelocity().y;
-            targetPitch = (float) MathHelper.clamp(Math.toDegrees(Math.atan2(-vy, Math.max(0.2, Math.abs(forward)))) * 0.5, -20.0, 20.0);
+            double vy = getDeltaMovement().y;
+            targetPitch = (float) Math.clamp(Math.toDegrees(Math.atan2(-vy, Math.max(0.2, Math.abs(forward)))) * 0.5, -20.0, 20.0);
             targetRoll = groundRoll * 0.9f;
         }
-        targetPitch = MathHelper.clamp(targetPitch, -30f, 30f);
-        targetRoll = MathHelper.clamp(targetRoll, -25f, 25f);
+        targetPitch = Math.clamp(targetPitch, -30f, 30f);
+        targetRoll = Math.clamp(targetRoll, -25f, 25f);
         groundPitch += (targetPitch - groundPitch) * (grounded ? 0.35f : 0.12f);
         groundRoll += (targetRoll - groundRoll) * (grounded ? 0.35f : 0.12f);
     }
 
     /** Height of the ground at (x, z), looking from a little above y0 downwards; clamped to a sensible range. */
     private double groundAt(double x, double z, double y0) {
-        return groundAt(getEntityWorld(), x, z, y0);
+        return groundAt(level(), x, z, y0);
     }
 
-    static double groundAt(World world, double x, double z, double y0) {
-        BlockPos up = BlockPos.ofFloored(x, y0 + 1.15, z);
+    static double groundAt(Level world, double x, double z, double y0) {
+        BlockPos up = BlockPos.containing(x, y0 + 1.15, z);
         if (!world.getBlockState(up).getCollisionShape(world, up).isEmpty()) {
             return y0;                                          // that's a wall, not a hill
         }
         for (int dy = 1; dy >= -2; dy--) {
-            BlockPos pos = BlockPos.ofFloored(x, y0 + dy, z);
+            BlockPos pos = BlockPos.containing(x, y0 + dy, z);
             BlockState state = world.getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(world, pos);
             if (!shape.isEmpty()) {
-                net.minecraft.util.hit.BlockHitResult hit = shape.raycast(new Vec3d(x, pos.getY() + 1.6, z), new Vec3d(x, pos.getY() - 0.01, z), pos);
+                net.minecraft.world.phys.BlockHitResult hit = shape.clip(new Vec3(x, pos.getY() + 1.6, z), new Vec3(x, pos.getY() - 0.01, z), pos);
                 if (hit == null) {
                     continue;                                   // the wheel's over the lower half of a stair: look further down
                 }
-                double top = hit.getPos().y;
+                double top = hit.getLocation().y;
                 if (top <= y0 + 1.1) {
-                    return MathHelper.clamp(top, y0 - 1.2, y0 + 1.1);
+                    return Math.clamp(top, y0 - 1.2, y0 + 1.1);
                 }
             }
         }
@@ -2035,7 +2044,7 @@ public class CarEntity extends Entity implements HasCargo {
             }
             // right gear: a touch better than the automatic. Too high: it bogs down. Too low: it hits the limiter.
             double rev = Math.abs(speed) / top / gearTop(Math.max(1, manualGear), gearCount());
-            double pull = rev > 1.0 ? 0.0 : rev > 0.55 ? 1.05 : MathHelper.clamp(0.30 + rev * 1.35 + (manualGear == 1 ? 0.6 : 0), 0.3, 1.05);
+            double pull = rev > 1.0 ? 0.0 : rev > 0.55 ? 1.05 : Math.clamp(0.30 + rev * 1.35 + (manualGear == 1 ? 0.6 : 0), 0.3, 1.05);
             return taper * pull * (1.0 + 0.10 * Math.max(0, 3 - manualGear)) * (shiftCut > 0 ? 0.35 : 1.0) * health;
         }
         double gearBoost = 1.0 + 0.10 * Math.max(0, 3 - gear);    // shorter gears pull harder
@@ -2067,15 +2076,15 @@ public class CarEntity extends Entity implements HasCargo {
     /** Reads the ground under both axles into the tyre model. */
     private void readGround(double fx, double fz) {
         double half = carType.wheelbase / 2.0, off = offroad();
-        World world = getEntityWorld();
-        boolean wet = world.hasRain(BlockPos.ofFloored(getX(), getY() + 1.2, getZ()));
+        Level world = level();
+        boolean wet = world.isRainingAt(BlockPos.containing(getX(), getY() + 1.2, getZ()));
         BlockState f = Surface.under(world, getX() + fx * half, getY(), getZ() + fz * half);
         BlockState r = Surface.under(world, getX() - fx * half, getY(), getZ() - fz * half);
         Surface front = f == null ? null : Surface.of(f), rear = r == null ? null : Surface.of(r);
         physics.gripFront = front == null ? 0.25 : front.gripFor(off, wet);
         physics.gripRear = rear == null ? 0.25 : rear.gripFor(off, wet);
         physics.drag = ((front == null ? 0 : front.dragFor(off)) + (rear == null ? 0 : rear.dragFor(off))) / 2;
-        physics.slope = Math.toRadians(MathHelper.clamp(groundPitch, -30f, 30f));
+        physics.slope = Math.toRadians(Math.clamp(groundPitch, -30f, 30f));
     }
 
     private void drive() {
@@ -2094,9 +2103,9 @@ public class CarEntity extends Entity implements HasCargo {
         float throttle = 0f;
         float steerInput = 0f;
         boolean handbrake = false;
-        if (driver instanceof PlayerEntity player) {
-            throttle = MathHelper.clamp(player.forwardSpeed, -1f, 1f);
-            steerInput = MathHelper.clamp(player.sidewaysSpeed, -1f, 1f);
+        if (driver instanceof Player player) {
+            throttle = Math.clamp(player.zza, -1f, 1f);
+            steerInput = Math.clamp(player.xxa, -1f, 1f);
             handbrake = handbrakeHook.getAsBoolean();
         }
 
@@ -2106,16 +2115,16 @@ public class CarEntity extends Entity implements HasCargo {
         }
 
         final CarPhysics ph = physics;
-        final double depth = getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER);
+        final double depth = getFluidHeight(net.minecraft.tags.FluidTags.WATER);
         final boolean water = depth > 0.05;
         airTicks = grounded() ? 0 : airTicks + 1;
         holding = false;
         // the wheels hang down and stay in touch for a moment as the ground drops away
         final boolean ground = airTicks < 4;
-        Vec3d vel = getVelocity();
+        Vec3 vel = getDeltaMovement();
 
         // Heading basis: f = forward, l = left. Velocity is split into "along the car" and "sideways" parts so the car can slide.
-        double yawRad = Math.toRadians(getYaw());
+        double yawRad = Math.toRadians(getYRot());
         double fx = -Math.sin(yawRad), fz = Math.cos(yawRad);
         double lx = Math.cos(yawRad), lz = Math.sin(yawRad);
         double speed = vel.x * fx + vel.z * fz;
@@ -2126,27 +2135,27 @@ public class CarEntity extends Entity implements HasCargo {
             cruiseSpeed = 0.0;
             if (hoistTicks > 0) {
                 hoistTicks--;
-                setPosition(getX(), hoistY, getZ());
-                setVelocity(Vec3d.ZERO);
+                setPos(getX(), hoistY, getZ());
+                setDeltaMovement(Vec3.ZERO);
                 fallDistance = 0;
                 ph.rest();
                 return;
             }
             if (shoveTicks > 0) {
                 shoveTicks--;
-                double grip = 0.016 * Surface.of(getEntityWorld().getBlockState(BlockPos.ofFloored(getX(), getY() - 0.2, getZ()))).grip;
+                double grip = 0.016 * Surface.of(level().getBlockState(BlockPos.containing(getX(), getY() - 0.2, getZ()))).grip;
                 double v = Math.hypot(vel.x, vel.z), k = v < grip ? 0 : (v - grip) / v;
                 if (k == 0) {
                     shoveTicks = 0;
                 }
-                vel = new Vec3d(vel.x * k, vel.y, vel.z * k);
+                vel = new Vec3(vel.x * k, vel.y, vel.z * k);
             } else {
-                vel = new Vec3d(0, vel.y, 0);
+                vel = new Vec3(0, vel.y, 0);
             }
             ph.rest();
             double vy = water ? Math.max(vel.y - 0.02, -0.12) * 0.8 : (vel.y - 0.08) * 0.98;
-            setVelocity(vel.x, vy, vel.z);
-            move(MovementType.SELF, getVelocity());
+            setDeltaMovement(vel.x, vy, vel.z);
+            move(MoverType.SELF, getDeltaMovement());
             return;
         }
         if (!driving) {                                     // just got in
@@ -2157,7 +2166,7 @@ public class CarEntity extends Entity implements HasCargo {
         }
 
         // ---- out of fuel, broken down or flooded: the engine is dead. You can still brake and coast, but not accelerate.
-        boolean creative = driver instanceof PlayerEntity p && p.getAbilities().creativeMode;
+        boolean creative = driver instanceof Player p && p.getAbilities().instabuild;
         double snorkel = 0.75 + 0.55 * offroad() + rideOffset() + (t.design != null && t.design.snorkel ? 0.5 : 0) + t.height * 0.12;
         boolean flooded = water && depth > snorkel;
         if (!hasFuel() && !creative || isBroken() || flooded) {
@@ -2192,7 +2201,7 @@ public class CarEntity extends Entity implements HasCargo {
             if (cruising && throttle == 0f) {
                 double error = cruiseSpeed - speed;
                 if (error >= 0.0) {
-                    engine = accel() * MathHelper.clamp(error * 60.0, 0.0, 1.0) * power(speed) + ph.resistance(speed);
+                    engine = accel() * Math.clamp(error * 60.0, 0.0, 1.0) * power(speed) + ph.resistance(speed);
                 } else {
                     pedal = Math.min(0.35, -error * 0.5 / brake());
                 }
@@ -2215,7 +2224,7 @@ public class CarEntity extends Entity implements HasCargo {
                     engine = accel() * 0.6 * throttle * (1.0 - Math.max(0, -speed) / (maxSpeed() * 0.35));
                 }
             } else {
-                engine = -MathHelper.clamp(speed * 0.010, -0.006, 0.006);       // engine braking
+                engine = -Math.clamp(speed * 0.010, -0.006, 0.006);       // engine braking
             }
             if (steerInput < 0.01f && steerInput > -0.01f) {
                 steerInput = 0f;
@@ -2232,22 +2241,22 @@ public class CarEntity extends Entity implements HasCargo {
                 ph.yawRate *= 0.5;
             }
             if (water) {                                        // the deeper, the harder it pushes back
-                double deep = MathHelper.clamp(depth / 1.1, 0.0, 1.0);
+                double deep = Math.clamp(depth / 1.1, 0.0, 1.0);
                 speed *= 1.0 - 0.13 * deep;
                 slide *= 1.0 - 0.25 * deep;
             }
             // the car turns as it slides, so its new velocity is measured along its new heading
-            setYaw(getYaw() - (float) Math.toDegrees(ph.yawRate));
-            yawRad = Math.toRadians(getYaw());
+            setYRot(getYRot() - (float) Math.toDegrees(ph.yawRate));
+            yawRad = Math.toRadians(getYRot());
             fx = -Math.sin(yawRad);
             fz = Math.cos(yawRad);
             lx = Math.cos(yawRad);
             lz = Math.sin(yawRad);
-            vel = new Vec3d(fx * speed + lx * slide, vel.y, fz * speed + lz * slide);
+            vel = new Vec3(fx * speed + lx * slide, vel.y, fz * speed + lz * slide);
         } else {
-            vel = new Vec3d(vel.x * 0.995, vel.y, vel.z * 0.995);   // airborne: keep momentum, and whatever spin it left with
-            ph.yawRate = MathHelper.clamp(ph.yawRate * 0.97, -0.12, 0.12);
-            setYaw(getYaw() - (float) Math.toDegrees(ph.yawRate));
+            vel = new Vec3(vel.x * 0.995, vel.y, vel.z * 0.995);   // airborne: keep momentum, and whatever spin it left with
+            ph.yawRate = Math.clamp(ph.yawRate * 0.97, -0.12, 0.12);
+            setYRot(getYRot() - (float) Math.toDegrees(ph.yawRate));
         }
 
         double kept = smashThrough(vel);
@@ -2280,31 +2289,31 @@ public class CarEntity extends Entity implements HasCargo {
             double v = Math.hypot(vel.x, vel.z);
             if (stepTicks > 0) {
                 stepTicks--;
-            } else if (airTicks == 1 && vy > -0.35 && v < 0.75 && blocked(getBoundingBox().offset(vel.x, v < 0.45 ? -1.05 : -0.62, vel.z))) {
+            } else if (airTicks == 1 && vy > -0.35 && v < 0.75 && blocked(getBoundingBox().move(vel.x, v < 0.45 ? -1.05 : -0.62, vel.z))) {
                 vy = -0.45;                             // rolling down a step: follow the ground instead of flying off it
             }
         }
 
         if (!stepped && ground && vy < 0 && !water) {
             // climbing a slope: don't sink back into it on the way up, or its next tread would be a wall
-            Box box = getBoundingBox();
-            double dy = net.minecraft.util.shape.VoxelShapes.calculateMaxOffset(Direction.Axis.Y, box, getEntityWorld().getBlockCollisions(this, box.stretch(0, vy, 0)), vy);
-            if (dy < -1e-4 && blocked(box.offset(vel.x, dy + 0.002, vel.z)) && !blocked(box.offset(vel.x, 0.002, vel.z))) {
+            AABB box = getBoundingBox();
+            double dy = net.minecraft.world.phys.shapes.Shapes.collide(Direction.Axis.Y, box, level().getBlockCollisions(this, box.expandTowards(0, vy, 0)), vy);
+            if (dy < -1e-4 && blocked(box.move(vel.x, dy + 0.002, vel.z)) && !blocked(box.move(vel.x, 0.002, vel.z))) {
                 vy = 0.0;
                 holding = true;
             }
         }
         holding |= stepped;
-        setVelocity(vel.x, vy, vel.z);
+        setDeltaMovement(vel.x, vy, vel.z);
         double beforeX = getX(), beforeZ = getZ();
-        move(MovementType.SELF, getVelocity());
+        move(MoverType.SELF, getDeltaMovement());
 
         // Hitting a wall: head-on it bounces back a little; at an angle it scrapes along and gets turned to run beside it.
         if (horizontalCollision) {
             double movedX = getX() - beforeX, movedZ = getZ() - beforeZ;
             boolean hitX = Math.abs(vel.x) > 0.03 && Math.abs(movedX) < Math.abs(vel.x) - 1e-4;
             boolean hitZ = Math.abs(vel.z) > 0.03 && Math.abs(movedZ) < Math.abs(vel.z) - 1e-4;
-            double bx = hitX ? -vel.x * 0.22 : getVelocity().x, bz = hitZ ? -vel.z * 0.22 : getVelocity().z;
+            double bx = hitX ? -vel.x * 0.22 : getDeltaMovement().x, bz = hitZ ? -vel.z * 0.22 : getDeltaMovement().z;
             if (hitX != hitZ) {
                 double into = hitX ? Math.abs(vel.x) : Math.abs(vel.z), along = hitX ? vel.z : vel.x;
                 double scrape = Math.min(Math.abs(along), into * 0.25);
@@ -2315,35 +2324,35 @@ public class CarEntity extends Entity implements HasCargo {
                 }
                 if (Math.abs(along) > into * 0.6 && speed > 0.1) {
                     float wall = hitX ? (along > 0 ? 0f : 180f) : (along > 0 ? -90f : 90f);
-                    float turn = MathHelper.wrapDegrees(wall - getYaw());
-                    ph.yawRate = -Math.toRadians(MathHelper.clamp(turn * 0.22f, -7f, 7f));
+                    float turn = Mth.wrapDegrees(wall - getYRot());
+                    ph.yawRate = -Math.toRadians(Math.clamp(turn * 0.22f, -7f, 7f));
                 }
             } else {
                 ph.yawRate *= 0.3;
             }
-            setVelocity(bx, getVelocity().y, bz);
+            setDeltaMovement(bx, getDeltaMovement().y, bz);
             double hit = Math.hypot(hitX ? vel.x : 0, hitZ ? vel.z : 0);
-            CarEntity other = getEntityWorld().isClient() && hit > 0.05 ? carAhead(vel.x / Math.max(1e-6, vel.horizontalLength()), vel.z / Math.max(1e-6, vel.horizontalLength())) : null;
+            CarEntity other = level().isClientSide() && hit > 0.05 ? carAhead(vel.x / Math.max(1e-6, vel.horizontalDistance()), vel.z / Math.max(1e-6, vel.horizontalDistance())) : null;
             if (other != null) {
                 // another car gives way: keep the share of the speed that our weight earns us
                 double share = 0.85 * t.mass() / (t.mass() + other.carType.mass());
                 // (it takes the other one a few ticks to get out of the way: that's all one knock, so only lose the speed once)
                 double keep = bumpTicks > 0 ? 1.0 : share;
-                setVelocity(vel.x * keep, getVelocity().y, vel.z * keep);
+                setDeltaMovement(vel.x * keep, getDeltaMovement().y, vel.z * keep);
                 hit *= 1.0 - share * 0.6;
             }
-            if (hit > 0.16 && getEntityWorld().isClient() && softWall(vel)) {
+            if (hit > 0.16 && level().isClientSide() && softWall(vel)) {
                 hit *= 0.3;
             }
             if (bumpTicks > 0) {
                 hit = 0;                                        // still the same knock
             }
-            if (getEntityWorld().isClient() && hit > 0.16) {
+            if (level().isClientSide() && hit > 0.16) {
                 impactHook.accept(this, vel.x, vel.z, hit, false);
                 bumpTicks = other != null ? 12 : 4;
             }
-            if (getEntityWorld().isClient() && hit > 0.22) {
-                getEntityWorld().playSoundClient(getX(), getY(), getZ(), ModSounds.CRASH, SoundCategory.NEUTRAL,
+            if (level().isClientSide() && hit > 0.22) {
+                level().playLocalSound(getX(), getY(), getZ(), ModSounds.CRASH, SoundSource.NEUTRAL,
                         (float) Math.min(1.0, 0.3 + hit), 0.9f + random.nextFloat() * 0.2f, false);
                 pitchVel += (float) (Math.signum(speed) * Math.min(2.6, hit * 3.5));
                 rollVel += (random.nextFloat() - 0.5f) * 2f;
@@ -2351,15 +2360,15 @@ public class CarEntity extends Entity implements HasCargo {
         }
     }
 
-    public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> CUSHIONING = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("cushioning"));
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CUSHIONING = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, Ids.of("cushioning"));
 
     /** Is it a tyre wall (or something as soft) it has just hit? */
-    private boolean softWall(Vec3d vel) {
-        double v = Math.max(1e-6, vel.horizontalLength());
-        Box touch = getBoundingBox().offset(vel.x / v * 0.4, 0.1, vel.z / v * 0.4);
-        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(touch.minX, touch.minY, touch.minZ), BlockPos.ofFloored(touch.maxX, touch.minY + 0.9, touch.maxZ))) {
-            if (getEntityWorld().getBlockState(p).isIn(CUSHIONING)) {
+    private boolean softWall(Vec3 vel) {
+        double v = Math.max(1e-6, vel.horizontalDistance());
+        AABB touch = getBoundingBox().move(vel.x / v * 0.4, 0.1, vel.z / v * 0.4);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(touch.minX, touch.minY, touch.minZ), BlockPos.containing(touch.maxX, touch.minY + 0.9, touch.maxZ))) {
+            if (level().getBlockState(p).is(CUSHIONING)) {
                 return true;
             }
         }
@@ -2368,29 +2377,29 @@ public class CarEntity extends Entity implements HasCargo {
 
     // ------------------------------------------------------------------ smashing through things
 
-    public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> SMASHABLE = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("smashable"));
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SMASHABLE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, Ids.of("smashable"));
     /** Cones and the like: a nudge is enough. */
-    public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> FLIMSY = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("flimsy"));
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> FLIMSY = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, Ids.of("flimsy"));
     /** Slowest speed that goes through a breakable block, blocks per tick. */
     public static final double SMASH_SPEED = 0.35;
 
     /** Driver's client: leaves, glass, traffic cones and the like don't stop a car that's really moving. Returns the share of its speed it keeps. */
-    private double smashThrough(Vec3d vel) {
+    private double smashThrough(Vec3 vel) {
         double v = Math.hypot(vel.x, vel.z);
-        if (!getEntityWorld().isClient() || !smashAllowed || v < 0.08) {
+        if (!level().isClientSide() || !smashAllowed || v < 0.08) {
             return 1.0;
         }
-        Box ahead = getBoundingBox().stretch(vel.x * 1.6, 0, vel.z * 1.6).expand(0.12, 0, 0.12).withMinY(getY() + 0.05);
+        AABB ahead = getBoundingBox().expandTowards(vel.x * 1.6, 0, vel.z * 1.6).inflate(0.12, 0, 0.12).setMinY(getY() + 0.05);
         List<BlockPos> hits = null;
-        for (BlockPos p : BlockPos.iterate(BlockPos.ofFloored(ahead.minX, ahead.minY, ahead.minZ), BlockPos.ofFloored(ahead.maxX, ahead.maxY, ahead.maxZ))) {
-            BlockState st = getEntityWorld().getBlockState(p);
-            if (!st.isAir() && (st.isIn(FLIMSY) || v >= SMASH_SPEED && st.isIn(SMASHABLE)) && !st.getCollisionShape(getEntityWorld(), p).isEmpty()) {
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(ahead.minX, ahead.minY, ahead.minZ), BlockPos.containing(ahead.maxX, ahead.maxY, ahead.maxZ))) {
+            BlockState st = level().getBlockState(p);
+            if (!st.isAir() && (st.is(FLIMSY) || v >= SMASH_SPEED && st.is(SMASHABLE)) && !st.getCollisionShape(level(), p).isEmpty()) {
                 if (hits == null) {
                     hits = new java.util.ArrayList<>();
                 }
-                hits.add(p.toImmutable());
+                hits.add(p.immutable());
                 if (hits.size() >= 48) {
                     break;
                 }
@@ -2413,14 +2422,14 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Height of the water surface under the hull, or NaN if there's no water there. */
     private double waterSurface() {
-        BlockPos.Mutable p = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         double best = Double.NaN;
-        int x = MathHelper.floor(getX()), z = MathHelper.floor(getZ());
-        for (int by = MathHelper.floor(getY()) - 1; by <= MathHelper.floor(getY()) + 2; by++) {
+        int x = Mth.floor(getX()), z = Mth.floor(getZ());
+        for (int by = Mth.floor(getY()) - 1; by <= Mth.floor(getY()) + 2; by++) {
             p.set(x, by, z);
-            net.minecraft.fluid.FluidState fs = getEntityWorld().getFluidState(p);
-            if (fs.isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
-                double top = by + fs.getHeight(getEntityWorld(), p);
+            net.minecraft.world.level.material.FluidState fs = level().getFluidState(p);
+            if (fs.is(net.minecraft.tags.FluidTags.WATER)) {
+                double top = by + fs.getHeight(level(), p);
                 if (Double.isNaN(best) || top > best) {
                     best = top;
                 }
@@ -2433,14 +2442,14 @@ public class CarEntity extends Entity implements HasCargo {
      * Which way the wind blows towards (degrees, same convention as entity yaw). It changes gently over each
      * Minecraft day, the same for everyone in the world.
      */
-    public static float windYaw(World world) {
-        long time = world.getTimeOfDay();
+    public static float windYaw(Level world) {
+        long time = world.getDefaultClockTime();
         long day = Math.floorDiv(time, 24000L);
         double f = (time - day * 24000L) / 24000.0;
         double a = windHash(day), b = windHash(day + 1);
-        double d = MathHelper.wrapDegrees(b - a);
+        double d = Mth.wrapDegrees(b - a);
         double s = f * f * (3 - 2 * f);                               // smooth from one day's wind to the next
-        return (float) MathHelper.wrapDegrees(a + d * s);
+        return (float) Mth.wrapDegrees(a + d * s);
     }
 
     private static double windHash(long day) {
@@ -2456,14 +2465,14 @@ public class CarEntity extends Entity implements HasCargo {
      * around 90 (a beam reach) is fastest, dead downwind is a bit slower.
      */
     public float angleOffWind() {
-        float from = windYaw(getEntityWorld()) + 180f;
-        return Math.abs(MathHelper.wrapDegrees(getYaw() - from));
+        float from = windYaw(level()) + 180f;
+        return Math.abs(Mth.wrapDegrees(getYRot() - from));
     }
 
     /** Is the wind coming over the boat's left side (so the boom swings out to the right)? */
     public boolean windFromLeft() {
-        float from = windYaw(getEntityWorld()) + 180f;
-        return MathHelper.wrapDegrees(from - getYaw()) < 0;
+        float from = windYaw(level()) + 180f;
+        return Mth.wrapDegrees(from - getYRot()) < 0;
     }
 
     private static float sailEfficiency(float off) {
@@ -2485,13 +2494,13 @@ public class CarEntity extends Entity implements HasCargo {
         final CarType t = carType;
         double surface = waterSurface();
         afloat = !Double.isNaN(surface) && surface > getY() + 0.05;
-        Vec3d vel = getVelocity();
-        double yawRad = Math.toRadians(getYaw());
+        Vec3 vel = getDeltaMovement();
+        double yawRad = Math.toRadians(getYRot());
         double fx = -Math.sin(yawRad), fz = Math.cos(yawRad), lx = Math.cos(yawRad), lz = Math.sin(yawRad);
         double speed = vel.x * fx + vel.z * fz;
         double slide = vel.x * lx + vel.z * lz;
         final double speedBefore = speed;
-        boolean creative = driver instanceof PlayerEntity p && p.getAbilities().creativeMode;
+        boolean creative = driver instanceof Player p && p.getAbilities().instabuild;
         boolean engine = driver != null && (t.sail || hasFuel() || creative);
         double vy;
 
@@ -2505,8 +2514,8 @@ public class CarEntity extends Entity implements HasCargo {
                 if (throttle < 0f) {
                     speed = Math.max(-0.06, speed - 0.004);                // drop the sail and paddle back
                 }
-                if (driver instanceof PlayerEntity p && !getEntityWorld().isClient() && eff == 0f && throttle > 0f && ironsNag-- <= 0) {
-                    p.sendMessage(net.minecraft.text.Text.literal("In irons: the wind's dead ahead. Turn across it to sail"), true);
+                if (driver instanceof Player p && !level().isClientSide() && eff == 0f && throttle > 0f && ironsNag-- <= 0) {
+                    p.sendOverlayMessage(net.minecraft.network.chat.Component.literal("In irons: the wind's dead ahead. Turn across it to sail"));
                     ironsNag = 60;
                 }
             } else if (engine && throttle > 0f) {
@@ -2523,11 +2532,11 @@ public class CarEntity extends Entity implements HasCargo {
             float way = (float) Math.min(1.0, Math.abs(speed) / 0.35);
             float bite = way * 0.85f + (engine && throttle != 0f && !t.sail ? 0.25f : 0.08f);
             float target = driver == null ? 0f : steerInput * 30f;
-            steerAngle += MathHelper.clamp(target - steerAngle, -4f, 4f);
+            steerAngle += Math.clamp(target - steerAngle, -4f, 4f);
             double omega = steerAngle / 30f * t.turnRate * Math.min(1f, bite) * (speed < -0.01 ? -1 : 1);
             double worldX = fx * speed + lx * slide, worldZ = fz * speed + lz * slide;
-            setYaw(getYaw() - (float) omega);
-            yawRad = Math.toRadians(getYaw());
+            setYRot(getYRot() - (float) omega);
+            yawRad = Math.toRadians(getYRot());
             fx = -Math.sin(yawRad);
             fz = Math.cos(yawRad);
             lx = Math.cos(yawRad);
@@ -2537,34 +2546,34 @@ public class CarEntity extends Entity implements HasCargo {
             // ---- float: a damped spring holds the hull at its waterline
             double sink = surface - t.draft - getY();
             vy = (vel.y + sink * 0.10) * 0.78;
-            vy = MathHelper.clamp(vy, -0.3, 0.3);
+            vy = Math.clamp(vy, -0.3, 0.3);
             fallDistance = 0f;
         } else {
             sailDraw *= 0.9f;
-            if (isOnGround()) {                                         // beached: shove it a little at a time
+            if (onGround()) {                                         // beached: shove it a little at a time
                 speed = speed * 0.4 + (engine ? throttle * 0.012 : 0.0);
                 slide *= 0.4;
                 float target = driver == null ? 0f : steerInput * 30f;
-                steerAngle += MathHelper.clamp(target - steerAngle, -4f, 4f);
-                setYaw(getYaw() - steerAngle / 30f * 0.8f * Math.signum((float) speed));
+                steerAngle += Math.clamp(target - steerAngle, -4f, 4f);
+                setYRot(getYRot() - steerAngle / 30f * 0.8f * Math.signum((float) speed));
             }
             vy = (vel.y - 0.08) * 0.98;
         }
         lastLongAccel = speed - speedBefore;
-        setVelocity(fx * speed + lx * slide, vy, fz * speed + lz * slide);
-        move(MovementType.SELF, getVelocity());
-        if (horizontalCollision && Math.abs(speed) > 0.3 && getEntityWorld().isClient()) {
-            getEntityWorld().playSoundClient(getX(), getY(), getZ(), SoundEvents.ENTITY_BOAT_PADDLE_LAND, SoundCategory.NEUTRAL, 1f, 0.6f, false);
+        setDeltaMovement(fx * speed + lx * slide, vy, fz * speed + lz * slide);
+        move(MoverType.SELF, getDeltaMovement());
+        if (horizontalCollision && Math.abs(speed) > 0.3 && level().isClientSide()) {
+            level().playLocalSound(getX(), getY(), getZ(), SoundEvents.BOAT_PADDLE_LAND, SoundSource.NEUTRAL, 1f, 0.6f, false);
         }
     }
 
     /** Client: spray off the bow and a foaming wake behind a moving boat. */
     private void boatWake() {
-        if (!afloat || Math.abs(measuredSpeed) < 0.08 || !getEntityWorld().isClient()) {
+        if (!afloat || Math.abs(measuredSpeed) < 0.08 || !level().isClientSide()) {
             return;
         }
         float[] ext = carType.extent();
-        double yawRad = Math.toRadians(getYaw());
+        double yawRad = Math.toRadians(getYRot());
         double fx = -Math.sin(yawRad), fz = Math.cos(yawRad), lx = Math.cos(yawRad), lz = Math.sin(yawRad);
         double wy = getY() + carType.draft + 0.05;
         int n = (int) Math.min(6, Math.abs(measuredSpeed) * 7);
@@ -2572,16 +2581,16 @@ public class CarEntity extends Entity implements HasCargo {
             double side = random.nextBoolean() ? 1 : -1;
             double sx = getX() + fx * (ext[1] + 0.1) + lx * side * ext[0] * random.nextDouble();
             double sz = getZ() + fz * (ext[1] + 0.1) + lz * side * ext[0] * random.nextDouble();
-            getEntityWorld().addParticleClient(net.minecraft.particle.ParticleTypes.SPLASH, sx, wy, sz, -fx * 0.1, 0.12, -fz * 0.1);
+            level().addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, sx, wy, sz, -fx * 0.1, 0.12, -fz * 0.1);
             if (random.nextInt(3) == 0) {
-                getEntityWorld().addParticleClient(net.minecraft.particle.ParticleTypes.BUBBLE, sx, wy - 0.3, sz, 0, 0.02, 0);
+                level().addParticle(net.minecraft.core.particles.ParticleTypes.BUBBLE, sx, wy - 0.3, sz, 0, 0.02, 0);
             }
         }
         if (Math.abs(measuredSpeed) > 0.4) {
             for (int side = -1; side <= 1; side += 2) {
                 double bx = getX() + fx * (ext[2] - 0.4) + lx * side * ext[0] * 0.8;
                 double bz = getZ() + fz * (ext[2] - 0.4) + lz * side * ext[0] * 0.8;
-                getEntityWorld().addParticleClient(net.minecraft.particle.ParticleTypes.SPLASH, bx, wy, bz, lx * side * 0.15, 0.2, lz * side * 0.15);
+                level().addParticle(net.minecraft.core.particles.ParticleTypes.SPLASH, bx, wy, bz, lx * side * 0.15, 0.2, lz * side * 0.15);
             }
         }
     }
@@ -2606,7 +2615,7 @@ public class CarEntity extends Entity implements HasCargo {
             // lean to balance the turn: tan(lean) = sideways acceleration / gravity
             double omega = Math.toRadians(-yawVelocity);
             target = (float) Math.toDegrees(Math.atan2(forward * omega, 0.08));
-            target = MathHelper.clamp(target, -maxLean, maxLean);
+            target = Math.clamp(target, -maxLean, maxLean);
             boolean stopped = Math.abs(forward) < 0.035;
             if (stopped && !jetSki) {
                 target = 4f;                                              // foot down on the left
@@ -2622,23 +2631,23 @@ public class CarEntity extends Entity implements HasCargo {
         float push = (float) (measuredSpeed - prevMeasuredSpeed);
         float lift = 0f;
         if (ridden && !jetSki && carType != CarType.CRUISER && forward > 0.02 && forward < 0.7 && push > 0.03) {
-            lift = MathHelper.clamp((push - 0.03f) * 600f, 0f, 14f);
+            lift = Math.clamp((push - 0.03f) * 600f, 0f, 14f);
         }
         if (jetSki && afloat) {
-            lift = (float) MathHelper.clamp(forward * 6.0, 0.0, 4.0);     // the nose rides up as it planes
+            lift = (float) Math.clamp(forward * 6.0, 0.0, 4.0);     // the nose rides up as it planes
         }
         wheelie += (lift - wheelie) * (lift > wheelie ? 0.35f : 0.12f);
     }
 
     /** Lifts the car onto a ledge ahead of it (smallest lift that clears it). Returns true if it stepped. */
     private boolean tryStepUp(double dx, double dz) {
-        Box box = getBoundingBox();
-        if (!blocked(box.offset(dx, 0.002, dz))) {
+        AABB box = getBoundingBox();
+        if (!blocked(box.move(dx, 0.002, dz))) {
             return false;
         }
         for (double up : STEP_HEIGHTS) {
-            if (!blocked(box.offset(dx, up + 0.004, dz)) && !blocked(box.offset(0.0, up + 0.004, 0.0))) {
-                setPosition(getX(), getY() + up, getZ());
+            if (!blocked(box.move(dx, up + 0.004, dz)) && !blocked(box.move(0.0, up + 0.004, 0.0))) {
+                setPos(getX(), getY() + up, getZ());
                 fallDistance = 0.0f;
                 stepOffset -= (float) up;      // draw the car where it was and let it ease up
                 return true;
@@ -2647,8 +2656,8 @@ public class CarEntity extends Entity implements HasCargo {
         return false;
     }
 
-    private boolean blocked(Box box) {
-        return getEntityWorld().getBlockCollisions(this, box).iterator().hasNext();
+    private boolean blocked(AABB box) {
+        return level().getBlockCollisions(this, box).iterator().hasNext();
     }
 
     // -------------------------------------------------- server-side impacts
@@ -2661,8 +2670,8 @@ public class CarEntity extends Entity implements HasCargo {
         double v = Math.hypot(paceX, paceZ);
         if (v > 0.30) {
             runOver(driver, v, paceX, paceZ);
-        } else if (v < 0.12 && driver.forwardSpeed > 0f && !carType.isBoat()) {
-            double yawRad = Math.toRadians(getYaw());
+        } else if (v < 0.12 && driver.zza > 0f && !carType.isBoat()) {
+            double yawRad = Math.toRadians(getYRot());
             shunt(-Math.sin(yawRad), Math.cos(yawRad), 0);          // leaning on something: push it along
         }
     }
@@ -2679,10 +2688,10 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** Server: the driver's game says the car hit something (or landed) this hard, blocks per tick lost. */
     public void impact(double vx, double vz, double hit, boolean landing) {
-        if (getEntityWorld().getTime() - lastImpact < 4 || !(hit > 0) || hit > 6) {
+        if (level().getGameTime() - lastImpact < 4 || !(hit > 0) || hit > 6) {
             return;
         }
-        lastImpact = getEntityWorld().getTime();
+        lastImpact = level().getGameTime();
         if (landing) {
             wear((float) ((hit - 0.6) * 22.0 * (1.0 - 0.5 * offroad())));
             return;
@@ -2712,8 +2721,8 @@ public class CarEntity extends Entity implements HasCargo {
 
     /** The car touching this one on the side it's heading (nx, nz: unit direction), or null. */
     private CarEntity carAhead(double nx, double nz) {
-        for (CarEntity other : getEntityWorld().getEntitiesByClass(CarEntity.class, getBoundingBox().expand(0.3).stretch(nx * 0.5, 0, nz * 0.5),
-                c -> c != this && !c.isRemoved() && !c.hasVehicle())) {
+        for (CarEntity other : level().getEntitiesOfClass(CarEntity.class, getBoundingBox().inflate(0.3).expandTowards(nx * 0.5, 0, nz * 0.5),
+                c -> c != this && !c.isRemoved() && !c.isPassenger())) {
             if ((other.getX() - getX()) * nx + (other.getZ() - getZ()) * nz > 0) {
                 return other;
             }
@@ -2722,19 +2731,19 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     private void runOver(LivingEntity driver, double horizontalSpeed, double dx, double dz) {
-        Box area = getBoundingBox().expand(0.25, 0.0, 0.25);
-        List<LivingEntity> victims = getEntityWorld().getEntitiesByClass(LivingEntity.class, area,
+        AABB area = getBoundingBox().inflate(0.25, 0.0, 0.25);
+        List<LivingEntity> victims = level().getEntitiesOfClass(LivingEntity.class, area,
                 e -> e.isAlive() && e != driver && !hasPassenger(e) && !e.isSpectator());
         if (victims.isEmpty()) {
             return;
         }
-        DamageSource source = driver instanceof PlayerEntity player
-                ? getEntityWorld().getDamageSources().playerAttack(player)
-                : getEntityWorld().getDamageSources().generic();
+        DamageSource source = driver instanceof Player player
+                ? level().damageSources().playerAttack(player)
+                : level().damageSources().generic();
         float damage = (float) ((horizontalSpeed - 0.25) * 18.0);
         for (LivingEntity victim : victims) {
-            if (victim.sidedDamage(source, damage)) {
-                victim.takeKnockback(0.9, -dx, -dz);
+            if (victim.hurtOrSimulate(source, damage)) {
+                victim.knockback(0.9, -dx, -dz, victim.damageSources().generic(), 1f);
             }
         }
     }
@@ -2747,11 +2756,11 @@ public class CarEntity extends Entity implements HasCargo {
             default -> 1f;
         };
         float damage = (float) (Math.min(1.4, speedLost - 0.35) * 12.0) * (carType.isBike() ? 1.3f : belts);
-        for (Entity passenger : getPassengerList()) {
+        for (Entity passenger : getPassengers()) {
             if (passenger instanceof LivingEntity living) {
-                living.sidedDamage(getEntityWorld().getDamageSources().flyIntoWall(), damage);
+                living.hurtOrSimulate(level().damageSources().flyIntoWall(), damage);
             }
         }
-        getEntityWorld().playSound(null, getX(), getY(), getZ(), ModSounds.CRASH, SoundCategory.NEUTRAL, 1.2f, 0.85f);
+        level().playSound(null, getX(), getY(), getZ(), ModSounds.CRASH, SoundSource.NEUTRAL, 1.2f, 0.85f);
     }
 }

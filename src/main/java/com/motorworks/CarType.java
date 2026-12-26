@@ -2,8 +2,7 @@ package com.motorworks;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import net.minecraft.entity.EntityType;
+import net.minecraft.world.entity.EntityType;
 
 /**
  * Everything that differs between vehicles: handling numbers, hitbox, seats, how it is rendered.

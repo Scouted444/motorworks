@@ -1,56 +1,54 @@
 package com.motorworks.block;
 
-import net.minecraft.storage.WriteView;
-import net.minecraft.storage.ReadView;
 import com.motorworks.mc.Saves;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.fuel.Fuel;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A charger for the electric cars. Right-click it to plug in the nearest one (and again to unplug it). On its own it
  * trickles; feed it energy from a tech mod (Tech Reborn's energy API) and it charges four times as fast.
  */
-public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
-    public static final IntProperty PART = IntProperty.of("part", 0, 1);
-    public static final BooleanProperty CHARGING = BooleanProperty.of("charging");
-    private static final VoxelShape[] LOWER = Shapes.turns(Shapes.box(2.6, 0, 3.6, 13.4, 16, 12.4)), UPPER = Shapes.turns(Shapes.box(3, 0, 4, 13, 13.8, 12));
+public class EvChargerBlock extends TallBlock implements EntityBlock {
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 1);
+    public static final BooleanProperty CHARGING = BooleanProperty.create("charging");
+    private static final VoxelShape[] LOWER = Boxes.turns(Boxes.box(2.6, 0, 3.6, 13.4, 16, 12.4)), UPPER = Boxes.turns(Boxes.box(3, 0, 4, 13, 13.8, 12));
 
-    public EvChargerBlock(Settings settings) {
+    public EvChargerBlock(Properties settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(CHARGING, false));
+        registerDefaultState(defaultBlockState().setValue(CHARGING, false));
     }
 
     @Override
-    protected IntProperty part() {
+    protected IntegerProperty part() {
         return PART;
     }
 
@@ -60,39 +58,39 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(CHARGING);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return (state.get(PART) == 0 ? LOWER : UPPER)[state.get(FACING).getHorizontalQuarterTurns()];
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return (state.getValue(PART) == 0 ? LOWER : UPPER)[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient() && world.getBlockEntity(foot(pos, state)) instanceof Entity be) {
-            player.sendMessage(Text.literal(be.toggle(player)), true);
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!world.isClientSide() && world.getBlockEntity(foot(pos, state)) instanceof Entity be) {
+            player.sendOverlayMessage(Component.literal(be.toggle(player)));
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return state.get(PART) == 0 ? new Entity(pos, state) : null;
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == 0 ? new Entity(pos, state) : null;
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return !world.isClient() && type == ModBlocks.CHARGER_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.tick((ServerWorld) w, p, s) : null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return !world.isClientSide() && type == ModBlocks.CHARGER_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.tick((ServerLevel) w, p, s) : null;
     }
 
     public static class Entity extends SyncedBlockEntity {
@@ -112,15 +110,15 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
             return carId;
         }
 
-        String toggle(PlayerEntity player) {
+        String toggle(Player player) {
             if (car != null) {
                 unplug();
                 return "Unplugged";
             }
-            Vec3d at = Vec3d.ofCenter(pos);
+            Vec3 at = Vec3.atCenterOf(worldPosition);
             CarEntity best = null;
-            for (CarEntity c : world.getEntitiesByClass(CarEntity.class, new Box(pos).expand(REACH), c -> c.isElectric() && !c.isRemoved())) {
-                if (best == null || c.squaredDistanceTo(at) < best.squaredDistanceTo(at)) {
+            for (CarEntity c : level.getEntitiesOfClass(CarEntity.class, new AABB(worldPosition).inflate(REACH), c -> c.isElectric() && !c.isRemoved())) {
+                if (best == null || c.distanceToSqr(at) < best.distanceToSqr(at)) {
                     best = c;
                 }
             }
@@ -130,38 +128,38 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
             if (best.getFuel() >= best.fuelCapacity() - 0.05) {
                 return "Its battery is already full";
             }
-            car = best.getUuid();
+            car = best.getUUID();
             carId = best.getId();
             best.setFuelDoorOpen(true);
-            world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.6f, 1.6f);
+            level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.6f, 1.6f);
             show(true);
             sync();
             return energy >= ENERGY_PER_UNIT ? "Fast charging" : "Charging";
         }
 
         private void unplug() {
-            if (car != null && world instanceof ServerWorld sw && sw.getEntity(car) instanceof CarEntity c) {
+            if (car != null && level instanceof ServerLevel sw && sw.getEntity(car) instanceof CarEntity c) {
                 c.setFuelDoorOpen(false);
             }
             car = null;
             carId = -1;
             show(false);
-            world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.6f, 1.6f);
+            level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6f, 1.6f);
             sync();
         }
 
         private void show(boolean on) {
-            BlockState s = getCachedState();
+            BlockState s = getBlockState();
             if (s.getBlock() instanceof EvChargerBlock b) {
-                b.setAll(world, pos, s, st -> st.with(CHARGING, on));
+                b.setAll(level, worldPosition, s, st -> st.setValue(CHARGING, on));
             }
         }
 
-        void tick(ServerWorld world, BlockPos pos, BlockState state) {
+        void tick(ServerLevel world, BlockPos pos, BlockState state) {
             if (car == null) {
                 return;
             }
-            if (!(world.getEntity(car) instanceof CarEntity c) || c.squaredDistanceTo(Vec3d.ofCenter(pos)) > (REACH + 1.5) * (REACH + 1.5)) {
+            if (!(world.getEntity(car) instanceof CarEntity c) || c.distanceToSqr(Vec3.atCenterOf(pos)) > (REACH + 1.5) * (REACH + 1.5)) {
                 unplug();                                           // it drove off: the plug pulls out
                 return;
             }
@@ -174,14 +172,14 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
             if (energy >= cost) {
                 energy -= cost;
                 rate = FAST;
-                markDirty();
+                setChanged();
             }
             c.setFuel(c.getFuel() + Math.min(want, rate));
             if (want <= rate) {
-                world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_CHIME.value(), SoundCategory.BLOCKS, 0.7f, 1.5f);
-                for (net.minecraft.entity.Entity p : c.getPassengerList()) {
-                    if (p instanceof PlayerEntity pl) {
-                        pl.sendMessage(Text.literal("Fully charged (" + Fuel.format(c.getFuel()) + ")"), true);
+                world.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.7f, 1.5f);
+                for (net.minecraft.world.entity.Entity p : c.getPassengers()) {
+                    if (p instanceof Player pl) {
+                        pl.sendOverlayMessage(Component.literal("Fully charged (" + Fuel.format(c.getFuel()) + ")"));
                     }
                 }
                 unplug();
@@ -189,24 +187,24 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeData(WriteView view) {
-            NbtCompound nbt = new NbtCompound();
-            super.writeData(view);
+        protected void saveAdditional(ValueOutput view) {
+            CompoundTag nbt = new CompoundTag();
+            super.saveAdditional(view);
             nbt.putLong("Energy", energy);
             if (car != null) {
-                nbt.put("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC, car);
+                nbt.store("Car", net.minecraft.core.UUIDUtil.CODEC, car);
                 nbt.putInt("CarId", carId);
             }
             Saves.close(view, nbt);
         }
 
         @Override
-        protected void readData(ReadView view) {
-            NbtCompound nbt = Saves.open(view);
-            super.readData(view);
-            energy = nbt.getLong("Energy", 0L);
-            car = nbt.get("Car", net.minecraft.util.Uuids.INT_STREAM_CODEC).orElse(null);
-            carId = nbt.contains("CarId") ? nbt.getInt("CarId", 0) : -1;
+        protected void loadAdditional(ValueInput view) {
+            CompoundTag nbt = Saves.open(view);
+            super.loadAdditional(view);
+            energy = nbt.getLongOr("Energy", 0L);
+            car = nbt.read("Car", net.minecraft.core.UUIDUtil.CODEC).orElse(null);
+            carId = nbt.contains("CarId") ? nbt.getIntOr("CarId", 0) : -1;
         }
     }
 }

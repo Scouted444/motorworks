@@ -1,10 +1,10 @@
 package com.motorworks.mixin.client;
 
 import com.motorworks.client.SeatCamera;
-import net.minecraft.client.render.Camera;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.client.Camera;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,17 +15,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Camera.class)
 public abstract class CameraMixin {
     @Shadow
-    protected abstract void setPos(double x, double y, double z);
+    protected abstract void setPosition(double x, double y, double z);
 
-    @Inject(method = "update", at = @At("TAIL"))
-    private void motorworks$seatEye(World area, Entity focusedEntity, boolean thirdPerson, boolean inverseView,
-                                    float tickDelta, CallbackInfo ci) {
-        if (thirdPerson) {
+    @Inject(method = "alignWithEntity", at = @At("TAIL"))
+    private void motorworks$seatEye(float tickDelta, CallbackInfo ci) {
+        Camera self = (Camera) (Object) this;
+        if (self.isDetached()) {
             return;
         }
-        Vec3d eye = SeatCamera.eye(focusedEntity, tickDelta);
+        Vec3 eye = SeatCamera.eye(self.entity(), tickDelta);
         if (eye != null) {
-            setPos(eye.x, eye.y, eye.z);
+            setPosition(eye.x, eye.y, eye.z);
         }
     }
 }

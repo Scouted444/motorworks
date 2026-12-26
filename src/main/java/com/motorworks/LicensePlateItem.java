@@ -1,18 +1,16 @@
 package com.motorworks;
 
-import net.minecraft.util.ActionResult;
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 /**
  * A pair of number plates. Right-click to stamp them (text and style), then right-click a car to fit them; you get the
@@ -20,9 +18,9 @@ import java.util.List;
  */
 public class LicensePlateItem extends Item {
     /** Client: opens the plate stamping screen for the plates in this hand. */
-    public static java.util.function.Consumer<Hand> openEditor;
+    public static java.util.function.Consumer<InteractionHand> openEditor;
 
-    public LicensePlateItem(Settings settings) {
+    public LicensePlateItem(Properties settings) {
         super(settings);
     }
 
@@ -38,31 +36,31 @@ public class LicensePlateItem extends Item {
     }
 
     public static String text(ItemStack s) {
-        return Data.of(s) != null ? Data.of(s).getString("Plate", "") : "";
+        return Data.of(s) != null ? Data.of(s).getStringOr("Plate", "") : "";
     }
 
     public static int style(ItemStack s) {
-        return Data.of(s) != null ? Math.floorMod(Data.of(s).getInt("Style", 0), CarEntity.PLATE_STYLES.length) : 0;
+        return Data.of(s) != null ? Math.floorMod(Data.of(s).getIntOr("Style", 0), CarEntity.PLATE_STYLES.length) : 0;
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        if (world.isClient() && openEditor != null) {
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        if (world.isClientSide() && openEditor != null) {
             openEditor.accept(hand);
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public Text getName(ItemStack stack) {
+    public Component getName(ItemStack stack) {
         String t = text(stack);
-        return t.isEmpty() ? super.getName(stack) : Text.translatable(getTranslationKey()).append(": " + t);
+        return t.isEmpty() ? super.getName(stack) : Component.translatable(getDescriptionId()).append(": " + t);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
-        tooltip.accept(Text.literal(CarEntity.PLATE_STYLES[style(stack)] + " style" + (text(stack).isEmpty() ? ", blank" : ""))
-                .formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal("Right-click to stamp, right-click a car to fit").formatted(Formatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
+        tooltip.accept(Component.literal(CarEntity.PLATE_STYLES[style(stack)] + " style" + (text(stack).isEmpty() ? ", blank" : ""))
+                .withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal("Right-click to stamp, right-click a car to fit").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

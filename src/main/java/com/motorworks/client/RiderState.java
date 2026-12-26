@@ -1,6 +1,6 @@
 package com.motorworks.client;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 
 /** Lets a render state remember whose it is, so riders can be posed to fit what they sit in. */
 public interface RiderState {

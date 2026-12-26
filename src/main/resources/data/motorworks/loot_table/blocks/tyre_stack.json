@@ -7,54 +7,46 @@
     {
      "type": "minecraft:item",
      "name": "motorworks:tyre_stack",
-     "functions": [
+     "modifier": [
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": 2,
-       "conditions": [
-        {
-         "condition": "minecraft:block_state_property",
-         "block": "motorworks:tyre_stack",
-         "properties": {
-          "tyres": "2"
-         }
+       "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "motorworks:tyre_stack",
+        "state": {
+         "tyres": "2"
         }
-       ]
+       }
       },
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": 3,
-       "conditions": [
-        {
-         "condition": "minecraft:block_state_property",
-         "block": "motorworks:tyre_stack",
-         "properties": {
-          "tyres": "3"
-         }
+       "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "motorworks:tyre_stack",
+        "state": {
+         "tyres": "3"
         }
-       ]
+       }
       },
       {
-       "function": "minecraft:set_count",
+       "type": "minecraft:set_count",
        "count": 4,
-       "conditions": [
-        {
-         "condition": "minecraft:block_state_property",
-         "block": "motorworks:tyre_stack",
-         "properties": {
-          "tyres": "4"
-         }
+       "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "motorworks:tyre_stack",
+        "state": {
+         "tyres": "4"
         }
-       ]
+       }
       }
      ]
     }
    ],
-   "conditions": [
-    {
-     "condition": "minecraft:survives_explosion"
-    }
-   ]
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   }
   }
  ]
 }

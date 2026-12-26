@@ -1,24 +1,19 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -42,34 +37,34 @@ public final class FirstPersonArms {
 
     /** True when the local player is sitting in a car and looking through their own eyes. */
     public static boolean active() {
-        MinecraftClient client = MinecraftClient.getInstance();
-        ClientPlayerEntity player = client.player;
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer player = client.player;
         return player != null && player.getVehicle() instanceof CarEntity car
-                && client.options.getPerspective().isFirstPerson() && client.getCameraEntity() == player;
+                && client.options.getCameraType().isFirstPerson() && client.getCameraEntity() == player;
     }
 
     /** Called from CarRenderer inside the car body's transform (car model space: +x left, +y up, +z forward). */
-    static void render(CarEntity car, MatrixStack ms, VertexConsumerProvider vcp, int light, float partial) {
-        if (!active() || MinecraftClient.getInstance().player.getVehicle() != car) {
+    static void render(CarEntity car, PoseStack ms, Layers vcp, int light, float partial) {
+        if (!active() || Minecraft.getInstance().player.getVehicle() != car) {
             return;
         }
-        ClientPlayerEntity player = MinecraftClient.getInstance().player;
-        var playerRenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
+        LocalPlayer player = Minecraft.getInstance().player;
+        var playerRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
         float[][] targets = DriverPose.targets(car, player, partial);
         if (targets == null) {
             return;
         }
         double[] seat = car.getCarType().seats[car.seatOf(player)];
-        PlayerEntityModel model = playerRenderer.getModel();
+        PlayerModel model = ((net.minecraft.client.renderer.entity.player.AvatarRenderer<?>) playerRenderer).getModel();
         Identifier skin = player.getSkin().body().texturePath();
 
         // camera axes in the car's frame (look direction relative to the car)
-        float rel = (MathHelper.wrapDegrees(player.getYaw(partial) - car.getYaw(partial))) * MathHelper.RADIANS_PER_DEGREE;
-        float pitch = player.getPitch(partial) * MathHelper.RADIANS_PER_DEGREE;
-        Vector3f fwd = new Vector3f(-MathHelper.sin(rel) * MathHelper.cos(pitch), -MathHelper.sin(pitch), MathHelper.cos(rel) * MathHelper.cos(pitch));
-        Vector3f up = new Vector3f(-MathHelper.sin(rel) * MathHelper.sin(pitch), MathHelper.cos(pitch), MathHelper.cos(rel) * MathHelper.sin(pitch));
+        float rel = (Mth.wrapDegrees(player.getViewYRot(partial) - car.getViewYRot(partial))) * Mth.DEG_TO_RAD;
+        float pitch = player.getViewXRot(partial) * Mth.DEG_TO_RAD;
+        Vector3f fwd = new Vector3f(-Mth.sin(rel) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(rel) * Mth.cos(pitch));
+        Vector3f up = new Vector3f(-Mth.sin(rel) * Mth.sin(pitch), Mth.cos(pitch), Mth.cos(rel) * Mth.sin(pitch));
         Vector3f left = new Vector3f(up).cross(fwd);
-        Vector3f eye = new Vector3f((float) -seat[0], (float) seat[2] + player.getStandingEyeHeight(), (float) seat[1]);
+        Vector3f eye = new Vector3f((float) -seat[0], (float) seat[2] + player.getEyeHeight(), (float) seat[1]);
 
         for (int side = -1; side <= 1; side += 2) {           // -1 = right arm, +1 = left arm
             Vector3f shoulder = new Vector3f(eye).add(new Vector3f(left).mul(side * SIDE))
@@ -83,39 +78,39 @@ public final class FirstPersonArms {
             dir.div(length);
             ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
 
-            ms.push();
+            ms.pushPose();
             ms.translate(shoulder.x, shoulder.y, shoulder.z);
             // point the arm's axis (straight down when hanging) along dir
-            ms.multiply(new Quaternionf().rotationTo(0f, -1f, 0f, dir.x, dir.y, dir.z));
+            ms.rotate(new Quaternionf().rotationTo(0f, -1f, 0f, dir.x, dir.y, dir.z));
             // vanilla's model frame (y down, front facing the car's front)
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
+            ms.rotate(Axis.YP.rotationDegrees(180f));
             ms.scale(-1f, -1f, 1f);
             // slim, and stretched so the end of the hand sits on the target
             ms.scale(ARM_SCALE, length / HAND_END, ARM_SCALE);
             ms.translate(side < 0 ? 1f / 16f : -1f / 16f, 0f, 0f);   // centre the 4-px arm on its axis
-            drawPart(ms, vcp.getBuffer(RenderLayers.entityTranslucent(skin)), light, arm);     // the sleeve is part of the arm
-            ms.pop();
+            drawPart(ms, vcp.getBuffer(RenderTypes.entityTranslucent(skin)), light, arm);     // the sleeve is part of the arm
+            ms.popPose();
         }
     }
 
     /** Renders a part at the current transform, ignoring its own pivot and angles for this one draw. */
-    static void drawPart(MatrixStack ms, VertexConsumer vc, int light, ModelPart part) {
-        float px = part.originX, py = part.originY, pz = part.originZ, rx = part.pitch, ry = part.yaw, rz = part.roll;
+    static void drawPart(PoseStack ms, VertexConsumer vc, int light, ModelPart part) {
+        float px = part.x, py = part.y, pz = part.z, rx = part.xRot, ry = part.yRot, rz = part.zRot;
         boolean visible = part.visible;
-        part.originX = 0f;
-        part.originY = 0f;
-        part.originZ = 0f;
-        part.pitch = 0f;
-        part.yaw = 0f;
-        part.roll = 0f;
+        part.x = 0f;
+        part.y = 0f;
+        part.z = 0f;
+        part.xRot = 0f;
+        part.yRot = 0f;
+        part.zRot = 0f;
         part.visible = true;
-        part.render(ms, vc, light, OverlayTexture.DEFAULT_UV);
-        part.originX = px;
-        part.originY = py;
-        part.originZ = pz;
-        part.pitch = rx;
-        part.yaw = ry;
-        part.roll = rz;
+        part.render(ms, vc, light, OverlayTexture.NO_OVERLAY);
+        part.x = px;
+        part.y = py;
+        part.z = pz;
+        part.xRot = rx;
+        part.yRot = ry;
+        part.zRot = rz;
         part.visible = visible;
     }
 }

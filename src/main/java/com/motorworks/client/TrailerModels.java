@@ -5,9 +5,9 @@ import static com.motorworks.client.CarModels.bm;
 import static com.motorworks.client.CarModels.glass;
 import static com.motorworks.client.Gfx.*;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.motorworks.TrailerType;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
 
 /**
  * Trailer bodies, in pixels like the cars (+x left, +y up, +z forward), origin on the ground under the axle(s).
@@ -35,14 +35,14 @@ public final class TrailerModels {
     }
 
     private static void wheels(Gfx g, float r, float x, float w, float[] zs, float spin) {
-        MatrixStack ms = g.stack();
+        PoseStack ms = g.stack();
         for (float z : zs) {
             for (int side : new int[]{1, -1}) {
-                ms.push();
+                ms.pushPose();
                 ms.translate(side * x / 16f, r, z / 16f);
-                ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(spin));
+                ms.rotate(Axis.XP.rotationDegrees(spin));
                 g.blockWheel(side, r, w / 16f, 0, SILVER);
-                ms.pop();
+                ms.popPose();
             }
         }
     }
@@ -157,10 +157,10 @@ public final class TrailerModels {
         b(g, -W - 3, 6, 8, -W, 7, 22, TREAD);                                         // entry step, clear of the wheel
         b(g, -W - 1, 7, 8, -W, FL, 9, UNDER);
         b(g, -W - 1, 7, 21, -W, FL, 22, UNDER);
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(-W / 16f, 0, 23 / 16f);
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(door * 80f));
+        ms.rotate(Axis.YP.rotationDegrees(door * 80f));
         ms.translate(W / 16f, 0, -23 / 16f);
         b(g, -W, FL + 1, 7, -W + 1, 43, 23, WHITE);
         b(g, -W - 0.4f, 18, 7, -W, 20.5f, 23, PAINT);
@@ -169,7 +169,7 @@ public final class TrailerModels {
         b(g, -W - 0.2f, 30, 9, -W + 1.2f, 31, 21, WHITE);                              // window frame
         b(g, -W - 0.2f, 37, 9, -W + 1.2f, 38, 21, WHITE);
         glass(g, new float[]{-W + 0.5f, 31, 21}, new float[]{-W + 0.5f, 31, 9}, new float[]{-W + 0.5f, 37, 9}, new float[]{-W + 0.5f, 37, 21});
-        ms.pop();
+        ms.popPose();
 
         b(g, -4, 9.5f, F + 3, 4, 16, F + 8, WHITE);                                    // propane bottles on the tongue
         b(g, -3, 16, F + 4, 3, 17, F + 7, SILVER);

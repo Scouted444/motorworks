@@ -1,22 +1,20 @@
 package com.motorworks.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.motorworks.mc.Ids;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.MapColor;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,7 +30,7 @@ public final class SoftCamera {
     public static final int W = 160, H = 90;
     private static final double RANGE = 28, FOV = 70;
     private static final int SLICES = 3;
-    private static NativeImageBackedTexture texture;
+    private static LiveTexture texture;
     private static int slice;
     private static boolean ready;
 
@@ -44,36 +42,35 @@ public final class SoftCamera {
     }
 
     /** Traces the next slice of rows from the camera at {@code eye} looking along yaw/pitch (degrees, Minecraft-style). */
-    static void update(MinecraftClient client, Vec3d eye, float yaw, float pitch) {
-        ClientWorld world = client.world;
+    static void update(Minecraft client, Vec3 eye, float yaw, float pitch) {
+        ClientLevel world = client.level;
         if (world == null) {
             return;
         }
         if (texture == null) {
-            texture = new NativeImageBackedTexture(() -> "motorworks", new NativeImage(W, H, false));
-            client.getTextureManager().registerTexture(TEXTURE, texture);
+            texture = new LiveTexture(TEXTURE, W, H);
         }
-        NativeImage img = texture.getImage();
+        NativeImage img = texture.getPixels();
         if (img == null) {
             return;
         }
         // camera basis
-        Vec3d forward = Vec3d.fromPolar(pitch, yaw);
-        Vec3d right = forward.crossProduct(new Vec3d(0, 1, 0)).normalize();
-        Vec3d up = right.crossProduct(forward).normalize();
+        Vec3 forward = Vec3.directionFromRotation(pitch, yaw);
+        Vec3 right = forward.cross(new Vec3(0, 1, 0)).normalize();
+        Vec3 up = right.cross(forward).normalize();
         double tanX = Math.tan(Math.toRadians(FOV) / 2), tanY = tanX * H / W;
-        List<Entity> entities = world.getOtherEntities(null, new Box(eye, eye).expand(RANGE),
+        List<Entity> entities = world.getEntities((Entity) null, new AABB(eye, eye).inflate(RANGE),
                 e -> !(e == client.player) && !(e.hasPassenger(client.player)) && (e instanceof LivingEntity || e instanceof com.motorworks.CarEntity));
         int sky = skyColor(world);
         int rows0 = slice * H / SLICES, rows1 = (slice + 1) * H / SLICES;
-        BlockPos.Mutable pos = new BlockPos.Mutable();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int py = rows0; py < rows1; py++) {
             double sy = (1 - 2.0 * (py + 0.5) / H) * tanY;
             for (int px = 0; px < W; px++) {
                 // mirrored like a real reversing camera: screen left is the car's left
                 double sx = (2.0 * (px + 0.5) / W - 1) * tanX * -1;
-                Vec3d dir = forward.add(right.multiply(sx)).add(up.multiply(sy)).normalize();
-                img.setColor(px, py, trace(world, pos, eye, dir, entities, sky));
+                Vec3 dir = forward.add(right.scale(sx)).add(up.scale(sy)).normalize();
+                img.setPixelABGR(px, py, trace(world, pos, eye, dir, entities, sky));
             }
         }
         slice = (slice + 1) % SLICES;
@@ -84,13 +81,13 @@ public final class SoftCamera {
     }
 
     /** One ray: the colour (ABGR) of the first block or creature it meets, or the sky. */
-    private static int trace(ClientWorld world, BlockPos.Mutable pos, Vec3d o, Vec3d d, List<Entity> entities, int sky) {
+    private static int trace(ClientLevel world, BlockPos.MutableBlockPos pos, Vec3 o, Vec3 d, List<Entity> entities, int sky) {
         // nearest entity hit
         double entityT = Double.MAX_VALUE;
         Entity entityHit = null;
-        Vec3d end = o.add(d.multiply(RANGE));
+        Vec3 end = o.add(d.scale(RANGE));
         for (Entity e : entities) {
-            Optional<Vec3d> hit = e.getBoundingBox().raycast(o, end);
+            Optional<Vec3> hit = e.getBoundingBox().clip(o, end);
             if (hit.isPresent()) {
                 double t = hit.get().distanceTo(o);
                 if (t < entityT) {
@@ -100,7 +97,7 @@ public final class SoftCamera {
             }
         }
         // blocks: step through the grid cell by cell (Amanatides & Woo)
-        int x = MathHelper.floor(o.x), y = MathHelper.floor(o.y), z = MathHelper.floor(o.z);
+        int x = Mth.floor(o.x), y = Mth.floor(o.y), z = Mth.floor(o.z);
         int stepX = d.x > 0 ? 1 : -1, stepY = d.y > 0 ? 1 : -1, stepZ = d.z > 0 ? 1 : -1;
         double tdx = Math.abs(1 / d.x), tdy = Math.abs(1 / d.y), tdz = Math.abs(1 / d.z);
         double tmx = (d.x > 0 ? (x + 1 - o.x) : (o.x - x)) * tdx;
@@ -112,9 +109,9 @@ public final class SoftCamera {
             pos.set(x, y, z);
             BlockState state = world.getBlockState(pos);
             if (!state.isAir()) {
-                MapColor mc = state.getFluidState().isEmpty() ? state.getMapColor(world, pos) : MapColor.WATER_BLUE;
-                if (mc != MapColor.CLEAR) {
-                    int rgb = mc.color;
+                MapColor mc = state.getFluidState().isEmpty() ? state.getMapColor(world, pos) : MapColor.WATER;
+                if (mc != MapColor.NONE) {
+                    int rgb = mc.col;
                     double shade = face == 1 ? (d.y < 0 ? 1.0 : 0.55) : face == 0 ? 0.78 : 0.66;
                     return shadeAndHaze(rgb, shade, t, sky);
                 }
@@ -138,14 +135,14 @@ public final class SoftCamera {
         }
         if (entityHit != null) {
             int rgb = entityHit instanceof com.motorworks.CarEntity car ? com.motorworks.Palette.rgb(car.getColor())
-                    : entityHit instanceof net.minecraft.entity.player.PlayerEntity ? 0x3A6FD0 : 0xC09070;
+                    : entityHit instanceof net.minecraft.world.entity.player.Player ? 0x3A6FD0 : 0xC09070;
             return shadeAndHaze(rgb, 0.9, entityT, sky);
         }
         return sky;
     }
 
     private static int shadeAndHaze(int rgb, double shade, double dist, int skyAbgr) {
-        double haze = MathHelper.clamp(dist / RANGE, 0, 1);
+        double haze = Math.clamp(dist / RANGE, 0, 1);
         haze *= haze;
         int r = (rgb >> 16) & 255, g = (rgb >> 8) & 255, b = rgb & 255;
         int sr = skyAbgr & 255, sg = (skyAbgr >> 8) & 255, sb = (skyAbgr >> 16) & 255;
@@ -155,8 +152,8 @@ public final class SoftCamera {
         return 0xFF000000 | (b << 16) | (g << 8) | r;           // NativeImage is ABGR
     }
 
-    private static int skyColor(ClientWorld world) {
-        float day = MathHelper.clamp(MathHelper.cos((((world.getTimeOfDay() % 24000L) / 24000f + 0.75f) % 1f) * (float) (Math.PI * 2)) * 2 + 0.5f, 0, 1);
+    private static int skyColor(ClientLevel world) {
+        float day = Math.clamp(Mth.cos((((world.getDefaultClockTime() % 24000L) / 24000f + 0.75f) % 1f) * (float) (Math.PI * 2)) * 2 + 0.5f, 0, 1);
         int r = (int) (40 + 100 * day), g = (int) (50 + 140 * day), b = (int) (80 + 170 * day);
         return 0xFF000000 | (b << 16) | (g << 8) | r;
     }

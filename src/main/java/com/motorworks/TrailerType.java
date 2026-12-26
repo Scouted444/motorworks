@@ -1,7 +1,7 @@
 package com.motorworks;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.item.Item;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 
 /**
  * The three trailers. Model space is the same as the cars' (+x left, +y up, +z forward, blocks) with the origin on the

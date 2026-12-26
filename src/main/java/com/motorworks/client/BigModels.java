@@ -161,7 +161,7 @@ final class BigModels {
     // hold. Front axle 36, rear axle -35, box z -50..2, y 17..52.
 
     static void boxTruck(Gfx g) {
-        g.stack().push();
+        g.stack().pushPose();
         g.stack().translate(0f, 0f, 13 * U);
         g.cutDz = 13 * U;
         CarModels.pickupNose(g);
@@ -189,7 +189,7 @@ final class BigModels {
         CarModels.cabin(g, c);
         glass(g, new float[]{-13, 20.2f, 12.8f}, new float[]{13, 20.2f, 12.8f}, new float[]{12, 28, 6}, new float[]{-12, 28, 6});
         glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, -7}, new float[]{13.5f, 20, -7});
-        g.stack().pop();
+        g.stack().popPose();
         g.cutDz = 0;
 
         // chassis rails and saddle tanks (the filler is on the right-hand tank)
@@ -337,7 +337,7 @@ final class BigModels {
     // Front axle 55, rear axle -34, camper z -60..26, y 10..48.
 
     static void rv(Gfx g) {
-        g.stack().push();
+        g.stack().pushPose();
         g.stack().translate(0f, 0f, 32 * U);
         g.cutDz = 32 * U;
         CarModels.pickupNose(g);
@@ -357,7 +357,7 @@ final class BigModels {
         CarModels.cabin(g, c);
         glass(g, new float[]{-12.6f, 20.2f, 12.8f}, new float[]{12.6f, 20.2f, 12.8f}, new float[]{11.7f, 28, 6}, new float[]{-11.7f, 28, 6});
         glassM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, new float[]{12.5f, 28, -5}, new float[]{13.5f, 20, -5});
-        g.stack().pop();
+        g.stack().popPose();
         g.cutDz = 0;
 
         // over-cab bunk

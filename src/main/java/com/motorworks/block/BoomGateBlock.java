@@ -1,52 +1,52 @@
 package com.motorworks.block;
 
-import net.minecraft.item.ItemStack;
 import com.motorworks.CarEntity;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A car park barrier: a post and a striped arm four blocks long. Opens by hand, by redstone, or when a car within eight
  * blocks honks; after a honk it comes down again by itself once the way is clear.
  */
-public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
-    public static final IntProperty PART = IntProperty.of("part", 0, 4);
-    public static final BooleanProperty OPEN = Properties.OPEN, POWERED = Properties.POWERED;
-    private static final VoxelShape POST = Shapes.box(3.6, 0, 3.6, 12.4, 15.5, 12.4), POST_WALL = Shapes.box(3.6, 0, 3.6, 12.4, 24, 12.4);
-    private static final VoxelShape[] ARM = Shapes.turns(Shapes.box(0, 11, 4, 16, 15, 6)), WALL = Shapes.turns(Shapes.box(0, 0, 4, 16, 24, 6));
+public class BoomGateBlock extends TallBlock implements EntityBlock {
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 4);
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN, POWERED = BlockStateProperties.POWERED;
+    private static final VoxelShape POST = Boxes.box(3.6, 0, 3.6, 12.4, 15.5, 12.4), POST_WALL = Boxes.box(3.6, 0, 3.6, 12.4, 24, 12.4);
+    private static final VoxelShape[] ARM = Boxes.turns(Boxes.box(0, 11, 4, 16, 15, 6)), WALL = Boxes.turns(Boxes.box(0, 0, 4, 16, 24, 6));
 
-    public BoomGateBlock(Settings settings) {
+    public BoomGateBlock(Properties settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(OPEN, false).with(POWERED, false));
+        registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(POWERED, false));
     }
 
     @Override
-    protected IntProperty part() {
+    protected IntegerProperty part() {
         return PART;
     }
 
@@ -57,43 +57,43 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
 
     @Override
     protected Direction grows(BlockState state) {
-        return state.get(FACING).rotateYCounterclockwise();
+        return state.getValue(FACING).getCounterClockWise();
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(OPEN, POWERED);
     }
 
-    private void swing(World world, BlockPos pos, BlockState state, boolean open) {
-        if (state.get(OPEN) != open) {
-            setAll(world, pos, state, s -> s.with(OPEN, open));
-            world.playSound(null, foot(pos, state), open ? SoundEvents.BLOCK_PISTON_EXTEND : SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.4f, 1.5f);
+    private void swing(Level world, BlockPos pos, BlockState state, boolean open) {
+        if (state.getValue(OPEN) != open) {
+            setAll(world, pos, state, s -> s.setValue(OPEN, open));
+            world.playSound(null, foot(pos, state), open ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4f, 1.5f);
         }
     }
 
     /** A car honked nearby: up it goes, and down again in a while. */
-    public static void honked(World world, BlockPos at) {
-        for (BlockPos p : BlockPos.iterateOutwards(at, 8, 3, 8)) {
+    public static void honked(Level world, BlockPos at) {
+        for (BlockPos p : BlockPos.withinBoxByManhattanDistance(at, 8, 3, 8)) {
             BlockState s = world.getBlockState(p);
-            if (s.getBlock() instanceof BoomGateBlock gate && s.get(PART) == 0) {
-                BlockPos q = p.toImmutable();
+            if (s.getBlock() instanceof BoomGateBlock gate && s.getValue(PART) == 0) {
+                BlockPos q = p.immutable();
                 gate.swing(world, q, s, true);
-                world.scheduleBlockTick(q, gate, 100);
+                world.scheduleTick(q, gate, 100);
             }
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (state.get(PART) != 0 || !state.get(OPEN) || state.get(POWERED)) {
+    public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if (state.getValue(PART) != 0 || !state.getValue(OPEN) || state.getValue(POWERED)) {
             return;
         }
-        Box way = new Box(pos).union(new Box(pos.offset(grows(state), 4))).expand(0.6, 1, 0.6);
-        if (!world.getEntitiesByClass(net.minecraft.entity.Entity.class, way, e -> e instanceof CarEntity || e instanceof com.motorworks.TrailerEntity || e instanceof PlayerEntity).isEmpty()) {
-            world.scheduleBlockTick(pos, this, 30);                 // not on somebody's roof
+        AABB way = new AABB(pos).minmax(new AABB(pos.relative(grows(state), 4))).inflate(0.6, 1, 0.6);
+        if (!world.getEntitiesOfClass(net.minecraft.world.entity.Entity.class, way, e -> e instanceof CarEntity || e instanceof com.motorworks.TrailerEntity || e instanceof Player).isEmpty()) {
+            world.scheduleTick(pos, this, 30);                 // not on somebody's roof
             return;
         }
         swing(world, pos, state, false);
@@ -101,51 +101,51 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!world.isClient()) {
-            swing(world, pos, state, !state.get(OPEN));
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!world.isClientSide()) {
+            swing(world, pos, state, !state.getValue(OPEN));
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
-        if (world.isClient() || state.get(PART) != 0) {
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, net.minecraft.world.level.redstone.Orientation from, boolean notify) {
+        if (world.isClientSide() || state.getValue(PART) != 0) {
             return;
         }
-        boolean power = world.isReceivingRedstonePower(pos);
-        if (power != state.get(POWERED)) {
-            setAll(world, pos, state, s -> s.with(POWERED, power));
+        boolean power = world.hasNeighborSignal(pos);
+        if (power != state.getValue(POWERED)) {
+            setAll(world, pos, state, s -> s.setValue(POWERED, power));
             swing(world, pos, world.getBlockState(pos), power);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 0 ? POST : state.get(OPEN) ? VoxelShapes.empty() : ARM[state.get(FACING).getHorizontalQuarterTurns()];
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return state.getValue(PART) == 0 ? POST : state.getValue(OPEN) ? Shapes.empty() : ARM[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 0 ? POST_WALL : state.get(OPEN) ? VoxelShapes.empty() : WALL[state.get(FACING).getHorizontalQuarterTurns()];
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return state.getValue(PART) == 0 ? POST_WALL : state.getValue(OPEN) ? Shapes.empty() : WALL[state.getValue(FACING).get2DDataValue()];
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return state.get(PART) == 0 ? new Entity(pos, state) : null;
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == 0 ? new Entity(pos, state) : null;
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() && type == ModBlocks.GATE_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.swing(s) : null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return world.isClientSide() && type == ModBlocks.GATE_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.swing(s) : null;
     }
 
     /** Only there to swing the arm smoothly on the client. */
@@ -157,12 +157,12 @@ public class BoomGateBlock extends TallBlock implements BlockEntityProvider {
         }
 
         void swing(BlockState s) {
-            float want = s.get(OPEN) ? 1f : 0f;
+            float want = s.getValue(OPEN) ? 1f : 0f;
             if (raised < 0) {
                 raised = want;
             }
             prevRaised = raised;
-            raised += MathHelper.clamp(want - raised, -0.07f, 0.07f);
+            raised += Math.clamp(want - raised, -0.07f, 0.07f);
         }
     }
 }

@@ -1,39 +1,38 @@
 package com.motorworks;
 
-import net.minecraft.util.ActionResult;
-import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
-
 import java.util.List;
 import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.Level;
 
 /** A blank CD. Right-click to burn one of your own songs (MP3 or OGG from .minecraft/motorworks_music) onto it. */
 public class BlankCdItem extends Item {
     /** Set by the client: opens the burner screen for the given hand. */
-    public static Consumer<Hand> openBurner = hand -> {
+    public static Consumer<InteractionHand> openBurner = hand -> {
     };
 
-    public BlankCdItem(Settings settings) {
+    public BlankCdItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity player, Hand hand) {
-        if (world.isClient()) {
+    public InteractionResult use(Level world, Player player, InteractionHand hand) {
+        if (world.isClientSide()) {
             openBurner.accept(hand);
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
-        tooltip.accept(Text.literal("Right-click to burn a song from your music folder").formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal(".minecraft/motorworks_music (MP3 or OGG)").formatted(Formatting.DARK_GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
+        tooltip.accept(Component.literal("Right-click to burn a song from your music folder").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal(".minecraft/motorworks_music (MP3 or OGG)").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

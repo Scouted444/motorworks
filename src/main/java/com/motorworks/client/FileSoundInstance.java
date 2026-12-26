@@ -4,17 +4,16 @@ import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.AbstractSoundInstance;
-import net.minecraft.client.sound.AudioStream;
-import net.minecraft.client.sound.OggAudioStream;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.client.sound.SoundLoader;
-import net.minecraft.client.sound.TickableSoundInstance;
-import net.minecraft.entity.Entity;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.resources.sounds.TickableSoundInstance;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
-
+import net.minecraft.world.entity.Entity;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -36,13 +35,13 @@ public class FileSoundInstance extends AbstractSoundInstance implements Tickable
 
     public FileSoundInstance(Path file, boolean positional, double x, double y, double z) {
         // a registered streaming sound event, whose audio we replace with the file below
-        super(Ids.of("cd_stream"), SoundCategory.RECORDS, SoundInstance.createRandom());
+        super(Ids.of("cd_stream"), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
         this.file = file;
         this.positional = positional;
-        this.repeat = false;
+        this.looping = false;
         this.volume = positional ? 4.0f : 1.0f;      // like a jukebox: heard ~64 blocks away
         this.relative = !positional;
-        this.attenuationType = positional ? AttenuationType.LINEAR : AttenuationType.NONE;
+        this.attenuation = positional ? Attenuation.LINEAR : Attenuation.NONE;
         this.x = x;
         this.y = y;
         this.z = z;
@@ -56,7 +55,7 @@ public class FileSoundInstance extends AbstractSoundInstance implements Tickable
     }
 
     @Override
-    public boolean isDone() {
+    public boolean isStopped() {
         return done;
     }
 
@@ -74,7 +73,7 @@ public class FileSoundInstance extends AbstractSoundInstance implements Tickable
     }
 
     public static Path musicFolder() {
-        Path dir = net.minecraft.client.MinecraftClient.getInstance().runDirectory.toPath().resolve("motorworks_music");
+        Path dir = net.minecraft.client.Minecraft.getInstance().gameDirectory.toPath().resolve("motorworks_music");
         try {
             Files.createDirectories(dir);
         } catch (IOException ignored) {
@@ -83,15 +82,15 @@ public class FileSoundInstance extends AbstractSoundInstance implements Tickable
     }
 
     @Override
-    public CompletableFuture<AudioStream> getAudioStream(SoundLoader loader, Identifier id, boolean repeatInstantly) {
+    public CompletableFuture<AudioStream> getAudioStream(SoundBufferLibrary loader, Identifier id, boolean repeatInstantly) {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 InputStream in = new BufferedInputStream(Files.newInputStream(file), 1 << 16);
                 String name = file.getFileName().toString().toLowerCase();
-                return name.endsWith(".ogg") ? new OggAudioStream(in) : new Mp3AudioStream(in, positional);
+                return name.endsWith(".ogg") ? new JOrbisAudioStream(in) : new Mp3AudioStream(in, positional);
             } catch (IOException e) {
                 throw new CompletionException(e);
             }
-        }, Util.getMainWorkerExecutor());
+        }, Util.backgroundExecutor());
     }
 }

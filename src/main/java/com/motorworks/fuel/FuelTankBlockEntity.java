@@ -1,27 +1,27 @@
 package com.motorworks.fuel;
 
-import net.minecraft.storage.WriteView;
-import net.minecraft.storage.ReadView;
 import com.motorworks.mc.Saves;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import com.motorworks.Motorworks;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
 
 /**
  * The fuel held by a Fuel Tank (on its bottom-north-west corner block). Hoppers and players feed it anything that burns
  * in a car, which it turns into litres of fuel; Gas Pumps linked to it with a Fuel Line Tool draw from it.
  */
-public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, FuelStore {
+public class FuelTankBlockEntity extends BlockEntity implements WorldlyContainer, FuelStore {
     public static final double CAPACITY = 2000;
     private double fuel;
     private int syncCooldown, lastLevel = -1;
@@ -47,76 +47,76 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
     }
 
     private void changed() {
-        markDirty();
-        if (world != null && !world.isClient() && syncCooldown <= 0) {
-            world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+        setChanged();
+        if (level != null && !level.isClientSide() && syncCooldown <= 0) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
             syncCooldown = 10;
         }
     }
 
-    public static void tick(net.minecraft.world.World world, BlockPos pos, BlockState state, FuelTankBlockEntity be) {
+    public static void tick(net.minecraft.world.level.Level world, BlockPos pos, BlockState state, FuelTankBlockEntity be) {
         if (be.syncCooldown > 0 && --be.syncCooldown == 0) {
-            world.updateListeners(pos, state, state, 3);
+            world.sendBlockUpdated(pos, state, state, 3);
         }
         int level = be.comparator();
         if (level != be.lastLevel) {                                // comparators on any side of the tank follow the level
             be.lastLevel = level;
             for (int p = 0; p < 8; p++) {
-                world.updateComparators(pos.add(p & 1, p >> 2 & 1, p >> 1 & 1), state.getBlock());
+                world.updateNeighbourForOutputSignal(pos.offset(p & 1, p >> 2 & 1, p >> 1 & 1), state.getBlock());
             }
         }
     }
 
     @Override
-    protected void writeData(WriteView view) {
-        NbtCompound nbt = new NbtCompound();
-        super.writeData(view);
+    protected void saveAdditional(ValueOutput view) {
+        CompoundTag nbt = new CompoundTag();
+        super.saveAdditional(view);
         nbt.putDouble("Fuel", fuel);
         Saves.close(view, nbt);
     }
 
     @Override
-    protected void readData(ReadView view) {
-        NbtCompound nbt = Saves.open(view);
-        super.readData(view);
-        fuel = nbt.getDouble("Fuel", 0.0);
+    protected void loadAdditional(ValueInput view) {
+        CompoundTag nbt = Saves.open(view);
+        super.loadAdditional(view);
+        fuel = nbt.getDoubleOr("Fuel", 0.0);
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> toUpdatePacket() {
-        return BlockEntityUpdateS2CPacket.create(this);
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
-        return createNbt(reg);
+    public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider reg) {
+        return saveWithoutMetadata(reg);
     }
 
     // ------------------------------------------------ hoppers: anything that burns goes in and becomes fuel
 
     @Override
-    public int[] getAvailableSlots(Direction side) {
+    public int[] getSlotsForFace(Direction side) {
         return new int[]{0};
     }
 
     @Override
-    public boolean canInsert(int slot, ItemStack stack, Direction dir) {
-        return isValid(slot, stack);
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction dir) {
+        return canPlaceItem(slot, stack);
     }
 
     @Override
-    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction dir) {
         return false;
     }
 
     @Override
-    public boolean isValid(int slot, ItemStack stack) {
+    public boolean canPlaceItem(int slot, ItemStack stack) {
         double l = Fuel.litres(stack);
-        return l > 0 && space() >= l && !stack.isOf(com.motorworks.Motorworks.GASOLINE_BUCKET);   // hoppers would eat the bucket
+        return l > 0 && space() >= l && !stack.is(com.motorworks.Motorworks.GASOLINE_BUCKET);   // hoppers would eat the bucket
     }
 
     @Override
-    public int size() {
+    public int getContainerSize() {
         return 1;
     }
 
@@ -126,31 +126,31 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
     }
 
     @Override
-    public ItemStack getStack(int slot) {
+    public ItemStack getItem(int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack removeStack(int slot, int amount) {
+    public ItemStack removeItem(int slot, int amount) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public ItemStack removeStack(int slot) {
+    public ItemStack removeItemNoUpdate(int slot) {
         return ItemStack.EMPTY;
     }
 
     @Override
-    public void setStack(int slot, ItemStack stack) {
+    public void setItem(int slot, ItemStack stack) {
         fill(Fuel.litres(stack) * stack.getCount());
     }
 
     @Override
-    public boolean canPlayerUse(PlayerEntity player) {
+    public boolean stillValid(Player player) {
         return false;
     }
 
     @Override
-    public void clear() {
+    public void clearContent() {
     }
 }

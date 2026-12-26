@@ -3,41 +3,40 @@ package com.motorworks.mc;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.server.level.ServerPlayer;
 import java.util.HashMap;
 import java.util.Map;
 
 /** Sending things between the server and its players. The client's half is client.NetClient. */
 public final class Net {
-    private static final Map<Identifier, CustomPayload.Id<Raw>> OUT = new HashMap<>(), IN = new HashMap<>();
+    private static final Map<Identifier, CustomPacketPayload.Type<Raw>> OUT = new HashMap<>(), IN = new HashMap<>();
 
     private Net() {
     }
 
     public interface Handler {
-        void got(MinecraftServer server, ServerPlayerEntity player, PacketByteBuf buf);
+        void got(MinecraftServer server, ServerPlayer player, FriendlyByteBuf buf);
     }
 
     /** Our packets are still plain bytes: this carries them. */
-    public record Raw(CustomPayload.Id<Raw> id, byte[] data) implements CustomPayload {
+    public record Raw(CustomPacketPayload.Type<Raw> id, byte[] data) implements CustomPacketPayload {
         @Override
-        public Id<? extends CustomPayload> getId() {
+        public Type<? extends CustomPacketPayload> type() {
             return id;
         }
 
-        public PacketByteBuf open() {
-            return new PacketByteBuf(Unpooled.wrappedBuffer(data));
+        public FriendlyByteBuf open() {
+            return new FriendlyByteBuf(Unpooled.wrappedBuffer(data));
         }
 
-        static PacketCodec<RegistryByteBuf, Raw> codec(CustomPayload.Id<Raw> id) {
-            return PacketCodec.of((raw, buf) -> buf.writeBytes(raw.data), buf -> {
+        static StreamCodec<RegistryFriendlyByteBuf, Raw> codec(CustomPacketPayload.Type<Raw> id) {
+            return StreamCodec.ofMember((raw, buf) -> buf.writeBytes(raw.data), buf -> {
                 byte[] b = new byte[buf.readableBytes()];
                 buf.readBytes(b);
                 return new Raw(id, b);
@@ -45,29 +44,29 @@ public final class Net {
         }
     }
 
-    public static PacketByteBuf buf() {
-        return new PacketByteBuf(Unpooled.buffer());
+    public static FriendlyByteBuf buf() {
+        return new FriendlyByteBuf(Unpooled.buffer());
     }
 
-    public static Raw pack(Identifier id, PacketByteBuf buf) {
+    public static Raw pack(Identifier id, FriendlyByteBuf buf) {
         byte[] b = new byte[buf.readableBytes()];
         buf.getBytes(buf.readerIndex(), b);
-        return new Raw(new CustomPayload.Id<>(id), b);
+        return new Raw(new CustomPacketPayload.Type<>(id), b);
     }
 
     /** Everything the server sends has to be announced on both sides, before the client listens for it. */
-    public static CustomPayload.Id<Raw> outgoing(Identifier id) {
+    public static CustomPacketPayload.Type<Raw> outgoing(Identifier id) {
         return OUT.computeIfAbsent(id, i -> {
-            CustomPayload.Id<Raw> n = new CustomPayload.Id<>(i);
-            PayloadTypeRegistry.playS2C().register(n, Raw.codec(n));
+            CustomPacketPayload.Type<Raw> n = new CustomPacketPayload.Type<>(i);
+            PayloadTypeRegistry.clientboundPlay().register(n, Raw.codec(n));
             return n;
         });
     }
 
-    public static CustomPayload.Id<Raw> incoming(Identifier id) {
+    public static CustomPacketPayload.Type<Raw> incoming(Identifier id) {
         return IN.computeIfAbsent(id, i -> {
-            CustomPayload.Id<Raw> n = new CustomPayload.Id<>(i);
-            PayloadTypeRegistry.playC2S().register(n, Raw.codec(n));
+            CustomPacketPayload.Type<Raw> n = new CustomPacketPayload.Type<>(i);
+            PayloadTypeRegistry.serverboundPlay().register(n, Raw.codec(n));
             return n;
         });
     }
@@ -77,7 +76,7 @@ public final class Net {
         ServerPlayNetworking.registerGlobalReceiver(incoming(id), (raw, ctx) -> handler.got(ctx.server(), ctx.player(), raw.open()));
     }
 
-    public static void toClient(ServerPlayerEntity player, Identifier id, PacketByteBuf buf) {
+    public static void toClient(ServerPlayer player, Identifier id, FriendlyByteBuf buf) {
         ServerPlayNetworking.send(player, pack(id, buf));
     }
 }

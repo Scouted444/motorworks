@@ -1,11 +1,11 @@
 package com.motorworks.client;
 
 import com.motorworks.CarEntity;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Entity hitboxes are square, so the ends of a bus, RV or box truck stick out past theirs. After vanilla
@@ -17,42 +17,42 @@ public final class CarTargeting {
     }
 
     public static void update(float td) {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         Entity cam = mc.getCameraEntity();
-        if (cam == null || mc.world == null || mc.interactionManager == null) {
+        if (cam == null || mc.level == null || mc.gameMode == null) {
             return;
         }
-        Vec3d eye = cam.getCameraPosVec(td), dir = cam.getRotationVec(td);
-        double reach = Math.min(4.5, mc.player.getEntityInteractionRange());
+        Vec3 eye = cam.getEyePosition(td), dir = cam.getViewVector(td);
+        double reach = Math.min(4.5, mc.player.entityInteractionRange());
 
         // Standing inside a walk-in vehicle: aim at what's in front of you inside it, not the whole vehicle
         // (vanilla would pick it at distance 0, since your eyes are inside its hitbox).
-        for (Entity v : mc.world.getOtherEntities(cam, cam.getBoundingBox().expand(8), e -> com.motorworks.WalkIn.roomOf(e) != null)) {
+        for (Entity v : mc.level.getEntities(cam, cam.getBoundingBox().inflate(8), e -> com.motorworks.WalkIn.roomOf(e) != null)) {
             double[] in = com.motorworks.WalkIn.lookInside(v, eye, dir);
             if (in == null) {
                 continue;
             }
-            HitResult blocks = cam.raycast(reach, td, false);
-            if (in[4] == 4 || in[3] > reach || blocks.getPos().distanceTo(eye) < in[3]) {
-                mc.crosshairTarget = blocks;                     // out through the doorway, or nothing in reach
-                mc.targetedEntity = null;
+            HitResult blocks = cam.pick(reach, td, false);
+            if (in[4] == 4 || in[3] > reach || blocks.getLocation().distanceTo(eye) < in[3]) {
+                mc.hitResult = blocks;                     // out through the doorway, or nothing in reach
+                mc.crosshairPickEntity = null;
             } else {
-                mc.crosshairTarget = new EntityHitResult(v, com.motorworks.WalkIn.toWorld(v, in[0], in[1], in[2]));
-                mc.targetedEntity = v;
+                mc.hitResult = new EntityHitResult(v, com.motorworks.WalkIn.toWorld(v, in[0], in[1], in[2]));
+                mc.crosshairPickEntity = v;
             }
             return;
         }
-        double cur = mc.crosshairTarget == null || mc.crosshairTarget.getType() == HitResult.Type.MISS
-                ? reach : Math.min(reach, mc.crosshairTarget.getPos().distanceTo(eye));
+        double cur = mc.hitResult == null || mc.hitResult.getType() == HitResult.Type.MISS
+                ? reach : Math.min(reach, mc.hitResult.getLocation().distanceTo(eye));
         Entity best = null;
-        for (Entity car : mc.world.getOtherEntities(cam, cam.getBoundingBox().expand(10),
+        for (Entity car : mc.level.getEntities(cam, cam.getBoundingBox().inflate(10),
                 c -> (c instanceof CarEntity || c instanceof com.motorworks.TrailerEntity) && c != cam.getVehicle() && !c.isRemoved())) {
             float[] ext = car instanceof CarEntity ce ? ce.getCarType().extent() : ((com.motorworks.TrailerEntity) car).extent();
-            double r = Math.toRadians(car.getYaw(td));
-            Vec3d left = new Vec3d(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3d(-Math.sin(r), 0, Math.cos(r));
-            Vec3d e = eye.subtract(car.getLerpedPos(td));
-            double[] o = {e.dotProduct(left), e.y, e.dotProduct(fwd)};
-            double[] d = {dir.dotProduct(left), dir.y, dir.dotProduct(fwd)};
+            double r = Math.toRadians(car.getViewYRot(td));
+            Vec3 left = new Vec3(Math.cos(r), 0, Math.sin(r)), fwd = new Vec3(-Math.sin(r), 0, Math.cos(r));
+            Vec3 e = eye.subtract(car.getPosition(td));
+            double[] o = {e.dot(left), e.y, e.dot(fwd)};
+            double[] d = {dir.dot(left), dir.y, dir.dot(fwd)};
             double[] lo = {-ext[0], 0, ext[1]}, hi = {ext[0], ext[3], ext[2]};
             double t0 = 0, t1 = cur;
             boolean hit = true;
@@ -72,8 +72,8 @@ public final class CarTargeting {
             }
         }
         if (best != null) {
-            mc.crosshairTarget = new EntityHitResult(best, eye.add(dir.multiply(cur)));
-            mc.targetedEntity = best;
+            mc.hitResult = new EntityHitResult(best, eye.add(dir.scale(cur)));
+            mc.crosshairPickEntity = best;
         }
     }
 }

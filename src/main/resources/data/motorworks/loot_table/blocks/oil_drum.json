@@ -1,32 +1,28 @@
 {
-  "type": "minecraft:block",
-  "pools": [
+ "type": "minecraft:block",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
     {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "motorworks:oil_drum",
-          "functions": [
-            {
-              "function": "minecraft:copy_custom_data",
-              "source": "block_entity",
-              "ops": [
-                {
-                  "source": "Fuel",
-                  "target": "Fuel",
-                  "op": "replace"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
+     "type": "minecraft:item",
+     "name": "motorworks:oil_drum",
+     "modifier": {
+      "type": "minecraft:copy_custom_data",
+      "source": "block_entity",
+      "ops": [
+       {
+        "source": "Fuel",
+        "target": "Fuel",
+        "op": "replace"
+       }
       ]
+     }
     }
-  ]
+   ],
+   "condition": {
+    "type": "minecraft:survives_explosion"
+   }
+  }
+ ]
 }

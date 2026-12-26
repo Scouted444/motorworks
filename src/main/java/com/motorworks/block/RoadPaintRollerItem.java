@@ -1,77 +1,76 @@
 package com.motorworks.block;
 
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Paints lines, arrows and crossings on asphalt, pointing the way you're looking. */
 public class RoadPaintRollerItem extends Item {
-    public RoadPaintRollerItem(Settings settings) {
+    public RoadPaintRollerItem(Properties settings) {
         super(settings);
     }
 
     private static int marking(ItemStack stack) {
-        return !Data.has(stack, "Marking") ? 1 : Math.floorMod(Data.of(stack).getInt("Marking", 0), AsphaltBlock.NAMES.length);
+        return !Data.has(stack, "Marking") ? 1 : Math.floorMod(Data.of(stack).getIntOr("Marking", 0), AsphaltBlock.NAMES.length);
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
-        int n = AsphaltBlock.NAMES.length - 1, next = Math.floorMod(marking(stack) - 1 + (user.isSneaking() ? -1 : 1), n) + 1;
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
+        int n = AsphaltBlock.NAMES.length - 1, next = Math.floorMod(marking(stack) - 1 + (user.isShiftKeyDown() ? -1 : 1), n) + 1;
         Data.putInt(stack, "Marking", next);
-        if (!world.isClient()) {
-            user.sendMessage(Text.literal("Painting: " + AsphaltBlock.NAMES[next]), true);
+        if (!world.isClientSide()) {
+            user.sendOverlayMessage(Component.literal("Painting: " + AsphaltBlock.NAMES[next]));
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext ctx) {
-        World world = ctx.getWorld();
-        BlockState state = world.getBlockState(ctx.getBlockPos());
-        PlayerEntity player = ctx.getPlayer();
-        if (!(state.getBlock() instanceof AsphaltBlock) || player == null || !player.canModifyBlocks()) {
-            return ActionResult.PASS;
+    public InteractionResult useOn(UseOnContext ctx) {
+        Level world = ctx.getLevel();
+        BlockState state = world.getBlockState(ctx.getClickedPos());
+        Player player = ctx.getPlayer();
+        if (!(state.getBlock() instanceof AsphaltBlock) || player == null || !player.mayBuild()) {
+            return InteractionResult.PASS;
         }
-        if (player.isSneaking()) {                                  // copy what's there
-            if (state.get(AsphaltBlock.MARKING) > 0) {
-                Data.putInt(ctx.getStack(), "Marking", state.get(AsphaltBlock.MARKING));
-                if (!world.isClient()) {
-                    player.sendMessage(Text.literal("Copied: " + AsphaltBlock.NAMES[state.get(AsphaltBlock.MARKING)]), true);
+        if (player.isShiftKeyDown()) {                                  // copy what's there
+            if (state.getValue(AsphaltBlock.MARKING) > 0) {
+                Data.putInt(ctx.getItemInHand(), "Marking", state.getValue(AsphaltBlock.MARKING));
+                if (!world.isClientSide()) {
+                    player.sendOverlayMessage(Component.literal("Copied: " + AsphaltBlock.NAMES[state.getValue(AsphaltBlock.MARKING)]));
                 }
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        int m = marking(ctx.getStack());
-        Direction way = ctx.getHorizontalPlayerFacing();
-        boolean same = state.get(AsphaltBlock.MARKING) == m && state.get(AsphaltBlock.FACING) == way;    // the same again scrubs it off
-        if (!world.isClient()) {
-            world.setBlockState(ctx.getBlockPos(), same ? state.getBlock().getDefaultState() : state.with(AsphaltBlock.MARKING, m).with(AsphaltBlock.FACING, way), Block.NOTIFY_LISTENERS);
-            world.playSound(null, ctx.getBlockPos(), SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 0.8f, same ? 0.7f : 1.1f);
+        int m = marking(ctx.getItemInHand());
+        Direction way = ctx.getHorizontalDirection();
+        boolean same = state.getValue(AsphaltBlock.MARKING) == m && state.getValue(AsphaltBlock.FACING) == way;    // the same again scrubs it off
+        if (!world.isClientSide()) {
+            world.setBlock(ctx.getClickedPos(), same ? state.getBlock().defaultBlockState() : state.setValue(AsphaltBlock.MARKING, m).setValue(AsphaltBlock.FACING, way), Block.UPDATE_CLIENTS);
+            world.playSound(null, ctx.getClickedPos(), SoundEvents.DYE_USE, SoundSource.BLOCKS, 0.8f, same ? 0.7f : 1.1f);
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
-        tooltip.accept(Text.literal(AsphaltBlock.NAMES[marking(stack)]).formatted(Formatting.GOLD));
-        tooltip.accept(Text.literal("Right-click asphalt to paint it, and again to clean it").formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal("Right-click the air for the next marking (sneak: previous)").formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal("Sneak + right-click asphalt to copy its marking").formatted(Formatting.GRAY));
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
+        tooltip.accept(Component.literal(AsphaltBlock.NAMES[marking(stack)]).withStyle(ChatFormatting.GOLD));
+        tooltip.accept(Component.literal("Right-click asphalt to paint it, and again to clean it").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal("Right-click the air for the next marking (sneak: previous)").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal("Sneak + right-click asphalt to copy its marking").withStyle(ChatFormatting.GRAY));
     }
 }

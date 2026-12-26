@@ -4,11 +4,11 @@ import com.motorworks.CarEntity;
 import com.motorworks.CarType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.render.entity.model.BipedEntityModel;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -70,7 +70,7 @@ public final class BikePose {
             return null;
         }
         Fit f = fit(t);
-        float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
+        float steer = Mth.lerp(partial, car.prevVisualSteer, car.visualSteer);
         if (seat == 0) {
             return new float[][]{grip(f, -1, steer), grip(f, 1, steer)};
         }
@@ -81,7 +81,7 @@ public final class BikePose {
     }
 
     /** Called from the BipedEntityModel mixin after vanilla's riding pose. */
-    public static void apply(LivingEntity entity, BipedEntityModel<?> model, float animationProgress) {
+    public static void apply(LivingEntity entity, HumanoidModel<?> model, float animationProgress) {
         if (!(entity.getVehicle() instanceof CarEntity car) || !car.getCarType().straddle()) {
             return;
         }
@@ -90,13 +90,13 @@ public final class BikePose {
         if (seatIndex < 0 || seatIndex >= t.seats.length) {
             return;
         }
-        float partial = MathHelper.fractionalPart(animationProgress);
+        float partial = Mth.frac(animationProgress);
         double[] seat = t.seats[seatIndex];
         float[] feet = {(float) -seat[0], (float) seat[2], (float) seat[1]};
         Fit f = fit(t);
         float torso = seatIndex == 0 ? f.torso() : f.pillionTorso();
-        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.lastBodyYaw, entity.bodyYaw);
-        float yawOff = MathHelper.wrapDegrees(bodyYaw - car.getYaw(partial)) * MathHelper.RADIANS_PER_DEGREE;
+        float bodyYaw = Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot);
+        float yawOff = Mth.wrapDegrees(bodyYaw - car.getViewYRot(partial)) * Mth.DEG_TO_RAD;
 
         float[][] hands = handTargets(car, entity, partial);
         if (hands != null) {
@@ -107,22 +107,22 @@ public final class BikePose {
         float[] rightFoot = {-peg[0] * P, peg[1] * P, peg[2] * P}, leftFoot = {peg[0] * P, peg[1] * P, peg[2] * P};
         if (seatIndex == 0) {
             // stopped: the left foot comes off the peg and down to the ground beside the bike
-            float down = MathHelper.lerp(partial, car.prevFootDown, car.footDown);
+            float down = Mth.lerp(partial, car.prevFootDown, car.footDown);
             float[] ground = {0.40f, 0.02f, feet[2] + 0.12f};
             for (int i = 0; i < 3; i++) {
-                leftFoot[i] = MathHelper.lerp(down, leftFoot[i], ground[i]);
+                leftFoot[i] = Mth.lerp(down, leftFoot[i], ground[i]);
             }
         }
         set(model.rightLeg, aim(rightFoot, feet, torso, -HIP_X, HIP_Y, yawOff));
         set(model.leftLeg, aim(leftFoot, feet, torso, HIP_X, HIP_Y, yawOff));
-        model.head.pitch -= torso;                       // keep looking ahead while the body leans over
-        model.hat.setTransform(model.head.getTransform());
+        model.head.xRot -= torso;                       // keep looking ahead while the body leans over
+        model.hat.loadPose(model.head.storePose());
     }
 
     private static void set(ModelPart part, float[] a) {
-        part.pitch = a[0];
-        part.yaw = a[1];
-        part.roll = 0f;
+        part.xRot = a[0];
+        part.yRot = a[1];
+        part.zRot = 0f;
     }
 
     /**
@@ -131,19 +131,19 @@ public final class BikePose {
      */
     private static float[] aim(float[] target, float[] feet, float torso, float pivotX, float pivotY, float bodyYaw) {
         float tx = target[0] - feet[0], ty = target[1] - feet[1], tz = target[2] - feet[2];
-        float cs = MathHelper.cos(bodyYaw), sn = MathHelper.sin(bodyYaw);
+        float cs = Mth.cos(bodyYaw), sn = Mth.sin(bodyYaw);
         float bx = tx * cs + tz * sn, bz = -tx * sn + tz * cs;
         // undo the lean about the hips: y' = y cos + z sin, z' = -y sin + z cos (relative to the hip)
         float hy = ty - HIP_Y;
-        float c = MathHelper.cos(torso), s = MathHelper.sin(torso);
+        float c = Mth.cos(torso), s = Mth.sin(torso);
         float uy = hy * c + bz * s + HIP_Y, uz = -hy * s + bz * c;
         float dx = bx - pivotX, dy = uy - pivotY, dz = uz;
-        float len = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
+        float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-4f) {
             return new float[]{0f, 0f};
         }
         float mx = dx / len, my = -dy / len, mz = -dz / len;
-        float pitch = -(float) Math.acos(MathHelper.clamp(my, -1f, 1f));
+        float pitch = -(float) Math.acos(Math.clamp(my, -1f, 1f));
         float yaw = (float) Math.atan2(-mx, -mz);
         return new float[]{pitch, yaw};
     }

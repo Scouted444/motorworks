@@ -1,5 +1,7 @@
 package com.motorworks.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.motorworks.CarEntity;
 import com.motorworks.block.BoomGateBlock;
 import com.motorworks.block.CarLiftBlock;
@@ -7,17 +9,13 @@ import com.motorworks.block.EvChargerBlock;
 import com.motorworks.block.TurntableBlock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** The parts of the garage blocks that move: lift platforms, the turntable, gate arms and charging cables. */
 @Environment(EnvType.CLIENT)
@@ -27,40 +25,40 @@ final class GarageRenderers {
 
     private static final int CABLE = 9;
 
-    private static Gfx gfx(MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay, int color) {
+    private static Gfx gfx(PoseStack ms, Layers vcp, int light, int overlay, int color) {
         Gfx g = new Gfx(ms, vcp, CarRenderer.TEXTURE, light, overlay, color, true, false);
         g.setSpec(1, 0, 0xFFFFFF);
         return g;
     }
 
     /** Drawn far wider than its own block: keep it on screen when the block itself isn't. */
-    private abstract static class Wide<T extends net.minecraft.block.entity.BlockEntity> extends BlockDraw<T> {
+    private abstract static class Wide<T extends net.minecraft.world.level.block.entity.BlockEntity> extends BlockDraw<T> {
         @Override
-        public boolean rendersOutsideBoundingBox() {
+        public boolean shouldRenderOffScreen() {
             return true;
         }
 
         @Override
-        public int getRenderDistance() {
+        public int getViewDistance() {
             return 96;
         }
     }
 
     static final class Lift extends Wide<CarLiftBlock.Entity> {
-        Lift(BlockEntityRendererFactory.Context ctx) {
+        Lift(BlockEntityRendererProvider.Context ctx) {
         }
 
         @Override
-        void render(CarLiftBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-            float h = (float) MathHelper.lerp(tickDelta, be.prevLift, be.lift);
-            if (be.getWorld() != null) {
-                light = WorldRenderer.getLightmapCoordinates(be.getWorld(), be.getPos().up());
+        void render(CarLiftBlock.Entity be, float tickDelta, PoseStack ms, Layers vcp, int light, int overlay) {
+            float h = (float) Mth.lerp(tickDelta, be.prevLift, be.lift);
+            if (be.getLevel() != null) {
+                light = net.minecraft.util.LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
             }
-            ms.push();
+            ms.pushPose();
             ms.translate(0.5, 0, 0.5);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-be.yaw));
+            ms.rotate(Axis.YP.rotationDegrees(-be.yaw));
             BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
-            Sprite paint = BlockSkin.sprite("yellow"), plate = BlockSkin.sprite("diamond_plate"), steel = BlockSkin.sprite("steel"), dark = BlockSkin.sprite("steel_dark"), hazard = BlockSkin.sprite("hazard");
+            TextureAtlasSprite paint = BlockSkin.sprite("yellow"), plate = BlockSkin.sprite("diamond_plate"), steel = BlockSkin.sprite("steel"), dark = BlockSkin.sprite("steel_dark"), hazard = BlockSkin.sprite("hazard");
             float top = Math.max(0.20f, h), under = top - 0.125f;
             for (int s = -1; s <= 1; s += 2) {                      // two runways, one under each side's tyres
                 float x0 = s < 0 ? -1.03125f : 0.53125f, x1 = x0 + 0.5f;
@@ -96,7 +94,7 @@ final class GarageRenderers {
                 g.box(-0.625f, under - 0.0625f, reach - 0.0625f, 0.625f, under, reach + 0.0625f, dark);
                 g.box(-0.625f, under - 0.0625f, -reach - 0.0625f, 0.625f, under, -reach + 0.0625f, dark);
             }
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -104,84 +102,84 @@ final class GarageRenderers {
         private static final int N = 16;
         private static final float R = 2.45f, H = 0.125f;
 
-        Turntable(BlockEntityRendererFactory.Context ctx) {
+        Turntable(BlockEntityRendererProvider.Context ctx) {
         }
 
         @Override
-        void render(TurntableBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-            if (be.getWorld() != null) {
-                light = WorldRenderer.getLightmapCoordinates(be.getWorld(), be.getPos().up());
+        void render(TurntableBlock.Entity be, float tickDelta, PoseStack ms, Layers vcp, int light, int overlay) {
+            if (be.getLevel() != null) {
+                light = net.minecraft.util.LightCoordsUtil.getLightCoords(be.getLevel(), be.getBlockPos().above());
             }
-            ms.push();
+            ms.pushPose();
             ms.translate(0.5, 0, 0.5);
-BlockSkin glow = new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay);       // a ring of light round the edge
+BlockSkin glow = new BlockSkin(ms, vcp, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay);       // a ring of light round the edge
             glow.walls(BlockSkin.sprite("lamp_on"), BlockSkin.ngon(N, R + 0.0625f), 0, 0.0625f);
             glow.floor(BlockSkin.sprite("lamp_on"), BlockSkin.ngon(N, R + 0.0625f), 0.0625f);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-MathHelper.lerp(tickDelta, be.prevAngle, be.angle)));
+            ms.rotate(Axis.YP.rotationDegrees(-Mth.lerp(tickDelta, be.prevAngle, be.angle)));
             BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
-            Sprite steel = BlockSkin.sprite("steel");
+            TextureAtlasSprite steel = BlockSkin.sprite("steel");
             g.walls(steel, BlockSkin.ngon(N, R), 0, H);
             g.floor(steel, BlockSkin.ngon(N, R), H - 0.004f);
             g.floor(BlockSkin.sprite("diamond_plate"), BlockSkin.ngon(N, R - 0.1875f), H);
-            ms.pop();
+            ms.popPose();
         }
     }
 
     static final class Gate extends Wide<BoomGateBlock.Entity> {
-        Gate(BlockEntityRendererFactory.Context ctx) {
+        Gate(BlockEntityRendererProvider.Context ctx) {
         }
 
         @Override
-        void render(BoomGateBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-            if (!(be.getCachedState().getBlock() instanceof BoomGateBlock)) {
+        void render(BoomGateBlock.Entity be, float tickDelta, PoseStack ms, Layers vcp, int light, int overlay) {
+            if (!(be.getBlockState().getBlock() instanceof BoomGateBlock)) {
                 return;
             }
-            Direction along = be.getCachedState().get(BoomGateBlock.FACING).rotateYCounterclockwise();
-            float up = MathHelper.lerp(tickDelta, be.prevRaised, Math.max(0, be.raised));
+            Direction along = be.getBlockState().getValue(BoomGateBlock.FACING).getCounterClockWise();
+            float up = Mth.lerp(tickDelta, be.prevRaised, Math.max(0, be.raised));
             up = up * up * (3 - 2 * up);
-            ms.push();
+            ms.pushPose();
             ms.translate(0.5, 13.2 / 16, 0.5);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.toDegrees(Math.atan2(-along.getOffsetZ(), along.getOffsetX()))));
+            ms.rotate(Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(-along.getStepZ(), along.getStepX()))));
             ms.translate(0, 0, 3.0 / 16);
-            ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(up * 84f));
+            ms.rotate(Axis.ZP.rotationDegrees(up * 84f));
             BlockSkin g = new BlockSkin(ms, vcp, light, overlay);
             g.box(-0.4375f, -0.125f, -0.0625f, -0.125f, 0.125f, 0.0625f, BlockSkin.sprite("black_metal"));          // counterweight
             g.box(-0.125f, -0.0625f, -0.03125f, 4.25f, 0.0625f, 0.03125f, BlockSkin.sprite("gate_stripes"));
-            new BlockSkin(ms, vcp, LightmapTextureManager.MAX_LIGHT_COORDINATE, overlay).box(4.0625f, -0.0625f, 0.03125f, 4.1875f, 0.0625f, 0.0625f, BlockSkin.sprite("reflector"));
-            ms.pop();
+            new BlockSkin(ms, vcp, net.minecraft.util.LightCoordsUtil.FULL_BRIGHT, overlay).box(4.0625f, -0.0625f, 0.03125f, 4.1875f, 0.0625f, 0.0625f, BlockSkin.sprite("reflector"));
+            ms.popPose();
         }
     }
 
     static final class Charger extends Wide<EvChargerBlock.Entity> {
-        Charger(BlockEntityRendererFactory.Context ctx) {
+        Charger(BlockEntityRendererProvider.Context ctx) {
         }
 
         @Override
-        void render(EvChargerBlock.Entity be, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-            if (!(be.getCachedState().getBlock() instanceof EvChargerBlock)) {
+        void render(EvChargerBlock.Entity be, float tickDelta, PoseStack ms, Layers vcp, int light, int overlay) {
+            if (!(be.getBlockState().getBlock() instanceof EvChargerBlock)) {
                 return;
             }
-            Direction facing = be.getCachedState().get(EvChargerBlock.FACING), side = facing.rotateYClockwise();
-            Vec3d base = Vec3d.of(be.getPos()), out = new Vec3d(side.getOffsetX(), 0, side.getOffsetZ());
-            Vec3d outlet = base.add(0.5, 1.34, 0.5).add(out.multiply(0.36));
-            Vec3d end, dir;
-            MinecraftClient mc = MinecraftClient.getInstance();
+            Direction facing = be.getBlockState().getValue(EvChargerBlock.FACING), side = facing.getClockWise();
+            Vec3 base = Vec3.atLowerCornerOf(be.getBlockPos()), out = new Vec3(side.getStepX(), 0, side.getStepZ());
+            Vec3 outlet = base.add(0.5, 1.34, 0.5).add(out.scale(0.36));
+            Vec3 end, dir;
+            Minecraft mc = Minecraft.getInstance();
             Gfx g = gfx(ms, vcp, light, overlay, CABLE);
-            if (be.getCarId() >= 0 && mc.world != null && mc.world.getEntityById(be.getCarId()) instanceof CarEntity car) {
-                float yaw = MathHelper.lerp(tickDelta, car.lastYaw, car.getYaw());
+            if (be.getCarId() >= 0 && mc.level != null && mc.level.getEntity(be.getCarId()) instanceof CarEntity car) {
+                float yaw = Mth.lerp(tickDelta, car.yRotO, car.getYRot());
                 double r = Math.toRadians(yaw);
-                dir = new Vec3d(-Math.cos(r), 0, -Math.sin(r));
-                Vec3d socket = FuelRenderers.filler(car, yaw, tickDelta);
-                end = socket.add(dir.multiply(0.22));
-                ms.push();                                          // the plug
+                dir = new Vec3(-Math.cos(r), 0, -Math.sin(r));
+                Vec3 socket = FuelRenderers.filler(car, yaw, tickDelta);
+                end = socket.add(dir.scale(0.22));
+                ms.pushPose();                                          // the plug
                 ms.translate(socket.x - base.x, socket.y - base.y, socket.z - base.z);
-                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
+                ms.rotate(Axis.YP.rotationDegrees(-yaw));
                 g.box(-0.26f, -0.055f, -0.05f, -0.01f, 0.055f, 0.05f, Gfx.TRIM);
                 g.box(-0.20f, 0.055f, -0.02f, -0.08f, 0.075f, 0.02f, Gfx.PAINT);
-                ms.pop();
+                ms.popPose();
             } else {                                                // looped on its hook
-                end = base.add(0.5, 1.10, 0.5).add(out.multiply(0.40)).add(new Vec3d(facing.getOffsetX(), 0, facing.getOffsetZ()).multiply(-0.16));
-                dir = new Vec3d(0, -1, 0);
+                end = base.add(0.5, 1.10, 0.5).add(out.scale(0.40)).add(new Vec3(facing.getStepX(), 0, facing.getStepZ()).scale(-0.16));
+                dir = new Vec3(0, -1, 0);
             }
             FuelRenderers.hose(g, base, outlet, out, end, dir, base.y + (be.getCarId() >= 0 ? 0.04 : 0.45));
             g.finish();

@@ -1,22 +1,23 @@
 package com.motorworks.mixin.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.motorworks.client.FirstPersonArms;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** In a car seat your real arms are drawn in the cabin, so vanilla's floating first-person hand is hidden. */
-@Mixin(HeldItemRenderer.class)
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
 public abstract class HeldItemRendererMixin {
-    @Inject(method = "renderItem(FLnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;Lnet/minecraft/client/network/ClientPlayerEntity;I)V",
+    @Inject(method = "submitHandsWithItems",
             at = @At("HEAD"), cancellable = true)
-    private void motorworks$hideHandsInCar(float tickDelta, MatrixStack matrices, OrderedRenderCommandQueue queue,
-                                           ClientPlayerEntity player, int light, CallbackInfo ci) {
+    private void motorworks$hideHandsInCar(float tickDelta, PoseStack matrices, SubmitNodeCollector queue,
+                                           PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands, CallbackInfo ci) {
         if (FirstPersonArms.active() || com.motorworks.client.FirstPersonFuel.active()) {
             ci.cancel();
         }

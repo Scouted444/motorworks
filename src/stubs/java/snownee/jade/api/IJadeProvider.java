@@ -1,6 +1,6 @@
 package snownee.jade.api;
 
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
 
 public interface IJadeProvider {
     Identifier getUid();

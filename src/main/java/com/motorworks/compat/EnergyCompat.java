@@ -68,7 +68,7 @@ public final class EnergyCompat {
 
         @Override
         protected void onFinalCommit() {
-            be.markDirty();
+            be.setChanged();
         }
     }
 }

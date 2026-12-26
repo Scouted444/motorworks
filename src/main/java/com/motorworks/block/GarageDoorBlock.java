@@ -1,88 +1,86 @@
 package com.motorworks.block;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
-
 import java.util.ArrayDeque;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * A panel of a roll-up garage door. Panels beside and above each other are one door: open any of them by hand or by
  * redstone and the whole door rolls up, a row at a time.
  */
 public class GarageDoorBlock extends FacingBlock {
-    public static final BooleanProperty OPEN = Properties.OPEN, POWERED = Properties.POWERED, TOP = BooleanProperty.of("top");
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN, POWERED = BlockStateProperties.POWERED, TOP = BooleanProperty.create("top");
     private static final int WIDEST = 9, TALLEST = 6;
-    private static final VoxelShape[] SHUT = Shapes.turns(Shapes.box(0, 0, 7, 16, 16, 9)), ROLL = Shapes.turns(Shapes.box(0, 10.8, 7, 16, 16, 14));
+    private static final VoxelShape[] SHUT = Boxes.turns(Boxes.box(0, 0, 7, 16, 16, 9)), ROLL = Boxes.turns(Boxes.box(0, 10.8, 7, 16, 16, 14));
 
-    public GarageDoorBlock(Settings settings) {
-        super(settings, Shapes.box(0, 0, 7, 16, 16, 9));
-        setDefaultState(getDefaultState().with(OPEN, false).with(POWERED, false).with(TOP, true));
+    public GarageDoorBlock(Properties settings) {
+        super(settings, Boxes.box(0, 0, 7, 16, 16, 9));
+        registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(POWERED, false).setValue(TOP, true));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(OPEN, POWERED, TOP);
     }
 
     private boolean joins(BlockState a, BlockState b) {
-        return b.isOf(this) && b.get(FACING).getAxis() == a.get(FACING).getAxis();
+        return b.is(this) && b.getValue(FACING).getAxis() == a.getValue(FACING).getAxis();
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        BlockState state = super.getPlacementState(ctx);
-        World world = ctx.getWorld();
-        BlockPos pos = ctx.getBlockPos();
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockState state = super.getStateForPlacement(ctx);
+        Level world = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
         for (Direction d : Direction.values()) {                // match the door it's being added to
-            BlockState n = world.getBlockState(pos.offset(d));
-            if (n.isOf(this) && d.getAxis() != n.get(FACING).getAxis()) {
-                state = state.with(FACING, n.get(FACING)).with(OPEN, n.get(OPEN));
+            BlockState n = world.getBlockState(pos.relative(d));
+            if (n.is(this) && d.getAxis() != n.getValue(FACING).getAxis()) {
+                state = state.setValue(FACING, n.getValue(FACING)).setValue(OPEN, n.getValue(OPEN));
                 break;
             }
         }
-        return state.with(TOP, !joins(state, world.getBlockState(pos.up()))).with(POWERED, world.isReceivingRedstonePower(pos));
+        return state.setValue(TOP, !joins(state, world.getBlockState(pos.above()))).setValue(POWERED, world.hasNeighborSignal(pos));
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public BlockState getStateForNeighborUpdate(BlockState state, net.minecraft.world.WorldView world, net.minecraft.world.tick.ScheduledTickView ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.math.random.Random random) {
-        return direction == Direction.UP ? state.with(TOP, !joins(state, neighborState)) : state;
+    public BlockState updateShape(BlockState state, net.minecraft.world.level.LevelReader world, net.minecraft.world.level.ScheduledTickAccess ticks, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, net.minecraft.util.RandomSource random) {
+        return direction == Direction.UP ? state.setValue(TOP, !joins(state, neighborState)) : state;
     }
 
-    private Set<BlockPos> door(World world, BlockPos start, BlockState state) {
+    private Set<BlockPos> door(Level world, BlockPos start, BlockState state) {
         Set<BlockPos> seen = new LinkedHashSet<>();
         ArrayDeque<BlockPos> todo = new ArrayDeque<>();
         todo.add(start);
         seen.add(start);
-        Direction side = state.get(FACING).rotateYClockwise();
+        Direction side = state.getValue(FACING).getClockWise();
         while (!todo.isEmpty()) {
             BlockPos p = todo.poll();
             for (Direction d : new Direction[]{side, side.getOpposite(), Direction.UP, Direction.DOWN}) {
-                BlockPos q = p.offset(d);
+                BlockPos q = p.relative(d);
                 if (Math.abs(q.getY() - start.getY()) < TALLEST && Math.abs(q.getX() - start.getX()) + Math.abs(q.getZ() - start.getZ()) < WIDEST
                         && !seen.contains(q) && joins(state, world.getBlockState(q))) {
                     seen.add(q);
@@ -94,11 +92,11 @@ public class GarageDoorBlock extends FacingBlock {
     }
 
     /** Rolls the whole door up or down. Returns false if it's already on the move or there already. */
-    public boolean roll(World world, BlockPos pos, BlockState state, boolean open) {
+    public boolean roll(Level world, BlockPos pos, BlockState state, boolean open) {
         Set<BlockPos> door = door(world, pos, state);
         int low = Integer.MAX_VALUE, high = Integer.MIN_VALUE;
         for (BlockPos p : door) {
-            if (world.getBlockTickScheduler().isQueued(p, this)) {
+            if (world.getBlockTicks().hasScheduledTick(p, this)) {
                 return false;
             }
             low = Math.min(low, p.getY());
@@ -106,9 +104,9 @@ public class GarageDoorBlock extends FacingBlock {
         }
         boolean any = false;
         for (BlockPos p : door) {
-            if (world.getBlockState(p).get(OPEN) != open) {
+            if (world.getBlockState(p).getValue(OPEN) != open) {
                 any = true;
-                world.scheduleBlockTick(p, this, 1 + 5 * (open ? p.getY() - low : high - p.getY()));
+                world.scheduleTick(p, this, 1 + 5 * (open ? p.getY() - low : high - p.getY()));
             }
         }
         return any;
@@ -116,42 +114,42 @@ public class GarageDoorBlock extends FacingBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        world.setBlockState(pos, state.cycle(OPEN), Block.NOTIFY_LISTENERS);
-        if (random.nextInt(3) == 0 || state.get(TOP)) {
-            world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.35f, 0.6f + random.nextFloat() * 0.15f);
+    public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        world.setBlock(pos, state.cycle(OPEN), Block.UPDATE_CLIENTS);
+        if (random.nextInt(3) == 0 || state.getValue(TOP)) {
+            world.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.35f, 0.6f + random.nextFloat() * 0.15f);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.getStackInHand(hand).isOf(asItem())) {
-            return ActionResult.PASS;                           // building it
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (player.getItemInHand(hand).is(asItem())) {
+            return InteractionResult.PASS;                           // building it
         }
-        if (!world.isClient()) {
-            roll(world, pos, state, !state.get(OPEN));
+        if (!world.isClientSide()) {
+            roll(world, pos, state, !state.getValue(OPEN));
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
-        if (world.isClient() || sourceBlock == this) {
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, net.minecraft.world.level.redstone.Orientation from, boolean notify) {
+        if (world.isClientSide() || sourceBlock == this) {
             return;
         }
-        boolean power = world.isReceivingRedstonePower(pos);
-        if (power != state.get(POWERED)) {
-            state = state.with(POWERED, power);
-            world.setBlockState(pos, state, Block.NOTIFY_LISTENERS);
+        boolean power = world.hasNeighborSignal(pos);
+        if (power != state.getValue(POWERED)) {
+            state = state.setValue(POWERED, power);
+            world.setBlock(pos, state, Block.UPDATE_CLIENTS);
             if (!power) {
                 for (BlockPos p : door(world, pos, state)) {
-                    if (world.getBlockState(p).get(POWERED)) {
+                    if (world.getBlockState(p).getValue(POWERED)) {
                         return;                                 // something else is still holding it open
                     }
                 }
@@ -161,15 +159,15 @@ public class GarageDoorBlock extends FacingBlock {
     }
 
     @Override
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        int f = state.get(FACING).getHorizontalQuarterTurns();
-        return !state.get(OPEN) ? SHUT[f] : state.get(TOP) ? ROLL[f] : context.isHolding(asItem()) ? SHUT[f] : VoxelShapes.empty();
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        int f = state.getValue(FACING).get2DDataValue();
+        return !state.getValue(OPEN) ? SHUT[f] : state.getValue(TOP) ? ROLL[f] : context.isHoldingItem(asItem()) ? SHUT[f] : Shapes.empty();
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        int f = state.get(FACING).getHorizontalQuarterTurns();
-        return !state.get(OPEN) ? SHUT[f] : state.get(TOP) ? ROLL[f] : VoxelShapes.empty();
+    public VoxelShape getCollisionShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        int f = state.getValue(FACING).get2DDataValue();
+        return !state.getValue(OPEN) ? SHUT[f] : state.getValue(TOP) ? ROLL[f] : Shapes.empty();
     }
 }

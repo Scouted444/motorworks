@@ -66,13 +66,13 @@ final class CarModels {
             g.box(sx - 0.022f, y - 0.035f, z - 0.035f, sx - 0.004f, y + 0.035f, z + 0.035f, Gfx.GLOSS_BLACK);  // filler cap
             g.box(sx - 0.026f, y - 0.008f, z - 0.03f, sx - 0.022f, y + 0.008f, z + 0.03f, Gfx.TRIM);           // its grip
         }
-        net.minecraft.client.util.math.MatrixStack ms = g.stack();
-        ms.push();
+        com.mojang.blaze3d.vertex.PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(sx - 0.0085f, y, z + h);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(open * 105f));
+        ms.rotate(com.mojang.math.Axis.YP.rotationDegrees(open * 105f));
         g.box(-0.0035f, -h, -2 * h, 0.0035f, h, 0f, Gfx.PAINT);                                            // the door
         g.box(-0.0055f, -0.012f, -2 * h + 0.012f, -0.0035f, 0.012f, -2 * h + 0.03f, Gfx.TRIM);              // finger notch
-        ms.pop();
+        ms.popPose();
     }
 
     static void wheels(Gfx g, CarType type, float steer, float spin) {
@@ -89,14 +89,14 @@ final class CarModels {
         for (int k = 0; k < 4; k++) {
             int side = (k & 1) == 0 ? 1 : -1;
             boolean front = k < 2;
-            net.minecraft.client.util.math.MatrixStack ms = g.stack();
-            ms.push();
+            com.mojang.blaze3d.vertex.PoseStack ms = g.stack();
+            ms.pushPose();
             ms.translate(side * w[2], w[0], front ? w[3] : w[4]);
             if (front && steer != 0f) {
-                ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(steer));
+                ms.rotate(com.mojang.math.Axis.YP.rotationDegrees(steer));
             }
             g.caliper(side, w[0], w[1], (int) w[7]);
-            ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(spin));
+            ms.rotate(com.mojang.math.Axis.XP.rotationDegrees(spin));
             // model years: classic steel wheels with plain hubcaps, modern dark ten-spoke alloys
             int spokes = (int) w[5], rimMat = (int) w[6];
             if (g.era() == 3 && type != CarType.OFFROAD) {
@@ -114,7 +114,7 @@ final class CarModels {
             } else {
                 g.blockWheel(side, w[0], w[1], spokes, rimMat);
             }
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -128,14 +128,14 @@ final class CarModels {
     static void body(Gfx g, CarType type, float steer, float[] door) {
         if (type == CarType.OFFROAD) {
             // lift kit: the whole body (and its cabin) sits two pixels higher on bigger wheels
-            g.stack().push();
+            g.stack().pushPose();
             g.stack().translate(0f, LIFT, 0f);
             openings(g, type, door);
             offroader(g);
             Dress.all(g, type);
             live(g, type, steer);
             doors(g, type, door);
-            g.stack().pop();
+            g.stack().popPose();
             return;
         }
         openings(g, type, door);
@@ -169,7 +169,7 @@ final class CarModels {
             return;
         }
         CarType.Door[] ds = type.doors();
-        net.minecraft.client.util.math.MatrixStack ms = g.stack();
+        com.mojang.blaze3d.vertex.PoseStack ms = g.stack();
         for (int i = 0; i < ds.length * 2 && i < door.length; i++) {
             float open = door[i];
             if (open <= 0.002f || !ds[i / 2].on(i % 2)) {
@@ -183,13 +183,13 @@ final class CarModels {
             g.box(xi, d.sill + 0.02f, d.zf - 0.02f, xa, d.belt, d.zf, d.white ? WHITE : PAINT);
             float xc = s * (d.xin + 0.102f), xe = s * (d.xo - 0.004f);                // (the cabin floor carries on from its inner edge)
             g.box(Math.min(xc, xe), d.sill + 0.002f, d.zr + 0.003f, Math.max(xc, xe), d.sill + 0.0268f, d.zf - 0.003f, SILVER);                                     // scuff plate
-            ms.push();
+            ms.pushPose();
             if (d.sliding) {
                 // out past the body side first, then back along it
                 ms.translate(s * (d.xo - d.xin + 0.02f) * Math.min(1f, open * 4f), 0f, d.zf - open * (d.zf - d.zr) * 0.95f);
             } else {
                 ms.translate(s * d.xo, 0f, d.zf);
-                ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(-s * open * 68f));
+                ms.rotate(com.mojang.math.Axis.YP.rotationDegrees(-s * open * 68f));
                 ms.translate(-s * d.xo, 0f, -d.zf);
                 ms.translate(0f, 0f, 0f);
             }
@@ -198,7 +198,7 @@ final class CarModels {
             }
             boolean dressed = Dress.leaf(g, type, d, s);
             drawDoor(g, d, s, dressed);
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -332,13 +332,13 @@ final class CarModels {
     private static void rod(Gfx g, float ax, float ay, float az, float bx, float by, float bz, float half, int mat) {
         float dx = bx - ax, dy = by - ay, dz = bz - az;
         float h = (float) Math.sqrt(dx * dx + dz * dz), len = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-        net.minecraft.client.util.math.MatrixStack ms = g.stack();
-        ms.push();
+        com.mojang.blaze3d.vertex.PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(ax, ay, az);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.toDegrees(Math.atan2(dx, dz))));
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees((float) Math.toDegrees(Math.atan2(h, dy))));
+        ms.rotate(com.mojang.math.Axis.YP.rotationDegrees((float) Math.toDegrees(Math.atan2(dx, dz))));
+        ms.rotate(com.mojang.math.Axis.XP.rotationDegrees((float) Math.toDegrees(Math.atan2(h, dy))));
         g.box(-half, 0f, -half, half, len, half, mat);
-        ms.pop();
+        ms.popPose();
     }
 
     /**
@@ -357,10 +357,10 @@ final class CarModels {
         g.box(elbow[0] - 0.024f, elbow[1] - 0.02f, elbow[2] - 0.024f, elbow[0] + 0.024f, elbow[1] + 0.02f, elbow[2] + 0.024f, GLOSS_BLACK);  // elbow
         rod(g, elbow[0], elbow[1], elbow[2], t[0], t[1] - 0.045f, t[2], 0.013f, SILVER);                              // forearm
         g.box(t[0] - 0.02f, t[1] - 0.05f, t[2] - 0.02f, t[0] + 0.02f, t[1] - 0.035f, t[2] + 0.02f, GLOSS_BLACK);        // tilt head
-        net.minecraft.client.util.math.MatrixStack ms = g.stack();
-        ms.push();
+        com.mojang.blaze3d.vertex.PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(t[0], t[1], t[2]);
-        ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(t[3]));
+        ms.rotate(com.mojang.math.Axis.YP.rotationDegrees(t[3]));
         g.box(-0.13f, -0.035f, -0.10f, 0.13f, -0.02f, 0.10f, GLOSS_BLACK);                       // tray
         g.box(-0.13f, -0.02f, -0.10f, 0.13f, -0.008f, -0.09f, GLOSS_BLACK);                      // tray lip (driver's side)
         // grab handle sticking out of the tray's driver-side corner, for swinging the arm round
@@ -377,15 +377,15 @@ final class CarModels {
             }
             g.box(-0.09f, -0.002f, -0.025f, 0.09f, 0.0f, 0.06f, GRILLE);                         // keyboard
             g.box(-0.03f, -0.002f, -0.07f, 0.03f, 0.0f, -0.04f, GLOSS_BLACK);                    // trackpad
-            ms.push();
+            ms.pushPose();
             ms.translate(0f, -0.002f, 0.075f);                                                   // hinge at the far edge
-            ms.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(14f));  // lid leaned back
+            ms.rotate(com.mojang.math.Axis.XP.rotationDegrees(14f));  // lid leaned back
             g.box(-0.11f, 0f, 0f, 0.11f, 0.135f, 0.016f, DASHPAD);                               // lid
             g.box(-0.095f, 0.012f, -0.002f, 0.095f, 0.123f, 0f, SCREEN);                          // screen, facing the driver
             g.box(-0.02f, 0.11f, 0.016f, 0.02f, 0.125f, 0.0175f, BADGE);                         // badge on the back
-            ms.pop();
+            ms.popPose();
         }
-        ms.pop();
+        ms.popPose();
     }
 
     private static void steering(Gfx g, CarType type, float steer) {
@@ -1596,11 +1596,11 @@ final class CarModels {
         b(g, -14, 30, -15, 14, 31.5f, -13, GLOSS_BLACK);
 
         // spare wheel on the tailgate
-        g.stack().push();
+        g.stack().pushPose();
         g.stack().translate(0f, 13 * U, -36.7f * U);
-        g.stack().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+        g.stack().rotate(com.mojang.math.Axis.YP.rotationDegrees(90f));
         g.blockWheel(1, 0.38f, 5 * U, 6, SILVER);
-        g.stack().pop();
+        g.stack().popPose();
 
         // rear
         Dress.uprightTails(g, -34, 13.3f, 12, 15.7f, 19.5f);

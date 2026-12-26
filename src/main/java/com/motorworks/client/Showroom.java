@@ -9,13 +9,12 @@ import com.motorworks.Motorworks;
 import com.motorworks.Palette;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
-
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -70,7 +69,7 @@ public final class Showroom {
     }
 
     public static String modelName() {
-        return Text.translatable("item.motorworks." + car().id).getString();
+        return Component.translatable("item.motorworks." + car().id).getString();
     }
 
     public static String yearName() {
@@ -91,13 +90,13 @@ public final class Showroom {
     }
 
     public static boolean free() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player != null && mc.player.getAbilities().creativeMode;
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player != null && mc.player.getAbilities().instabuild;
     }
 
     public static int emeralds() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player == null ? 0 : mc.player.getInventory().count(Items.EMERALD);
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? 0 : mc.player.getInventory().countItem(Items.EMERALD);
     }
 
     public static boolean canAfford() {
@@ -118,8 +117,8 @@ public final class Showroom {
     }
 
     public static void order() {
-        PacketByteBuf buf = Net.buf();
-        buf.writeString(car().id);
+        FriendlyByteBuf buf = Net.buf();
+        buf.writeUtf(car().id);
         buf.writeVarInt(era());
         buf.writeVarInt(color);
         NetClient.toServer(Dealer.ORDER_PACKET, buf);
@@ -149,21 +148,21 @@ public final class Showroom {
     }
 
     public static int blankCds() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        return mc.player == null ? 0 : mc.player.getInventory().count(Motorworks.BLANK_CD);
+        Minecraft mc = Minecraft.getInstance();
+        return mc.player == null ? 0 : mc.player.getInventory().countItem(Motorworks.BLANK_CD);
     }
 
     /** Burns a song onto a Blank CD from your inventory. */
     public static void burn(String file) {
-        PacketByteBuf buf = Net.buf();
+        FriendlyByteBuf buf = Net.buf();
         buf.writeVarInt(2);
-        buf.writeString(file);
+        buf.writeUtf(file);
         NetClient.toServer(Motorworks.BURN_PACKET, buf);
         songsAt = 0;
     }
 
     public static void openMusicFolder() {
-        Util.getOperatingSystem().open(FileSoundInstance.musicFolder().toFile());
+        com.mojang.blaze3d.Blaze3D.openPath(FileSoundInstance.musicFolder());
     }
 
     public static String title(String file) {

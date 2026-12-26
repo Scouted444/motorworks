@@ -1,112 +1,61 @@
 package com.motorworks.fuel;
 
 import com.motorworks.Motorworks;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FluidBlock;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.fluid.FlowableFluid;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.item.Item;
-import net.minecraft.state.StateManager;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 
 /** Gasoline: refined fuel as a liquid. It flows a little slower than water and doesn't make infinite pools. */
-public abstract class GasolineFluid extends FlowableFluid {
-    @Override
-    public Fluid getStill() {
-        return Motorworks.GASOLINE;
+public class GasolineFluid extends FlowingFluid {
+    public GasolineFluid() {
+        super(Properties.of().bucketItem(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, com.motorworks.mc.Ids.of("gasoline_bucket")))
+                .soundEvent(net.minecraft.sounds.SoundEvents.BUCKET_FILL).explosionResistance(100f));
     }
 
     @Override
-    public Fluid getFlowing() {
-        return Motorworks.FLOWING_GASOLINE;
-    }
-
-    @Override
-    public Item getBucketItem() {
-        return Motorworks.GASOLINE_BUCKET;
-    }
-
-    @Override
-    public boolean matchesType(Fluid fluid) {
-        return fluid == getStill() || fluid == getFlowing();
-    }
-
-    @Override
-    protected boolean isInfinite(net.minecraft.server.world.ServerWorld world) {
+    protected boolean canConvertToSource(net.minecraft.server.level.ServerLevel world) {
         return false;
     }
 
     @Override
-    protected void beforeBreakingBlock(WorldAccess world, BlockPos pos, BlockState state) {
+    protected void beforeDestroyingBlock(LevelAccessor world, BlockPos pos, BlockState state) {
         BlockEntity be = state.hasBlockEntity() ? world.getBlockEntity(pos) : null;
-        Block.dropStacks(state, world, pos, be);
+        Block.dropResources(state, world, pos, be);
     }
 
     @Override
-    protected boolean canBeReplacedWith(FluidState state, BlockView world, BlockPos pos, Fluid fluid, Direction direction) {
+    protected boolean canBeReplacedWith(FluidState state, BlockGetter world, BlockPos pos, FluidState other, Direction direction) {
         return false;
     }
 
     @Override
-    protected int getMaxFlowDistance(WorldView world) {
+    protected int getSlopeFindDistance(LevelReader world) {
         return 4;
     }
 
     @Override
-    protected int getLevelDecreasePerBlock(WorldView world) {
+    protected int getDropOff(LevelReader world) {
         return 1;
     }
 
     @Override
-    public int getTickRate(WorldView world) {
+    public int getTickDelay(LevelReader world) {
         return 6;
     }
 
     @Override
-    protected float getBlastResistance() {
-        return 100.0f;
-    }
-
-    @Override
-    protected BlockState toBlockState(FluidState state) {
-        return Motorworks.GASOLINE_BLOCK.getDefaultState().with(FluidBlock.LEVEL, getBlockStateLevel(state));
-    }
-
-    public static class Still extends GasolineFluid {
-        @Override
-        public int getLevel(FluidState state) {
-            return 8;
-        }
-
-        @Override
-        public boolean isStill(FluidState state) {
-            return true;
-        }
-    }
-
-    public static class Flowing extends GasolineFluid {
-        @Override
-        protected void appendProperties(StateManager.Builder<Fluid, FluidState> builder) {
-            super.appendProperties(builder);
-            builder.add(LEVEL);
-        }
-
-        @Override
-        public int getLevel(FluidState state) {
-            return state.get(LEVEL);
-        }
-
-        @Override
-        public boolean isStill(FluidState state) {
-            return false;
-        }
+    protected BlockState createLegacyBlock(FluidState state) {
+        return Motorworks.GASOLINE_BLOCK.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
     }
 }

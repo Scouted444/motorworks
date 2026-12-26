@@ -8,15 +8,14 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.resource.Resource;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.Resource;
 import org.joml.Matrix4f;
 
 /**
@@ -67,9 +66,9 @@ final class MeshModel {
         MeshModel model = null;
         Identifier file = Ids.of("meshes/" + id + ".bin");
         try {
-            Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(file);
+            Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(file);
             if (resource.isPresent()) {
-                try (InputStream raw = resource.get().getInputStream();
+                try (InputStream raw = resource.get().open();
                      DataInputStream in = new DataInputStream(new BufferedInputStream(raw, 1 << 16))) {
                     model = read(in);
                 }
@@ -120,10 +119,10 @@ final class MeshModel {
      * Emits one part with the current matrix. {@code tint} is an 0xRRGGBB multiplier (white = none);
      * {@code paintColor} selects the palette column for quads that use palette materials.
      */
-    void draw(Part part, boolean translucentPass, MatrixStack ms, VertexConsumer vc, int light, int overlay, int tint, int paintColor) {
-        MatrixStack.Entry entry = ms.peek();
-        Matrix4f pos = entry.getPositionMatrix();
-        MatrixStack.Entry nrm = entry;
+    void draw(Part part, boolean translucentPass, PoseStack ms, VertexConsumer vc, int light, int overlay, int tint, int paintColor) {
+        PoseStack.Pose entry = ms.last();
+        Matrix4f pos = entry.pose();
+        PoseStack.Pose nrm = entry;
         int r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
         for (int i = 0; i < part.count; i++) {
             if ((part.mode[i] == 2) != translucentPass) {
@@ -160,9 +159,9 @@ final class MeshModel {
                 int o = base + k * 5;
                 float u = palette ? paletteU : part.vertex[o + 3];
                 float v = palette ? paletteV : part.vertex[o + 4];
-                vc.vertex(pos, part.vertex[o], part.vertex[o + 1], part.vertex[o + 2])
-                        .color(cr, cg, cb, 255).texture(u, v).overlay(overlay).light(light)
-                        .normal(nrm, nx, ny, nz);
+                vc.addVertex(pos, part.vertex[o], part.vertex[o + 1], part.vertex[o + 2])
+                        .setColor(cr, cg, cb, 255).setUv(u, v).setOverlay(overlay).setLight(light)
+                        .setNormal(nrm, nx, ny, nz);
             }
         }
     }

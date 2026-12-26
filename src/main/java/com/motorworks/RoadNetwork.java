@@ -2,27 +2,25 @@ package com.motorworks;
 
 import com.motorworks.mc.Net;
 import com.motorworks.mc.Ids;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.PersistentState;
-
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * The road map for one dimension: points (nodes) people have marked along their roads with the Road Surveyor, and
  * the links between them. Saved with the world and sent to every player in the dimension so car navigation can
  * route along it.
  */
-public class RoadNetwork extends PersistentState {
+public class RoadNetwork extends SavedData {
     public static final Identifier SYNC_PACKET = Ids.of("roads");
     private static final String KEY = "motorworks_roads";
 
@@ -43,11 +41,11 @@ public class RoadNetwork extends PersistentState {
         return (int) key;
     }
 
-    private static final net.minecraft.world.PersistentStateType<RoadNetwork> TYPE = new net.minecraft.world.PersistentStateType<>(KEY, RoadNetwork::new,
-            NbtCompound.CODEC.xmap(RoadNetwork::fromNbt, RoadNetwork::toNbt), null);
+    private static final net.minecraft.world.level.saveddata.SavedDataType<RoadNetwork> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(com.motorworks.mc.Ids.of("roads"), RoadNetwork::new,
+            CompoundTag.CODEC.xmap(RoadNetwork::fromNbt, RoadNetwork::toNbt), null);
 
-    public static RoadNetwork get(ServerWorld world) {
-        return world.getPersistentStateManager().getOrCreate(TYPE);
+    public static RoadNetwork get(ServerLevel world) {
+        return world.getDataStorage().computeIfAbsent(TYPE);
     }
 
     /** The node nearest to pos within maxDist blocks, or 0. */
@@ -55,7 +53,7 @@ public class RoadNetwork extends PersistentState {
         int best = 0;
         double bestD = maxDist * maxDist;
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {
-            double d = e.getValue().getSquaredDistance(pos);
+            double d = e.getValue().distSqr(pos);
             if (d <= bestD) {
                 bestD = d;
                 best = e.getKey();
@@ -66,34 +64,34 @@ public class RoadNetwork extends PersistentState {
 
     public int add(BlockPos pos) {
         int id = nextId++;
-        nodes.put(id, pos.toImmutable());
-        markDirty();
+        nodes.put(id, pos.immutable());
+        setDirty();
         return id;
     }
 
     public void link(int a, int b) {
         if (a != b && nodes.containsKey(a) && nodes.containsKey(b)) {
             edges.add(edgeKey(a, b));
-            markDirty();
+            setDirty();
         }
     }
 
     public void remove(int id) {
         nodes.remove(id);
         edges.removeIf(k -> edgeA(k) == id || edgeB(k) == id);
-        markDirty();
+        setDirty();
     }
 
     // ------------------------------------------------------------------ save / load
 
-    public static RoadNetwork fromNbt(NbtCompound nbt) {
+    public static RoadNetwork fromNbt(CompoundTag nbt) {
         RoadNetwork net = new RoadNetwork();
-        net.nextId = Math.max(1, nbt.getInt("NextId", 0));
-        NbtList list = nbt.getListOrEmpty("Nodes");
+        net.nextId = Math.max(1, nbt.getIntOr("NextId", 0));
+        ListTag list = nbt.getListOrEmpty("Nodes");
         for (int i = 0; i < list.size(); i++) {
-            NbtCompound n = list.getCompoundOrEmpty(i);
-            int id = n.getInt("Id", 0);
-            net.nodes.put(id, new BlockPos(n.getInt("X", 0), n.getInt("Y", 0), n.getInt("Z", 0)));
+            CompoundTag n = list.getCompoundOrEmpty(i);
+            int id = n.getIntOr("Id", 0);
+            net.nodes.put(id, new BlockPos(n.getIntOr("X", 0), n.getIntOr("Y", 0), n.getIntOr("Z", 0)));
             net.nextId = Math.max(net.nextId, id + 1);
         }
         for (long k : nbt.getLongArray("Edges").orElse(new long[0])) {
@@ -104,12 +102,12 @@ public class RoadNetwork extends PersistentState {
         return net;
     }
 
-    private NbtCompound toNbt() {
-        NbtCompound nbt = new NbtCompound();
+    private CompoundTag toNbt() {
+        CompoundTag nbt = new CompoundTag();
         nbt.putInt("NextId", nextId);
-        NbtList list = new NbtList();
+        ListTag list = new ListTag();
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {
-            NbtCompound n = new NbtCompound();
+            CompoundTag n = new CompoundTag();
             n.putInt("Id", e.getKey());
             n.putInt("X", e.getValue().getX());
             n.putInt("Y", e.getValue().getY());
@@ -123,8 +121,8 @@ public class RoadNetwork extends PersistentState {
 
     // ------------------------------------------------------------------ sync
 
-    private PacketByteBuf encode() {
-        PacketByteBuf buf = Net.buf();
+    private FriendlyByteBuf encode() {
+        FriendlyByteBuf buf = Net.buf();
         buf.writeVarInt(nodes.size());
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {
             buf.writeVarInt(e.getKey());
@@ -137,18 +135,18 @@ public class RoadNetwork extends PersistentState {
         return buf;
     }
 
-    public void sendTo(ServerPlayerEntity player) {
+    public void sendTo(ServerPlayer player) {
         Net.toClient(player, SYNC_PACKET, encode());
     }
 
     /** Sends this dimension's road map to everyone in it. */
-    public void syncAll(ServerWorld world) {
-        for (ServerPlayerEntity player : world.getPlayers()) {
+    public void syncAll(ServerLevel world) {
+        for (ServerPlayer player : world.players()) {
             sendTo(player);
         }
     }
 
-    public static void syncTo(ServerPlayerEntity player) {
-        get(player.getEntityWorld()).sendTo(player);
+    public static void syncTo(ServerPlayer player) {
+        get(player.level()).sendTo(player);
     }
 }

@@ -9,18 +9,21 @@
      "name": "motorworks:boom_gate"
     }
    ],
-   "conditions": [
-    {
-     "condition": "minecraft:survives_explosion"
-    },
-    {
-     "condition": "minecraft:block_state_property",
-     "block": "motorworks:boom_gate",
-     "properties": {
-      "part": "0"
+   "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+     {
+      "type": "minecraft:survives_explosion"
+     },
+     {
+      "type": "minecraft:match_block",
+      "blocks": "motorworks:boom_gate",
+      "state": {
+       "part": "0"
+      }
      }
-    }
-   ]
+    ]
+   }
   }
  ]
 }

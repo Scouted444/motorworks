@@ -1,28 +1,28 @@
 package com.motorworks;
 
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.phys.Vec3;
 
 public class CarItem extends Item {
     private final CarType type;
 
-    public CarItem(Settings settings, CarType type) {
+    public CarItem(Properties settings, CarType type) {
         super(settings);
         this.type = type;
     }
@@ -33,9 +33,9 @@ public class CarItem extends Item {
 
     /** Paint colour stored on a stack, falling back to the model's default colour. */
     public static int colorOf(ItemStack stack) {
-        NbtCompound nbt = Data.of(stack);
+        CompoundTag nbt = Data.of(stack);
         if (nbt != null && nbt.contains("Color") && !(stack.getItem() instanceof CarItem ci && !ci.type.isPaintable())) {
-            return Palette.clamp(nbt.getInt("Color", 0));
+            return Palette.clamp(nbt.getIntOr("Color", 0));
         }
         if (stack.getItem() instanceof CarItem car) {
             return car.type.defaultColor;
@@ -45,9 +45,9 @@ public class CarItem extends Item {
 
     /** Model year and upgrades stored on a stack (CarSpec); plain crafted cars are the 2000s version. */
     public static int specOf(ItemStack stack) {
-        NbtCompound nbt = Data.of(stack);
+        CompoundTag nbt = Data.of(stack);
         int plain = stack.getItem() instanceof CarItem car ? car.type.defaultSpec() : CarSpec.DEFAULT;
-        return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec", 0) : plain;
+        return nbt != null && nbt.contains("Spec") ? nbt.getIntOr("Spec", 0) : plain;
     }
 
     public static ItemStack create(CarType type, int color, int spec) {
@@ -58,115 +58,115 @@ public class CarItem extends Item {
     }
 
     @Override
-    public Text getName(ItemStack stack) {
-        Text base = Text.translatable(getTranslationKey());
+    public Component getName(ItemStack stack) {
+        Component base = Component.translatable(getDescriptionId());
         if (type.brand == CarType.Brand.NONE) {
-            return type.isPaintable() ? base.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")")) : base;
+            return type.isPaintable() ? base.copy().append(Component.literal(" (" + Palette.NAMES[colorOf(stack)] + ")")) : base;
         }
         // e.g. "2004 Halden Corsa (Blue)"
-        Text named = Text.literal(type.year(CarSpec.era(specOf(stack))) + " ").append(base);
-        return named.copy().append(Text.literal(" (" + Palette.NAMES[colorOf(stack)] + ")"));
+        Component named = Component.literal(type.year(CarSpec.era(specOf(stack))) + " ").append(base);
+        return named.copy().append(Component.literal(" (" + Palette.NAMES[colorOf(stack)] + ")"));
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
         int spec = specOf(stack);
         if (type.design != null) {
-            tooltip.accept(Text.literal(type.design.segmentName() + ", " + type.brand.country).formatted(net.minecraft.util.Formatting.GRAY));
+            tooltip.accept(Component.literal(type.design.segmentName() + ", " + type.brand.country).withStyle(net.minecraft.ChatFormatting.GRAY));
         }
-        tooltip.accept(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
+        tooltip.accept(Component.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
         CarSpec.describe(spec).forEach(tooltip);
         if (Data.has(stack, "Condition")) {
-            int c = Math.round(Data.of(stack).getFloat("Condition", 0f));
-            tooltip.accept(Text.literal("Condition: " + c + "%").formatted(c < 25 ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.YELLOW));
+            int c = Math.round(Data.of(stack).getFloatOr("Condition", 0f));
+            tooltip.accept(Component.literal("Condition: " + c + "%").withStyle(c < 25 ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.YELLOW));
         }
     }
 
     /** Boats go on the water: aim at it and use the item. */
     @Override
-    public net.minecraft.util.ActionResult use(World world, PlayerEntity user, net.minecraft.util.Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
+    public net.minecraft.world.InteractionResult use(Level world, Player user, net.minecraft.world.InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
         if (!type.isBoat()) {
-            return net.minecraft.util.ActionResult.PASS;
+            return net.minecraft.world.InteractionResult.PASS;
         }
-        net.minecraft.util.hit.BlockHitResult hit = raycast(world, user, net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY);
-        if (hit.getType() != net.minecraft.util.hit.HitResult.Type.BLOCK
-                || !world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
-            return net.minecraft.util.ActionResult.PASS;
+        net.minecraft.world.phys.BlockHitResult hit = getPlayerPOVHitResult(world, user, net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY);
+        if (hit.getType() != net.minecraft.world.phys.HitResult.Type.BLOCK
+                || !world.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
+            return net.minecraft.world.InteractionResult.PASS;
         }
-        if (!(world instanceof ServerWorld serverWorld)) {
-            return net.minecraft.util.ActionResult.SUCCESS;
+        if (!(world instanceof ServerLevel serverWorld)) {
+            return net.minecraft.world.InteractionResult.SUCCESS;
         }
         BlockPos p = hit.getBlockPos();
         double surface = p.getY() + world.getFluidState(p).getHeight(world, p);
-        return place(serverWorld, stack, user, p.getX() + 0.5, surface - type.draft, p.getZ() + 0.5, user.getYaw()) == ActionResult.FAIL
-                ? net.minecraft.util.ActionResult.FAIL : net.minecraft.util.ActionResult.CONSUME;
+        return place(serverWorld, stack, user, p.getX() + 0.5, surface - type.draft, p.getZ() + 0.5, user.getYRot()) == InteractionResult.FAIL
+                ? net.minecraft.world.InteractionResult.FAIL : net.minecraft.world.InteractionResult.CONSUME;
     }
 
     @Override
-    public ActionResult useOnBlock(ItemUsageContext context) {
-        World world = context.getWorld();
+    public InteractionResult useOn(UseOnContext context) {
+        Level world = context.getLevel();
         if (type.isBoat() && context.getPlayer() != null) {
             // aimed at the water's edge or a block under water: let use() put it on the water if there's any there
-            net.minecraft.util.hit.BlockHitResult hit = raycast(world, context.getPlayer(), net.minecraft.world.RaycastContext.FluidHandling.SOURCE_ONLY);
-            if (world.getFluidState(hit.getBlockPos()).isIn(net.minecraft.registry.tag.FluidTags.WATER)) {
-                return ActionResult.PASS;
+            net.minecraft.world.phys.BlockHitResult hit = getPlayerPOVHitResult(world, context.getPlayer(), net.minecraft.world.level.ClipContext.Fluid.SOURCE_ONLY);
+            if (world.getFluidState(hit.getBlockPos()).is(net.minecraft.tags.FluidTags.WATER)) {
+                return InteractionResult.PASS;
             }
         }
-        if (!(world instanceof ServerWorld serverWorld)) {
-            return ActionResult.SUCCESS;
+        if (!(world instanceof ServerLevel serverWorld)) {
+            return InteractionResult.SUCCESS;
         }
 
-        ItemStack stack = context.getStack();
-        BlockPos clicked = context.getBlockPos();
-        Direction side = context.getSide();
+        ItemStack stack = context.getItemInHand();
+        BlockPos clicked = context.getClickedPos();
+        Direction side = context.getClickedFace();
         BlockState state = world.getBlockState(clicked);
         boolean replaceable = state.getCollisionShape(world, clicked).isEmpty();
-        BlockPos target = replaceable ? clicked : clicked.offset(side);
-        Vec3d hit = context.getHitPos();
+        BlockPos target = replaceable ? clicked : clicked.relative(side);
+        Vec3 hit = context.getClickLocation();
         double y = (!replaceable && side == Direction.UP) ? hit.y : target.getY();
 
-        return place(serverWorld, stack, context.getPlayer(), target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw());
+        return place(serverWorld, stack, context.getPlayer(), target.getX() + 0.5, y, target.getZ() + 0.5, context.getRotation());
     }
 
-    private ActionResult place(ServerWorld serverWorld, ItemStack stack, PlayerEntity placer, double x, double y, double z, float yaw) {
-        World world = serverWorld;
-        CarEntity car = type.entityType.create(serverWorld, net.minecraft.entity.SpawnReason.SPAWN_ITEM_USE);
+    private InteractionResult place(ServerLevel serverWorld, ItemStack stack, Player placer, double x, double y, double z, float yaw) {
+        Level world = serverWorld;
+        CarEntity car = type.entityType.create(serverWorld, net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE);
         if (car == null) {
-            return ActionResult.FAIL;
+            return InteractionResult.FAIL;
         }
-        car.refreshPositionAndAngles(x, y, z, yaw, 0.0f);
+        car.snapTo(x, y, z, yaw, 0.0f);
         car.setColor(colorOf(stack));
         car.setSpec(specOf(stack));
         if (Data.has(stack, "Fuel")) {
-            car.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
+            car.setFuel(Data.of(stack).getDoubleOr("Fuel", 0.0));
         }
         if (Data.has(stack, "Condition")) {
-            car.setCondition(Data.of(stack).getFloat("Condition", 0f));
+            car.setCondition(Data.of(stack).getFloatOr("Condition", 0f));
         }
         if (Data.has(stack, "Plate")) {
-            car.setPlate(Data.of(stack).getString("Plate", ""));
+            car.setPlate(Data.of(stack).getStringOr("Plate", ""));
         }
         if (Data.of(stack) != null) {
-            car.setPlateStyle(Data.of(stack).getInt("PlateStyle", 0));
+            car.setPlateStyle(Data.of(stack).getIntOr("PlateStyle", 0));
         }
         if (placer != null) {
-            car.setOwner(placer.getUuid());
+            car.setOwner(placer.getUUID());
         }
         if (Data.named(stack)) {
-            car.setCustomName(stack.getName());
+            car.setCustomName(stack.getHoverName());
         }
-        if (!world.isSpaceEmpty(car, car.getBoundingBox())) {
-            return ActionResult.FAIL;
+        if (!world.noCollision(car, car.getBoundingBox())) {
+            return InteractionResult.FAIL;
         }
 
-        serverWorld.spawnEntity(car);
-        world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 1.0f, 0.8f);
-        world.emitGameEvent(placer, GameEvent.ENTITY_PLACE, car.getEntityPos());
+        serverWorld.addFreshEntity(car);
+        world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0f, 0.8f);
+        world.gameEvent(placer, GameEvent.ENTITY_PLACE, car.position());
 
-        if (placer == null || !placer.getAbilities().creativeMode) {
-            stack.decrement(1);
+        if (placer == null || !placer.getAbilities().instabuild) {
+            stack.shrink(1);
         }
-        return ActionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 }

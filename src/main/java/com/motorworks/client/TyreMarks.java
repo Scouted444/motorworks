@@ -1,28 +1,27 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.motorworks.CarEntity;
 import com.motorworks.CarType;
 import com.motorworks.ModSounds;
 import com.motorworks.Surface;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.sound.MovingSoundInstance;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
-import net.minecraft.particle.BlockStateParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 import java.util.ArrayDeque;
@@ -47,28 +46,28 @@ public final class TyreMarks {
     private TyreMarks() {
     }
 
-    public static void tick(MinecraftClient mc) {
-        if (mc.world != world) {
-            world = mc.world;
+    public static void tick(Minecraft mc) {
+        if (mc.level != world) {
+            world = mc.level;
             MARKS.clear();
             LAST.clear();
             SOUNDS.clear();
         }
-        if (mc.world == null || mc.player == null || mc.isPaused()) {
+        if (mc.level == null || mc.player == null || mc.isPaused()) {
             return;
         }
-        long now = mc.world.getTime();
+        long now = mc.level.getGameTime();
         while (!MARKS.isEmpty() && (now - MARKS.peekFirst().born > LIFE || MARKS.size() > MOST)) {
             MARKS.pollFirst();
         }
-        for (Entity e : mc.world.getEntities()) {
-            if (e instanceof CarEntity car && !car.getCarType().isBoat() && car.squaredDistanceTo(mc.player) < 96 * 96) {
+        for (Entity e : mc.level.entitiesForRendering()) {
+            if (e instanceof CarEntity car && !car.getCarType().isBoat() && car.distanceToSqr(mc.player) < 96 * 96) {
                 tickCar(mc, car, now);
             }
         }
     }
 
-    private static void tickCar(MinecraftClient mc, CarEntity car, long now) {
+    private static void tickCar(Minecraft mc, CarEntity car, long now) {
         BlockState ground = car.groundState;
         Surface surface = car.surface;
         double v = Math.abs(car.getMeasuredSpeed());
@@ -82,7 +81,7 @@ public final class TyreMarks {
             LAST.remove(car);
             return;
         }
-        double yaw = Math.toRadians(car.getYaw()), fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = Math.sin(yaw);
+        double yaw = Math.toRadians(car.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = Math.sin(yaw);
         double half = t.wheelbase / 2, track = t.isBike() ? 0 : t.width * 0.40;
         double[][] last = LAST.computeIfAbsent(car, c -> new double[4][]);
         for (int w = 0; w < 4; w++) {
@@ -101,12 +100,12 @@ public final class TyreMarks {
                 }
                 // it always kicks up a bit; more the faster it goes and the more it slides
                 double chance = (v - 0.18) * 0.7 + slip * 0.9;
-                if (back && mc.world.random.nextDouble() < chance && ground.getRenderType() != BlockRenderType.INVISIBLE) {
-                    mc.world.addParticleClient(new BlockStateParticleEffect(ParticleTypes.BLOCK, ground), x, y + 0.12, z,
-                            -fx * v * 0.8 + (mc.world.random.nextDouble() - 0.5) * 0.2, 0.12 + 0.2 * v, -fz * v * 0.8 + (mc.world.random.nextDouble() - 0.5) * 0.2);
+                if (back && mc.level.getRandom().nextDouble() < chance && ground.getRenderShape() != RenderShape.INVISIBLE) {
+                    mc.level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, ground), x, y + 0.12, z,
+                            -fx * v * 0.8 + (mc.level.getRandom().nextDouble() - 0.5) * 0.2, 0.12 + 0.2 * v, -fz * v * 0.8 + (mc.level.getRandom().nextDouble() - 0.5) * 0.2);
                 }
-                if (back && surface != Surface.MUD && surface != Surface.SNOW && !mc.world.hasRain(car.getBlockPos().up()) && mc.world.random.nextDouble() < chance * 0.35) {
-                    mc.world.addParticleClient(ParticleTypes.POOF, x, y + 0.15, z, -fx * v * 0.15, 0.02, -fz * v * 0.15);
+                if (back && surface != Surface.MUD && surface != Surface.SNOW && !mc.level.isRainingAt(car.blockPosition().above()) && mc.level.getRandom().nextDouble() < chance * 0.35) {
+                    mc.level.addParticle(ParticleTypes.POOF, x, y + 0.15, z, -fx * v * 0.15, 0.02, -fz * v * 0.15);
                 }
                 continue;
             }
@@ -114,8 +113,8 @@ public final class TyreMarks {
                 last[w] = null;
                 continue;
             }
-            if (ClientPrefs.Pref.DUST.on() && mc.world.random.nextFloat() < slip * 0.55f) {
-                mc.world.addParticleClient(ParticleTypes.POOF, x, y + 0.1, z, (mc.world.random.nextDouble() - 0.5) * 0.04, 0.025, (mc.world.random.nextDouble() - 0.5) * 0.04);
+            if (ClientPrefs.Pref.DUST.on() && mc.level.getRandom().nextFloat() < slip * 0.55f) {
+                mc.level.addParticle(ParticleTypes.POOF, x, y + 0.1, z, (mc.level.getRandom().nextDouble() - 0.5) * 0.04, 0.025, (mc.level.getRandom().nextDouble() - 0.5) * 0.04);
             }
             double[] was = last[w];
             last[w] = new double[]{x, y, z};
@@ -139,28 +138,28 @@ public final class TyreMarks {
     /** A battered engine smokes: grey first, then black; a broken one pours it out. */
     private static void smoking(CarEntity car) {
         float c = car.getCondition();
-        if (c >= 50f || !car.hasPassengers() && c > 0f) {
+        if (c >= 50f || !car.isVehicle() && c > 0f) {
             return;
         }
-        var random = car.getEntityWorld().random;
+        var random = car.level().getRandom();
         if (random.nextFloat() > (c <= 0 ? 0.35f : c < 25f ? 0.5f : 0.2f)) {
             return;
         }
         float[] ext = car.getCarType().extent();
-        double yaw = Math.toRadians(car.getYaw()), fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = Math.sin(yaw);
+        double yaw = Math.toRadians(car.getYRot()), fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = Math.cos(yaw), lz = Math.sin(yaw);
         boolean behind = car.getCarType().design != null && car.getCarType().design.rear == com.motorworks.Design.Rear.MID || car.getCarType() == CarType.APEX;
         double z = behind ? ext[1] + 0.7 : ext[2] - 0.7, x = (random.nextDouble() - 0.5) * 0.9;
-        car.getEntityWorld().addParticleClient(c < 25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, car.getX() + fx * z + lx * x,
+        car.level().addParticle(c < 25f ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE, car.getX() + fx * z + lx * x,
                 car.getY() + Math.min(1.1, ext[3] * 0.62), car.getZ() + fz * z + lz * x, 0, 0.05, 0);
     }
 
     // ------------------------------------------------------------------ noise
 
-    private static void sounds(MinecraftClient mc, CarEntity car, Surface surface, BlockState ground, double v, float slip) {
+    private static void sounds(Minecraft mc, CarEntity car, Surface surface, BlockState ground, double v, float slip) {
         Loop[] loops = SOUNDS.computeIfAbsent(car, c -> new Loop[2]);
         boolean hard = ground != null && !surface.loose && surface != Surface.ICE;
-        float squeal = hard && slip > 0.3f && !mc.world.hasRain(car.getBlockPos().up()) ? (slip - 0.2f) * 0.6f : 0f;
-        float crunch = ground != null && surface.loose && surface != Surface.SNOW ? (float) MathHelper.clamp((v - 0.05) * 0.55 + slip * 0.35, 0, 0.7) : 0f;
+        float squeal = hard && slip > 0.3f && !mc.level.isRainingAt(car.blockPosition().above()) ? (slip - 0.2f) * 0.6f : 0f;
+        float crunch = ground != null && surface.loose && surface != Surface.SNOW ? (float) Math.clamp((v - 0.05) * 0.55 + slip * 0.35, 0, 0.7) : 0f;
         if (surface == Surface.DIRT || surface == Surface.MUD) {
             crunch *= 0.45f;
         }
@@ -168,9 +167,9 @@ public final class TyreMarks {
         play(mc, car, loops, 1, ModSounds.GRAVEL, crunch, 0.75f + (float) Math.min(0.5, v * 0.4));
     }
 
-    private static void play(MinecraftClient mc, CarEntity car, Loop[] loops, int i, SoundEvent event, float volume, float pitch) {
+    private static void play(Minecraft mc, CarEntity car, Loop[] loops, int i, SoundEvent event, float volume, float pitch) {
         Loop l = loops[i];
-        if (l != null && l.isDone()) {
+        if (l != null && l.isStopped()) {
             l = loops[i] = null;
         }
         if (l == null) {
@@ -184,15 +183,15 @@ public final class TyreMarks {
         l.wantPitch = pitch;
     }
 
-    private static final class Loop extends MovingSoundInstance {
+    private static final class Loop extends AbstractTickableSoundInstance {
         private final CarEntity car;
         float want, wantPitch = 1f;
         private int quiet;
 
         Loop(CarEntity car, SoundEvent event) {
-            super(event, SoundCategory.NEUTRAL, SoundInstance.createRandom());
+            super(event, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
             this.car = car;
-            this.repeat = true;
+            this.looping = true;
             this.volume = 0.02f;
             this.x = car.getX();
             this.y = car.getY();
@@ -200,7 +199,7 @@ public final class TyreMarks {
         }
 
         @Override
-        public boolean shouldAlwaysPlay() {
+        public boolean canStartSilent() {
             return true;
         }
 
@@ -208,7 +207,7 @@ public final class TyreMarks {
         public void tick() {
             quiet = want < 0.03f ? quiet + 1 : 0;
             if (car.isRemoved() || quiet > 12) {
-                setDone();
+                stop();
                 return;
             }
             x = car.getX();
@@ -221,15 +220,16 @@ public final class TyreMarks {
 
     // ------------------------------------------------------------------ drawing the marks
 
-    static void render(WorldRenderContext ctx) {
-        if (MARKS.isEmpty() || ctx.consumers() == null || MinecraftClient.getInstance().world == null) {
+    static void render(LevelSubmitContext ctx) {
+        if (MARKS.isEmpty() || Minecraft.getInstance().level == null) {
             return;
         }
-        long now = MinecraftClient.getInstance().world.getTime();
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-        MatrixStack ms = ctx.matrices();
-        Matrix4f m = ms.peek().getPositionMatrix();
-        VertexConsumer vc = ctx.consumers().getBuffer(RenderLayers.debugQuads());
+        long now = Minecraft.getInstance().level.getGameTime();
+        Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        Batch batch = new Batch(ctx.submitNodeCollector());
+        PoseStack ms = ctx.poseStack();
+        Matrix4f m = ms.last().pose();
+        VertexConsumer vc = batch.getBuffer(RenderTypes.debugQuads());
         int i = 0;
         for (Iterator<Mark> it = MARKS.iterator(); it.hasNext(); i++) {
             Mark k = it.next();
@@ -245,10 +245,11 @@ public final class TyreMarks {
             }
             // lifted a hair off the road, a touch more the further away it is, so it never flickers
             float y = (float) (k.y - cam.y) + 0.008f + (float) Math.sqrt(d2) * 0.0009f + (i & 7) * 0.0002f;
-            vc.vertex(m, dx, y, dz).color(0.04f, 0.04f, 0.045f, a);
-            vc.vertex(m, (float) (k.x1 - cam.x), y, (float) (k.z1 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
-            vc.vertex(m, (float) (k.x2 - cam.x), y, (float) (k.z2 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
-            vc.vertex(m, (float) (k.x3 - cam.x), y, (float) (k.z3 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
+            vc.addVertex(m, dx, y, dz).setColor(0.04f, 0.04f, 0.045f, a);
+            vc.addVertex(m, (float) (k.x1 - cam.x), y, (float) (k.z1 - cam.z)).setColor(0.04f, 0.04f, 0.045f, a);
+            vc.addVertex(m, (float) (k.x2 - cam.x), y, (float) (k.z2 - cam.z)).setColor(0.04f, 0.04f, 0.045f, a);
+            vc.addVertex(m, (float) (k.x3 - cam.x), y, (float) (k.z3 - cam.z)).setColor(0.04f, 0.04f, 0.045f, a);
         }
+        batch.send();
     }
 }

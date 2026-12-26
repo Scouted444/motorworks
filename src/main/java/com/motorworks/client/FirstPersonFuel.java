@@ -1,25 +1,21 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.network.AbstractClientPlayerEntity;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
-import net.minecraft.util.math.Vec3d;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -48,44 +44,44 @@ public final class FirstPersonFuel {
 
     /** kind: 0 open the door, 1 nozzle in/out, 2 close the door. */
     public static void start(CarEntity car, int what) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.world == null) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) {
             return;
         }
         carId = car.getId();
         kind = what;
         modelTarget = null;
-        start = mc.world.getTime();
+        start = mc.level.getGameTime();
     }
 
     public static boolean active() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        return carId >= 0 && mc.world != null && mc.player != null && mc.world.getTime() - start < DURATION
-                && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player && mc.player.getVehicle() == null;
+        Minecraft mc = Minecraft.getInstance();
+        return carId >= 0 && mc.level != null && mc.player != null && mc.level.getGameTime() - start < DURATION
+                && mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() == mc.player && mc.player.getVehicle() == null;
     }
 
-    static void render(WorldRenderContext ctx) {
-        if (!active() || ctx.consumers() == null) {
+    static void render(LevelSubmitContext ctx) {
+        if (!active()) {
             return;
         }
-        MinecraftClient mc = MinecraftClient.getInstance();
-        ClientPlayerEntity player = mc.player;
-        if (!(mc.world.getEntityById(carId) instanceof CarEntity car)) {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (!(mc.level.getEntity(carId) instanceof CarEntity car)) {
             return;
         }
-        var playerRenderer = MinecraftClient.getInstance().getEntityRenderDispatcher().getPlayerRenderer(player);
-        float delta = MinecraftClient.getInstance().getRenderTickCounter().getTickProgress(true);
-        float t = MathHelper.clamp((mc.world.getTime() - start + delta) / DURATION, 0f, 1f);
-        float reach = MathHelper.sin(t * MathHelper.PI);                 // out to the filler and back
+        var playerRenderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(player);
+        float delta = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
+        float t = Math.clamp((mc.level.getGameTime() - start + delta) / DURATION, 0f, 1f);
+        float reach = Mth.sin(t * Mth.PI);                 // out to the filler and back
         reach = reach * reach * (3f - 2f * reach);                       // ease
 
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-        float yaw = player.getYaw(delta) * MathHelper.RADIANS_PER_DEGREE;
-        float pitch = player.getPitch(delta) * MathHelper.RADIANS_PER_DEGREE;
-        Vector3f fwd = new Vector3f(-MathHelper.sin(yaw) * MathHelper.cos(pitch), -MathHelper.sin(pitch), MathHelper.cos(yaw) * MathHelper.cos(pitch));
-        Vector3f up = new Vector3f(-MathHelper.sin(yaw) * MathHelper.sin(pitch), MathHelper.cos(pitch), MathHelper.cos(yaw) * MathHelper.sin(pitch));
+        Vec3 cam = Minecraft.getInstance().gameRenderer.mainCamera().position();
+        float yaw = player.getViewYRot(delta) * Mth.DEG_TO_RAD;
+        float pitch = player.getViewXRot(delta) * Mth.DEG_TO_RAD;
+        Vector3f fwd = new Vector3f(-Mth.sin(yaw) * Mth.cos(pitch), -Mth.sin(pitch), Mth.cos(yaw) * Mth.cos(pitch));
+        Vector3f up = new Vector3f(-Mth.sin(yaw) * Mth.sin(pitch), Mth.cos(pitch), Mth.cos(yaw) * Mth.sin(pitch));
         Vector3f left = new Vector3f(up).cross(fwd);
-        Vec3d eyeW = player.getCameraPosVec(delta).subtract(cam);
+        Vec3 eyeW = player.getEyePosition(delta).subtract(cam);
         Vector3f eye = new Vector3f((float) eyeW.x, (float) eyeW.y, (float) eyeW.z);
 
         int side = kind == 1 || modelTarget != null ? -1 : 1;            // nozzle and door handles: right arm; filler door: left
@@ -93,22 +89,22 @@ public final class FirstPersonFuel {
                 .sub(new Vector3f(up).mul(0.46f)).add(new Vector3f(fwd).mul(0.08f));
         Vector3f rest = new Vector3f(shoulder).add(new Vector3f(fwd).mul(0.45f)).add(new Vector3f(up).mul(0.10f));
 
-        float carYaw = MathHelper.lerp(delta, car.lastYaw, car.getYaw());
-        Vec3d capW = modelTarget != null
-                ? car.getLerpedPos(delta).add(0, car.rideOffset() + car.getCarType().bodyLift(), 0)
-                        .add(CarEntity.toWorldOffset(new Vec3d(modelTarget[0], modelTarget[1], modelTarget[2]), carYaw, 0f, 0f))
+        float carYaw = Mth.lerp(delta, car.yRotO, car.getYRot());
+        Vec3 capW = modelTarget != null
+                ? car.getPosition(delta).add(0, car.rideOffset() + car.getCarType().bodyLift(), 0)
+                        .add(CarEntity.toWorldOffset(new Vec3(modelTarget[0], modelTarget[1], modelTarget[2]), carYaw, 0f, 0f))
                 : FuelRenderers.filler(car, carYaw, delta);
         double r = Math.toRadians(carYaw);
-        Vec3d outward = new Vec3d(-Math.cos(r), 0, -Math.sin(r));        // the car's right-hand side
+        Vec3 outward = new Vec3(-Math.cos(r), 0, -Math.sin(r));        // the car's right-hand side
         if (modelTarget != null) {
-            outward = new Vec3d(Math.cos(r), 0, Math.sin(r)).multiply(Math.signum(modelTarget[0]));   // that side of the car
+            outward = new Vec3(Math.cos(r), 0, Math.sin(r)).scale(Math.signum(modelTarget[0]));   // that side of the car
         }
-        Vec3d hand = capW.add(outward.multiply(kind == 1 ? 0.30 : 0.08)).subtract(cam);
+        Vec3 hand = capW.add(outward.scale(kind == 1 ? 0.30 : 0.08)).subtract(cam);
         Vector3f target = new Vector3f(rest).lerp(new Vector3f((float) hand.x, (float) hand.y, (float) hand.z), reach);
         // a door flick: the hand sweeps a little towards the hinge as it opens
         if (kind != 1) {
             double fx = -Math.sin(r), fz = Math.cos(r);
-            float sweep = (kind == 0 ? 1f : -1f) * 0.08f * MathHelper.sin(t * MathHelper.PI * 2f) * reach;
+            float sweep = (kind == 0 ? 1f : -1f) * 0.08f * Mth.sin(t * Mth.PI * 2f) * reach;
             target.add((float) (fx * sweep), 0f, (float) (fz * sweep));
         }
 
@@ -118,20 +114,22 @@ public final class FirstPersonFuel {
             return;
         }
         dir.div(length);
-        PlayerEntityModel model = playerRenderer.getModel();
+        PlayerModel model = ((net.minecraft.client.renderer.entity.player.AvatarRenderer<?>) playerRenderer).getModel();
         Identifier skin = player.getSkin().body().texturePath();
-        int light = WorldRenderer.getLightmapCoordinates(mc.world, BlockPos.ofFloored(capW));
+        int light = net.minecraft.util.LightCoordsUtil.getLightCoords(mc.level, BlockPos.containing(capW));
         ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
 
-        MatrixStack ms = ctx.matrices();
-        ms.push();
+        Batch batch = new Batch(ctx.submitNodeCollector());
+        PoseStack ms = ctx.poseStack();
+        ms.pushPose();
         ms.translate(shoulder.x, shoulder.y, shoulder.z);
-        ms.multiply(new Quaternionf().rotationTo(0f, -1f, 0f, dir.x, dir.y, dir.z));
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f));
+        ms.rotate(new Quaternionf().rotationTo(0f, -1f, 0f, dir.x, dir.y, dir.z));
+        ms.rotate(Axis.YP.rotationDegrees(180f));
         ms.scale(-1f, -1f, 1f);
         ms.scale(0.55f, length / (10f / 16f), 0.55f);
         ms.translate(side < 0 ? 1f / 16f : -1f / 16f, 0f, 0f);
-        FirstPersonArms.drawPart(ms, ctx.consumers().getBuffer(RenderLayers.entityTranslucent(skin)), light, arm);
-        ms.pop();
+        FirstPersonArms.drawPart(ms, batch.getBuffer(RenderTypes.entityTranslucent(skin)), light, arm);
+        ms.popPose();
+        batch.send();
     }
 }

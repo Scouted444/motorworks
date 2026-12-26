@@ -1,7 +1,7 @@
 package snownee.jade.api;
 
-import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.entity.Entity;
 
 public interface IWailaClientRegistration {
     void registerBlockComponent(IBlockComponentProvider provider, Class<? extends Block> type);

@@ -9,18 +9,21 @@
      "name": "motorworks:road_sign"
     }
    ],
-   "conditions": [
-    {
-     "condition": "minecraft:survives_explosion"
-    },
-    {
-     "condition": "minecraft:block_state_property",
-     "block": "motorworks:road_sign",
-     "properties": {
-      "part": "0"
+   "condition": {
+    "type": "minecraft:all_of",
+    "terms": [
+     {
+      "type": "minecraft:survives_explosion"
+     },
+     {
+      "type": "minecraft:match_block",
+      "blocks": "motorworks:road_sign",
+      "state": {
+       "part": "0"
+      }
      }
-    }
-   ]
+    ]
+   }
   }
  ]
 }

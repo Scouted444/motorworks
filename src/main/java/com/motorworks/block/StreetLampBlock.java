@@ -1,35 +1,35 @@
 package com.motorworks.block;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A four-block street lamp. It comes on at dusk (or in a storm, or anywhere without a sky), or with redstone at its foot. */
 public class StreetLampBlock extends TallBlock {
-    public static final IntProperty PART = IntProperty.of("part", 0, 3);
-    public static final BooleanProperty LIT = Properties.LIT;
-    private static final VoxelShape POLE = Shapes.box(6, 0, 6, 10, 16, 10);
-    private static final VoxelShape[] HEAD = Shapes.turns(VoxelShapes.union(Shapes.box(6, 0, 6, 10, 11, 10), Shapes.box(5, 9, 0, 11, 13, 9)));
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    private static final VoxelShape POLE = Boxes.box(6, 0, 6, 10, 16, 10);
+    private static final VoxelShape[] HEAD = Boxes.turns(Shapes.or(Boxes.box(6, 0, 6, 10, 11, 10), Boxes.box(5, 9, 0, 11, 13, 9)));
 
-    public StreetLampBlock(Settings settings) {
+    public StreetLampBlock(Properties settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(LIT, false));
+        registerDefaultState(defaultBlockState().setValue(LIT, false));
     }
 
     @Override
-    protected IntProperty part() {
+    protected IntegerProperty part() {
         return PART;
     }
 
@@ -44,46 +44,46 @@ public class StreetLampBlock extends TallBlock {
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(LIT);
     }
 
-    private boolean wantsLight(World world, BlockPos foot) {
-        return world.isNight() || !world.getDimension().hasSkyLight() || world.isThundering() || world.isReceivingRedstonePower(foot);
+    private boolean wantsLight(Level world, BlockPos foot) {
+        return world.isDarkOutside() || !world.dimensionType().hasSkyLight() || world.isThundering() || world.hasNeighborSignal(foot);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (!world.isClient() && state.get(PART) == 3 && !oldState.isOf(this)) {
-            world.scheduleBlockTick(pos, this, 2);
+    public void onPlace(BlockState state, Level world, BlockPos pos, BlockState oldState, boolean notify) {
+        if (!world.isClientSide() && state.getValue(PART) == 3 && !oldState.is(this)) {
+            world.scheduleTick(pos, this, 2);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (state.get(PART) == 3) {
+    public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if (state.getValue(PART) == 3) {
             boolean lit = wantsLight(world, foot(pos, state));
-            if (lit != state.get(LIT)) {
-                world.setBlockState(pos, state.with(LIT, lit), Block.NOTIFY_LISTENERS);
+            if (lit != state.getValue(LIT)) {
+                world.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
             }
-            world.scheduleBlockTick(pos, this, 60 + random.nextInt(40));     // each in its own time, like the real thing
+            world.scheduleTick(pos, this, 60 + random.nextInt(40));     // each in its own time, like the real thing
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
-        if (!world.isClient() && state.get(PART) == 0) {
-            world.scheduleBlockTick(pos.up(3), this, 2);
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, net.minecraft.world.level.redstone.Orientation from, boolean notify) {
+        if (!world.isClientSide() && state.getValue(PART) == 0) {
+            world.scheduleTick(pos.above(3), this, 2);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(PART) == 3 ? HEAD[state.get(FACING).getHorizontalQuarterTurns()] : POLE;
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return state.getValue(PART) == 3 ? HEAD[state.getValue(FACING).get2DDataValue()] : POLE;
     }
 }

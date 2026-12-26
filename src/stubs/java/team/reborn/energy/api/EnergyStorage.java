@@ -2,7 +2,7 @@ package team.reborn.energy.api;
 
 import net.fabricmc.fabric.api.lookup.v1.block.BlockApiLookup;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
 
 public interface EnergyStorage {
     BlockApiLookup<EnergyStorage, Direction> SIDED = null;

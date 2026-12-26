@@ -4,21 +4,21 @@ import com.motorworks.CarEntity;
 import com.motorworks.ModSounds;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.MovingSoundInstance;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 
 /** Engine loop that follows the car. Pitch follows the gearbox: it climbs through each gear and drops on every upshift. */
 @Environment(EnvType.CLIENT)
-public class CarEngineSound extends MovingSoundInstance {
+public class CarEngineSound extends AbstractTickableSoundInstance {
     private final CarEntity car;
 
     public CarEngineSound(CarEntity car) {
-        super(ModSounds.ENGINE, SoundCategory.NEUTRAL, SoundInstance.createRandom());
+        super(ModSounds.ENGINE, SoundSource.NEUTRAL, SoundInstance.createUnseededRandom());
         this.car = car;
-        this.repeat = true;
-        this.repeatDelay = 0;
+        this.looping = true;
+        this.delay = 0;
         this.volume = 0.55f;
         this.pitch = 0.6f;
         this.x = car.getX();
@@ -28,8 +28,8 @@ public class CarEngineSound extends MovingSoundInstance {
 
     @Override
     public void tick() {
-        if (car.isRemoved() || !car.hasPassengers()) {
-            setDone();
+        if (car.isRemoved() || !car.isVehicle()) {
+            stop();
             return;
         }
         this.x = car.getX();
@@ -46,7 +46,7 @@ public class CarEngineSound extends MovingSoundInstance {
         if (seventies) {
             targetPitch *= 0.78f;                    // a big, slow-revving V8: deeper and louder
         }
-        this.pitch = MathHelper.clamp(this.pitch + (targetPitch - this.pitch) * 0.45f, 0.42f, 2.0f);
+        this.pitch = Math.clamp(this.pitch + (targetPitch - this.pitch) * 0.45f, 0.42f, 2.0f);
         this.volume = (0.50f + 0.25f * rpm + 0.15f * fraction) * (seventies ? 1.25f : 1f);
     }
 }

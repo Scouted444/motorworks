@@ -1,11 +1,10 @@
 package com.motorworks;
 
-import net.minecraft.text.MutableText;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 
 /**
  * Everything about one particular car beyond its model and paint, packed into a single int so it syncs in one tracked
@@ -100,20 +99,20 @@ public final class CarSpec {
     }
 
     /** Tooltip lines describing the fitted upgrades. */
-    public static List<Text> describe(int s) {
-        List<Text> lines = new ArrayList<>();
+    public static List<Component> describe(int s) {
+        List<Component> lines = new ArrayList<>();
         if (engine(s) > 0) lines.add(line("Engine", "Stage " + engine(s)));
         if (tyres(s) > 0) lines.add(line("Tyres", "Stage " + tyres(s)));
         if (suspension(s) > 0) lines.add(line("Suspension", SUSPENSION_NAMES[suspension(s)]));
         if (tint(s) > 0) lines.add(line("Window tint", TINT_NAMES[tint(s)]));
         if (neon(s) >= 0) lines.add(line("Neon", Palette.NAMES[neon(s)]));
         if (wheel(s) >= 0 && wheel(s) < WHEEL_NAMES.length) lines.add(line("Wheels", WHEEL_NAMES[wheel(s)]));
-        if (hasScreen(s)) lines.add(Text.literal("Touchscreen & navigation").formatted(Formatting.AQUA));
+        if (hasScreen(s)) lines.add(Component.literal("Touchscreen & navigation").withStyle(ChatFormatting.AQUA));
         return lines;
     }
 
-    private static Text line(String key, String value) {
-        MutableText t = Text.literal(key + ": ").formatted(Formatting.GRAY);
-        return t.append(Text.literal(value).formatted(Formatting.WHITE));
+    private static Component line(String key, String value) {
+        MutableComponent t = Component.literal(key + ": ").withStyle(ChatFormatting.GRAY);
+        return t.append(Component.literal(value).withStyle(ChatFormatting.WHITE));
     }
 }

@@ -7,9 +7,9 @@ import static com.motorworks.client.CarModels.glass;
 import static com.motorworks.client.CarModels.taper;
 import static com.motorworks.client.Gfx.*;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.motorworks.CarType;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
 import org.joml.Quaternionf;
 
 /**
@@ -43,15 +43,15 @@ public final class BikeModels {
             g.bar(s * 2.4f * U, pivotY * U, pivotZ * U, s * 2.4f * U, k.r * U, k.rz * U, 1.2f * U, 1.6f * U, t == CarType.CRUISER ? CHROME : SILVER);
         }
         // the steering assembly turns about the head-tube axis
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         float ax = 0, ay = k.headY - k.footY, az = k.headZ - k.footZ;
         float len = (float) Math.sqrt(ay * ay + az * az);
         ms.translate(0, k.headY * U, k.headZ * U);
-        ms.multiply(new Quaternionf().rotationAxis((float) Math.toRadians(steer), ax, ay / len, az / len));
+        ms.rotate(new Quaternionf().rotationAxis((float) Math.toRadians(steer), ax, ay / len, az / len));
         ms.translate(0, -k.headY * U, -k.headZ * U);
         front(g, t, k, spin, lamps);
-        ms.pop();
+        ms.popPose();
 
         switch (t.id) {
             case "cruiser" -> cruiser(g, k, lamps);
@@ -63,13 +63,13 @@ public final class BikeModels {
     }
 
     private static void wheel(Gfx g, float z, float r, float w, float spin, int rim) {
-        MatrixStack ms = g.stack();
+        PoseStack ms = g.stack();
         for (int side = 1; side >= -1; side -= 2) {
-            ms.push();
+            ms.pushPose();
             ms.translate(side * w / 4f * U, r * U, z * U);
-            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(spin));
+            ms.rotate(Axis.XP.rotationDegrees(spin));
             g.blockWheel(side, r * U, w / 2f * U, 5, rim);
-            ms.pop();
+            ms.popPose();
         }
     }
 
@@ -159,15 +159,15 @@ public final class BikeModels {
         // V-twin: two finned cylinders in a V, a fat crankcase, chrome covers
         b(g, -3.4f, 3.6f, -3, 3.4f, 7.6f, 6, SILVER);
         for (int c = 0; c < 2; c++) {
-            MatrixStack ms = g.stack();
-            ms.push();
+            PoseStack ms = g.stack();
+            ms.pushPose();
             ms.translate(0, 7 * U, (c == 0 ? 4.3f : -1.3f) * U);
-            ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(c == 0 ? -25 : 25));
+            ms.rotate(Axis.XP.rotationDegrees(c == 0 ? -25 : 25));
             for (int f = 0; f < 4; f++) {
                 b(g, -2.8f, f * 1.4f, -1.8f, 2.8f, f * 1.4f + 0.8f, 1.8f, CHROME);
                 b(g, -2.2f, f * 1.4f + 0.7f, -1.3f, 2.2f, f * 1.4f + 1.5f, 1.3f, GLOSS_BLACK);
             }
-            ms.pop();
+            ms.popPose();
         }
         bm(g, 3.4f, 4.4f, -1, 3.8f, 7, 3, CHROME);                                     // primary cover
         // teardrop tank with a chrome cap, low saddle, pillion pad and sissy bar
@@ -230,26 +230,26 @@ public final class BikeModels {
     private static void kickstand(Gfx g, CarType t, float down) {
         float y = t == CarType.DIRT_BIKE ? 6 : t == CarType.CRUISER ? 4.2f : 5.2f, z = -1.5f, x = 3.6f;
         float leg = y + 1.2f;
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(x * U, y * U, z * U);
         // folded: pointing back, tucked up; down: reaching to the ground, splayed out a little to the side
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-95f + 85f * down));
-        ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(22f * down));
+        ms.rotate(Axis.XP.rotationDegrees(-95f + 85f * down));
+        ms.rotate(Axis.ZP.rotationDegrees(22f * down));
         b(g, -0.5f, -leg, -0.5f, 0.5f, 0, 0.5f, GLOSS_BLACK);
         b(g, -0.9f, -leg - 0.4f, -1, 0.9f, -leg + 0.4f, 1, GLOSS_BLACK);               // foot
-        ms.pop();
+        ms.popPose();
     }
 
     /** The fuel cap on top of the tank: a chrome disc on a hinge at its front, flipping up to fill. */
     private static void tankCap(Gfx g, CarType t, float open) {
         float[] c = t.fuelCap();
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(c[0], c[1], c[2] + 1.2f * U);
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-open * 100f));
+        ms.rotate(Axis.XP.rotationDegrees(-open * 100f));
         b(g, -1.2f, -0.05f, -2.4f, 1.2f, 0.45f, 0, CHROME);
-        ms.pop();
+        ms.popPose();
         if (open > 0.3f) {
             b(g, -0.7f, c[1] / U - 0.3f, c[2] / U - 1.9f, 0.7f, c[1] / U - 0.05f, c[2] / U - 0.5f, GLOSS_BLACK);
         }

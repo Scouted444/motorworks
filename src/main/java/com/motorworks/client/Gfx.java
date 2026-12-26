@@ -1,17 +1,13 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
 import java.util.ArrayList;
 import java.util.List;
-
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.motorworks.Palette;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.RotationAxis;
 import org.joml.Matrix4f;
 
 /**
@@ -71,8 +67,8 @@ final class Gfx {
         return new float[]{nx / len, ny / len, nz / len};
     }
 
-    private final MatrixStack ms;
-    private final VertexConsumerProvider vcp;
+    private final PoseStack ms;
+    private final Layers vcp;
     private final Identifier texture;
     private VertexConsumer solid;
     private final int light;
@@ -100,7 +96,7 @@ final class Gfx {
     void setSignals(int signal, boolean blinkOn) {
         this.signal = signal;
         this.blinkOn = blinkOn;
-        this.carFrameInverse = signal != 0 ? new Matrix4f(ms.peek().getPositionMatrix()).invert() : null;
+        this.carFrameInverse = signal != 0 ? new Matrix4f(ms.last().pose()).invert() : null;
     }
 
     /** Whether a lamp quad is on a side whose indicator is lit right now. */
@@ -161,16 +157,16 @@ final class Gfx {
     float[] screenRect, clusterRect;            // {x0, y0, x1, y1, z} with the face looking towards -z (the driver)
 
     void markScreen(float x0, float y0, float x1, float y1, float z) {
-        screenMatrix = new Matrix4f(ms.peek().getPositionMatrix());
+        screenMatrix = new Matrix4f(ms.last().pose());
         screenRect = new float[]{x0, y0, x1, y1, z};
     }
 
     void markCluster(float x0, float y0, float x1, float y1, float z) {
-        clusterMatrix = new Matrix4f(ms.peek().getPositionMatrix());
+        clusterMatrix = new Matrix4f(ms.last().pose());
         clusterRect = new float[]{x0, y0, x1, y1, z};
     }
 
-    VertexConsumerProvider consumers() {
+    Layers consumers() {
         return vcp;
     }
 
@@ -214,11 +210,11 @@ final class Gfx {
         }
         return mat;
     }
-    Gfx(MatrixStack ms, VertexConsumerProvider vcp, Identifier texture, int light, int overlay, int color, boolean lampsOn, boolean braking) {
+    Gfx(PoseStack ms, Layers vcp, Identifier texture, int light, int overlay, int color, boolean lampsOn, boolean braking) {
         this.ms = ms;
         this.vcp = vcp;
         this.texture = texture;
-        this.solid = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
+        this.solid = vcp.getBuffer(RenderTypes.entityCutout(texture));
         this.light = light;
         this.overlay = overlay;
         this.color = color;
@@ -226,7 +222,7 @@ final class Gfx {
         this.braking = braking;
     }
 
-    MatrixStack stack() {
+    PoseStack stack() {
         return ms;
     }
 
@@ -266,14 +262,14 @@ final class Gfx {
             return Math.max(light & 0xFFFF, 9 << 4) | light & 0xFFFF0000;    // tail lamps glow; brake lamps blaze
         }
         if (mat == REVERSE && reversing || mat == DRL && running) {
-            return LightmapTextureManager.MAX_LIGHT_COORDINATE;
+            return net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
         }
         boolean glow = forceGlow || mat == BAR_RED || mat == BAR_BLUE || mat == TAXI_SIGN && lampsOn
                 || ((mat == HEADLIGHT || mat == ROUND_LAMP || mat == LED_LAMP || mat == DRL || mat == LAMP || mat == LENS && literal) && lampsOn)
                 || ((mat == TAILLIGHT || mat == LED_TAIL || mat == TAIL) && (lampsOn || braking))
                 || mat == SCREEN || mat == SCREEN_DARK || mat == HEAD_UNIT || mat == RADIO_DIAL
                 || (mat == RED_LENS && braking);
-        return glow ? LightmapTextureManager.MAX_LIGHT_COORDINATE : light;
+        return glow ? net.minecraft.util.LightCoordsUtil.FULL_BRIGHT : light;
     }
 
     /** Quad with one normal per vertex. */
@@ -389,29 +385,29 @@ final class Gfx {
         if (!cuts.isEmpty() && cutQuad(mat, v, n)) {
             return;
         }
-        MatrixStack.Entry entry = ms.peek();
+        PoseStack.Pose entry = ms.last();
         if (mat == SIGN) {
-            signs.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
+            signs.add(new Object[]{new Matrix4f(entry.pose()), v, n[0][2] >= 0 ? 1 : -1});
         }
         if (mat == PLATE) {
-            plates.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), v, n[0][2] >= 0 ? 1 : -1});
+            plates.add(new Object[]{new Matrix4f(entry.pose()), v, n[0][2] >= 0 ? 1 : -1});
             if (plateStyle > 0) {
                 mat = new int[]{PLATE, PLATE_YELLOW, PLATE_BLACK, PLATE_BLUE, PLATE_GREEN}[Math.min(4, plateStyle)];
             }
         }
         if (mat == GLASS) {
-            deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), entry.copy(), v, n});
+            deferredGlass.add(new Object[]{new Matrix4f(entry.pose()), entry.copy(), v, n});
             return;
         }
         if (vinylRoof && mat == PAINT && isRoof(v)) {
             mat = VINYL;
         }
         int eff = effective(mat);
-        if ((eff == AMBER || eff == TAILLIGHT || eff == LED_TAIL || eff == TAIL) && signalLit(entry.getPositionMatrix(), v)) {
+        if ((eff == AMBER || eff == TAILLIGHT || eff == LED_TAIL || eff == TAIL) && signalLit(entry.pose(), v)) {
             eff = eff == AMBER ? AMBER_LIT : eff;
             forceGlow = true;
         }
-        put(solid, eff, entry.getPositionMatrix(), entry, v, n);
+        put(solid, eff, entry.pose(), entry, v, n);
         forceGlow = false;
     }
 
@@ -437,7 +433,7 @@ final class Gfx {
      */
     private static final float PXS = 16f, EPS = 1e-4f;
 
-    private void put(VertexConsumer vc, int mat, Matrix4f pos, MatrixStack.Entry nrm, float[][] v, float[][] n) {
+    private void put(VertexConsumer vc, int mat, Matrix4f pos, PoseStack.Pose nrm, float[][] v, float[][] n) {
         int tile = mat < 0 ? 0 : mat;
         int tc = tint(mat), cr = (tc >> 16) & 255, cg = (tc >> 8) & 255, cb = tc & 255;
         int l = lightFor(mat);
@@ -482,8 +478,8 @@ final class Gfx {
                         q[2] /= ql;
                     }
                     float texU = clamp16(pu * lu - ou), texV = clamp16((flip ? 1 - pr : pr) * lr - or);
-                    vc.vertex(pos, p[0], p[1], p[2]).color(cr, cg, cb, 255).texture((tx + texU) / 256f, (ty + texV) / 256f)
-                            .overlay(overlay).light(l).normal(nrm, q[0], q[1], q[2]);
+                    vc.addVertex(pos, p[0], p[1], p[2]).setColor(cr, cg, cb, 255).setUv((tx + texU) / 256f, (ty + texV) / 256f)
+                            .setOverlay(overlay).setLight(l).setNormal(nrm, q[0], q[1], q[2]);
                 }
             }
         }
@@ -545,7 +541,7 @@ final class Gfx {
 
     /** Call after drawing something else (an item, say) in the middle of a model: that closes the batch this one was using. */
     void resume() {
-        solid = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
+        solid = vcp.getBuffer(RenderTypes.entityCutout(texture));
     }
 
     /** For models drawn into a screen: the glass goes on straight away. */
@@ -555,16 +551,16 @@ final class Gfx {
         }
     }
 
-    private void drawGlass(VertexConsumerProvider target) {
+    private void drawGlass(Layers target) {
         VertexConsumer vc = target.getBuffer(GlassLayer.of(texture));
         for (Object[] q : deferredGlass) {
-            put(vc, GLASS, (Matrix4f) q[0], (MatrixStack.Entry) q[1], (float[][]) q[2], (float[][]) q[3]);
+            put(vc, GLASS, (Matrix4f) q[0], (PoseStack.Pose) q[1], (float[][]) q[2], (float[][]) q[3]);
         }
         deferredGlass.clear();
     }
 
     /** Draws every car's queued glass. Called after all entities (riders included) have been drawn. */
-    static void flushQueuedGlass(VertexConsumerProvider target) {
+    static void flushQueuedGlass(Layers target) {
         for (Gfx g : QUEUED) {
             g.drawGlass(target != null ? target : g.vcp);
         }
@@ -577,25 +573,25 @@ final class Gfx {
      */
     void neonGlow(int rgb, float halfWidth, float front, float rear, float sillY) {
         int r = (rgb >> 16) & 255, gg = (rgb >> 8) & 255, b = rgb & 255;
-        int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-        MatrixStack.Entry e = ms.peek();
+        int full = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
+        PoseStack.Pose e = ms.last();
         VertexConsumer vc = vcp.getBuffer(GlassLayer.of(texture));
         float u0 = (NEON_GLOW & 15) * 16f / 256f, v0 = (NEON_GLOW >> 4) * 16f / 256f, u1 = u0 + 16f / 256f, v1 = v0 + 16f / 256f;
         float gw = halfWidth + 0.9f, y = 0.02f;
         float[][] corners = {{-gw, y, rear - 0.9f, u0, v0}, {gw, y, rear - 0.9f, u1, v0}, {gw, y, front + 0.9f, u1, v1}, {-gw, y, front + 0.9f, u0, v1}};
         for (float[] c : corners) {
-            vc.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(c[3], c[4])
-                    .overlay(overlay).light(full).normal(e, 0f, 1f, 0f);
+            vc.addVertex(e.pose(), c[0], c[1], c[2]).setColor(r, gg, b, 255).setUv(c[3], c[4])
+                    .setOverlay(overlay).setLight(full).setNormal(e, 0f, 1f, 0f);
         }
         // glowing strips under the sills
         float wu0 = (WHITE & 15) * 16f / 256f + 0.002f, wv0 = (WHITE >> 4) * 16f / 256f + 0.002f;
-        VertexConsumer sv = vcp.getBuffer(RenderLayers.entityCutoutNoCull(texture));
+        VertexConsumer sv = vcp.getBuffer(RenderTypes.entityCutout(texture));
         for (int side = -1; side <= 1; side += 2) {
             float x0 = side * (halfWidth - 0.06f), x1 = side * (halfWidth - 0.01f);
             float[][] q = {{x0, sillY, rear}, {x1, sillY, rear}, {x1, sillY, front}, {x0, sillY, front}};
             for (float[] c : q) {
-                sv.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(wu0, wv0)
-                        .overlay(overlay).light(full).normal(e, 0f, -1f, 0f);
+                sv.addVertex(e.pose(), c[0], c[1], c[2]).setColor(r, gg, b, 255).setUv(wu0, wv0)
+                        .setOverlay(overlay).setLight(full).setNormal(e, 0f, -1f, 0f);
             }
         }
     }
@@ -788,8 +784,8 @@ final class Gfx {
         float hw = width / 2f, s = side;
         float R = r / 0.9239f;                      // octagon corner radius whose flats sit at r
         float rin = R - 2 * PX;
-        ms.push();
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.5f));   // flat face down
+        ms.pushPose();
+        ms.rotate(Axis.XP.rotationDegrees(22.5f));   // flat face down
         boolean[] sharp = {true, true, true, true};
         revolve(new float[][]{{rin, -hw}, {R, -hw}, {R, hw}, {rin, hw}}, new int[]{SIDEWALL, TIRE, SIDEWALL}, sharp, 8, (rin + R) / 2f);
         if (whitewalls) {
@@ -871,7 +867,7 @@ final class Gfx {
             float cx = design == 0 ? face + s * 0.62f * PX : hx + eps;
             disc(cx, 0.62f * PX, side, BADGE, 8);
         }
-        ms.pop();
+        ms.popPose();
     }
 
     /** A flat ring facing +X (sign > 0) or -X between two radii. */
@@ -892,18 +888,18 @@ final class Gfx {
 
     /** Steering wheel: a ring tilted towards the driver, turned by the current steering angle. */
     void steeringWheel(float x, float y, float z, float tiltDeg, float turnDeg) {
-        ms.push();
+        ms.pushPose();
         ms.translate(x, y, z);
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-tiltDeg));
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+        ms.rotate(Axis.XP.rotationDegrees(-tiltDeg));
+        ms.rotate(Axis.YP.rotationDegrees(90f));
         // positive steer (a left turn) turns the wheel anticlockwise as the driver sees it
-        ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(turnDeg * 4f));
+        ms.rotate(Axis.XP.rotationDegrees(turnDeg * 4f));
         float[][] ring = {{0.150f, -0.022f}, {0.172f, -0.010f}, {0.172f, 0.010f}, {0.150f, 0.022f}, {0.128f, 0.010f}, {0.128f, -0.010f}, {0.150f, -0.022f}};
         revolve(ring, new int[]{STEER, STEER, STEER, STEER, STEER, STEER}, new boolean[]{true, true, true, true, true, true, true}, 8, 0.15f);
         revolve(new float[][]{{0.05f, -0.03f}, {0.05f, 0.02f}, {0f, 0.03f}}, new int[]{STEER, BADGE}, new boolean[]{true, true, true}, 8, 0f);
         box(-0.012f, -0.02f, -0.13f, 0.012f, 0.02f, 0.13f, STEER);
         box(-0.012f, -0.13f, -0.02f, 0.012f, 0.0f, 0.02f, STEER);
-        ms.pop();
+        ms.popPose();
     }
 
     // ------------------------------------------------------------ mirrors
@@ -927,9 +923,9 @@ final class Gfx {
                     {xa, r0, z0 + d * 0.10f}, {xa, r0, z0 + d * 0.90f}, {xa, r1, z0 + d * 0.90f}, {xa, r1, z0 + d * 0.10f},
                     {xt, yb + h * 0.22f, z0 + d * 0.25f}, {xt, yb + h * 0.22f, z0 + d * 0.75f}, {xt, yb + h * 0.45f, z0 + d * 0.75f}, {xt, yb + h * 0.45f, z0 + d * 0.25f}},
                     GLOSS_BLACK);
-            ms.push();
+            ms.pushPose();
             ms.translate(xb, yb, z0);
-            ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(s * toe));
+            ms.rotate(Axis.YP.rotationDegrees(s * toe));
             float lo = Math.min(0f, s * w), hi = Math.max(0f, s * w);
             float ix = w * 0.12f, iy = h * 0.14f;
             // housing: full-size back face, front face drawn in
@@ -945,7 +941,7 @@ final class Gfx {
             float[] n = {0, 0, 1};
             quadN(AMBER, new float[][]{{ox0, h * 0.40f, d + 0.004f}, {ox1, h * 0.40f, d + 0.004f}, {ox1, h * 0.56f, d + 0.004f},
                     {ox0, h * 0.56f, d + 0.004f}}, new float[][]{n, n, n, n});
-            ms.pop();
+            ms.popPose();
         }
     }
 }

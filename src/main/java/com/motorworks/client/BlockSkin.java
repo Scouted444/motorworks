@@ -1,18 +1,14 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
 import com.motorworks.mc.Ids;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.screen.PlayerScreenHandler;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -21,23 +17,23 @@ import java.util.List;
 /** Draws the moving parts of blocks with the same block textures as the parts that stay still: one texel to a sixteenth of a block. */
 @Environment(EnvType.CLIENT)
 final class BlockSkin {
-    private final MatrixStack.Entry at;
+    private final PoseStack.Pose at;
     private final VertexConsumer out;
     private final int light, overlay;
 
-    BlockSkin(MatrixStack ms, VertexConsumerProvider vcp, int light, int overlay) {
-        this.at = ms.peek();
-        this.out = vcp.getBuffer(TexturedRenderLayers.getEntityCutout());
+    BlockSkin(PoseStack ms, Layers vcp, int light, int overlay) {
+        this.at = ms.last();
+        this.out = vcp.getBuffer(Sheets.cutoutBlockItemSheet());
         this.light = light;
         this.overlay = overlay;
     }
 
-    static Sprite sprite(String name) {
-        return MinecraftClient.getInstance().getAtlasManager().getSprite(new net.minecraft.client.util.SpriteIdentifier(net.minecraft.client.texture.SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Ids.of("block/" + name)));
+    static TextureAtlasSprite sprite(String name) {
+        return Minecraft.getInstance().getAtlasManager().get(new net.minecraft.client.resources.model.sprite.SpriteId(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS, Ids.of("block/" + name)));
     }
 
     /** One flat piece: corners counter-clockwise from outside, texture position (0..16) for each. */
-    void quad(Sprite s, float[][] p, float[][] uv) {
+    void quad(TextureAtlasSprite s, float[][] p, float[][] uv) {
         Vector3f a = new Vector3f(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]);
         Vector3f n = a.cross(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]);
         if (n.lengthSquared() < 1.0e-10f) {                              // (two corners in one place: a triangle)
@@ -48,14 +44,14 @@ final class BlockSkin {
         }
         n.normalize();
         for (int i = 0; i < 4; i++) {
-            out.vertex(at.getPositionMatrix(), p[i][0], p[i][1], p[i][2]).color(255, 255, 255, 255)
-                    .texture(s.getFrameU(uv[i][0] / 16f), s.getFrameV(uv[i][1] / 16f)).overlay(overlay).light(light)
-                    .normal(at, n.x, n.y, n.z);
+            out.addVertex(at.pose(), p[i][0], p[i][1], p[i][2]).setColor(255, 255, 255, 255)
+                    .setUv(s.getU(uv[i][0] / 16f), s.getV(uv[i][1] / 16f)).setOverlay(overlay).setLight(light)
+                    .setNormal(at, n.x, n.y, n.z);
         }
     }
 
     /** A flat rectangle from corner o along u and v (blocks), its texture repeating every block and starting at (u0, v0) texels. */
-    void sheet(Sprite s, float[] o, float[] du, float[] dv, float lu, float lv, float u0, float v0) {
+    void sheet(TextureAtlasSprite s, float[] o, float[] du, float[] dv, float lu, float lv, float u0, float v0) {
         for (float a = 0; a < lu - 1.0e-4f; ) {
             float ua = (u0 + a * 16) % 16, wa = Math.min(lu - a, (16 - ua) / 16);
             for (float b = 0; b < lv - 1.0e-4f; ) {
@@ -72,7 +68,7 @@ final class BlockSkin {
         return new float[]{o[0] + du[0] * a + dv[0] * b, o[1] + du[1] * a + dv[1] * b, o[2] + du[2] * a + dv[2] * b};
     }
 
-    void box(float x0, float y0, float z0, float x1, float y1, float z1, Sprite side, Sprite top) {
+    void box(float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite side, TextureAtlasSprite top) {
         float w = x1 - x0, h = y1 - y0, d = z1 - z0;
         float[] px = {1, 0, 0}, nx = {-1, 0, 0}, pz = {0, 0, 1}, nz = {0, 0, -1}, down = {0, -1, 0};
         sheet(side, new float[]{x0, y1, z1}, px, down, w, h, 0, 0);
@@ -83,12 +79,12 @@ final class BlockSkin {
         sheet(side, new float[]{x0, y0, z1}, px, nz, w, d, 0, 0);
     }
 
-    void box(float x0, float y0, float z0, float x1, float y1, float z1, Sprite s) {
+    void box(float x0, float y0, float z0, float x1, float y1, float z1, TextureAtlasSprite s) {
         box(x0, y0, z0, x1, y1, z1, s, s);
     }
 
     /** A square bar leaning in the y/z plane, between two points. */
-    void strut(float x, float y0, float z0, float y1, float z1, float wide, float thick, Sprite s) {
+    void strut(float x, float y0, float z0, float y1, float z1, float wide, float thick, TextureAtlasSprite s) {
         float dy = y1 - y0, dz = z1 - z0, len = (float) Math.sqrt(dy * dy + dz * dz);
         float ey = dy / len, ez = dz / len, ny = ez * thick / 2, nz = -ey * thick / 2, a = x - wide / 2, b = x + wide / 2;   // n: across the bar, on its upper side when it runs to +z
         if (ny < 0) {
@@ -105,11 +101,11 @@ final class BlockSkin {
     }
 
     /** A level polygon facing up (counter-clockwise seen from above, x/z pairs), cut from block-sized tiles so the texture isn't stretched. */
-    void floor(Sprite s, float[][] poly, float y) {
+    void floor(TextureAtlasSprite s, float[][] poly, float y) {
         floor(s, poly, y, false);
     }
 
-    void floor(Sprite s, float[][] poly, float y, boolean down) {
+    void floor(TextureAtlasSprite s, float[][] poly, float y, boolean down) {
         for (int bx = -4; bx < 4; bx++) {
             for (int bz = -4; bz < 4; bz++) {
                 List<float[]> p = List.of(poly);
@@ -147,7 +143,7 @@ final class BlockSkin {
     }
 
     /** Upright sides round a polygon given like {@link #floor}'s. */
-    void walls(Sprite s, float[][] poly, float y0, float y1) {
+    void walls(TextureAtlasSprite s, float[][] poly, float y0, float y1) {
         for (int i = 0; i < poly.length; i++) {
             float[] a = poly[i], b = poly[(i + 1) % poly.length];
             float dx = b[0] - a[0], dz = b[1] - a[1], l = (float) Math.sqrt(dx * dx + dz * dz);

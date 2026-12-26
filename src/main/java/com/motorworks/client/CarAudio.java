@@ -7,19 +7,18 @@ import com.motorworks.CdPlayerBlockEntity;
 import com.motorworks.PortableCdPlayerItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.MovingSoundInstance;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -70,7 +69,7 @@ public final class CarAudio {
         return Files.isRegularFile(FileSoundInstance.musicFolder().resolve(slot.substring(5)));
     }
 
-    private static SoundInstance create(String key, Vec3d pos) {
+    private static SoundInstance create(String key, Vec3 pos) {
         boolean positional = pos != null;
         if (key.startsWith("station:")) {
             int i = Integer.parseInt(key.substring(8));
@@ -80,7 +79,7 @@ public final class CarAudio {
         if (slot.startsWith("disc:")) {
             ItemStack stack = CdItem.fromSlot(slot);
             SoundEvent song = song(stack);
-            return song == null ? null : positional ? PositionedSoundInstance.record(song, pos) : inCar(song);
+            return song == null ? null : positional ? SimpleSoundInstance.forJukeboxSong(song, pos) : inCar(song);
         }
         if (slot.startsWith("file:")) {
             Path file = FileSoundInstance.musicFolder().resolve(slot.substring(5));
@@ -93,12 +92,12 @@ public final class CarAudio {
     }
 
     private static SoundEvent song(ItemStack disc) {
-        var world = net.minecraft.client.MinecraftClient.getInstance().world;
-        return world == null ? null : net.minecraft.block.jukebox.JukeboxSong.getSongEntryFromStack(world.getRegistryManager(), disc).map(e -> e.value().soundEvent().value()).orElse(null);
+        var world = net.minecraft.client.Minecraft.getInstance().level;
+        return world == null ? null : net.minecraft.world.item.JukeboxSong.fromStack(disc).map(e -> e.value().soundEvent().value()).orElse(null);
     }
 
     /** Music carried by a player (portable CD player): in your own headphones, or heard from someone else. */
-    private static SoundInstance carried(String key, PlayerEntity who, boolean mine) {
+    private static SoundInstance carried(String key, Player who, boolean mine) {
         if (mine) {
             return create(key, null);
         }
@@ -116,21 +115,21 @@ public final class CarAudio {
     }
 
     /** A record sound that follows an entity around. */
-    private static final class Follow extends MovingSoundInstance {
+    private static final class Follow extends AbstractTickableSoundInstance {
         private final Entity entity;
 
         Follow(SoundEvent event, Entity entity) {
-            super(event, SoundCategory.RECORDS, SoundInstance.createRandom());
+            super(event, SoundSource.RECORDS, SoundInstance.createUnseededRandom());
             this.entity = entity;
             this.volume = 1.0f;
-            this.attenuationType = AttenuationType.LINEAR;
+            this.attenuation = Attenuation.LINEAR;
             tick();
         }
 
         @Override
         public void tick() {
             if (entity.isRemoved()) {
-                setDone();
+                stop();
                 return;
             }
             x = entity.getX();
@@ -142,14 +141,14 @@ public final class CarAudio {
     private static final Map<UUID, Object[]> portable = new HashMap<>();   // player -> {key, instance}
 
     /** What a player's portable CD player is playing ("" for nothing). Yours plays from anywhere in your inventory. */
-    private static String portableKey(PlayerEntity who, boolean mine) {
+    private static String portableKey(Player who, boolean mine) {
         java.util.List<ItemStack> stacks = new java.util.ArrayList<>();
         if (mine) {
-            stacks.addAll(who.getInventory().getMainStacks());
-            stacks.add(who.getOffHandStack());
+            stacks.addAll(who.getInventory().getNonEquipmentItems());
+            stacks.add(who.getOffhandItem());
         } else {
-            stacks.add(who.getMainHandStack());
-            stacks.add(who.getOffHandStack());
+            stacks.add(who.getMainHandItem());
+            stacks.add(who.getOffhandItem());
         }
         for (ItemStack st : stacks) {
             if (st.getItem() instanceof PortableCdPlayerItem && PortableCdPlayerItem.playing(st)) {
@@ -159,32 +158,32 @@ public final class CarAudio {
         return "";
     }
 
-    private static void tickPortables(MinecraftClient client) {
+    private static void tickPortables(Minecraft client) {
         java.util.Set<UUID> seen = new java.util.HashSet<>();
-        if (client.world != null) {
-            for (PlayerEntity who : client.world.getPlayers()) {
+        if (client.level != null) {
+            for (Player who : client.level.players()) {
                 boolean mine = who == client.player;
                 String want = portableKey(who, mine);
-                seen.add(who.getUuid());
-                Object[] cur = portable.get(who.getUuid());
+                seen.add(who.getUUID());
+                Object[] cur = portable.get(who.getUUID());
                 String have = cur == null ? "" : (String) cur[0];
                 if (want.equals(have)) {
                     continue;
                 }
                 if (cur != null) {
                     client.getSoundManager().stop((SoundInstance) cur[1]);
-                    portable.remove(who.getUuid());
+                    portable.remove(who.getUUID());
                 }
                 if (!want.isEmpty()) {
                     SoundInstance snd = carried(want.substring(0, want.lastIndexOf('#')), who, mine);
                     if (snd != null) {
                         if (mine) {
-                            client.getMusicTracker().stop();
+                            client.getMusicManager().stopPlaying();
                         }
                         client.getSoundManager().play(snd);
-                        portable.put(who.getUuid(), new Object[]{want, snd});
+                        portable.put(who.getUUID(), new Object[]{want, snd});
                     } else {
-                        portable.put(who.getUuid(), new Object[]{want, NONE});
+                        portable.put(who.getUUID(), new Object[]{want, NONE});
                     }
                 }
             }
@@ -198,16 +197,16 @@ public final class CarAudio {
         }
     }
 
-    private static final SoundInstance NONE = new PositionedSoundInstance(Ids.of("minecraft", "ui.button.click"), SoundCategory.RECORDS,
-            0f, 1f, SoundInstance.createRandom(), false, 0, SoundInstance.AttenuationType.NONE, 0, 0, 0, true);
+    private static final SoundInstance NONE = new SimpleSoundInstance(Ids.of("minecraft", "ui.button.click"), SoundSource.RECORDS,
+            0f, 1f, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0, 0, 0, true);
 
     private static SoundInstance inCar(SoundEvent event) {
-        return new PositionedSoundInstance(event.id(), SoundCategory.RECORDS, 1.0f, 1.0f, SoundInstance.createRandom(),
-                false, 0, SoundInstance.AttenuationType.NONE, 0.0, 0.0, 0.0, true);
+        return new SimpleSoundInstance(event.location(), SoundSource.RECORDS, 1.0f, 1.0f, SoundInstance.createUnseededRandom(),
+                false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true);
     }
 
     /** Every client tick: keep the car's music in step with the car you're in. */
-    static void tick(MinecraftClient client) {
+    static void tick(Minecraft client) {
         String want = "";
         if (client.player != null && client.player.getVehicle() instanceof CarEntity car) {
             int r = car.getRadio();
@@ -217,7 +216,7 @@ public final class CarAudio {
                 want = "station:" + r;
             }
         }
-        boolean finished = carSound != null && !client.getSoundManager().isPlaying(carSound);
+        boolean finished = carSound != null && !client.getSoundManager().isActive(carSound);
         if (!want.equals(carKey) || (finished && !want.isEmpty())) {
             if (carSound != null) {
                 client.getSoundManager().stop(carSound);
@@ -227,7 +226,7 @@ public final class CarAudio {
             if (!want.isEmpty()) {
                 carSound = create(want, null);
                 if (carSound != null) {
-                    client.getMusicTracker().stop();
+                    client.getMusicManager().stopPlaying();
                     client.getSoundManager().play(carSound);
                 }
             }
@@ -236,7 +235,7 @@ public final class CarAudio {
         // forget CD Players that have gone
         for (Iterator<Map.Entry<BlockPos, Object[]>> it = blockSounds.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<BlockPos, Object[]> e = it.next();
-            if (client.world == null || !(client.world.getBlockEntity(e.getKey()) instanceof CdPlayerBlockEntity)) {
+            if (client.level == null || !(client.level.getBlockEntity(e.getKey()) instanceof CdPlayerBlockEntity)) {
                 client.getSoundManager().stop((SoundInstance) e.getValue()[1]);
                 it.remove();
             }
@@ -245,8 +244,8 @@ public final class CarAudio {
 
     /** Called from each CD Player's client ticker. */
     static void tickPlayer(CdPlayerBlockEntity be) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        BlockPos pos = be.getPos().toImmutable();
+        Minecraft client = Minecraft.getInstance();
+        BlockPos pos = be.getBlockPos().immutable();
         String want = be.slot().isEmpty() ? "" : "cd:" + be.slot();
         Object[] cur = blockSounds.get(pos);
         String have = cur == null ? "" : (String) cur[0];
@@ -258,7 +257,7 @@ public final class CarAudio {
             blockSounds.remove(pos);
         }
         if (!want.isEmpty()) {
-            SoundInstance s = create(want, Vec3d.ofCenter(pos));
+            SoundInstance s = create(want, Vec3.atCenterOf(pos));
             if (s != null) {
                 client.getSoundManager().play(s);
                 blockSounds.put(pos, new Object[]{want, s});

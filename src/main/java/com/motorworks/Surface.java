@@ -1,15 +1,14 @@
 package com.motorworks;
 
 import com.motorworks.mc.Ids;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.TagKey;
-import net.minecraft.block.Block;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * What the tyres are standing on. Blocks are sorted by the tags in data/motorworks/tags/blocks/surface/*.json (which
@@ -39,7 +38,7 @@ public enum Surface {
         this.drag = drag;
         this.rough = rough;
         this.loose = loose;
-        this.tag = TagKey.of(RegistryKeys.BLOCK, Ids.of("motorworks", "surface/" + name().toLowerCase(java.util.Locale.ROOT)));
+        this.tag = TagKey.create(Registries.BLOCK, Ids.of("motorworks", "surface/" + name().toLowerCase(java.util.Locale.ROOT)));
     }
 
     public String label() {
@@ -58,41 +57,41 @@ public enum Surface {
 
     public static Surface of(BlockState state) {
         for (Surface s : values()) {
-            if (state.isIn(s.tag)) {
+            if (state.is(s.tag)) {
                 return s;
             }
         }
-        float slip = state.getBlock().getSlipperiness();
+        float slip = state.getBlock().getFriction();
         if (slip > 0.9f) {
             return ICE;
         }
-        BlockSoundGroup g = state.getSoundGroup();
-        if (g == BlockSoundGroup.GRASS || g == BlockSoundGroup.ROOTED_DIRT || g == BlockSoundGroup.MOSS_BLOCK || g == BlockSoundGroup.NYLIUM
-                || g == BlockSoundGroup.WART_BLOCK || g == BlockSoundGroup.CROP || g == BlockSoundGroup.AZALEA_LEAVES) {
+        var g = state.getSounds().orElse(null);
+        if (g == BlockSoundSets.GRASS || g == BlockSoundSets.ROOTED_DIRT || g == BlockSoundSets.MOSS || g == BlockSoundSets.NYLIUM
+                || g == BlockSoundSets.WART_BLOCK || g == BlockSoundSets.CROP || g == BlockSoundSets.AZALEA_LEAVES) {
             return DIRT;
         }
-        if (g == BlockSoundGroup.GRAVEL || g == BlockSoundGroup.SUSPICIOUS_GRAVEL) {
+        if (g == BlockSoundSets.GRAVEL || g == BlockSoundSets.SUSPICIOUS_GRAVEL) {
             return GRAVEL;
         }
-        if (g == BlockSoundGroup.SAND || g == BlockSoundGroup.SUSPICIOUS_SAND) {
+        if (g == BlockSoundSets.SAND || g == BlockSoundSets.SUSPICIOUS_SAND) {
             return SAND;
         }
-        if (g == BlockSoundGroup.SNOW || g == BlockSoundGroup.POWDER_SNOW) {
+        if (g == BlockSoundSets.SNOW || g == BlockSoundSets.POWDER_SNOW) {
             return SNOW;
         }
-        if (g == BlockSoundGroup.MUD || g == BlockSoundGroup.MUDDY_MANGROVE_ROOTS || g == BlockSoundGroup.SOUL_SAND || g == BlockSoundGroup.SOUL_SOIL
-                || g == BlockSoundGroup.HONEY || g == BlockSoundGroup.SLIME) {
+        if (g == BlockSoundSets.MUD || g == BlockSoundSets.MUDDY_MANGROVE_ROOTS || g == BlockSoundSets.SOUL_SAND || g == BlockSoundSets.SOUL_SOIL
+                || g == BlockSoundSets.HONEY_BLOCK || g == BlockSoundSets.SLIME_BLOCK) {
             return MUD;
         }
         return HARD;
     }
 
     /** The block a wheel at this spot is resting on (a dusting of snow or a carpet counts), or null in the air. */
-    public static BlockState under(World world, double x, double y, double z) {
-        BlockPos.Mutable p = new BlockPos.Mutable();
+    public static BlockState under(Level world, double x, double y, double z) {
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         p.set(x, y + 0.02, z);
         BlockState at = world.getBlockState(p);
-        if (at.isOf(Blocks.SNOW) || at.isOf(Blocks.MUD) || at.isIn(ROAD.tag) || at.isIn(SNOW.tag)) {
+        if (at.is(Blocks.SNOW) || at.is(Blocks.MUD) || at.is(ROAD.tag) || at.is(SNOW.tag)) {
             return at;
         }
         p.set(x, y - 0.2, z);

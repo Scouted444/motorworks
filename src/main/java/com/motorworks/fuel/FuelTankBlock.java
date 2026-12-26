@@ -1,182 +1,177 @@
 package com.motorworks.fuel;
 
 import com.motorworks.mc.Data;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.WorldlyContainerHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 import com.motorworks.Motorworks;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
-import net.minecraft.block.InventoryProvider;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
 
 /**
  * A big 2x2x2 fuel tank. It's eight blocks: part 0 (the bottom north-west corner) holds the fuel and draws the whole
  * tank; the others are solid but invisible. Breaking any part takes the whole tank down and gives the item back with
  * its fuel still inside.
  */
-public class FuelTankBlock extends BlockWithEntity implements InventoryProvider {
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
-        return createCodec(s -> this);
-    }
-
+public class FuelTankBlock extends BaseEntityBlock implements WorldlyContainerHolder {
     /** Which of the 8 blocks this is: x + 2z + 4y offset from part 0. */
-    public static final IntProperty PART = IntProperty.of("part", 0, 7);
+    public static final IntegerProperty PART = IntegerProperty.create("part", 0, 7);
 
-    public FuelTankBlock(Settings settings) {
+    public FuelTankBlock(Properties settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(PART, 0));
+        registerDefaultState(getStateDefinition().any().setValue(PART, 0));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(PART);
     }
 
     public static BlockPos master(BlockPos pos, BlockState state) {
-        int p = state.get(PART);
-        return pos.add(-(p & 1), -((p >> 2) & 1), -((p >> 1) & 1));
+        int p = state.getValue(PART);
+        return pos.offset(-(p & 1), -((p >> 2) & 1), -((p >> 1) & 1));
     }
 
     private static BlockPos part(BlockPos master, int p) {
-        return master.add(p & 1, (p >> 2) & 1, (p >> 1) & 1);
+        return master.offset(p & 1, (p >> 2) & 1, (p >> 1) & 1);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        BlockPos pos = ctx.getBlockPos();
-        World world = ctx.getWorld();
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockPos pos = ctx.getClickedPos();
+        Level world = ctx.getLevel();
         // try the four ways the 2x2 footprint can sit around the clicked block, starting towards where you're looking
-        int fx = ctx.getPlayerLookDirection().getOffsetX() >= 0 ? 1 : -1, fz = ctx.getPlayerLookDirection().getOffsetZ() >= 0 ? 1 : -1;
+        int fx = ctx.getNearestLookingDirection().getStepX() >= 0 ? 1 : -1, fz = ctx.getNearestLookingDirection().getStepZ() >= 0 ? 1 : -1;
         int[][] tries = {{fx, fz}, {-fx, fz}, {fx, -fz}, {-fx, -fz}};
         for (int[] t : tries) {
             BlockPos min = new BlockPos(Math.min(pos.getX(), pos.getX() + t[0]), pos.getY(), Math.min(pos.getZ(), pos.getZ() + t[1]));
             boolean free = true;
             for (int p = 0; p < 8 && free; p++) {
                 BlockPos q = part(min, p);
-                free = q.equals(pos) || world.getBlockState(q).canReplace(ctx);
+                free = q.equals(pos) || world.getBlockState(q).canBeReplaced(ctx);
             }
-            if (free && world.isInBuildLimit(min.up())) {
+            if (free && world.isInWorldBounds(min.above())) {
                 int idx = (pos.getX() - min.getX()) + 2 * (pos.getZ() - min.getZ());
-                return getDefaultState().with(PART, idx);
+                return defaultBlockState().setValue(PART, idx);
             }
         }
         return null;                                    // no room for a 2x2x2 tank here
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         BlockPos min = master(pos, state);
         for (int p = 0; p < 8; p++) {
             BlockPos q = part(min, p);
             if (!q.equals(pos)) {
-                world.setBlockState(q, getDefaultState().with(PART, p), Block.NOTIFY_ALL);
+                world.setBlock(q, defaultBlockState().setValue(PART, p), Block.UPDATE_ALL);
             }
         }
-        if (!world.isClient() && Data.of(stack) != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
-            be.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
+        if (!world.isClientSide() && Data.of(stack) != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
+            be.setFuel(Data.of(stack).getDoubleOr("Fuel", 0.0));
         }
     }
 
     @Override
-    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient() && !player.getAbilities().creativeMode) {
+    public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
+        if (!world.isClientSide() && !player.getAbilities().instabuild) {
             ItemStack drop = new ItemStack(Motorworks.FUEL_TANK);
             if (world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be && be.getFuel() > 0) {
                 Data.putDouble(drop, "Fuel", be.getFuel());
             }
-            Block.dropStack(world, pos, drop);
+            Block.popResource(world, pos, drop);
         }
-        return super.onBreak(world, pos, state, player);
+        return super.playerWillDestroy(world, pos, state, player);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
-        if (!world.getBlockState(pos).isOf(this)) {
+    public void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).is(this)) {
             BlockPos min = master(pos, state);
             for (int p = 0; p < 8; p++) {
                 BlockPos q = part(min, p);
-                if (!q.equals(pos) && world.getBlockState(q).isOf(this) && master(q, world.getBlockState(q)).equals(min)) {
+                if (!q.equals(pos) && world.getBlockState(q).is(this) && master(q, world.getBlockState(q)).equals(min)) {
                     world.removeBlock(q, false);
                 }
             }
         }
-        super.onStateReplaced(state, world, pos, moved);
+        super.affectNeighborsAfterRemoval(state, world, pos, moved);
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack held = player.getStackInHand(hand);
-        if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
-            return ActionResult.PASS;                   // the tool handles linking
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(Motorworks.FUEL_LINE_TOOL)) {
+            return InteractionResult.PASS;                   // the tool handles linking
         }
-        if (world.isClient()) {
-            return ActionResult.SUCCESS;
+        if (world.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         if (!(world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity tank)) {
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
         String said = FuelUse.hand(world, pos, player, hand, tank);
         if (said != null && !said.isEmpty()) {
-            player.sendMessage(Text.literal(said), true);
-            return ActionResult.SUCCESS;
+            player.sendOverlayMessage(Component.literal(said));
+            return InteractionResult.SUCCESS;
         }
-        player.sendMessage(Text.literal("Fuel tank: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY
-                + " L   (fill it with Fuel, Blocks of Fuel or Gasoline)"), true);
-        return ActionResult.SUCCESS;
+        player.sendOverlayMessage(Component.literal("Fuel tank: " + Fuel.format(tank.getFuel()) + " / " + (int) FuelTankBlockEntity.CAPACITY
+                + " L   (fill it with Fuel, Blocks of Fuel or Gasoline)"));
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public boolean hasComparatorOutput(BlockState state) {
+    public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
+    public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, net.minecraft.core.Direction side) {
         return world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be ? be.comparator() : 0;
     }
 
     @Override
-    public SidedInventory getInventory(BlockState state, WorldAccess world, BlockPos pos) {
+    public WorldlyContainer getContainer(BlockState state, LevelAccessor world, BlockPos pos) {
         return world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be ? be : null;
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
-        return state.get(PART) == 0 ? new FuelTankBlockEntity(pos, state) : null;
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return state.getValue(PART) == 0 ? new FuelTankBlockEntity(pos, state) : null;
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.INVISIBLE;                   // the whole tank is drawn by part 0's renderer
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.INVISIBLE;                   // the whole tank is drawn by part 0's renderer
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() ? null : validateTicker(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return world.isClientSide() ? null : createTickerHelper(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
     }
 }

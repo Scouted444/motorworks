@@ -1,66 +1,66 @@
 package com.motorworks.block;
 
 import com.motorworks.CarEntity;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The middle of a lit showroom turntable, wide enough for a car. Turns whatever's parked on it; redstone stops it. */
-public class TurntableBlock extends Block implements BlockEntityProvider {
-    public static final BooleanProperty POWERED = Properties.POWERED;
-    private static final VoxelShape SHAPE = Shapes.box(0, 0, 0, 16, 2, 16);
+public class TurntableBlock extends Block implements EntityBlock {
+    public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
+    private static final VoxelShape SHAPE = Boxes.box(0, 0, 0, 16, 2, 16);
     public static final float SPEED = 0.8f;
 
-    public TurntableBlock(Settings settings) {
+    public TurntableBlock(Properties settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(POWERED, false));
+        registerDefaultState(getStateDefinition().any().setValue(POWERED, false));
     }
 
     @Override
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(POWERED);
     }
 
     @Override
-    public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(POWERED, ctx.getWorld().isReceivingRedstonePower(ctx.getBlockPos()));
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(POWERED, ctx.getLevel().hasNeighborSignal(ctx.getClickedPos()));
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, net.minecraft.world.block.WireOrientation from, boolean notify) {
-        boolean p = world.isReceivingRedstonePower(pos);
-        if (!world.isClient() && p != state.get(POWERED)) {
-            world.setBlockState(pos, state.with(POWERED, p), Block.NOTIFY_LISTENERS);
+    public void neighborChanged(BlockState state, Level world, BlockPos pos, Block sourceBlock, net.minecraft.world.level.redstone.Orientation from, boolean notify) {
+        boolean p = world.hasNeighborSignal(pos);
+        if (!world.isClientSide() && p != state.getValue(POWERED)) {
+            world.setBlock(pos, state.setValue(POWERED, p), Block.UPDATE_CLIENTS);
         }
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+    public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
         return SHAPE;
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new Entity(pos, state);
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
         return type == ModBlocks.TURNTABLE_ENTITY ? (BlockEntityTicker<T>) (BlockEntityTicker<Entity>) (w, p, s, be) -> be.tick(w, p, s) : null;
     }
 
@@ -71,9 +71,9 @@ public class TurntableBlock extends Block implements BlockEntityProvider {
             super(ModBlocks.TURNTABLE_ENTITY, pos, state);
         }
 
-        void tick(World world, BlockPos pos, BlockState state) {
+        void tick(Level world, BlockPos pos, BlockState state) {
             prevAngle = angle;
-            if (state.get(POWERED)) {
+            if (state.getValue(POWERED)) {
                 return;
             }
             angle += SPEED;
@@ -81,7 +81,7 @@ public class TurntableBlock extends Block implements BlockEntityProvider {
                 angle -= 360f;
                 prevAngle -= 360f;
             }
-            if (!world.isClient()) {
+            if (!world.isClientSide()) {
                 CarEntity car = CarLiftBlock.carOver(world, pos, 0.5);
                 if (car != null) {
                     car.turnWith(pos.getX() + 0.5, pos.getY() + 0.125, pos.getZ() + 0.5, SPEED);

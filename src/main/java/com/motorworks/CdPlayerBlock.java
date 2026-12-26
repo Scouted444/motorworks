@@ -1,130 +1,125 @@
 package com.motorworks;
 
-import net.minecraft.block.BlockRenderType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.BlockWithEntity;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseEntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** CD Player: put a CD or music disc in to play it out loud; right-click again to take it out. */
-public class CdPlayerBlock extends BlockWithEntity {
-    @Override
-    protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
-        return createCodec(s -> this);
-    }
+public class CdPlayerBlock extends BaseEntityBlock {
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.core.Direction> FACING = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty PLAYING = net.minecraft.world.level.block.state.properties.BooleanProperty.create("playing");
+    private static final net.minecraft.world.phys.shapes.VoxelShape NS = box(0.5, 0, 5, 15.5, 11.6, 11.5), EW = box(5, 0, 0.5, 11.5, 11.6, 15.5);
 
-    public static final net.minecraft.state.property.EnumProperty<net.minecraft.util.math.Direction> FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
-    public static final net.minecraft.state.property.BooleanProperty PLAYING = net.minecraft.state.property.BooleanProperty.of("playing");
-    private static final net.minecraft.util.shape.VoxelShape NS = createCuboidShape(0.5, 0, 5, 15.5, 11.6, 11.5), EW = createCuboidShape(5, 0, 0.5, 11.5, 11.6, 15.5);
-
-    public CdPlayerBlock(Settings settings) {
+    public CdPlayerBlock(Properties settings) {
         super(settings);
-        setDefaultState(getStateManager().getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH).with(PLAYING, false));
+        registerDefaultState(getStateDefinition().any().setValue(FACING, net.minecraft.core.Direction.NORTH).setValue(PLAYING, false));
     }
 
     @Override
-    protected void appendProperties(net.minecraft.state.StateManager.Builder<net.minecraft.block.Block, BlockState> builder) {
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
         builder.add(FACING, PLAYING);
     }
 
     @Override
-    public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public net.minecraft.util.shape.VoxelShape getOutlineShape(BlockState state, net.minecraft.world.BlockView world, BlockPos pos, net.minecraft.block.ShapeContext context) {
-        return state.get(FACING).getAxis() == net.minecraft.util.math.Direction.Axis.Z ? NS : EW;
+    public net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter world, BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+        return state.getValue(FACING).getAxis() == net.minecraft.core.Direction.Axis.Z ? NS : EW;
     }
 
     @Override
-    public BlockState rotate(BlockState state, net.minecraft.util.BlockRotation rotation) {
-        return state.with(FACING, rotation.rotate(state.get(FACING)));
+    public BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    public boolean hasComparatorOutput(BlockState state) {
+    public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
-        return state.get(PLAYING) ? 15 : 0;
+    public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, net.minecraft.core.Direction side) {
+        return state.getValue(PLAYING) ? 15 : 0;
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new CdPlayerBlockEntity(pos, state);
     }
 
     @Override
-    public BlockRenderType getRenderType(BlockState state) {
-        return BlockRenderType.MODEL;
+    public RenderShape getRenderShape(BlockState state) {
+        return RenderShape.MODEL;
     }
 
     @Override
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof CdPlayerBlockEntity player1)) {
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
-        ItemStack held = player.getStackInHand(hand);
+        ItemStack held = player.getItemInHand(hand);
         if (player1.slot().isEmpty()) {
             String slot = CdItem.toSlot(held);
             if (slot == null) {
-                return ActionResult.PASS;
+                return InteractionResult.PASS;
             }
-            if (!world.isClient()) {
+            if (!world.isClientSide()) {
                 player1.setSlot(slot);
-                if (!player.getAbilities().creativeMode) {
-                    held.decrement(1);
+                if (!player.getAbilities().instabuild) {
+                    held.shrink(1);
                 }
-                player.sendMessage(Text.literal("Now playing: " + CdItem.slotTitle(slot)), true);
-                world.playSound(null, pos, SoundEvents.BLOCK_IRON_TRAPDOOR_CLOSE, SoundCategory.BLOCKS, 0.4f, 1.6f);
+                player.sendOverlayMessage(Component.literal("Now playing: " + CdItem.slotTitle(slot)));
+                world.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.4f, 1.6f);
             }
-            return ActionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
-        if (!world.isClient()) {
+        if (!world.isClientSide()) {
             eject(world, pos, player1);
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
-    private static void eject(World world, BlockPos pos, CdPlayerBlockEntity be) {
+    private static void eject(Level world, BlockPos pos, CdPlayerBlockEntity be) {
         ItemStack stack = CdItem.fromSlot(be.slot());
         be.setSlot("");
         if (!stack.isEmpty()) {
             ItemEntity item = new ItemEntity(world, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, stack);
-            item.setToDefaultPickupDelay();
-            world.spawnEntity(item);
+            item.setDefaultPickUpDelay();
+            world.addFreshEntity(item);
         }
     }
 
     @Override
-    public void onStateReplaced(BlockState state, net.minecraft.server.world.ServerWorld world, BlockPos pos, boolean moved) {
-        if (!world.getBlockState(pos).isOf(this) && world.getBlockEntity(pos) instanceof CdPlayerBlockEntity be && !world.isClient()) {
+    public void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel world, BlockPos pos, boolean moved) {
+        if (!world.getBlockState(pos).is(this) && world.getBlockEntity(pos) instanceof CdPlayerBlockEntity be && !world.isClientSide()) {
             eject(world, pos, be);
         }
-        super.onStateReplaced(state, world, pos, moved);
+        super.affectNeighborsAfterRemoval(state, world, pos, moved);
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient() ? validateTicker(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        return world.isClientSide() ? createTickerHelper(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
     }
 }

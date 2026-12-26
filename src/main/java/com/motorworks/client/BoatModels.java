@@ -8,8 +8,8 @@ import static com.motorworks.client.CarModels.prismZ;
 import static com.motorworks.client.CarModels.taper;
 import static com.motorworks.client.Gfx.*;
 
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 /**
  * Boats, in pixels (+x left, +y up, +z forward), origin on the keel. Hulls are flat panels: a V-bottom, flared
@@ -84,14 +84,14 @@ public final class BoatModels {
 
     /** A two-bladed propeller at (x, y, z) px, radius r px, turned by spin degrees. */
     private static void prop(Gfx g, float x, float y, float z, float r, float spin) {
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(x * U, y * U, z * U);
-        ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(spin));
+        ms.rotate(Axis.ZP.rotationDegrees(spin));
         b(g, -0.7f, -r, -0.4f, 0.7f, r, 0.4f, SILVER);
         b(g, -r * 0.7f, -0.6f, -0.3f, r * 0.7f, 0.6f, 0.3f, SILVER);
         b(g, -0.8f, -0.8f, -0.8f, 0.8f, 0.8f, 0.6f, GLOSS_BLACK);
-        ms.pop();
+        ms.popPose();
     }
 
     // ===================================================================== sailboat
@@ -125,19 +125,19 @@ public final class BoatModels {
         // mast and boom (the boom swings out to leeward as the sail fills)
         b(g, -1, 22, 11, 1, 120, 13, SILVER);
         b(g, -1.6f, 120, 10.4f, 1.6f, 121, 13.6f, GLOSS_BLACK);
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(0, 121 * U, 12 * U);
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(vaneDeg));
+        ms.rotate(Axis.YP.rotationDegrees(vaneDeg));
         b(g, -0.3f, 0, -4, 0.3f, 1.4f, 2, AMBER);                                      // masthead wind vane
         b(g, -0.6f, 0, -4.6f, 0.6f, 2.4f, -3.4f, AMBER);
-        ms.pop();
-        ms.push();
+        ms.popPose();
+        ms.pushPose();
         ms.translate(0, 30 * U, 11 * U);
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(boomDeg));
+        ms.rotate(Axis.YP.rotationDegrees(boomDeg));
         b(g, -0.8f, -1, -48, 0.8f, 1, 0, SILVER);                                      // boom
         sail(g, new float[]{0, 1.2f, -0.5f}, new float[]{0, 89, -0.5f}, new float[]{0, 1.2f, -47}, draw);
-        ms.pop();
+        ms.popPose();
         // jib: from the stemhead up the forestay, its clew sheeted to the leeward side deck
         float cx = jibLeft ? 9 : -9;
         sail(g, new float[]{0, 16, 42}, new float[]{0, 104, 13.5f}, new float[]{cx * (0.4f + 0.6f * draw), 18, 15}, draw);
@@ -228,15 +228,15 @@ public final class BoatModels {
         b(g, -6, 64, 2, 6, 65.4f, 9, GLOSS_BLACK);
         b(g, -1, 65.4f, 4.5f, 1, 67, 6.5f, lamps ? HEADLIGHT : LENS);
         // the cabin door: hinged on its left edge, swinging out onto the aft deck
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(8 * U, 0, -22 * U);
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-door * 95f));
+        ms.rotate(Axis.YP.rotationDegrees(-door * 95f));
         ms.translate(-8 * U, 0, 22 * U);
         b(g, -8, 20, -22, 8, 50, -21, WHITE);
         glass(g, new float[]{-6, 34, -22.05f}, new float[]{6, 34, -22.05f}, new float[]{6, 47, -22.05f}, new float[]{-6, 47, -22.05f});
         b(g, -6.5f, 33, -22.6f, -5, 34, -22, CHROME);                                  // handle
-        ms.pop();
+        ms.popPose();
         // inside: dash across the front, helm and companion seats, settee on the right
         b(g, -13, 20, 22, 13, 35, 25, DASH);
         b(g, -13, 35, 21, 13, 36, 25, DASHPAD);
@@ -286,16 +286,16 @@ public final class BoatModels {
         b(g, -1.5f, 1, -18.2f, 1.5f, 3.5f, -16.6f, GLOSS_BLACK);                       // jet nozzle
         // handlebar pod turns with the steering
         b(g, -3, 8, 2, 3, 12, 6, PAINT_DARK);
-        MatrixStack ms = g.stack();
-        ms.push();
+        PoseStack ms = g.stack();
+        ms.pushPose();
         ms.translate(0, 0, 5 * U);
-        ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(steer * 0.8f));
+        ms.rotate(Axis.YP.rotationDegrees(steer * 0.8f));
         ms.translate(0, 0, -5 * U);
         b(g, -2, 12, 3, 2, 15.5f, 7, GLOSS_BLACK);
         b(g, -7, 16.2f, 6.2f, 7, 17.2f, 7.4f, SILVER);                                 // bar
         bm(g, 5.2f, 15.9f, 6, 7.8f, 17.5f, 7.6f, GLOSS_BLACK);                         // grips
         b(g, -1.6f, 15.5f, 6.4f, 1.6f, 17, 8.4f, GAUGE);
-        ms.pop();
+        ms.popPose();
         b(g, -2, 11, 10, 2, 11.6f, 14, lamps ? HEADLIGHT : LENS);
     }
 }

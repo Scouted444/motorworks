@@ -1,10 +1,10 @@
 package com.motorworks;
 
 import com.motorworks.mc.Ids;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
 
 public final class ModSounds {
     public static SoundEvent HORN;
@@ -29,6 +29,6 @@ public final class ModSounds {
 
     private static SoundEvent register(String name) {
         Identifier id = Ids.of(name);
-        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
     }
 }

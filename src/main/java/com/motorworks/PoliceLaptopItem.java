@@ -1,15 +1,13 @@
 package com.motorworks;
 
-import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Ids;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
-
 import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 /**
  * A rugged police laptop. Right-click a police car with it to put it on the stand over the centre console; then open it
@@ -17,17 +15,17 @@ import java.util.List;
  * radar and plate lookup on nearby vehicles, other units, and a map.
  */
 public class PoliceLaptopItem extends Item {
-    public PoliceLaptopItem(Settings settings) {
+    public PoliceLaptopItem(Properties settings) {
         super(settings);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, Item.TooltipContext context, net.minecraft.component.type.TooltipDisplayComponent shown, java.util.function.Consumer<Text> tooltip, TooltipType tip) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay shown, java.util.function.Consumer<Component> tooltip, TooltipFlag tip) {
         if (Data.has(stack, "Model")) {
-            tooltip.accept(Text.literal("Made from a ").append(Text.translatable(net.minecraft.registry.Registries.ITEM
-                    .get(Ids.parse(Data.of(stack).getString("Model", ""))).getTranslationKey())).formatted(Formatting.BLUE));
+            tooltip.accept(Component.literal("Made from a ").append(Component.translatable(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                    .getValue(Ids.parse(Data.of(stack).getStringOr("Model", ""))).getDescriptionId())).withStyle(ChatFormatting.BLUE));
         }
-        tooltip.accept(Text.literal("Right-click a police car to mount it").formatted(Formatting.GRAY));
-        tooltip.accept(Text.literal("Dispatch, radar, plate lookup, units, map").formatted(Formatting.DARK_GRAY));
+        tooltip.accept(Component.literal("Right-click a police car to mount it").withStyle(ChatFormatting.GRAY));
+        tooltip.accept(Component.literal("Dispatch, radar, plate lookup, units, map").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

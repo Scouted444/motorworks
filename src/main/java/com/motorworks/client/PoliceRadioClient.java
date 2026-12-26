@@ -5,13 +5,12 @@ import com.motorworks.ModSounds;
 import com.motorworks.PoliceRadio;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,15 +29,15 @@ public final class PoliceRadioClient {
     public static void register() {
         NetClient.onClient(PoliceRadio.RECEIVE, (client, buf) -> {
             int channel = buf.readVarInt();
-            String name = buf.readString();
-            String text = buf.readString();
+            String name = buf.readUtf();
+            String text = buf.readUtf();
             boolean hasPos = buf.readBoolean();
             BlockPos pos = new BlockPos(buf.readInt(), buf.readInt(), buf.readInt());
             client.execute(() -> receive(client, channel, name, text, hasPos ? pos : null));
         });
     }
 
-    private static void receive(MinecraftClient client, int channel, String name, String text, BlockPos pos) {
+    private static void receive(Minecraft client, int channel, String name, String text, BlockPos pos) {
         LOG.add("[" + channel + "] " + name + ": " + text);
         while (LOG.size() > 6) {
             LOG.remove(0);
@@ -48,25 +47,25 @@ public final class PoliceRadioClient {
             lastLocationFrom = name;
         }
         if (client.player != null) {
-            client.player.sendMessage(Text.literal("[Police ch." + channel + "] ").formatted(Formatting.BLUE)
-                    .append(Text.literal(name + ": ").formatted(Formatting.AQUA))
-                    .append(Text.literal(text).formatted(Formatting.WHITE))
-                    .append(Text.literal(pos != null ? "  (N > Police > Go there)" : "").formatted(Formatting.GRAY)), false);
+            client.player.sendSystemMessage(Component.literal("[Police ch." + channel + "] ").withStyle(ChatFormatting.BLUE)
+                    .append(Component.literal(name + ": ").withStyle(ChatFormatting.AQUA))
+                    .append(Component.literal(text).withStyle(ChatFormatting.WHITE))
+                    .append(Component.literal(pos != null ? "  (N > Police > Go there)" : "").withStyle(ChatFormatting.GRAY)));
         }
-        client.getSoundManager().play(PositionedSoundInstance.ui(ModSounds.RADIO_CHIRP, 1.0f, 0.8f));
+        client.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(ModSounds.RADIO_CHIRP), 1.0f, 0.8f));
     }
 
     public static void send(String text) {
-        PacketByteBuf buf = Net.buf();
+        FriendlyByteBuf buf = Net.buf();
         buf.writeVarInt(0);
-        buf.writeString(text);
+        buf.writeUtf(text);
         NetClient.toServer(PoliceRadio.SEND, buf);
     }
 
     public static void shareLocation() {
-        PacketByteBuf buf = Net.buf();
+        FriendlyByteBuf buf = Net.buf();
         buf.writeVarInt(1);
-        buf.writeString("");
+        buf.writeUtf("");
         NetClient.toServer(PoliceRadio.SEND, buf);
     }
 

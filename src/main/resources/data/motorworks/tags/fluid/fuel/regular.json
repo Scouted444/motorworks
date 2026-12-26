@@ -2,7 +2,6 @@
  "replace": false,
  "values": [
   "motorworks:gasoline",
-  "motorworks:flowing_gasoline",
   {
    "id": "#c:gasoline",
    "required": false

@@ -3,14 +3,13 @@ package com.motorworks.client;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -26,10 +25,10 @@ import java.util.PriorityQueue;
  */
 @Environment(EnvType.CLIENT)
 public final class Navigator {
-    private static Vec3d destination;
+    private static Vec3 destination;
     private static final List<Integer> route = new ArrayList<>();
     private static int rerouteCooldown;
-    private static Vec3d home;
+    private static Vec3 home;
 
     private Navigator() {
     }
@@ -38,7 +37,7 @@ public final class Navigator {
         return destination != null;
     }
 
-    public static Vec3d destination() {
+    public static Vec3 destination() {
         return destination;
     }
 
@@ -46,16 +45,16 @@ public final class Navigator {
         return route;
     }
 
-    public static Vec3d home() {
+    public static Vec3 home() {
         return home;
     }
 
-    public static void setHome(Vec3d pos) {
+    public static void setHome(Vec3 pos) {
         home = pos;
     }
 
     public static void navigateTo(double x, double z) {
-        destination = new Vec3d(x, 0, z);
+        destination = new Vec3(x, 0, z);
         reroute();
     }
 
@@ -72,7 +71,7 @@ public final class Navigator {
 
     private static void reroute() {
         route.clear();
-        ClientPlayerEntity p = MinecraftClient.getInstance().player;
+        LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || destination == null) {
             return;
         }
@@ -87,7 +86,7 @@ public final class Navigator {
 
     private static double dist(int a, int b) {
         BlockPos pa = ClientRoads.NODES.get(a), pb = ClientRoads.NODES.get(b);
-        return Math.sqrt(pa.getSquaredDistance(pb));
+        return Math.sqrt(pa.distSqr(pb));
     }
 
     private static List<Integer> astar(int start, int goal) {
@@ -119,8 +118,8 @@ public final class Navigator {
     }
 
     /** Called every client tick. */
-    static void tick(MinecraftClient client) {
-        ClientPlayerEntity p = client.player;
+    static void tick(Minecraft client) {
+        LocalPlayer p = client.player;
         if (destination == null || p == null) {
             return;
         }
@@ -129,7 +128,7 @@ public final class Navigator {
         }
         double dx = destination.x - p.getX(), dz = destination.z - p.getZ();
         if (dx * dx + dz * dz < 8 * 8) {
-            p.sendMessage(Text.literal("You have arrived"), true);
+            p.sendOverlayMessage(Component.literal("You have arrived"));
             clear();
             return;
         }
@@ -159,7 +158,7 @@ public final class Navigator {
         // off the route: find a new one
         if (!route.isEmpty() && rerouteCooldown == 0) {
             BlockPos n = ClientRoads.NODES.get(route.get(0));
-            if (n != null && n.getSquaredDistance(p.getBlockPos()) > 40 * 40) {
+            if (n != null && n.distSqr(p.blockPosition()) > 40 * 40) {
                 reroute();
             }
         }
@@ -170,7 +169,7 @@ public final class Navigator {
 
     /** Compact instruction for the dash display (pixel font): {"<" / ">" / "^", distance}. */
     static String[] shortInstruction() {
-        ClientPlayerEntity p = MinecraftClient.getInstance().player;
+        LocalPlayer p = Minecraft.getInstance().player;
         if (p == null || destination == null) {
             return new String[]{"", ""};
         }
@@ -184,15 +183,15 @@ public final class Navigator {
     }
 
     /** Next instruction: {arrow, text}. */
-    private static String[] instruction(ClientPlayerEntity p) {
+    private static String[] instruction(LocalPlayer p) {
         double total = 0;
-        Vec3d at = p.getEntityPos();
+        Vec3 at = p.position();
         for (int id : route) {
             BlockPos n = ClientRoads.NODES.get(id);
             if (n == null) {
                 continue;
             }
-            Vec3d v = Vec3d.ofBottomCenter(n);
+            Vec3 v = Vec3.atBottomCenterOf(n);
             total += Math.hypot(v.x - at.x, v.z - at.z);
             at = v;
         }
@@ -220,11 +219,11 @@ public final class Navigator {
         return new String[]{arrow(bearing(p, n0.getX() + 0.5, n0.getZ() + 0.5)), "Continue " + distance(d0) + " \u00b7 " + left};
     }
 
-    private static float bearing(ClientPlayerEntity p, double x, double z) {
-        Vec3d look = p.getVehicle() != null ? Vec3d.fromPolar(0, p.getVehicle().getYaw()) : p.getRotationVector();
+    private static float bearing(LocalPlayer p, double x, double z) {
+        Vec3 look = p.getVehicle() != null ? Vec3.directionFromRotation(0, p.getVehicle().getYRot()) : p.getLookAngle();
         double want = Math.toDegrees(Math.atan2(-(x - p.getX()), z - p.getZ()));
         double have = Math.toDegrees(Math.atan2(-look.x, look.z));
-        return MathHelper.wrapDegrees((float) (want - have));
+        return Mth.wrapDegrees((float) (want - have));
     }
 
     private static String arrow(float bearing) {
@@ -238,22 +237,22 @@ public final class Navigator {
     }
 
     /** Turn-by-turn panel at the top of the screen while you drive a car with a route set. */
-    static void renderHud(DrawContext ctx) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        ClientPlayerEntity p = client.player;
+    static void renderHud(GuiGraphicsExtractor ctx) {
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer p = client.player;
         if (destination == null || p == null || !(p.getVehicle() instanceof CarEntity)) {
             return;
         }
         String[] ins = instruction(p);
-        int w = Math.max(160, client.textRenderer.getWidth(ins[1]) + 40);
-        int x = (ctx.getScaledWindowWidth() - w) / 2, y = 6;
+        int w = Math.max(160, client.font.width(ins[1]) + 40);
+        int x = (ctx.guiWidth() - w) / 2, y = 6;
         ctx.fill(x, y, x + w, y + 26, 0xC0101820);
         ctx.fill(x, y, x + 26, y + 26, 0xFF2A7FFF);
-        ctx.getMatrices().pushMatrix();
-        ctx.getMatrices().translate(x + 7, y + 5);
-        ctx.getMatrices().scale(2f, 2f);
-        ctx.drawText(client.textRenderer, ins[0], 0, 0, 0xFFFFFFFF, false);
-        ctx.getMatrices().popMatrix();
-        ctx.drawText(client.textRenderer, ins[1], x + 32, y + 9, 0xFFFFFFFF, false);
+        ctx.pose().pushMatrix();
+        ctx.pose().translate(x + 7, y + 5);
+        ctx.pose().scale(2f, 2f);
+        ctx.text(client.font, ins[0], 0, 0, 0xFFFFFFFF, false);
+        ctx.pose().popMatrix();
+        ctx.text(client.font, ins[1], x + 32, y + 9, 0xFFFFFFFF, false);
     }
 }

@@ -2,13 +2,13 @@ package com.motorworks;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Vehicles you can walk around inside (the RV's living area, the camper trailer). Their floor, walls, roof and
@@ -177,21 +177,21 @@ public final class WalkIn {
     private static final float P = 1f / 16f;
 
     /** World point -> model {x, y, z} (blocks). */
-    public static double[] toLocal(Entity v, Vec3d p) {
-        double r = Math.toRadians(v.getYaw()), c = Math.cos(r), s = Math.sin(r);
+    public static double[] toLocal(Entity v, Vec3 p) {
+        double r = Math.toRadians(v.getYRot()), c = Math.cos(r), s = Math.sin(r);
         double dx = p.x - v.getX(), dz = p.z - v.getZ();
         return new double[]{dx * c + dz * s, p.y - v.getY() - base(v), -dx * s + dz * c};
     }
 
     /** Model direction -> world. */
-    private static Vec3d dirToLocal(Entity v, Vec3d d) {
-        double r = Math.toRadians(v.getYaw()), c = Math.cos(r), s = Math.sin(r);
-        return new Vec3d(d.x * c + d.z * s, d.y, -d.x * s + d.z * c);
+    private static Vec3 dirToLocal(Entity v, Vec3 d) {
+        double r = Math.toRadians(v.getYRot()), c = Math.cos(r), s = Math.sin(r);
+        return new Vec3(d.x * c + d.z * s, d.y, -d.x * s + d.z * c);
     }
 
-    public static Vec3d toWorld(Entity v, double lx, double ly, double lz) {
-        double r = Math.toRadians(v.getYaw()), c = Math.cos(r), s = Math.sin(r);
-        return new Vec3d(v.getX() + lx * c - lz * s, v.getY() + base(v) + ly, v.getZ() + lx * s + lz * c);
+    public static Vec3 toWorld(Entity v, double lx, double ly, double lz) {
+        double r = Math.toRadians(v.getYRot()), c = Math.cos(r), s = Math.sin(r);
+        return new Vec3(v.getX() + lx * c - lz * s, v.getY() + base(v) + ly, v.getZ() + lx * s + lz * c);
     }
 
     // ------------------------------------------------------------------ collision
@@ -204,8 +204,8 @@ public final class WalkIn {
         LIVE.add(v);
     }
 
-    public static List<VoxelShape> collide(Entity mover, Box box, List<VoxelShape> shapes) {
-        if (LIVE.isEmpty() || box.getAverageSideLength() > 16) {
+    public static List<VoxelShape> collide(Entity mover, AABB box, List<VoxelShape> shapes) {
+        if (LIVE.isEmpty() || box.getSize() > 16) {
             return shapes;
         }
         List<VoxelShape> out = null;
@@ -214,8 +214,8 @@ public final class WalkIn {
                 LIVE.remove(v);
                 continue;
             }
-            if (v == mover || v.getEntityWorld() != mover.getEntityWorld() || v == mover.getVehicle() || v.hasPassenger(mover)
-                    || v.squaredDistanceTo(box.getCenter()) > 100) {
+            if (v == mover || v.level() != mover.level() || v == mover.getVehicle() || v.hasPassenger(mover)
+                    || v.distanceToSqr(box.getCenter()) > 100) {
                 continue;
             }
             if (out == null) {
@@ -226,8 +226,8 @@ public final class WalkIn {
         return out == null ? shapes : out;
     }
 
-    private static void addShapes(Entity v, Room room, Box box, List<VoxelShape> out) {
-        double r = Math.toRadians(v.getYaw()), c = Math.cos(r), s = Math.sin(r);
+    private static void addShapes(Entity v, Room room, AABB box, List<VoxelShape> out) {
+        double r = Math.toRadians(v.getYRot()), c = Math.cos(r), s = Math.sin(r);
         double vy = v.getY() + base(v);
         // the query box in the vehicle's frame (a rectangle round its four turned corners)
         double qx0 = 1e9, qx1 = -1e9, qz0 = 1e9, qz1 = -1e9;
@@ -275,7 +275,7 @@ public final class WalkIn {
         double mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
         double wx = v.getX() + mx * c - mz * s, wz = v.getZ() + mx * s + mz * c;
         double ex = hx * Math.abs(c) + hz * Math.abs(s), ez = hx * Math.abs(s) + hz * Math.abs(c);
-        out.add(VoxelShapes.cuboid(wx - ex, y0, wz - ez, wx + ex, y1, wz + ez));
+        out.add(Shapes.box(wx - ex, y0, wz - ez, wx + ex, y1, wz + ez));
     }
 
     // ------------------------------------------------------------------ being inside
@@ -283,10 +283,10 @@ public final class WalkIn {
     /** Is this entity standing (feet) inside the room? */
     public static boolean inside(Entity v, Entity e) {
         Room room = roomOf(v);
-        if (room == null || e.hasVehicle()) {
+        if (room == null || e.isPassenger()) {
             return false;
         }
-        double[] l = toLocal(v, e.getEntityPos());
+        double[] l = toLocal(v, e.position());
         float[] in = room.inner;
         return l[0] > in[0] * P - 0.05 && l[0] < in[3] * P + 0.05 && l[2] > in[2] * P - 0.05 && l[2] < in[5] * P + 0.05
                 && l[1] > in[1] * P - 0.4 && l[1] < in[4] * P - 0.5;
@@ -295,10 +295,10 @@ public final class WalkIn {
     /** Is this entity standing on (in or on top of) the vehicle, so it should ride along? */
     public static boolean onBoard(Entity v, Entity e) {
         Room room = roomOf(v);
-        if (room == null || e.hasVehicle()) {
+        if (room == null || e.isPassenger()) {
             return false;
         }
-        double[] l = toLocal(v, e.getEntityPos());
+        double[] l = toLocal(v, e.position());
         float[] f = room.solid[0];
         float roof = room.inner[4] + 2;
         return l[0] > f[0] * P - 0.1 && l[0] < f[3] * P + 0.1 && l[2] > f[2] * P - 0.1 && l[2] < f[5] * P + 0.1
@@ -308,7 +308,7 @@ public final class WalkIn {
     /** Any walk-in vehicle this entity is standing in or on (for the server's "flying" check). */
     public static boolean standingOnAny(Entity e) {
         for (Entity v : LIVE) {
-            if (!v.isRemoved() && v.getEntityWorld() == e.getEntityWorld() && onBoard(v, e)) {
+            if (!v.isRemoved() && v.level() == e.level() && onBoard(v, e)) {
                 return true;
             }
         }
@@ -320,13 +320,13 @@ public final class WalkIn {
      * 1 the (shut) door, 2 the pantry, 3 the open doorway, 4 nothing (open air: out over the side).
      * Null if the eye isn't inside.
      */
-    public static double[] lookInside(Entity v, Vec3d eye, Vec3d dir) {
+    public static double[] lookInside(Entity v, Vec3 eye, Vec3 dir) {
         Room room = roomOf(v);
         if (room == null) {
             return null;
         }
         double[] o = toLocal(v, eye);
-        Vec3d d = dirToLocal(v, dir);
+        Vec3 d = dirToLocal(v, dir);
         float[] in = room.inner;
         if (o[0] < in[0] * P || o[0] > in[3] * P || o[2] < in[2] * P || o[2] > in[5] * P || o[1] < in[1] * P || o[1] > in[4] * P) {
             return null;
@@ -413,19 +413,19 @@ public final class WalkIn {
     }
 
     /** Where to stand up from an inside seat: in the aisle beside it, on the floor. */
-    public static Vec3d standUpSpot(Entity v, Room room, double seatZ) {
+    public static Vec3 standUpSpot(Entity v, Room room, double seatZ) {
         return standUpSpot(v, room, 0, seatZ);
     }
 
     /** Where to stand up from an inside seat at model x (right +, as seats are stored) and z. */
-    public static Vec3d standUpSpot(Entity v, Room room, double seatX, double seatZ) {
+    public static Vec3 standUpSpot(Entity v, Room room, double seatX, double seatZ) {
         if (room.besideSeat) {
             // open deck: step out in front of the seat (towards the middle), on the deck
             double x = -seatX * 0.4;
             double z = seatZ + (seatZ < -2 ? 0.95 : seatZ > 0.5 ? -0.85 : 0.0);
             return toWorld(v, x, room.inner[1] * P + 0.01, z);
         }
-        double z = MathHelper.clamp(seatZ, room.inner[2] * P + 0.95, room.inner[5] * P - 0.45);
+        double z = Math.clamp(seatZ, room.inner[2] * P + 0.95, room.inner[5] * P - 0.45);
         return toWorld(v, room.aisleX * P, room.inner[1] * P + 0.01, z);
     }
 
@@ -437,12 +437,12 @@ public final class WalkIn {
      */
     public static void carry(Entity v, double ox, double oy, double oz, float oyaw) {
         double dx = v.getX() - ox, dy = v.getY() - oy, dz = v.getZ() - oz;
-        float dyaw = MathHelper.wrapDegrees(v.getYaw() - oyaw);
+        float dyaw = Mth.wrapDegrees(v.getYRot() - oyaw);
         if (dx * dx + dy * dy + dz * dz < 1e-8 && Math.abs(dyaw) < 1e-3) {
             return;
         }
-        for (PlayerEntity p : v.getEntityWorld().getPlayers()) {
-            if (!p.isMainPlayer() || p.hasVehicle()) {
+        for (Player p : v.level().players()) {
+            if (!p.isLocalPlayer() || p.isPassenger()) {
                 continue;
             }
             // was the player on board at the old pose?
@@ -455,12 +455,12 @@ public final class WalkIn {
                     || ly < f[4] * P - 0.35 || ly > (room.inner[4] + 2) * P + 0.4) {
                 continue;
             }
-            Vec3d to = toWorld(v, lx, ly, lz);
-            p.setPosition(to.x, to.y, to.z);
-            p.setYaw(p.getYaw() + dyaw);
-            p.lastYaw += dyaw;
-            p.setHeadYaw(p.getHeadYaw() + dyaw);
-            p.setBodyYaw(p.getBodyYaw() + dyaw);
+            Vec3 to = toWorld(v, lx, ly, lz);
+            p.setPos(to.x, to.y, to.z);
+            p.setYRot(p.getYRot() + dyaw);
+            p.yRotO += dyaw;
+            p.setYHeadRot(p.getYHeadRot() + dyaw);
+            p.setYBodyRot(p.getVisualRotationYInDegrees() + dyaw);
         }
     }
 }

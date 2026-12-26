@@ -1,15 +1,13 @@
 package com.motorworks.client;
 
-import net.minecraft.client.render.RenderLayers;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.motorworks.CarEntity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.LightmapTextureManager;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import org.joml.Matrix4f;
 
 import java.util.List;
@@ -141,15 +139,15 @@ public final class DashScreen {
         float cx = (mx0 + mx1) / 2, cy = my0 + (my1 - my0) * 0.66f;
         float range = 64f;                              // blocks from the car to the map edge (horizontally)
         float k = (mx1 - mx0) / 2 / range;
-        double yaw = Math.toRadians(car.getYaw(tickDelta));
+        double yaw = Math.toRadians(car.getViewYRot(tickDelta));
         double fx = -Math.sin(yaw), fz = Math.cos(yaw);     // car forward in world
         double rx = -fz, rz = fx;                            // car right in world
         double ox = car.getX(), oz = car.getZ();
         float aspect = s.aspect();
-        boolean mine = MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.getVehicle() == car;
+        boolean mine = Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() == car;
         if (RearCamera.showing(car)) {                      // reversing: the backup camera fills the map area
             s.layer = 2;
-            s.image(s.g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(RearCamera.texture())), mx0, my0, mx1, my1,
+            s.image(s.g.consumers().getBuffer(RenderTypes.entityCutout(RearCamera.texture())), mx0, my0, mx1, my1,
                     new float[][]{{0f, 0f}, {1f, 0f}, {1f, 1f}, {0f, 1f}});
             s.layer = 5;
             s.text("REAR", mx0 + 0.02f, my0 + 0.04f, 0.10f, 0xFFFFFFFF);
@@ -163,7 +161,7 @@ public final class DashScreen {
                     double wx = ox + ahead * fx + right * rx, wz = oz + ahead * fz + right * rz;
                     uv[i] = new float[]{(float) ((wx - SatMap.originX()) / SatMap.SIZE), (float) ((wz - SatMap.originZ()) / SatMap.SIZE)};
                 }
-                s.image(s.g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
+                s.image(s.g.consumers().getBuffer(RenderTypes.entityCutout(SatMap.TEXTURE)), mx0, my0, mx1, my1, uv);
             }
             s.layer = 2;
             for (long[] e : ClientRoads.EDGES) {
@@ -273,23 +271,23 @@ public final class DashScreen {
         void image(VertexConsumer ivc, float u0, float v0, float u1, float v1, float[][] uv) {
             float z = r[4] - 0.0015f * (1 + layer);
             float[][] p = {{mxp(u0), myp(v0)}, {mxp(u1), myp(v0)}, {mxp(u1), myp(v1)}, {mxp(u0), myp(v1)}};
-            int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+            int light = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
             for (int i = 0; i < 4; i++) {
-                ivc.vertex(m, p[i][0], p[i][1], z).color(255, 255, 255, 255).texture(uv[i][0], uv[i][1])
-                        .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+                ivc.addVertex(m, p[i][0], p[i][1], z).setColor(255, 255, 255, 255).setUv(uv[i][0], uv[i][1])
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, -1);
             }
             // the picture has its own texture: switch the shared buffer back, or everything after it is drawn with that
-            g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(g.texture()));
+            g.consumers().getBuffer(RenderTypes.entityCutout(g.texture()));
         }
 
         private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float z, int argb) {
-            VertexConsumer vc = g.consumers().getBuffer(RenderLayers.entityCutoutNoCull(g.texture()));      // (asked for each time: text in between closes it)
+            VertexConsumer vc = g.consumers().getBuffer(RenderTypes.entityCutout(g.texture()));      // (asked for each time: text in between closes it)
             int a = (argb >>> 24) & 255, rr = (argb >> 16) & 255, gg = (argb >> 8) & 255, b = argb & 255;
-            int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-            vc.vertex(m, x0, y0, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
-            vc.vertex(m, x1, y1, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
-            vc.vertex(m, x2, y2, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
-            vc.vertex(m, x3, y3, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+            int light = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
+            vc.addVertex(m, x0, y0, z).setColor(rr, gg, b, a).setUv(U0, V0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, -1);
+            vc.addVertex(m, x1, y1, z).setColor(rr, gg, b, a).setUv(U0, V0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, -1);
+            vc.addVertex(m, x2, y2, z).setColor(rr, gg, b, a).setUv(U0, V0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, -1);
+            vc.addVertex(m, x3, y3, z).setColor(rr, gg, b, a).setUv(U0, V0).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(0, 0, -1);
         }
 
         /** A line of the given thickness (display units), clipped to a box. */

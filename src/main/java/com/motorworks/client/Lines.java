@@ -1,10 +1,10 @@
 package com.motorworks.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.Box;
+import net.minecraft.world.phys.AABB;
 
 /** Outlined boxes for the fuel line and road tools. */
 @Environment(EnvType.CLIENT)
@@ -14,7 +14,7 @@ final class Lines {
     private Lines() {
     }
 
-    static void box(MatrixStack ms, VertexConsumer vc, Box b, float r, float g, float bl, float a) {
+    static void box(PoseStack ms, VertexConsumer vc, AABB b, float r, float g, float bl, float a) {
         double[][] c = {{b.minX, b.maxX}, {b.minY, b.maxY}, {b.minZ, b.maxZ}};
         for (int axis = 0; axis < 3; axis++) {
             int u = (axis + 1) % 3, v = (axis + 2) % 3;
@@ -24,8 +24,8 @@ final class Lines {
                     p[axis] = c[axis][end];
                     p[u] = c[u][i & 1];
                     p[v] = c[v][i >> 1];
-                    vc.vertex(ms.peek().getPositionMatrix(), (float) p[0], (float) p[1], (float) p[2]).color(r, g, bl, a)
-                            .normal(ms.peek(), axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0).lineWidth(WIDTH);
+                    vc.addVertex(ms.last().pose(), (float) p[0], (float) p[1], (float) p[2]).setColor(r, g, bl, a)
+                            .setNormal(ms.last(), axis == 0 ? 1 : 0, axis == 1 ? 1 : 0, axis == 2 ? 1 : 0).setLineWidth(WIDTH);
                 }
             }
         }

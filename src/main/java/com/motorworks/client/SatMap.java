@@ -1,24 +1,23 @@
 package com.motorworks.client;
 
 import com.motorworks.mc.Ids;
+import com.mojang.blaze3d.platform.NativeImage;
 import com.motorworks.CarEntity;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.MapColor;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.fluid.FluidState;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.MapColor;
 
 /**
  * The satellite view behind the GPS: a top-down picture of the world around you, coloured like a vanilla map
@@ -38,8 +37,8 @@ public final class SatMap {
     private static final Long2ObjectOpenHashMap<int[]> CACHE = new Long2ObjectOpenHashMap<>();
     private static final Long2LongOpenHashMap AGE = new Long2LongOpenHashMap();
     private static final LongArrayList CHANGED = new LongArrayList();
-    private static NativeImageBackedTexture texture;
-    private static ClientWorld world;
+    private static LiveTexture texture;
+    private static ClientLevel world;
     private static int originX = Integer.MIN_VALUE, originZ = Integer.MIN_VALUE;   // world block at texture (0,0)
     private static boolean fullBlit;
     private static long ticks;
@@ -66,13 +65,13 @@ public final class SatMap {
         return texture != null && originX != Integer.MIN_VALUE;
     }
 
-    static void tick(MinecraftClient client) {
+    static void tick(Minecraft client) {
         ticks++;
-        if (client.world == null || client.player == null) {
+        if (client.level == null || client.player == null) {
             return;
         }
-        if (client.world != world) {                 // new world or dimension: forget everything
-            world = client.world;
+        if (client.level != world) {                 // new world or dimension: forget everything
+            world = client.level;
             CACHE.clear();
             AGE.clear();
             CHANGED.clear();
@@ -86,8 +85,7 @@ public final class SatMap {
         }
         wanted--;
         if (texture == null) {
-            texture = new NativeImageBackedTexture(() -> "motorworks", new NativeImage(SIZE, SIZE, true));
-            client.getTextureManager().registerTexture(TEXTURE, texture);
+            texture = new LiveTexture(TEXTURE, SIZE, SIZE);
             fullBlit = true;
         }
 
@@ -101,8 +99,8 @@ public final class SatMap {
         }
 
         // scan loaded chunks from the player outwards: new ones first, then refresh nearby ones now and then
-        ChunkPos cp = client.player.getChunkPos();
-        int radius = Math.min(client.options.getViewDistance().getValue(), 16);
+        ChunkPos cp = client.player.chunkPosition();
+        int radius = Math.min(client.options.renderDistance().get(), 16);
         int budget = 12;
         for (int r = 0; r <= radius && budget > 0; r++) {
             for (int dx = -r; dx <= r && budget > 0; dx++) {
@@ -110,15 +108,15 @@ public final class SatMap {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) {
                         continue;
                     }
-                    int cx = cp.x + dx, cz = cp.z + dz;
-                    long key = ChunkPos.toLong(cx, cz);
+                    int cx = cp.x() + dx, cz = cp.z() + dz;
+                    long key = ChunkPos.pack(cx, cz);
                     boolean seen = AGE.containsKey(key);
                     long age = seen ? AGE.get(key) : 0L;
                     boolean stale = !seen || (r <= 3 && ticks - age > 200) || ticks - age > 1200;
-                    if (!stale || !world.getChunkManager().isChunkLoaded(cx, cz)) {
+                    if (!stale || !world.getChunkSource().hasChunk(cx, cz)) {
                         continue;
                     }
-                    WorldChunk chunk = world.getChunk(cx, cz);
+                    LevelChunk chunk = world.getChunk(cx, cz);
                     if (chunk == null || chunk.isEmpty()) {
                         continue;
                     }
@@ -130,7 +128,7 @@ public final class SatMap {
             }
         }
         if (CACHE.size() > MAX_CHUNKS) {            // forget the oldest far-away chunks
-            CACHE.keySet().removeIf(k -> Math.abs(ChunkPos.getPackedX(k) - cp.x) > 96 || Math.abs(ChunkPos.getPackedZ(k) - cp.z) > 96);
+            CACHE.keySet().removeIf(k -> Math.abs(ChunkPos.getX(k) - cp.x()) > 96 || Math.abs(ChunkPos.getZ(k) - cp.z()) > 96);
             AGE.keySet().retainAll(CACHE.keySet());
         }
 
@@ -140,7 +138,7 @@ public final class SatMap {
     }
 
     private static void blit() {
-        NativeImage img = texture.getImage();
+        NativeImage img = texture.getPixels();
         if (img == null) {
             return;
         }
@@ -149,7 +147,7 @@ public final class SatMap {
             int c0x = originX >> 4, c0z = originZ >> 4;
             for (int cx = c0x; cx < c0x + SIZE / 16; cx++) {
                 for (int cz = c0z; cz < c0z + SIZE / 16; cz++) {
-                    int[] px = CACHE.get(ChunkPos.toLong(cx, cz));
+                    int[] px = CACHE.get(ChunkPos.pack(cx, cz));
                     if (px != null) {
                         put(img, cx, cz, px);
                     }
@@ -161,7 +159,7 @@ public final class SatMap {
                 long k = CHANGED.getLong(i);
                 int[] px = CACHE.get(k);
                 if (px != null) {
-                    put(img, ChunkPos.getPackedX(k), ChunkPos.getPackedZ(k), px);
+                    put(img, ChunkPos.getX(k), ChunkPos.getZ(k), px);
                 }
             }
         }
@@ -176,30 +174,30 @@ public final class SatMap {
         }
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                img.setColor(bx + x, bz + z, px[z * 16 + x]);
+                img.setPixelABGR(bx + x, bz + z, px[z * 16 + x]);
             }
         }
     }
 
     /** One chunk's 16x16 pixels (ABGR), shaded by height against the block to the north like a vanilla map. */
-    private static int[] scan(WorldChunk chunk) {
+    private static int[] scan(LevelChunk chunk) {
         int[] out = new int[256];
         int[] height = new int[256];
         MapColor[] colors = new MapColor[256];
         int[] depth = new int[256];
-        BlockPos.Mutable pos = new BlockPos.Mutable();
-        int bottom = chunk.getBottomY();
-        int baseX = chunk.getPos().getStartX(), baseZ = chunk.getPos().getStartZ();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int bottom = chunk.getMinY();
+        int baseX = chunk.getPos().getMinBlockX(), baseZ = chunk.getPos().getMinBlockZ();
         for (int z = 0; z < 16; z++) {
             for (int x = 0; x < 16; x++) {
-                int y = chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z);
-                MapColor color = MapColor.CLEAR;
+                int y = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+                MapColor color = MapColor.NONE;
                 BlockState state = null;
                 while (y >= bottom) {
                     pos.set(baseX + x, y, baseZ + z);
                     state = chunk.getBlockState(pos);
                     color = state.getMapColor(chunk, pos);
-                    if (color != MapColor.CLEAR) {
+                    if (color != MapColor.NONE) {
                         break;
                     }
                     y--;
@@ -226,12 +224,12 @@ public final class SatMap {
             for (int x = 0; x < 16; x++) {
                 int i = z * 16 + x;
                 MapColor c = colors[i];
-                if (c == MapColor.CLEAR) {
+                if (c == MapColor.NONE) {
                     out[i] = UNKNOWN;
                     continue;
                 }
                 MapColor.Brightness b;
-                if (c == MapColor.WATER_BLUE) {
+                if (c == MapColor.WATER) {
                     int d = depth[i];
                     b = d < 2 ? MapColor.Brightness.HIGH : d < 5 ? MapColor.Brightness.NORMAL : MapColor.Brightness.LOW;
                 } else {
@@ -239,7 +237,7 @@ public final class SatMap {
                     int diff = height[i] - north;
                     b = diff > 0 ? MapColor.Brightness.HIGH : diff < 0 ? MapColor.Brightness.LOW : MapColor.Brightness.NORMAL;
                 }
-                out[i] = c.getRenderColor(b);
+                out[i] = c.calculateARGBColor(b);
             }
         }
         return out;

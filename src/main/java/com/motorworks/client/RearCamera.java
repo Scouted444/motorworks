@@ -5,10 +5,10 @@ import com.motorworks.CarSpec;
 import com.motorworks.CarType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The backup camera in modern cars. While you reverse, a camera on the boot lid looks back and down, and its picture is
@@ -39,10 +39,10 @@ public final class RearCamera {
 
     /** Called at the start of every frame, before the world is drawn. */
     public static void beforeFrame(float tickDelta) {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         CarEntity c = client.player != null && client.player.getVehicle() instanceof CarEntity v
                 && v.getControllingPassenger() == client.player && CarSpec.hasScreen(v.getSpec()) ? v : null;
-        if (c == null || client.world == null) {
+        if (c == null || client.level == null) {
             linger = 0;
             car = null;
             return;
@@ -59,20 +59,20 @@ public final class RearCamera {
         SoftCamera.update(client, cameraPos(tickDelta), yaw(tickDelta), pitch());
     }
 
-    private static Vec3d cameraPos(float tickDelta) {
+    private static Vec3 cameraPos(float tickDelta) {
         float[] w = CarModels.wheelSpec(car.getCarType());
         double back = w[4] - w[0] - 0.62;               // just past the rear bumper
-        Vec3d local = new Vec3d(0, 0.95 + car.rideOffset(), back);
-        float pitch = net.minecraft.util.math.MathHelper.lerp(tickDelta, car.prevBodyPitch, car.bodyPitch);
-        float roll = net.minecraft.util.math.MathHelper.lerp(tickDelta, car.prevBodyRoll, car.bodyRoll);
-        float yaw = car.getYaw(tickDelta);
-        Vec3d off = CarEntity.toWorldOffset(local, yaw, pitch, roll);
-        return car.getLerpedPos(tickDelta).add(off);
+        Vec3 local = new Vec3(0, 0.95 + car.rideOffset(), back);
+        float pitch = net.minecraft.util.Mth.lerp(tickDelta, car.prevBodyPitch, car.bodyPitch);
+        float roll = net.minecraft.util.Mth.lerp(tickDelta, car.prevBodyRoll, car.bodyRoll);
+        float yaw = car.getViewYRot(tickDelta);
+        Vec3 off = CarEntity.toWorldOffset(local, yaw, pitch, roll);
+        return car.getPosition(tickDelta).add(off);
     }
 
     /** The camera looks backwards and down at the ground behind the car. */
     public static float yaw(float tickDelta) {
-        return car.getYaw(tickDelta) + 180f;
+        return car.getViewYRot(tickDelta) + 180f;
     }
 
     public static float pitch() {
@@ -80,25 +80,25 @@ public final class RearCamera {
     }
 
     /** Your screen: the camera picture top-centre, mirrored, with green/yellow/red parking guide lines. */
-    public static void renderHud(DrawContext ctx) {
-        MinecraftClient client = MinecraftClient.getInstance();
+    public static void renderHud(GuiGraphicsExtractor ctx) {
+        Minecraft client = Minecraft.getInstance();
         if (car == null || linger <= 0) {
             return;
         }
-        int sw = ctx.getScaledWindowWidth();
+        int sw = ctx.guiWidth();
         int w = Math.min(200, sw / 3), h = w * 9 / 16, x = (sw - w) / 2, y = 6;
         ctx.fill(x - 2, y - 2, x + w + 2, y + h + 12, 0xE0101014);
         if (SoftCamera.ready()) {
-            ctx.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, SoftCamera.TEXTURE, x, y, 0f, 0f, w, h, SoftCamera.W, SoftCamera.H, SoftCamera.W, SoftCamera.H);
+            ctx.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, SoftCamera.TEXTURE, x, y, 0f, 0f, w, h, SoftCamera.W, SoftCamera.H, SoftCamera.W, SoftCamera.H);
             guides(ctx, x, y, w, h);
         } else {
-            ctx.drawCenteredTextWithShadow(client.textRenderer, "Starting camera...", sw / 2, y + h / 2 - 4, 0xFFAAAAAA);
+            ctx.centeredText(client.font, "Starting camera...", sw / 2, y + h / 2 - 4, 0xFFAAAAAA);
         }
-        ctx.drawCenteredTextWithShadow(client.textRenderer, "REAR CAMERA", sw / 2, y + h + 2, 0xFFFFFFFF);
+        ctx.centeredText(client.font, "REAR CAMERA", sw / 2, y + h + 2, 0xFFFFFFFF);
     }
 
     /** Guide lines that narrow towards the distance: red close, yellow, then green. */
-    private static void guides(DrawContext ctx, int x, int y, int w, int h) {
+    private static void guides(GuiGraphicsExtractor ctx, int x, int y, int w, int h) {
         int[] colors = {0xFFFF4040, 0xFFFFD040, 0xFF40FF60};
         for (int band = 0; band < 3; band++) {
             float t0 = 1f - band / 3f, t1 = 1f - (band + 1) / 3f;

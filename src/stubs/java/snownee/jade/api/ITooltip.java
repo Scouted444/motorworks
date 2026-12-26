@@ -1,8 +1,8 @@
 package snownee.jade.api;
 
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 
 public interface ITooltip {
-    default void add(Text text) {
+    default void add(Component text) {
     }
 }

@@ -1,13 +1,12 @@
 package com.motorworks;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import java.util.List;
 
 /**
@@ -18,8 +17,8 @@ public final class Smash {
     private Smash() {
     }
 
-    static void blocks(ServerPlayerEntity player, List<BlockPos> list) {
-        ServerWorld world = player.getEntityWorld();
+    static void blocks(ServerPlayer player, List<BlockPos> list) {
+        ServerLevel world = player.level();
         boolean allowed = player.getVehicle() instanceof CarEntity car && car.getControllingPassenger() == player
                 && MotorRules.on(world, MotorRules.CAR_SMASH);
         for (BlockPos pos : list) {
@@ -27,19 +26,19 @@ public final class Smash {
             if (state.isAir()) {
                 continue;
             }
-            if (!allowed || !(state.isIn(CarEntity.SMASHABLE) || state.isIn(CarEntity.FLIMSY)) || pos.getSquaredDistance(player.getEntityPos()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
-                player.networkHandler.sendPacket(new BlockUpdateS2CPacket(world, pos));     // no it didn't: put it back
+            if (!allowed || !(state.is(CarEntity.SMASHABLE) || state.is(CarEntity.FLIMSY)) || pos.distToCenterSqr(player.position()) > 12 * 12 || !mayBreak(world, player, pos, state)) {
+                player.connection.send(new ClientboundBlockUpdatePacket(world, pos));     // no it didn't: put it back
                 continue;
             }
             BlockEntity be = world.getBlockEntity(pos);
-            world.breakBlock(pos, true, player);
+            world.destroyBlock(pos, true, player);
             PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(world, player, pos, state, be);
         }
     }
 
     /** Whether this player could break the block by hand here, asking the same questions the game (and claim mods) ask. */
-    public static boolean mayBreak(ServerWorld world, ServerPlayerEntity player, BlockPos pos, BlockState state) {
-        if (!world.canEntityModifyAt(player, pos) || player.isSpectator() || !player.canModifyBlocks()) {
+    public static boolean mayBreak(ServerLevel world, ServerPlayer player, BlockPos pos, BlockState state) {
+        if (!world.mayInteract(player, pos) || player.isSpectator() || !player.mayBuild()) {
             return false;
         }
         BlockEntity be = world.getBlockEntity(pos);

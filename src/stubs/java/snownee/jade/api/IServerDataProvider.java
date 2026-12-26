@@ -1,7 +1,7 @@
 package snownee.jade.api;
 
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.CompoundTag;
 
 public interface IServerDataProvider<T extends Accessor<?>> extends IJadeProvider {
-    void appendServerData(NbtCompound data, T accessor);
+    void appendServerData(CompoundTag data, T accessor);
 }

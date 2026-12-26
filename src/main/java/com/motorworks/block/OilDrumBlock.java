@@ -1,53 +1,50 @@
 package com.motorworks.block;
 
-import net.minecraft.storage.WriteView;
-import net.minecraft.storage.ReadView;
 import com.motorworks.mc.Saves;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.BlockHitResult;
 import com.motorworks.mc.Data;
 import com.motorworks.fuel.Fuel;
 import com.motorworks.fuel.FuelStore;
 import com.motorworks.fuel.FuelUse;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.WorldView;
-import net.minecraft.world.World;
 
 /** A 200-litre drum. Fill it and empty it by hand, by pipe or by hopper-fed machines; it keeps its fuel when you pick it up. */
-public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
+public class OilDrumBlock extends FacingBlock implements EntityBlock {
     public static final double CAPACITY = 200;
 
-    public OilDrumBlock(Settings settings) {
-        super(settings, Shapes.box(1.5, 0, 1.5, 14.5, 16, 14.5));
+    public OilDrumBlock(Properties settings) {
+        super(settings, Boxes.box(1.5, 0, 1.5, 14.5, 16, 14.5));
     }
 
     @Override
-    public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new Entity(pos, state);
     }
 
     @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (Data.of(stack) != null && world.getBlockEntity(pos) instanceof Entity be) {
-            be.setFuel(Data.of(stack).getDouble("Fuel", 0.0));
+            be.setFuel(Data.of(stack).getDoubleOr("Fuel", 0.0));
         }
     }
 
     @Override
-    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state, boolean data) {
-        ItemStack s = super.getPickStack(world, pos, state, data);
+    public ItemStack getCloneItemStack(LevelReader world, BlockPos pos, BlockState state, boolean data) {
+        ItemStack s = super.getCloneItemStack(world, pos, state, data);
         if (world.getBlockEntity(pos) instanceof Entity be && be.fuel > 0) {
             Data.putDouble(s, "Fuel", be.fuel);
         }
@@ -56,37 +53,37 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
         return use(state, world, pos, player, hand, hit);
     }
 
-    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND) {
-            return ActionResult.PASS;
+    private InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
         }
-        if (world.isClient()) {
-            return player.getStackInHand(hand).getItem() instanceof net.minecraft.item.BlockItem ? ActionResult.PASS : ActionResult.SUCCESS;
+        if (world.isClientSide()) {
+            return player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem ? InteractionResult.PASS : InteractionResult.SUCCESS;
         }
         if (!(world.getBlockEntity(pos) instanceof Entity be)) {
-            return ActionResult.PASS;
+            return InteractionResult.PASS;
         }
         String said = FuelUse.hand(world, pos, player, hand, be);
-        if (said == null && player.getStackInHand(hand).getItem() instanceof net.minecraft.item.BlockItem) {
-            return ActionResult.PASS;
+        if (said == null && player.getItemInHand(hand).getItem() instanceof net.minecraft.world.item.BlockItem) {
+            return InteractionResult.PASS;
         }
-        player.sendMessage(Text.literal(said != null && !said.isEmpty() ? said : "Fuel drum: " + Fuel.format(be.fuel) + " / " + (int) CAPACITY + " L"), true);
-        return ActionResult.SUCCESS;
+        player.sendOverlayMessage(Component.literal(said != null && !said.isEmpty() ? said : "Fuel drum: " + Fuel.format(be.fuel) + " / " + (int) CAPACITY + " L"));
+        return InteractionResult.SUCCESS;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public boolean hasComparatorOutput(BlockState state) {
+    public boolean hasAnalogOutputSignal(BlockState state) {
         return true;
     }
 
     @Override
     @SuppressWarnings("deprecation")
-    public int getComparatorOutput(BlockState state, World world, BlockPos pos, net.minecraft.util.math.Direction side) {
+    public int getAnalogOutputSignal(BlockState state, Level world, BlockPos pos, net.minecraft.core.Direction side) {
         return world.getBlockEntity(pos) instanceof Entity be ? be.comparator() : 0;
     }
 
@@ -110,22 +107,22 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
         @Override
         public void setFuel(double litres) {
             fuel = Math.max(0, Math.min(CAPACITY, litres));
-            markDirty();                                        // (tells comparators too)
+            setChanged();                                        // (tells comparators too)
         }
 
         @Override
-        protected void writeData(WriteView view) {
-            NbtCompound nbt = new NbtCompound();
-            super.writeData(view);
+        protected void saveAdditional(ValueOutput view) {
+            CompoundTag nbt = new CompoundTag();
+            super.saveAdditional(view);
             nbt.putDouble("Fuel", fuel);
             Saves.close(view, nbt);
         }
 
         @Override
-        protected void readData(ReadView view) {
-            NbtCompound nbt = Saves.open(view);
-            super.readData(view);
-            fuel = nbt.getDouble("Fuel", 0.0);
+        protected void loadAdditional(ValueInput view) {
+            CompoundTag nbt = Saves.open(view);
+            super.loadAdditional(view);
+            fuel = nbt.getDoubleOr("Fuel", 0.0);
         }
     }
 }

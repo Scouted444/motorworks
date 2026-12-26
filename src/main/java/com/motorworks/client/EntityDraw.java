@@ -1,15 +1,14 @@
 package com.motorworks.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.state.EntityRenderState;
-import net.minecraft.client.render.state.CameraRenderState;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.Entity;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.world.entity.Entity;
 
 /** An entity renderer that draws straight from the entity, through a {@link Batch}. */
 @Environment(EnvType.CLIENT)
@@ -19,11 +18,16 @@ abstract class EntityDraw<T extends Entity> extends EntityRenderer<T, EntityDraw
         float yaw, delta;
     }
 
-    EntityDraw(EntityRendererFactory.Context context) {
+    EntityDraw(EntityRendererProvider.Context context) {
         super(context);
     }
 
-    abstract void render(T entity, float yaw, float tickDelta, MatrixStack ms, VertexConsumerProvider vcp, int light);
+    static <T extends Entity> void register(net.minecraft.world.entity.EntityType<T> type, EntityRendererProvider<T> made) {
+        net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER,
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), (EntityRendererProvider<T>) ctx -> made.create(ctx));        // (each needs an object of its own)
+    }
+
+    abstract void render(T entity, float yaw, float tickDelta, PoseStack ms, Layers vcp, int light);
 
     @Override
     public State<T> createRenderState() {
@@ -31,18 +35,18 @@ abstract class EntityDraw<T extends Entity> extends EntityRenderer<T, EntityDraw
     }
 
     @Override
-    public void updateRenderState(T entity, State<T> state, float delta) {
-        super.updateRenderState(entity, state, delta);
+    public void extractRenderState(T entity, State<T> state, float delta) {
+        super.extractRenderState(entity, state, delta);
         state.entity = entity;
         state.delta = delta;
-        state.yaw = entity.getLerpedYaw(delta);
+        state.yaw = entity.getYRot(delta);
     }
 
     @Override
-    public void render(State<T> s, MatrixStack ms, OrderedRenderCommandQueue queue, CameraRenderState camera) {
+    public void submit(State<T> s, PoseStack ms, SubmitNodeCollector queue, CameraRenderState camera) {
         Batch batch = new Batch(queue);
-        render(s.entity, s.yaw, s.delta, ms, batch, s.light);
+        render(s.entity, s.yaw, s.delta, ms, batch, s.lightCoords);
         batch.send();
-        super.render(s, ms, queue, camera);
+        super.submit(s, ms, queue, camera);
     }
 }

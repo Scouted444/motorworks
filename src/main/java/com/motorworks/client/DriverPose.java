@@ -4,10 +4,10 @@ import com.motorworks.CarEntity;
 import com.motorworks.CarType;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 
 /**
  * Arm poses for people sitting in a Motorworks car. Each arm is aimed from the shoulder at a real point on the car:
@@ -47,7 +47,7 @@ public final class DriverPose {
         }
         double[] seat = car.getCarType().seats[car.seatOf(rider)];
         float fx = (float) -seat[0], fy = (float) seat[2], fz = (float) seat[1];
-        float yaw = bodyYawOffset * MathHelper.RADIANS_PER_DEGREE;
+        float yaw = bodyYawOffset * Mth.DEG_TO_RAD;
         return new Arm[]{aim(t[0], fx, fy, fz, -SHOULDER_X, yaw), aim(t[1], fx, fy, fz, SHOULDER_X, yaw)};
     }
 
@@ -71,40 +71,40 @@ public final class DriverPose {
             return new float[][]{{fx - 0.14f, fy + 0.70f, fz + 0.34f}, {fx + 0.14f, fy + 0.70f, fz + 0.34f}};
         }
         float[] c = CarModels.controls(type);
-        float steer = MathHelper.lerp(partial, car.prevVisualSteer, car.visualSteer);
-        float a = MathHelper.clamp(steer * 4f, -100f, 100f) * MathHelper.RADIANS_PER_DEGREE;
-        float tilt = c[3] * MathHelper.RADIANS_PER_DEGREE;
+        float steer = Mth.lerp(partial, car.prevVisualSteer, car.visualSteer);
+        float a = Math.clamp(steer * 4f, -100f, 100f) * Mth.DEG_TO_RAD;
+        float tilt = c[3] * Mth.DEG_TO_RAD;
         // grip points on the rim (wheel plane faces the driver, tilted back by the column angle)
-        float[] right = rim(c, -RIM * MathHelper.cos(a), RIM * MathHelper.sin(a), tilt, lift);
-        float[] left = rim(c, RIM * MathHelper.cos(a), -RIM * MathHelper.sin(a), tilt, lift);
+        float[] right = rim(c, -RIM * Mth.cos(a), RIM * Mth.sin(a), tilt, lift);
+        float[] left = rim(c, RIM * Mth.cos(a), -RIM * Mth.sin(a), tilt, lift);
         if (car.shiftAnim > 0) {
             float t = 1f - (car.shiftAnim - partial) / CarEntity.SHIFT_ANIM_TICKS;
-            float reach = MathHelper.sin(MathHelper.clamp(t, 0f, 1f) * MathHelper.PI);
+            float reach = Mth.sin(Math.clamp(t, 0f, 1f) * Mth.PI);
             float[] knob = {0f, c[4] + 0.03f + lift, c[5]};
-            right = new float[]{MathHelper.lerp(reach, right[0], knob[0]), MathHelper.lerp(reach, right[1], knob[1]),
-                    MathHelper.lerp(reach, right[2], knob[2])};
+            right = new float[]{Mth.lerp(reach, right[0], knob[0]), Mth.lerp(reach, right[1], knob[1]),
+                    Mth.lerp(reach, right[2], knob[2])};
         }
         return new float[][]{right, left};
     }
 
     private static float[] rim(float[] c, float x, float y, float tilt, float lift) {
-        return new float[]{c[0] + x, c[1] + lift + y * MathHelper.cos(tilt), c[2] - y * MathHelper.sin(tilt)};
+        return new float[]{c[0] + x, c[1] + lift + y * Mth.cos(tilt), c[2] - y * Mth.sin(tilt)};
     }
 
     /** Aims one arm from its shoulder at a target (car space), returning model-part angles. */
     private static Arm aim(float[] target, float fx, float fy, float fz, float shoulderX, float bodyYaw) {
         // target relative to the feet, turned into the rider's body frame
         float tx = target[0] - fx, ty = target[1] - fy, tz = target[2] - fz;
-        float cs = MathHelper.cos(bodyYaw), sn = MathHelper.sin(bodyYaw);
+        float cs = Mth.cos(bodyYaw), sn = Mth.sin(bodyYaw);
         float bx = tx * cs + tz * sn, bz = -tx * sn + tz * cs;
         float dx = bx - shoulderX, dy = ty - SHOULDER_Y, dz = bz;
-        float len = MathHelper.sqrt(dx * dx + dy * dy + dz * dz);
+        float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
         if (len < 1e-4f) {
             return new Arm(0f, 0f, 1f);
         }
         // model space: x the same, y points down, z points backwards
         float mx = dx / len, my = -dy / len, mz = -dz / len;
-        float pitch = -(float) Math.acos(MathHelper.clamp(my, -1f, 1f));
+        float pitch = -(float) Math.acos(Math.clamp(my, -1f, 1f));
         float yaw = (float) Math.atan2(-mx, -mz);
         return new Arm(pitch, yaw, len / HAND);
     }
@@ -114,10 +114,10 @@ public final class DriverPose {
         if (!(entity.getVehicle() instanceof CarEntity car) || car.getCarType().straddle()) {
             return;
         }
-        float partial = MathHelper.fractionalPart(animationProgress);
-        float carYaw = car.getYaw(partial);
-        float bodyYaw = MathHelper.lerpAngleDegrees(partial, entity.lastBodyYaw, entity.bodyYaw);
-        Arm[] arms = solve(car, entity, partial, MathHelper.wrapDegrees(bodyYaw - carYaw));
+        float partial = Mth.frac(animationProgress);
+        float carYaw = car.getViewYRot(partial);
+        float bodyYaw = Mth.rotLerp(partial, entity.yBodyRotO, entity.yBodyRot);
+        Arm[] arms = solve(car, entity, partial, Mth.wrapDegrees(bodyYaw - carYaw));
         if (arms == null) {
             return;
         }
@@ -126,8 +126,8 @@ public final class DriverPose {
     }
 
     private static void set(ModelPart part, Arm arm) {
-        part.pitch = arm.pitch();
-        part.yaw = arm.yaw();
-        part.roll = 0f;
+        part.xRot = arm.pitch();
+        part.yRot = arm.yaw();
+        part.zRot = 0f;
     }
 }

@@ -1,26 +1,26 @@
 package com.motorworks.mc;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.item.Item;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Since 1.21.2 blocks and items must be told their own id before they are made. */
 public final class Reg {
     private Reg() {
     }
 
-    public static Item.Settings item(Identifier id) {
-        return new Item.Settings().registryKey(RegistryKey.of(RegistryKeys.ITEM, id));
+    public static Item.Properties item(Identifier id) {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
     }
 
-    public static Item.Settings blockItem(Identifier id) {
-        return item(id).useBlockPrefixedTranslationKey();
+    public static Item.Properties blockItem(Identifier id) {
+        return item(id).useBlockDescriptionPrefix();
     }
 
     /** A block's own copy of some settings. */
-    public static AbstractBlock.Settings block(Identifier id, AbstractBlock.Settings settings) {
-        return settings.registryKey(RegistryKey.of(RegistryKeys.BLOCK, id));
+    public static BlockBehaviour.Properties block(Identifier id, BlockBehaviour.Properties settings) {
+        return settings.setId(ResourceKey.create(Registries.BLOCK, id));
     }
 }

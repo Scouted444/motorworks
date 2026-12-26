@@ -1,22 +1,22 @@
 package com.motorworks.mixin.client;
 
 import com.motorworks.client.Headlights;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.BlockRenderView;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockAndLightGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Headlight beams brighten the blocks they fall on. */
-@Mixin(WorldRenderer.class)
+@Mixin(LightCoordsUtil.class)
 public abstract class WorldRendererMixin {
-    @Inject(method = "getLightmapCoordinates(Lnet/minecraft/client/render/WorldRenderer$BrightnessGetter;Lnet/minecraft/world/BlockRenderView;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)I",
+    @Inject(method = "getLightCoords(Lnet/minecraft/util/LightCoordsUtil$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I",
             at = @At("RETURN"), cancellable = true)
-    private static void motorworks$headlights(WorldRenderer.BrightnessGetter getter, BlockRenderView world, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (Headlights.any() && !state.isOpaqueFullCube()) {
+    private static void motorworks$headlights(LightCoordsUtil.BrightnessGetter getter, BlockAndLightGetter world, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
+        if (Headlights.any() && !state.isSolidRender()) {
             int was = cir.getReturnValueI(), now = Headlights.mix(was, pos);
             if (now != was) {
                 cir.setReturnValue(now);

@@ -2,8 +2,7 @@ package com.motorworks.client;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.math.BlockPos;
-
+import net.minecraft.core.BlockPos;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
