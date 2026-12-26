@@ -1,5 +1,7 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
+import com.motorworks.mc.Ids;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -1011,20 +1013,20 @@ public class CarEntity extends Entity implements HasCargo {
 
     public ItemStack toStack() {
         ItemStack stack = new ItemStack(carType.item);
-        stack.getOrCreateNbt().putInt("Color", getColor());
-        stack.getOrCreateNbt().putInt("Spec", getSpec());
-        stack.getOrCreateNbt().putDouble("Fuel", getFuel());
+        Data.putInt(stack, "Color", getColor());
+        Data.putInt(stack, "Spec", getSpec());
+        Data.putDouble(stack, "Fuel", getFuel());
         if (getCondition() < 100f) {
-            stack.getOrCreateNbt().putFloat("Condition", getCondition());
+            Data.putFloat(stack, "Condition", getCondition());
         }
         if (!this.dataTracker.get(PLATE).isEmpty()) {
-            stack.getOrCreateNbt().putString("Plate", this.dataTracker.get(PLATE));
+            Data.putString(stack, "Plate", this.dataTracker.get(PLATE));
         }
         if (getPlateStyle() != 0) {
-            stack.getOrCreateNbt().putInt("PlateStyle", getPlateStyle());
+            Data.putInt(stack, "PlateStyle", getPlateStyle());
         }
         if (hasCustomName()) {
-            stack.setCustomName(getCustomName());
+            Data.name(stack, getCustomName());
         }
         return stack;
     }
@@ -2323,7 +2325,7 @@ public class CarEntity extends Entity implements HasCargo {
     }
 
     public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> CUSHIONING = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "cushioning"));
+            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("cushioning"));
 
     /** Is it a tyre wall (or something as soft) it has just hit? */
     private boolean softWall(Vec3d vel) {
@@ -2340,10 +2342,10 @@ public class CarEntity extends Entity implements HasCargo {
     // ------------------------------------------------------------------ smashing through things
 
     public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> SMASHABLE = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "smashable"));
+            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("smashable"));
     /** Cones and the like: a nudge is enough. */
     public static final net.minecraft.registry.tag.TagKey<net.minecraft.block.Block> FLIMSY = net.minecraft.registry.tag.TagKey.of(
-            net.minecraft.registry.RegistryKeys.BLOCK, new net.minecraft.util.Identifier(Motorworks.MOD_ID, "flimsy"));
+            net.minecraft.registry.RegistryKeys.BLOCK, Ids.of("flimsy"));
     /** Slowest speed that goes through a breakable block, blocks per tick. */
     public static final double SMASH_SPEED = 0.35;
 

@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -30,18 +31,18 @@ public class PortableCdPlayerItem extends Item {
     }
 
     public static String slot(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         return nbt != null ? nbt.getString("Cd") : "";
     }
 
     public static boolean playing(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         return nbt != null && nbt.getBoolean("Playing") && !slot(stack).isEmpty();
     }
 
     /** Bumped on every play, so pressing play after the end starts the song again. */
     public static int session(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         return nbt != null ? nbt.getInt("Session") : 0;
     }
 
@@ -54,12 +55,11 @@ public class PortableCdPlayerItem extends Item {
         Hand other = hand == Hand.MAIN_HAND ? Hand.OFF_HAND : Hand.MAIN_HAND;
         ItemStack disc = user.getStackInHand(other);
         String insert = CdItem.toSlot(disc);
-        NbtCompound nbt = stack.getOrCreateNbt();
         if (user.isSneaking()) {
             if (!slot(stack).isEmpty()) {
                 give(user, CdItem.fromSlot(slot(stack)));
-                nbt.putString("Cd", "");
-                nbt.putBoolean("Playing", false);
+                Data.putString(stack, "Cd", "");
+                Data.putBoolean(stack, "Playing", false);
                 user.sendMessage(Text.literal("Ejected"), true);
                 click(world, user);
             }
@@ -71,16 +71,16 @@ public class PortableCdPlayerItem extends Item {
             if (!old.isEmpty()) {
                 give(user, CdItem.fromSlot(old));
             }
-            nbt.putString("Cd", insert);
-            nbt.putBoolean("Playing", true);
-            nbt.putInt("Session", session(stack) + 1);
+            Data.putString(stack, "Cd", insert);
+            Data.putBoolean(stack, "Playing", true);
+            Data.putInt(stack, "Session", session(stack) + 1);
             user.sendMessage(Text.literal("Now playing: " + CdItem.slotTitle(insert)), true);
             click(world, user);
         } else if (!slot(stack).isEmpty()) {
-            boolean now = !nbt.getBoolean("Playing");
-            nbt.putBoolean("Playing", now);
+            boolean now = !playing(stack);
+            Data.putBoolean(stack, "Playing", now);
             if (now) {
-                nbt.putInt("Session", session(stack) + 1);
+                Data.putInt(stack, "Session", session(stack) + 1);
             }
             user.sendMessage(Text.literal(now ? "Playing: " + CdItem.slotTitle(slot(stack)) : "Stopped"), true);
             click(world, user);

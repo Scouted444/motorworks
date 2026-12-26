@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,12 +23,12 @@ public class CdItem extends Item {
     }
 
     public static String track(ItemStack stack) {
-        return stack.getNbt() != null ? stack.getNbt().getString("Track") : "";
+        return Data.of(stack) != null ? Data.of(stack).getString("Track") : "";
     }
 
     public static ItemStack burned(String track) {
         ItemStack stack = new ItemStack(Motorworks.CD);
-        stack.getOrCreateNbt().putString("Track", track);
+        Data.putString(stack, "Track", track);
         return stack;
     }
 

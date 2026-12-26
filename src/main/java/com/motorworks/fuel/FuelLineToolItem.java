@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.TooltipContext;
@@ -7,7 +8,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -31,11 +31,11 @@ public class FuelLineToolItem extends Item {
 
     /** The tank or pump clicked first (null if none), as {pos, isTank}. */
     public static Object[] selection(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
-        if (nbt == null || !nbt.contains("From")) {
+        NbtCompound nbt = Data.of(stack);
+        if (nbt == null || !nbt.contains("FromPos")) {
             return null;
         }
-        return new Object[]{NbtHelper.toBlockPos(nbt.getCompound("From")), nbt.getBoolean("FromTank")};
+        return new Object[]{BlockPos.fromLong(nbt.getLong("FromPos")), nbt.getBoolean("FromTank")};
     }
 
     @Override
@@ -65,9 +65,8 @@ public class FuelLineToolItem extends Item {
         }
         Object[] from = selection(stack);
         if (from == null || (Boolean) from[1] == tank) {
-            NbtCompound nbt = stack.getOrCreateNbt();
-            nbt.put("From", NbtHelper.fromBlockPos(here));
-            nbt.putBoolean("FromTank", tank);
+            Data.putLong(stack, "FromPos", here.asLong());
+            Data.putBoolean(stack, "FromTank", tank);
             message(player, tank ? "Fuel tank selected: now click a gas pump" : "Gas pump selected: now click a fuel tank");
             world.playSound(null, here, SoundEvents.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.6f, 1.4f);
             return ActionResult.SUCCESS;
@@ -85,9 +84,7 @@ public class FuelLineToolItem extends Item {
     }
 
     private static void clear(ItemStack stack) {
-        if (stack.getNbt() != null) {
-            stack.getNbt().remove("From");
-        }
+        Data.remove(stack, "FromPos");
     }
 
     private static void message(PlayerEntity player, String text) {

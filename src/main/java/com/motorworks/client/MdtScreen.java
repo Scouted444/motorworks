@@ -1,13 +1,12 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
 import com.motorworks.Palette;
 import com.motorworks.PoliceRadio;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -49,7 +48,7 @@ public class MdtScreen extends Screen {
 
     /** Listens for the radar/units data (registered once at startup). */
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(PoliceRadio.MDT_DATA, (client, handler, buf, sender) -> {
+        NetClient.onClient(PoliceRadio.MDT_DATA, (client, buf) -> {
             List<Vehicle> v = new ArrayList<>();
             int n = buf.readVarInt();
             for (int i = 0; i < n; i++) {
@@ -130,14 +129,14 @@ public class MdtScreen extends Screen {
     }
 
     private static void setting(int id, int value) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(id);
         buf.writeVarInt(value);
-        ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+        NetClient.toServer(Motorworks.CAR_SETTING_PACKET, buf);
     }
 
     private static void query() {
-        ClientPlayNetworking.send(PoliceRadio.MDT_QUERY, PacketByteBufs.create());
+        NetClient.toServer(PoliceRadio.MDT_QUERY, Net.buf());
     }
 
     private int shownLog = -1, shownMode = -1, shownChannel = -1;

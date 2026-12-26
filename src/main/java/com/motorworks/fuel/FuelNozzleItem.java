@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
@@ -25,12 +26,12 @@ public class FuelNozzleItem extends Item {
 
     public static ItemStack create(BlockPos pump) {
         ItemStack stack = new ItemStack(Motorworks.FUEL_NOZZLE);
-        stack.getOrCreateNbt().putLong("Pump", pump.asLong());
+        Data.putLong(stack, "Pump", pump.asLong());
         return stack;
     }
 
     public static BlockPos pump(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         return nbt != null && nbt.contains("Pump") ? BlockPos.fromLong(nbt.getLong("Pump")) : null;
     }
 

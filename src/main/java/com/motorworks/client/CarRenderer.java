@@ -1,5 +1,7 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Data;
+import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
 import com.motorworks.CarType;
 import com.motorworks.Motorworks;
@@ -22,7 +24,7 @@ import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class CarRenderer extends EntityRenderer<CarEntity> {
-    static final Identifier TEXTURE = new Identifier(Motorworks.MOD_ID, "textures/entity/car_atlas.png");
+    static final Identifier TEXTURE = Ids.of("textures/entity/car_atlas.png");
 
     private final CarType type;
     private final Identifier meshTexture;
@@ -32,17 +34,17 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         this.type = type;
         this.shadowRadius = type.isBike() ? 0.6f : Math.min(1.6f, Math.max(1.0f, type.width * 0.5f));
         this.meshTexture = switch (type.render) {
-            case MESH_TINT, MESH_COLOR -> new Identifier(Motorworks.MOD_ID, "textures/entity/model/" + type.id + ".png");
+            case MESH_TINT, MESH_COLOR -> Ids.of("textures/entity/model/" + type.id + ".png");
             default -> TEXTURE;
         };
     }
 
     /** The Devices Mod laptop a Police Laptop was made from (empty if it wasn't, or that mod isn't installed). */
     private static net.minecraft.item.ItemStack laptopModel(net.minecraft.item.ItemStack police) {
-        if (police.getNbt() == null || !police.getNbt().contains("Model")) {
+        if (!Data.has(police, "Model")) {
             return net.minecraft.item.ItemStack.EMPTY;
         }
-        Identifier id = Identifier.tryParse(police.getNbt().getString("Model"));
+        Identifier id = Identifier.tryParse(Data.of(police).getString("Model"));
         if (id == null || !net.minecraft.registry.Registries.ITEM.containsId(id)) {
             return net.minecraft.item.ItemStack.EMPTY;
         }

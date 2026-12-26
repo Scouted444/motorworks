@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -28,7 +29,7 @@ import net.minecraft.world.chunk.WorldChunk;
  */
 @Environment(EnvType.CLIENT)
 public final class SatMap {
-    public static final Identifier TEXTURE = new Identifier("motorworks", "satmap");
+    public static final Identifier TEXTURE = Ids.of("motorworks", "satmap");
     public static final int SIZE = 512;
     /** Unexplored ground. */
     private static final int UNKNOWN = 0xFF1A1612;          // ABGR

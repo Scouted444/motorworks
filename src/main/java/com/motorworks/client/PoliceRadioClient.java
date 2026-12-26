@@ -1,11 +1,10 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.ModSounds;
 import com.motorworks.PoliceRadio;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.network.PacketByteBuf;
@@ -29,7 +28,7 @@ public final class PoliceRadioClient {
     }
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(PoliceRadio.RECEIVE, (client, handler, buf, sender) -> {
+        NetClient.onClient(PoliceRadio.RECEIVE, (client, buf) -> {
             int channel = buf.readVarInt();
             String name = buf.readString();
             String text = buf.readString();
@@ -58,17 +57,17 @@ public final class PoliceRadioClient {
     }
 
     public static void send(String text) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(0);
         buf.writeString(text);
-        ClientPlayNetworking.send(PoliceRadio.SEND, buf);
+        NetClient.toServer(PoliceRadio.SEND, buf);
     }
 
     public static void shareLocation() {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(1);
         buf.writeString("");
-        ClientPlayNetworking.send(PoliceRadio.SEND, buf);
+        NetClient.toServer(PoliceRadio.SEND, buf);
     }
 
     public static BlockPos lastLocation() {

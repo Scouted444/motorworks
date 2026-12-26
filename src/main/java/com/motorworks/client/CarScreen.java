@@ -1,13 +1,12 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
 import com.motorworks.Motorworks;
 import com.motorworks.Palette;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -179,19 +178,19 @@ public class CarScreen extends Screen {
                 plateField.setText(plateCar.getPlate());
                 addDrawableChild(plateField);
                 addDrawableChild(ButtonWidget.builder(Text.literal("Set plate"), b -> {
-                    net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                    net.minecraft.network.PacketByteBuf buf = Net.buf();
                     buf.writeVarInt(plateCar.getId());
                     buf.writeString(CarEntity.cleanPlate(plateField.getText()));
                     buf.writeVarInt(plateCar.getPlateStyle());
-                    ClientPlayNetworking.send(Motorworks.PLATE_PACKET, buf);
+                    NetClient.toServer(Motorworks.PLATE_PACKET, buf);
                 }).dimensions(left + W - 82, top + H - 56, 70, 18).build());
                 addDrawableChild(ButtonWidget.builder(Text.literal("Style: " + CarEntity.PLATE_STYLES[plateCar.getPlateStyle()]), b -> {
                     int next = (plateCar.getPlateStyle() + 1) % CarEntity.PLATE_STYLES.length;
-                    net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                    net.minecraft.network.PacketByteBuf buf = Net.buf();
                     buf.writeVarInt(plateCar.getId());
                     buf.writeString(plateCar.getPlate());
                     buf.writeVarInt(next);
-                    ClientPlayNetworking.send(Motorworks.PLATE_PACKET, buf);
+                    NetClient.toServer(Motorworks.PLATE_PACKET, buf);
                     b.setMessage(Text.literal("Style: " + CarEntity.PLATE_STYLES[next]));
                 }).dimensions(left + W - 206, top + H - 80, 120, 18).build());
             }
@@ -212,10 +211,10 @@ public class CarScreen extends Screen {
 
     /** Sends a car setting to the server: 0 neon, 1 radio (-1 off / station / RADIO_CD), 2 eject CD. */
     private static void setting(int id, int value) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(id);
         buf.writeVarInt(value);
-        ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+        NetClient.toServer(Motorworks.CAR_SETTING_PACKET, buf);
     }
 
     private void sendRadio() {

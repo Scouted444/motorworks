@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -36,12 +37,12 @@ public class RoadSurveyorItem extends Item {
 
     /** The point the current road continues from (client reads it to highlight it), or 0. */
     public static int current(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         return nbt != null ? nbt.getInt("Current") : 0;
     }
 
     private static void setCurrent(ItemStack stack, int id) {
-        stack.getOrCreateNbt().putInt("Current", id);
+        Data.putInt(stack, "Current", id);
     }
 
     @Override

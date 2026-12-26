@@ -1,5 +1,7 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Data;
+import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import com.motorworks.fuel.FuelFluid;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
@@ -67,14 +69,14 @@ public final class ModBlocks {
     }
 
     private static <B extends Block> B add(String id, B block) {
-        Identifier key = new Identifier(Motorworks.MOD_ID, id);
+        Identifier key = Ids.of(id);
         Registry.register(Registries.BLOCK, key, block);
         ITEMS.add(Registry.register(Registries.ITEM, key, new Info(block, new Item.Settings())));
         return block;
     }
 
     private static <T extends BlockEntity> BlockEntityType<T> entity(String id, FabricBlockEntityTypeBuilder.Factory<T> make, Block... blocks) {
-        return Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier(Motorworks.MOD_ID, id), FabricBlockEntityTypeBuilder.create(make, blocks).build());
+        return Registry.register(Registries.BLOCK_ENTITY_TYPE, Ids.of(id), FabricBlockEntityTypeBuilder.create(make, blocks).build());
     }
 
     public static void register() {
@@ -130,8 +132,8 @@ public final class ModBlocks {
                 .luminance(s -> s.get(EvChargerBlock.CHARGING) ? 6 : 3)));
         add("tyre_stack", new TyreStackBlock(light(MapColor.BLACK)));
 
-        PAINT_ROLLER = Registry.register(Registries.ITEM, new Identifier(Motorworks.MOD_ID, "road_paint_roller"), new RoadPaintRollerItem(new Item.Settings().maxCount(1)));
-        REPAIR_KIT = Registry.register(Registries.ITEM, new Identifier(Motorworks.MOD_ID, "repair_kit"), new Item(new Item.Settings().maxCount(16)) {
+        PAINT_ROLLER = Registry.register(Registries.ITEM, Ids.of("road_paint_roller"), new RoadPaintRollerItem(new Item.Settings().maxCount(1)));
+        REPAIR_KIT = Registry.register(Registries.ITEM, Ids.of("repair_kit"), new Item(new Item.Settings().maxCount(16)) {
             @Override
             public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
                 tooltip.add(Text.literal("Right-click a car to repair half its damage").formatted(Formatting.GRAY));
@@ -156,8 +158,8 @@ public final class ModBlocks {
 
     /** The creative tab (after the cars' own). */
     public static void registerTab() {
-        Registry.register(Registries.ITEM_GROUP, new Identifier(Motorworks.MOD_ID, "blocks"), FabricItemGroup.builder()
-                .icon(() -> new ItemStack(Registries.ITEM.get(new Identifier(Motorworks.MOD_ID, "traffic_cone"))))
+        Registry.register(Registries.ITEM_GROUP, Ids.of("blocks"), FabricItemGroup.builder()
+                .icon(() -> new ItemStack(Registries.ITEM.get(Ids.of("traffic_cone"))))
                 .displayName(Text.translatable("itemGroup.motorworks.blocks"))
                 .entries((context, entries) -> {
                     ITEMS.forEach(entries::add);
@@ -196,8 +198,8 @@ public final class ModBlocks {
         @Override
         public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
             super.appendTooltip(stack, world, tooltip, context);
-            if (stack.getNbt() != null && stack.getNbt().getDouble("Fuel") > 0) {
-                tooltip.add(Text.literal(com.motorworks.fuel.Fuel.format(stack.getNbt().getDouble("Fuel")) + " L of fuel").formatted(Formatting.GOLD));
+            if (Data.of(stack) != null && Data.of(stack).getDouble("Fuel") > 0) {
+                tooltip.add(Text.literal(com.motorworks.fuel.Fuel.format(Data.of(stack).getDouble("Fuel")) + " L of fuel").formatted(Formatting.GOLD));
             }
             String key = getTranslationKey() + ".tooltip";
             if (Language.getInstance().hasTranslation(key)) {

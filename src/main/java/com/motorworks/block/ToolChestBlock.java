@@ -1,5 +1,6 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Data;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -47,7 +48,7 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (stack.hasCustomName() && world.getBlockEntity(pos) instanceof Entity be) {
+        if (Data.named(stack) && world.getBlockEntity(pos) instanceof Entity be) {
             be.setCustomName(stack.getName());
         }
     }

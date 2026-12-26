@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -35,7 +36,7 @@ public class FileSoundInstance extends AbstractSoundInstance implements Tickable
 
     public FileSoundInstance(Path file, boolean positional, double x, double y, double z) {
         // a registered streaming sound event, whose audio we replace with the file below
-        super(new Identifier(Motorworks.MOD_ID, "cd_stream"), SoundCategory.RECORDS, SoundInstance.createRandom());
+        super(Ids.of("cd_stream"), SoundCategory.RECORDS, SoundInstance.createRandom());
         this.file = file;
         this.positional = positional;
         this.repeat = false;

@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Data;
 import net.minecraft.block.Block;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.BlockItem;
@@ -17,7 +18,7 @@ public class FuelTankItem extends BlockItem {
     }
 
     private static double fuel(ItemStack stack) {
-        return stack.getNbt() != null ? stack.getNbt().getDouble("Fuel") : 0.0;
+        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel") : 0.0;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Data;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.item.TooltipContext;
@@ -26,14 +27,14 @@ public class RoadPaintRollerItem extends Item {
     }
 
     private static int marking(ItemStack stack) {
-        return stack.getNbt() == null || !stack.getNbt().contains("Marking") ? 1 : Math.floorMod(stack.getNbt().getInt("Marking"), AsphaltBlock.NAMES.length);
+        return !Data.has(stack, "Marking") ? 1 : Math.floorMod(Data.of(stack).getInt("Marking"), AsphaltBlock.NAMES.length);
     }
 
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         int n = AsphaltBlock.NAMES.length - 1, next = Math.floorMod(marking(stack) - 1 + (user.isSneaking() ? -1 : 1), n) + 1;
-        stack.getOrCreateNbt().putInt("Marking", next);
+        Data.putInt(stack, "Marking", next);
         if (!world.isClient) {
             user.sendMessage(Text.literal("Painting: " + AsphaltBlock.NAMES[next]), true);
         }
@@ -50,7 +51,7 @@ public class RoadPaintRollerItem extends Item {
         }
         if (player.isSneaking()) {                                  // copy what's there
             if (state.get(AsphaltBlock.MARKING) > 0) {
-                ctx.getStack().getOrCreateNbt().putInt("Marking", state.get(AsphaltBlock.MARKING));
+                Data.putInt(ctx.getStack(), "Marking", state.get(AsphaltBlock.MARKING));
                 if (!world.isClient) {
                     player.sendMessage(Text.literal("Copied: " + AsphaltBlock.NAMES[state.get(AsphaltBlock.MARKING)]), true);
                 }

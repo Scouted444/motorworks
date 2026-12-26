@@ -1,5 +1,6 @@
 package com.motorworks.compat;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
 import com.motorworks.TrailerEntity;
@@ -34,7 +35,7 @@ import snownee.jade.api.config.IPluginConfig;
 /** What Jade says when you look at a car (fuel, condition, plate) or at a tank, drum, pump or charger. */
 public class JadeCompat implements IWailaPlugin {
     private static Identifier id(String s) {
-        return new Identifier("motorworks", s);
+        return Ids.of("motorworks", s);
     }
 
     @Override

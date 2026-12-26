@@ -1,5 +1,8 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Data;
+import com.motorworks.mc.Net;
+import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
 import com.motorworks.CarItem;
@@ -11,12 +14,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.gui.DrawContext;
@@ -105,10 +106,10 @@ public class MotorworksClient implements ClientModInitializer {
     }
 
     private static void sendSetting(int id, int value) {
-        net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+        net.minecraft.network.PacketByteBuf buf = Net.buf();
         buf.writeVarInt(id);
         buf.writeVarInt(value);
-        ClientPlayNetworking.send(Motorworks.CAR_SETTING_PACKET, buf);
+        NetClient.toServer(Motorworks.CAR_SETTING_PACKET, buf);
     }
 
     @Override
@@ -139,7 +140,7 @@ public class MotorworksClient implements ClientModInitializer {
 
         for (com.motorworks.TrailerType tt : com.motorworks.TrailerType.values()) {
             ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex != 0 ? 0xFFFFFF
-                    : Palette.rgb(stack.getNbt() != null && stack.getNbt().contains("Color") ? Palette.clamp(stack.getNbt().getInt("Color")) : tt.defaultColor), tt.item);
+                    : Palette.rgb(Data.has(stack, "Color") ? Palette.clamp(Data.of(stack).getInt("Color")) : tt.defaultColor), tt.item);
         }
 
         CarEntity.shakeHook = ClientPrefs.Pref.SHAKE::on;
@@ -175,22 +176,22 @@ public class MotorworksClient implements ClientModInitializer {
         PoliceRadioClient.register();
         MdtScreen.register();
 
-        ClientPlayNetworking.registerGlobalReceiver(com.motorworks.MotorRules.RULES_PACKET, (client, handler, buf, responseSender) -> {
+        NetClient.onClient(com.motorworks.MotorRules.RULES_PACKET, (client, buf) -> {
             boolean smash = buf.readBoolean();
             client.execute(() -> CarEntity.smashAllowed = smash);
         });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.INIT.register((handler, client) -> CarEntity.smashAllowed = false);
         CarEntity.impactHook = (car, vx, vz, hit, landing) -> {
-            net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+            net.minecraft.network.PacketByteBuf buf = Net.buf();
             buf.writeBoolean(landing);
             buf.writeFloat((float) vx);
             buf.writeFloat((float) vz);
             buf.writeFloat((float) hit);
-            ClientPlayNetworking.send(Motorworks.IMPACT_PACKET, buf);
+            NetClient.toServer(Motorworks.IMPACT_PACKET, buf);
         };
         CarEntity.smashHook = (car, blocks) -> {
             net.minecraft.client.world.ClientWorld w = MinecraftClient.getInstance().world;
-            net.minecraft.network.PacketByteBuf buf = PacketByteBufs.create();
+            net.minecraft.network.PacketByteBuf buf = Net.buf();
             buf.writeVarInt(blocks.size());
             for (net.minecraft.util.math.BlockPos p : blocks) {
                 buf.writeBlockPos(p);
@@ -199,12 +200,12 @@ public class MotorworksClient implements ClientModInitializer {
                     w.setBlockState(p, w.getFluidState(p).getBlockState(), 19);
                 }
             }
-            ClientPlayNetworking.send(Motorworks.SMASH_PACKET, buf);
+            NetClient.toServer(Motorworks.SMASH_PACKET, buf);
         };
         WorldRenderEvents.AFTER_ENTITIES.register(TyreMarks::render);
 
         // road map for navigation and the Road Surveyor overlay
-        ClientPlayNetworking.registerGlobalReceiver(com.motorworks.RoadNetwork.SYNC_PACKET, (client, handler, buf, responseSender) -> {
+        NetClient.onClient(com.motorworks.RoadNetwork.SYNC_PACKET, (client, buf) -> {
             java.util.Map<Integer, net.minecraft.util.math.BlockPos> nodes = new java.util.HashMap<>();
             java.util.List<long[]> edges = new java.util.ArrayList<>();
             int n = buf.readVarInt();
@@ -237,13 +238,13 @@ public class MotorworksClient implements ClientModInitializer {
         com.motorworks.LicensePlateItem.openEditor = hand -> MinecraftClient.getInstance().setScreen(new PlateScreen(hand));
         CarEntity.localDriverExit = (car, passenger) -> {
             if (passenger == MinecraftClient.getInstance().player) {
-                net.minecraft.network.PacketByteBuf buf = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                net.minecraft.network.PacketByteBuf buf = Net.buf();
                 buf.writeVarInt(car.getId());
                 buf.writeDouble(car.getX());
                 buf.writeDouble(car.getY());
                 buf.writeDouble(car.getZ());
                 buf.writeFloat(car.getYaw());
-                net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(Motorworks.PARK_PACKET, buf);
+                NetClient.toServer(Motorworks.PARK_PACKET, buf);
             }
         };
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.FUEL_TANK_ENTITY, FuelRenderers.Tank::new);
@@ -252,7 +253,7 @@ public class MotorworksClient implements ClientModInitializer {
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.GATE_ENTITY, GarageRenderers.Gate::new);
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.motorworks.block.ModBlocks.CHARGER_ENTITY, GarageRenderers.Charger::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(
-                net.minecraft.registry.Registries.BLOCK.get(new net.minecraft.util.Identifier(Motorworks.MOD_ID, "road_sign")), net.minecraft.client.render.RenderLayer.getCutout());
+                net.minecraft.registry.Registries.BLOCK.get(Ids.of("road_sign")), net.minecraft.client.render.RenderLayer.getCutout());
         net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(Motorworks.GAS_PUMP_ENTITY, FuelRenderers.Pump::new);
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(Motorworks.GAS_PUMP_BLOCK,
                 net.minecraft.client.render.RenderLayer.getTranslucent());   // the fuel window is real glass
@@ -260,8 +261,8 @@ public class MotorworksClient implements ClientModInitializer {
                 Motorworks.FOSSIL_FUEL_ORE, Motorworks.DEEPSLATE_FOSSIL_FUEL_ORE, Motorworks.FUEL_HATCH_BLOCK);
         net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry.INSTANCE.register(Motorworks.GASOLINE, Motorworks.FLOWING_GASOLINE,
                 new net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler(
-                        new net.minecraft.util.Identifier(Motorworks.MOD_ID, "block/gasoline_still"),
-                        new net.minecraft.util.Identifier(Motorworks.MOD_ID, "block/gasoline_flow")));
+                        Ids.of("block/gasoline_still"),
+                        Ids.of("block/gasoline_flow")));
         net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putFluids(net.minecraft.client.render.RenderLayer.getTranslucent(),
                 Motorworks.GASOLINE, Motorworks.FLOWING_GASOLINE);
 
@@ -295,7 +296,7 @@ public class MotorworksClient implements ClientModInitializer {
             while (hornKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car
                         && car.getControllingPassenger() == client.player) {
-                    ClientPlayNetworking.send(Motorworks.HORN_PACKET, PacketByteBufs.create());
+                    NetClient.toServer(Motorworks.HORN_PACKET, Net.buf());
                 }
             }
         });

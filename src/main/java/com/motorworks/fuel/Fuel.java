@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import net.minecraft.item.ItemStack;
 
@@ -14,7 +15,7 @@ public final class Fuel {
     public static final double PER_BUCKET = 20.0;
 
     private static net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> tag(String name) {
-        return net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.FLUID, new net.minecraft.util.Identifier("motorworks", "fuel/" + name));
+        return net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.FLUID, Ids.of("motorworks", "fuel/" + name));
     }
 
     public static final net.minecraft.registry.tag.TagKey<net.minecraft.fluid.Fluid> STRONG = tag("strong"), REGULAR = tag("regular"), WEAK = tag("weak");

@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.CarEntity;
 import com.motorworks.CdItem;
 import com.motorworks.CdPlayerBlockEntity;
@@ -194,7 +195,7 @@ public final class CarAudio {
         }
     }
 
-    private static final SoundInstance NONE = new PositionedSoundInstance(new net.minecraft.util.Identifier("minecraft", "ui.button.click"), SoundCategory.RECORDS,
+    private static final SoundInstance NONE = new PositionedSoundInstance(Ids.of("minecraft", "ui.button.click"), SoundCategory.RECORDS,
             0f, 1f, SoundInstance.createRandom(), false, 0, SoundInstance.AttenuationType.NONE, 0, 0, 0, true);
 
     private static SoundInstance inCar(SoundEvent event) {

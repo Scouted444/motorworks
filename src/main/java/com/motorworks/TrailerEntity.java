@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
@@ -502,7 +503,7 @@ public class TrailerEntity extends Entity implements HasCargo {
         if (source.getAttacker() instanceof PlayerEntity player && !hasPassengers()) {
             if (!player.getAbilities().creativeMode) {
                 ItemStack stack = new ItemStack(type.item);
-                stack.getOrCreateNbt().putInt("Color", getColor());
+                Data.putInt(stack, "Color", getColor());
                 dropStack(stack);
             }
             if (storage != null) {

@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.motorworks.CarEntity;
 import com.motorworks.CarSpec;
@@ -39,7 +40,7 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 public final class RearCamera {
-    public static final Identifier TEXTURE = new Identifier("motorworks", "rear_camera");
+    public static final Identifier TEXTURE = Ids.of("motorworks", "rear_camera");
     private static Framebuffer fb;
     private static boolean rendering, registered, broken, ready;
     private static int frame, linger;

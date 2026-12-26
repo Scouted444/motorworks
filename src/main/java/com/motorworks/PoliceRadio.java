@@ -1,7 +1,7 @@
 package com.motorworks;
 
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.motorworks.mc.Net;
+import com.motorworks.mc.Ids;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
@@ -16,14 +16,14 @@ import java.util.UUID;
  */
 public final class PoliceRadio {
     /** Client to server: kind (0 message, 1 my location), text. */
-    public static final Identifier SEND = new Identifier(Motorworks.MOD_ID, "police_radio_send");
+    public static final Identifier SEND = Ids.of("police_radio_send");
     /** Server to client: channel, sender name, text, has position, x, y, z. */
-    public static final Identifier RECEIVE = new Identifier(Motorworks.MOD_ID, "police_radio_receive");
+    public static final Identifier RECEIVE = Ids.of("police_radio_receive");
     public static final int MAX_LENGTH = 120;
     /** Client to server: the police laptop asks for its radar and units data. */
-    public static final Identifier MDT_QUERY = new Identifier(Motorworks.MOD_ID, "mdt_query");
+    public static final Identifier MDT_QUERY = Ids.of("mdt_query");
     /** Server to client: nearby vehicles, then police units. */
-    public static final Identifier MDT_DATA = new Identifier(Motorworks.MOD_ID, "mdt_data");
+    public static final Identifier MDT_DATA = Ids.of("mdt_data");
     public static final double RADAR_RANGE = 96;
 
     private static final Map<UUID, Long> LAST = new HashMap<>();
@@ -32,12 +32,12 @@ public final class PoliceRadio {
     }
 
     public static void register() {
-        ServerPlayNetworking.registerGlobalReceiver(SEND, (server, player, handler, buf, sender) -> {
+        Net.onServer(SEND, (server, player, buf) -> {
             int kind = buf.readVarInt();
             String text = buf.readString(MAX_LENGTH * 2);
             server.execute(() -> send(player, kind, text));
         });
-        ServerPlayNetworking.registerGlobalReceiver(MDT_QUERY, (server, player, handler, buf, sender) ->
+        Net.onServer(MDT_QUERY, (server, player, buf) ->
                 server.execute(() -> answer(player)));
     }
 
@@ -69,7 +69,7 @@ public final class PoliceRadio {
                     || other.getCarType() != CarType.POLICE || other.getRadioChannel() != channel) {
                 continue;
             }
-            PacketByteBuf out = PacketByteBufs.create();
+            PacketByteBuf out = Net.buf();
             out.writeVarInt(channel);
             out.writeString(player.getName().getString());
             out.writeString(text);
@@ -77,7 +77,7 @@ public final class PoliceRadio {
             out.writeInt(player.getBlockX());
             out.writeInt(player.getBlockY());
             out.writeInt(player.getBlockZ());
-            ServerPlayNetworking.send(listener, RECEIVE, out);
+            Net.toClient(listener, RECEIVE, out);
         }
     }
 
@@ -93,7 +93,7 @@ public final class PoliceRadio {
         if (near.size() > 24) {
             near = near.subList(0, 24);
         }
-        PacketByteBuf out = PacketByteBufs.create();
+        PacketByteBuf out = Net.buf();
         out.writeVarInt(near.size());
         for (CarEntity c : near) {
             out.writeString(c.getCarType().id);
@@ -122,7 +122,7 @@ public final class PoliceRadio {
             out.writeInt(p.getBlockZ());
             out.writeVarInt((int) Math.round(p.distanceTo(player)));
         }
-        ServerPlayNetworking.send(player, MDT_DATA, out);
+        Net.toClient(player, MDT_DATA, out);
     }
 
     /** A licence plate made from the car's id: stable for that car, three letters and three digits. */

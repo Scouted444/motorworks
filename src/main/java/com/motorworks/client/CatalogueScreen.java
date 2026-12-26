@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.CarItem;
 import com.motorworks.CarLibrary;
 import com.motorworks.CarSpec;
@@ -8,8 +9,6 @@ import com.motorworks.Dealer;
 import com.motorworks.Palette;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -389,11 +388,11 @@ public class CatalogueScreen extends Screen {
             return true;
         }
         if (Paper.in(mx, my, px() + pw() - 74, y + h - 21, 74, 15) && canOrder()) {
-            PacketByteBuf buf = PacketByteBufs.create();
+            PacketByteBuf buf = Net.buf();
             buf.writeString(chosen.type().id);
             buf.writeVarInt(chosen.era());
             buf.writeVarInt(color);
-            ClientPlayNetworking.send(Dealer.ORDER_PACKET, buf);
+            NetClient.toServer(Dealer.ORDER_PACKET, buf);
             client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1f));
             close();
             return true;

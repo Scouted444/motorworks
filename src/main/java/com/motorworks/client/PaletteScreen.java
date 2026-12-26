@@ -1,12 +1,11 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.Motorworks;
 import com.motorworks.Palette;
 import com.motorworks.ToolItem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.sound.PositionedSoundInstance;
@@ -66,10 +65,10 @@ public class PaletteScreen extends Screen {
         if (at < 0) {
             return super.mouseClicked(mouseX, mouseY, button);
         }
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeBoolean(hand == Hand.OFF_HAND);
         buf.writeVarInt(at);
-        ClientPlayNetworking.send(Motorworks.SPRAY_PACKET, buf);
+        NetClient.toServer(Motorworks.SPRAY_PACKET, buf);
         client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.2f));
         close();
         return true;

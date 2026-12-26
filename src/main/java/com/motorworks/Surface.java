@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Ids;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.RegistryKeys;
@@ -38,7 +39,7 @@ public enum Surface {
         this.drag = drag;
         this.rough = rough;
         this.loose = loose;
-        this.tag = TagKey.of(RegistryKeys.BLOCK, new Identifier("motorworks", "surface/" + name().toLowerCase(java.util.Locale.ROOT)));
+        this.tag = TagKey.of(RegistryKeys.BLOCK, Ids.of("motorworks", "surface/" + name().toLowerCase(java.util.Locale.ROOT)));
     }
 
     public String label() {

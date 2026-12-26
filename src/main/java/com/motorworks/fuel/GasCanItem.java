@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Data;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -22,11 +23,11 @@ public class GasCanItem extends Item {
     }
 
     public static double fuel(ItemStack stack) {
-        return stack.getNbt() != null ? stack.getNbt().getDouble("Fuel") : 0;
+        return Data.of(stack) != null ? Data.of(stack).getDouble("Fuel") : 0;
     }
 
     public static void setFuel(ItemStack stack, double litres) {
-        stack.getOrCreateNbt().putDouble("Fuel", MathHelper.clamp(litres, 0, CAPACITY));
+        Data.putDouble(stack, "Fuel", MathHelper.clamp(litres, 0, CAPACITY));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
@@ -27,7 +28,7 @@ import java.util.Optional;
  */
 @Environment(EnvType.CLIENT)
 public final class SoftCamera {
-    public static final Identifier TEXTURE = new Identifier("motorworks", "rear_camera_soft");
+    public static final Identifier TEXTURE = Ids.of("motorworks", "rear_camera_soft");
     public static final int W = 160, H = 90;
     private static final double RANGE = 28, FOV = 70;
     private static final int SLICES = 3;

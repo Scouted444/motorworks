@@ -1,5 +1,6 @@
 package com.motorworks.compat;
 
+import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
 import com.motorworks.block.TallBlock;
 import com.motorworks.fuel.FuelTankBlock;
@@ -22,7 +23,7 @@ import net.minecraft.util.math.BlockPos;
 
 /** Any mod's wrench turns our blocks round, and (sneaking) takes them down in one go. */
 public final class Wrenches {
-    private static final TagKey<Item> WRENCHES = TagKey.of(RegistryKeys.ITEM, new Identifier("motorworks", "wrenches"));
+    private static final TagKey<Item> WRENCHES = TagKey.of(RegistryKeys.ITEM, Ids.of("motorworks", "wrenches"));
 
     private Wrenches() {
     }

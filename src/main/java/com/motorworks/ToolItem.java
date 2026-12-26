@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -68,12 +69,12 @@ public class ToolItem extends Item {
     // ------------------------------------------------------------------ spray gun colour
 
     public static int color(ItemStack stack) {
-        NbtCompound n = stack.getNbt();
+        NbtCompound n = Data.of(stack);
         return n != null && n.contains("Color") ? Palette.clamp(n.getInt("Color")) : 14;
     }
 
     public static void setColor(ItemStack stack, int color) {
-        stack.getOrCreateNbt().putInt("Color", Palette.clamp(color));
+        Data.putInt(stack, "Color", Palette.clamp(color));
     }
 
     // ------------------------------------------------------------------ in the air
@@ -117,9 +118,9 @@ public class ToolItem extends Item {
     private void fob(ServerPlayerEntity player, ItemStack stack) {
         ServerWorld world = player.getServerWorld();
         CarEntity car = null;
-        NbtCompound n = stack.getNbt();
-        boolean paired = n != null && n.containsUuid("Car");
-        if (paired && world.getEntity(n.getUuid("Car")) instanceof CarEntity c && !c.isRemoved()) {
+        java.util.UUID id = Data.uuid(stack, "Car");
+        boolean paired = id != null;
+        if (paired && world.getEntity(id) instanceof CarEntity c && !c.isRemoved()) {
             car = c;
         }
         if (car == null && !paired) {
@@ -175,11 +176,11 @@ public class ToolItem extends Item {
                     }
                     if (!car.getOwner().equals(player.getUuid())) {
                         player.sendMessage(Text.literal("This isn't your car"), true);
-                    } else if (stack.getNbt() != null && stack.getNbt().containsUuid("Car") && stack.getNbt().getUuid("Car").equals(car.getUuid())) {
+                    } else if (car.getUuid().equals(Data.uuid(stack, "Car"))) {
                         car.toggleLock(player);
                     } else {
-                        stack.getOrCreateNbt().putUuid("Car", car.getUuid());
-                        stack.getOrCreateNbt().putString("CarName", Text.Serializer.toJson(car.modelText()));
+                        Data.putUuid(stack, "Car", car.getUuid());
+                        Data.putString(stack, "CarName", Text.Serializer.toJson(car.modelText()));
                         player.sendMessage(Text.literal("Key paired with your ").append(car.modelText()), true);
                         car.flashLights(12);
                         world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.6f, 1.8f);
@@ -247,8 +248,8 @@ public class ToolItem extends Item {
         if (kind == Kind.SPRAY_GUN) {
             tooltip.add(Text.literal("Loaded with " + Palette.NAMES[color(stack)]).styled(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
         }
-        if (kind == Kind.KEY_FOB && stack.getNbt() != null && stack.getNbt().contains("CarName")) {
-            Text car = Text.Serializer.fromLenientJson(stack.getNbt().getString("CarName"));
+        if (kind == Kind.KEY_FOB && Data.has(stack, "CarName")) {
+            Text car = Text.Serializer.fromLenientJson(Data.of(stack).getString("CarName"));
             if (car != null) {
                 tooltip.add(Text.literal("Paired with ").append(car).formatted(Formatting.AQUA));
             }

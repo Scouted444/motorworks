@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Ids;
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -65,7 +66,7 @@ final class MeshModel {
             return CACHE.get(id);
         }
         MeshModel model = null;
-        Identifier file = new Identifier(Motorworks.MOD_ID, "meshes/" + id + ".bin");
+        Identifier file = Ids.of("meshes/" + id + ".bin");
         try {
             Optional<Resource> resource = MinecraftClient.getInstance().getResourceManager().getResource(file);
             if (resource.isPresent()) {

@@ -1,10 +1,9 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.CarEntity;
 import com.motorworks.LicensePlateItem;
 import com.motorworks.Motorworks;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -60,11 +59,11 @@ public class PlateScreen extends Screen {
             addDrawableChild(b);
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Stamp"), b -> {
-            PacketByteBuf buf = PacketByteBufs.create();
+            PacketByteBuf buf = Net.buf();
             buf.writeBoolean(hand == Hand.OFF_HAND);
             buf.writeString(CarEntity.cleanPlate(field.getText()));
             buf.writeVarInt(style);
-            ClientPlayNetworking.send(Motorworks.PLATE_ITEM_PACKET, buf);
+            NetClient.toServer(Motorworks.PLATE_ITEM_PACKET, buf);
             close();
         }).dimensions(cx - 50, cy + 46, 100, 20).build());
     }

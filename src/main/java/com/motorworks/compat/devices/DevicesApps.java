@@ -1,5 +1,6 @@
 package com.motorworks.compat.devices;
 
+import com.motorworks.mc.Ids;
 import com.ultreon.devices.api.ApplicationManager;
 import com.ultreon.devices.fabric.FabricApplicationRegistration;
 import net.minecraft.util.Identifier;
@@ -11,7 +12,7 @@ import net.minecraft.util.Identifier;
 public class DevicesApps implements FabricApplicationRegistration {
     @Override
     public void registerApplications() {
-        ApplicationManager.registerApplication(new Identifier("motorworks", "dealer"), () -> DealerApp::new, true);
-        ApplicationManager.registerApplication(new Identifier("motorworks", "cd_burner"), () -> BurnerApp::new, true);
+        ApplicationManager.registerApplication(Ids.of("motorworks", "dealer"), () -> DealerApp::new, true);
+        ApplicationManager.registerApplication(Ids.of("motorworks", "cd_burner"), () -> BurnerApp::new, true);
     }
 }

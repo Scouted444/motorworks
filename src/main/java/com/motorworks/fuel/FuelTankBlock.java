@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -83,8 +84,8 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
                 world.setBlockState(q, getDefaultState().with(PART, p), Block.NOTIFY_ALL);
             }
         }
-        if (!world.isClient && stack.getNbt() != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
-            be.setFuel(stack.getNbt().getDouble("Fuel"));
+        if (!world.isClient && Data.of(stack) != null && world.getBlockEntity(min) instanceof FuelTankBlockEntity be) {
+            be.setFuel(Data.of(stack).getDouble("Fuel"));
         }
     }
 
@@ -93,7 +94,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
         if (!world.isClient && !player.getAbilities().creativeMode) {
             ItemStack drop = new ItemStack(Motorworks.FUEL_TANK);
             if (world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be && be.getFuel() > 0) {
-                drop.getOrCreateNbt().putDouble("Fuel", be.getFuel());
+                Data.putDouble(drop, "Fuel", be.getFuel());
             }
             Block.dropStack(world, pos, drop);
         }

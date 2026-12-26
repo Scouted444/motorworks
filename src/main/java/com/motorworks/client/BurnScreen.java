@@ -1,10 +1,9 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.Motorworks;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -75,10 +74,10 @@ public class BurnScreen extends Screen {
     }
 
     private void burn(String file) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(hand == Hand.OFF_HAND ? 1 : 0);
         buf.writeString(file, 200);
-        ClientPlayNetworking.send(Motorworks.BURN_PACKET, buf);
+        NetClient.toServer(Motorworks.BURN_PACKET, buf);
         close();
     }
 

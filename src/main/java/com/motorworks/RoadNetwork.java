@@ -1,7 +1,7 @@
 package com.motorworks;
 
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.motorworks.mc.Net;
+import com.motorworks.mc.Ids;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -23,7 +23,7 @@ import java.util.Set;
  * route along it.
  */
 public class RoadNetwork extends PersistentState {
-    public static final Identifier SYNC_PACKET = new Identifier(Motorworks.MOD_ID, "roads");
+    public static final Identifier SYNC_PACKET = Ids.of("roads");
     private static final String KEY = "motorworks_roads";
 
     public final Map<Integer, BlockPos> nodes = new HashMap<>();
@@ -121,7 +121,7 @@ public class RoadNetwork extends PersistentState {
     // ------------------------------------------------------------------ sync
 
     private PacketByteBuf encode() {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(nodes.size());
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {
             buf.writeVarInt(e.getKey());
@@ -135,7 +135,7 @@ public class RoadNetwork extends PersistentState {
     }
 
     public void sendTo(ServerPlayerEntity player) {
-        ServerPlayNetworking.send(player, SYNC_PACKET, encode());
+        Net.toClient(player, SYNC_PACKET, encode());
     }
 
     /** Sends this dimension's road map to everyone in it. */

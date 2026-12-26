@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -31,7 +32,7 @@ public class CarItem extends Item {
 
     /** Paint colour stored on a stack, falling back to the model's default colour. */
     public static int colorOf(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         if (nbt != null && nbt.contains("Color") && !(stack.getItem() instanceof CarItem ci && !ci.type.isPaintable())) {
             return Palette.clamp(nbt.getInt("Color"));
         }
@@ -43,15 +44,15 @@ public class CarItem extends Item {
 
     /** Model year and upgrades stored on a stack (CarSpec); plain crafted cars are the 2000s version. */
     public static int specOf(ItemStack stack) {
-        NbtCompound nbt = stack.getNbt();
+        NbtCompound nbt = Data.of(stack);
         int plain = stack.getItem() instanceof CarItem car ? car.type.defaultSpec() : CarSpec.DEFAULT;
         return nbt != null && nbt.contains("Spec") ? nbt.getInt("Spec") : plain;
     }
 
     public static ItemStack create(CarType type, int color, int spec) {
         ItemStack stack = new ItemStack(type.item);
-        stack.getOrCreateNbt().putInt("Color", color);
-        stack.getOrCreateNbt().putInt("Spec", spec);
+        Data.putInt(stack, "Color", color);
+        Data.putInt(stack, "Spec", spec);
         return stack;
     }
 
@@ -74,8 +75,8 @@ public class CarItem extends Item {
         }
         tooltip.add(Text.literal(CarSpec.ERA_NAMES[CarSpec.era(spec)] + " model").formatted(net.minecraft.util.Formatting.DARK_GRAY));
         tooltip.addAll(CarSpec.describe(spec));
-        if (stack.getNbt() != null && stack.getNbt().contains("Condition")) {
-            int c = Math.round(stack.getNbt().getFloat("Condition"));
+        if (Data.has(stack, "Condition")) {
+            int c = Math.round(Data.of(stack).getFloat("Condition"));
             tooltip.add(Text.literal("Condition: " + c + "%").formatted(c < 25 ? net.minecraft.util.Formatting.RED : net.minecraft.util.Formatting.YELLOW));
         }
     }
@@ -136,22 +137,22 @@ public class CarItem extends Item {
         car.refreshPositionAndAngles(x, y, z, yaw, 0.0f);
         car.setColor(colorOf(stack));
         car.setSpec(specOf(stack));
-        if (stack.getNbt() != null && stack.getNbt().contains("Fuel")) {
-            car.setFuel(stack.getNbt().getDouble("Fuel"));
+        if (Data.has(stack, "Fuel")) {
+            car.setFuel(Data.of(stack).getDouble("Fuel"));
         }
-        if (stack.getNbt() != null && stack.getNbt().contains("Condition")) {
-            car.setCondition(stack.getNbt().getFloat("Condition"));
+        if (Data.has(stack, "Condition")) {
+            car.setCondition(Data.of(stack).getFloat("Condition"));
         }
-        if (stack.getNbt() != null && stack.getNbt().contains("Plate")) {
-            car.setPlate(stack.getNbt().getString("Plate"));
+        if (Data.has(stack, "Plate")) {
+            car.setPlate(Data.of(stack).getString("Plate"));
         }
-        if (stack.getNbt() != null) {
-            car.setPlateStyle(stack.getNbt().getInt("PlateStyle"));
+        if (Data.of(stack) != null) {
+            car.setPlateStyle(Data.of(stack).getInt("PlateStyle"));
         }
         if (placer != null) {
             car.setOwner(placer.getUuid());
         }
-        if (stack.hasCustomName()) {
+        if (Data.named(stack)) {
             car.setCustomName(stack.getName());
         }
         if (!world.isSpaceEmpty(car, car.getBoundingBox())) {

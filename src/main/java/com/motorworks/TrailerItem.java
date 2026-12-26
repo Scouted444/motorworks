@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -26,8 +27,8 @@ public class TrailerItem extends Item {
     @Override
     public Text getName(ItemStack stack) {
         Text base = Text.translatable(getTranslationKey(stack));
-        if (stack.getNbt() != null && stack.getNbt().contains("Color")) {
-            return base.copy().append(Text.literal(" (" + Palette.NAMES[Palette.clamp(stack.getNbt().getInt("Color"))] + ")"));
+        if (Data.has(stack, "Color")) {
+            return base.copy().append(Text.literal(" (" + Palette.NAMES[Palette.clamp(Data.of(stack).getInt("Color"))] + ")"));
         }
         return base;
     }
@@ -50,7 +51,7 @@ public class TrailerItem extends Item {
             return ActionResult.FAIL;
         }
         trailer.refreshPositionAndAngles(target.getX() + 0.5, y, target.getZ() + 0.5, context.getPlayerYaw(), 0f);
-        trailer.setColor(stack.getNbt() != null && stack.getNbt().contains("Color") ? stack.getNbt().getInt("Color") : type.defaultColor);
+        trailer.setColor(Data.has(stack, "Color") ? Data.of(stack).getInt("Color") : type.defaultColor);
         if (!world.isSpaceEmpty(trailer, trailer.getBoundingBox())) {
             return ActionResult.FAIL;
         }

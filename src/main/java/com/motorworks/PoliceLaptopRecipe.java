@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import com.motorworks.mc.Data;
 import com.google.gson.JsonObject;
 import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.ItemStack;
@@ -42,7 +43,7 @@ public class PoliceLaptopRecipe extends ShapelessRecipe {
         for (int i = 0; i < inventory.size(); i++) {
             Identifier id = Registries.ITEM.getId(inventory.getStack(i).getItem());
             if (id.getNamespace().equals("devices") && id.getPath().endsWith("_laptop")) {
-                out.getOrCreateNbt().putString("Model", id.toString());
+                Data.putString(out, "Model", id.toString());
             }
         }
         return out;

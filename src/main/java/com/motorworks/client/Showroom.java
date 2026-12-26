@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import com.motorworks.CarItem;
 import com.motorworks.CarSpec;
 import com.motorworks.CarType;
@@ -8,8 +9,6 @@ import com.motorworks.Motorworks;
 import com.motorworks.Palette;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -119,11 +118,11 @@ public final class Showroom {
     }
 
     public static void order() {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeString(car().id);
         buf.writeVarInt(era());
         buf.writeVarInt(color);
-        ClientPlayNetworking.send(Dealer.ORDER_PACKET, buf);
+        NetClient.toServer(Dealer.ORDER_PACKET, buf);
     }
 
     // ------------------------------------------------------------------ CD burner
@@ -156,10 +155,10 @@ public final class Showroom {
 
     /** Burns a song onto a Blank CD from your inventory. */
     public static void burn(String file) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeVarInt(2);
         buf.writeString(file);
-        ClientPlayNetworking.send(Motorworks.BURN_PACKET, buf);
+        NetClient.toServer(Motorworks.BURN_PACKET, buf);
         songsAt = 0;
     }
 

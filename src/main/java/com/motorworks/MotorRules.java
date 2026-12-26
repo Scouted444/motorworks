@@ -1,9 +1,9 @@
 package com.motorworks;
 
+import com.motorworks.mc.Net;
+import com.motorworks.mc.Ids;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -13,7 +13,7 @@ import net.minecraft.world.GameRules;
 /** Game rules for servers and worlds that want cars gentler, or simpler. */
 public final class MotorRules {
     /** Server to client: whether cars may smash through breakable blocks here. */
-    public static final Identifier RULES_PACKET = new Identifier(Motorworks.MOD_ID, "rules");
+    public static final Identifier RULES_PACKET = Ids.of("rules");
 
     /** Crashes wear cars down until they need repairing. */
     public static final GameRules.Key<GameRules.BooleanRule> CAR_DAMAGE = GameRuleRegistry.register("carDamage",
@@ -32,9 +32,9 @@ public final class MotorRules {
     }
 
     public static void tell(ServerPlayerEntity player) {
-        PacketByteBuf buf = PacketByteBufs.create();
+        PacketByteBuf buf = Net.buf();
         buf.writeBoolean(player.getServer().getGameRules().getBoolean(CAR_SMASH));
-        ServerPlayNetworking.send(player, RULES_PACKET, buf);
+        Net.toClient(player, RULES_PACKET, buf);
     }
 
     private static void tellEveryone(MinecraftServer server) {

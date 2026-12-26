@@ -1,5 +1,6 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Data;
 import com.motorworks.fuel.Fuel;
 import com.motorworks.fuel.FuelStore;
 import com.motorworks.fuel.FuelUse;
@@ -34,8 +35,8 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (stack.getNbt() != null && world.getBlockEntity(pos) instanceof Entity be) {
-            be.setFuel(stack.getNbt().getDouble("Fuel"));
+        if (Data.of(stack) != null && world.getBlockEntity(pos) instanceof Entity be) {
+            be.setFuel(Data.of(stack).getDouble("Fuel"));
         }
     }
 
@@ -43,7 +44,7 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
     public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
         ItemStack s = super.getPickStack(world, pos, state);
         if (world.getBlockEntity(pos) instanceof Entity be && be.fuel > 0) {
-            s.getOrCreateNbt().putDouble("Fuel", be.fuel);
+            Data.putDouble(s, "Fuel", be.fuel);
         }
         return s;
     }

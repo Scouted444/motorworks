@@ -1,6 +1,7 @@
 package com.motorworks;
 
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import com.motorworks.mc.Net;
+import com.motorworks.mc.Ids;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -26,7 +27,7 @@ import java.util.UUID;
  * year and colour, pay in emeralds, and the car is delivered next to you a few seconds later.
  */
 public final class Dealer {
-    public static final Identifier ORDER_PACKET = new Identifier(Motorworks.MOD_ID, "order_car");
+    public static final Identifier ORDER_PACKET = Ids.of("order_car");
     private static final int DELIVERY_TICKS = 100;
 
     private record Pending(UUID player, CarType type, int color, int spec, int due) {
@@ -90,7 +91,7 @@ public final class Dealer {
     }
 
     public static void register() {
-        ServerPlayNetworking.registerGlobalReceiver(ORDER_PACKET, (server, player, handler, buf, sender) -> {
+        Net.onServer(ORDER_PACKET, (server, player, buf) -> {
             String id = buf.readString(64);
             int era = buf.readVarInt();
             int color = buf.readVarInt();
