@@ -1,5 +1,8 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.mc.Data;
 import com.motorworks.fuel.Fuel;
 import com.motorworks.fuel.FuelStore;
@@ -18,6 +21,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.World;
 
 /** A 200-litre drum. Fill it and empty it by hand, by pipe or by hopper-fed machines; it keeps its fuel when you pick it up. */
@@ -41,7 +45,7 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
     }
 
     @Override
-    public ItemStack getPickStack(BlockView world, BlockPos pos, BlockState state) {
+    public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
         ItemStack s = super.getPickStack(world, pos, state);
         if (world.getBlockEntity(pos) instanceof Entity be && be.fuel > 0) {
             Data.putDouble(s, "Fuel", be.fuel);
@@ -51,7 +55,11 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (hand != Hand.MAIN_HAND) {
             return ActionResult.PASS;
         }
@@ -105,14 +113,14 @@ public class OilDrumBlock extends FacingBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt) {
-            super.writeNbt(nbt);
+        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.writeNbt(nbt, reg);
             nbt.putDouble("Fuel", fuel);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt) {
-            super.readNbt(nbt);
+        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.readNbt(nbt, reg);
             fuel = nbt.getDouble("Fuel");
         }
     }

@@ -1,5 +1,7 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
 import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.block.Block;
@@ -31,6 +33,11 @@ import net.minecraft.world.WorldAccess;
  * its fuel still inside.
  */
 public class FuelTankBlock extends BlockWithEntity implements InventoryProvider {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(s -> this);
+    }
+
     /** Which of the 8 blocks this is: x + 2z + 4y offset from part 0. */
     public static final IntProperty PART = IntProperty.of("part", 0, 7);
 
@@ -90,7 +97,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && !player.getAbilities().creativeMode) {
             ItemStack drop = new ItemStack(Motorworks.FUEL_TANK);
             if (world.getBlockEntity(master(pos, state)) instanceof FuelTankBlockEntity be && be.getFuel() > 0) {
@@ -98,7 +105,7 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
             }
             Block.dropStack(world, pos, drop);
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     @Override
@@ -118,7 +125,11 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
         if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
             return ActionResult.PASS;                   // the tool handles linking
@@ -168,6 +179,6 @@ public class FuelTankBlock extends BlockWithEntity implements InventoryProvider 
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
+        return world.isClient ? null : validateTicker(type, Motorworks.FUEL_TANK_ENTITY, FuelTankBlockEntity::tick);
     }
 }

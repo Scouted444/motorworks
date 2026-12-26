@@ -1,5 +1,7 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.BlockSetType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.TrapdoorBlock;
@@ -20,11 +22,15 @@ import net.minecraft.world.event.GameEvent;
  */
 public class FuelHatchBlock extends TrapdoorBlock {
     public FuelHatchBlock(Settings settings) {
-        super(settings, BlockSetType.IRON);
+        super(BlockSetType.IRON, settings);
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
         boolean fuel = Fuel.litres(held) > 0 || held.getItem() instanceof GasCanItem
                 || net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.ITEM.find(held, net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext.withConstant(held)) != null

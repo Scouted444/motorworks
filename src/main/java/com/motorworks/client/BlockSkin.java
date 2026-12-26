@@ -48,8 +48,8 @@ final class BlockSkin {
         n.normalize();
         for (int i = 0; i < 4; i++) {
             out.vertex(at.getPositionMatrix(), p[i][0], p[i][1], p[i][2]).color(255, 255, 255, 255)
-                    .texture(s.getFrameU(uv[i][0]), s.getFrameV(uv[i][1])).overlay(overlay).light(light)
-                    .normal(at.getNormalMatrix(), n.x, n.y, n.z).next();
+                    .texture(s.getFrameU(uv[i][0] / 16f), s.getFrameV(uv[i][1] / 16f)).overlay(overlay).light(light)
+                    .normal(at, n.x, n.y, n.z);
         }
     }
 

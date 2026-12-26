@@ -193,25 +193,25 @@ public class CarEntity extends Entity implements HasCargo {
     // ------------------------------------------------------------------ data
 
     @Override
-    protected void initDataTracker() {
+    protected void initDataTracker(DataTracker.Builder builder) {
         // NOTE: runs from the Entity constructor, before our fields are assigned.
-        this.dataTracker.startTracking(COLOR, 14);
-        this.dataTracker.startTracking(SPEC, CarSpec.DEFAULT);
-        this.dataTracker.startTracking(RADIO, -1);
-        this.dataTracker.startTracking(CD, "");
-        this.dataTracker.startTracking(SIGNAL, 0);
-        this.dataTracker.startTracking(POLICE_MODE, 0);
-        this.dataTracker.startTracking(LIGHTS, 0);
-        this.dataTracker.startTracking(RADIO_CHANNEL, 1);
-        this.dataTracker.startTracking(LAPTOP, ItemStack.EMPTY);
-        this.dataTracker.startTracking(FUEL, -1f);
-        this.dataTracker.startTracking(FUEL_DOOR, false);
-        this.dataTracker.startTracking(NOZZLE_IN, false);
-        this.dataTracker.startTracking(PLATE, "");
-        this.dataTracker.startTracking(PLATE_STYLE, 0);
-        this.dataTracker.startTracking(DOORS, 0);
-        this.dataTracker.startTracking(SEATS, "");
-        this.dataTracker.startTracking(CONDITION, 100f);
+        builder.add(COLOR, 14);
+        builder.add(SPEC, CarSpec.DEFAULT);
+        builder.add(RADIO, -1);
+        builder.add(CD, "");
+        builder.add(SIGNAL, 0);
+        builder.add(POLICE_MODE, 0);
+        builder.add(LIGHTS, 0);
+        builder.add(RADIO_CHANNEL, 1);
+        builder.add(LAPTOP, ItemStack.EMPTY);
+        builder.add(FUEL, -1f);
+        builder.add(FUEL_DOOR, false);
+        builder.add(NOZZLE_IN, false);
+        builder.add(PLATE, "");
+        builder.add(PLATE_STYLE, 0);
+        builder.add(DOORS, 0);
+        builder.add(SEATS, "");
+        builder.add(CONDITION, 100f);
     }
 
     @Override
@@ -234,7 +234,7 @@ public class CarEntity extends Entity implements HasCargo {
         if (nbt.contains("RadioChannel")) {
             setRadioChannel(nbt.getInt("RadioChannel"));
         }
-        setLaptop(nbt.contains("Laptop") ? ItemStack.fromNbt(nbt.getCompound("Laptop")) : ItemStack.EMPTY);
+        setLaptop(nbt.contains("Laptop") ? ItemStack.fromNbtOrEmpty(getRegistryManager(), nbt.getCompound("Laptop")) : ItemStack.EMPTY);
         if (nbt.contains("Fuel")) {
             setFuel(nbt.getDouble("Fuel"));
         }
@@ -245,7 +245,7 @@ public class CarEntity extends Entity implements HasCargo {
         setPlateStyle(nbt.getInt("PlateStyle"));
         if (cargo() != null && nbt.contains("Cargo")) {
             net.minecraft.util.collection.DefaultedList<ItemStack> list = net.minecraft.util.collection.DefaultedList.ofSize(cargo.size(), ItemStack.EMPTY);
-            net.minecraft.inventory.Inventories.readNbt(nbt.getCompound("Cargo"), list);
+            net.minecraft.inventory.Inventories.readNbt(nbt.getCompound("Cargo"), list, getRegistryManager());
             for (int i = 0; i < list.size(); i++) {
                 cargo.setStack(i, list.get(i));
             }
@@ -265,7 +265,7 @@ public class CarEntity extends Entity implements HasCargo {
         nbt.putInt("Lights", getLights());
         nbt.putInt("RadioChannel", getRadioChannel());
         if (!getLaptop().isEmpty()) {
-            nbt.put("Laptop", getLaptop().writeNbt(new NbtCompound()));
+            nbt.put("Laptop", getLaptop().encode(getRegistryManager()));
         }
         nbt.putDouble("Fuel", getFuel());
         nbt.putFloat("Condition", getCondition());
@@ -278,7 +278,7 @@ public class CarEntity extends Entity implements HasCargo {
             for (int i = 0; i < cargo.size(); i++) {
                 list.set(i, cargo.getStack(i));
             }
-            nbt.put("Cargo", net.minecraft.inventory.Inventories.writeNbt(new NbtCompound(), list));
+            nbt.put("Cargo", net.minecraft.inventory.Inventories.writeNbt(new NbtCompound(), list, getRegistryManager()));
         }
     }
 
@@ -1619,7 +1619,7 @@ public class CarEntity extends Entity implements HasCargo {
     // ------------------------------------------------------------------ tick
 
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps) {
         this.lerpX = x;
         this.lerpY = y;
         this.lerpZ = z;

@@ -70,8 +70,8 @@ public class PlateScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
-        super.render(ctx, mouseX, mouseY, delta);
+        renderBackground(ctx, mouseX, mouseY, delta);
+        Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
         int cx = width / 2, top = height / 2 - 70;
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Stamp your plates, then right-click a car to fit them"), cx, top - 14, 0xFFFFFF);
         // preview

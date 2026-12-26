@@ -17,7 +17,6 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.resource.Resource;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
@@ -124,7 +123,7 @@ final class MeshModel {
     void draw(Part part, boolean translucentPass, MatrixStack ms, VertexConsumer vc, int light, int overlay, int tint, int paintColor) {
         MatrixStack.Entry entry = ms.peek();
         Matrix4f pos = entry.getPositionMatrix();
-        Matrix3f nrm = entry.getNormalMatrix();
+        MatrixStack.Entry nrm = entry;
         int r = (tint >> 16) & 255, g = (tint >> 8) & 255, b = tint & 255;
         for (int i = 0; i < part.count; i++) {
             if ((part.mode[i] == 2) != translucentPass) {
@@ -163,7 +162,7 @@ final class MeshModel {
                 float v = palette ? paletteV : part.vertex[o + 4];
                 vc.vertex(pos, part.vertex[o], part.vertex[o + 1], part.vertex[o + 2])
                         .color(cr, cg, cb, 255).texture(u, v).overlay(overlay).light(light)
-                        .normal(nrm, nx, ny, nz).next();
+                        .normal(nrm, nx, ny, nz);
             }
         }
     }

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OWO",
+    "VVV"
+  ],
+  "key": {
+    "O": {
+      "tag": "c:dyes/orange"
+    },
+    "W": {
+      "tag": "c:dyes/white"
+    },
+    "V": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "result": {
+    "id": "motorworks:traffic_barrel",
+    "count": 2
+  }
+}

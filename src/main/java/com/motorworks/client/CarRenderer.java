@@ -168,10 +168,10 @@ public class CarRenderer extends EntityRenderer<CarEntity> {
         net.minecraft.client.render.VertexConsumer lid = vcp.getBuffer(net.minecraft.client.render.RenderLayer.getWaterMask());
         org.joml.Matrix4f m = ms.peek().getPositionMatrix();
         float u = 1 / 16f;
-        lid.vertex(m, -x * u, y * u, z0 * u).next();
-        lid.vertex(m, -x * u, y * u, z1 * u).next();
-        lid.vertex(m, x * u, y * u, z1 * u).next();
-        lid.vertex(m, x * u, y * u, z0 * u).next();
+        lid.vertex(m, -x * u, y * u, z0 * u);
+        lid.vertex(m, -x * u, y * u, z1 * u);
+        lid.vertex(m, x * u, y * u, z1 * u);
+        lid.vertex(m, x * u, y * u, z0 * u);
     }
 
     /**

@@ -204,7 +204,7 @@ public class MdtScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         ctx.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0xFF2A2E36);               // rugged case
         ctx.fill(left, top, left + W, top + H, BG);
         ctx.fill(left, top, left + W, top + 18, HEAD);
@@ -221,7 +221,7 @@ public class MdtScreen extends Screen {
         } else {
             map(ctx, car);
         }
-        super.render(ctx, mouseX, mouseY, delta);
+        Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
     }
 
     private void dispatch(DrawContext ctx, CarEntity car) {

@@ -43,7 +43,7 @@ public class PaletteScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         int x = x0(), y = y0(), at = chipAt(mouseX, mouseY), now = ToolItem.color(client.player.getStackInHand(hand));
         Paper.sheet(ctx, x, y, w(), h());
         ctx.drawText(textRenderer, "Paint chart", x + 10, y + 8, Paper.INK, false);

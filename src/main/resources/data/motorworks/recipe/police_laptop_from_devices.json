@@ -1,0 +1,27 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "devices"
+      ]
+    }
+  ],
+  "type": "motorworks:police_laptop",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "devices:laptops"
+    },
+    {
+      "tag": "c:ingots/iron"
+    },
+    {
+      "tag": "c:dyes/blue"
+    }
+  ],
+  "result": {
+    "id": "motorworks:police_laptop",
+    "count": 1
+  }
+}

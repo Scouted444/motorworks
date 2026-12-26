@@ -82,7 +82,7 @@ public final class Mp3AudioStream implements AudioStream {
     }
 
     @Override
-    public ByteBuffer getBuffer(int size) throws IOException {
+    public ByteBuffer read(int size) throws IOException {
         ByteBuffer out = BufferUtils.createByteBuffer(size);
         while (out.remaining() >= 2) {
             if (pendingPos >= pendingLen && !decodeNext(mono)) {

@@ -1,5 +1,7 @@
 package com.motorworks;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
@@ -20,6 +22,11 @@ import net.minecraft.world.World;
 
 /** CD Player: put a CD or music disc in to play it out loud; right-click again to take it out. */
 public class CdPlayerBlock extends BlockWithEntity {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(s -> this);
+    }
+
     public static final net.minecraft.state.property.DirectionProperty FACING = net.minecraft.state.property.Properties.HORIZONTAL_FACING;
     public static final net.minecraft.state.property.BooleanProperty PLAYING = net.minecraft.state.property.BooleanProperty.of("playing");
     private static final net.minecraft.util.shape.VoxelShape NS = createCuboidShape(0.5, 0, 5, 15.5, 11.6, 11.5), EW = createCuboidShape(5, 0, 0.5, 11.5, 11.6, 15.5);
@@ -70,7 +77,11 @@ public class CdPlayerBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!(world.getBlockEntity(pos) instanceof CdPlayerBlockEntity player1)) {
             return ActionResult.PASS;
         }
@@ -116,6 +127,6 @@ public class CdPlayerBlock extends BlockWithEntity {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? checkType(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
+        return world.isClient ? validateTicker(type, Motorworks.CD_PLAYER_ENTITY, (w, p, s, be) -> CdPlayerBlockEntity.clientTick.accept(be)) : null;
     }
 }

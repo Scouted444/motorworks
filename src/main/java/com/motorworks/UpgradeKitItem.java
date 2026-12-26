@@ -1,6 +1,6 @@
 package com.motorworks;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -66,7 +66,7 @@ public class UpgradeKitItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal(kind.help).formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Right-click a car to fit").formatted(Formatting.DARK_GRAY));
     }

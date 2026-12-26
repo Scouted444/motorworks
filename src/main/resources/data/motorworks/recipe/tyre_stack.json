@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "VVV",
+    "VIV",
+    "VVV"
+  ],
+  "key": {
+    "V": {
+      "item": "minecraft:dried_kelp"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "result": {
+    "id": "motorworks:tyre_stack",
+    "count": 4
+  }
+}

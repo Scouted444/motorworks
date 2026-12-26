@@ -1,5 +1,6 @@
 package com.motorworks.block;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Ids;
 import com.motorworks.Motorworks;
@@ -17,7 +18,6 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -135,7 +135,7 @@ public final class ModBlocks {
         PAINT_ROLLER = Registry.register(Registries.ITEM, Ids.of("road_paint_roller"), new RoadPaintRollerItem(new Item.Settings().maxCount(1)));
         REPAIR_KIT = Registry.register(Registries.ITEM, Ids.of("repair_kit"), new Item(new Item.Settings().maxCount(16)) {
             @Override
-            public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
+            public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
                 tooltip.add(Text.literal("Right-click a car to repair half its damage").formatted(Formatting.GRAY));
             }
         });
@@ -196,8 +196,8 @@ public final class ModBlocks {
         }
 
         @Override
-        public void appendTooltip(ItemStack stack, net.minecraft.world.World world, List<Text> tooltip, TooltipContext context) {
-            super.appendTooltip(stack, world, tooltip, context);
+        public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
+            super.appendTooltip(stack, context, tooltip, tip);
             if (Data.of(stack) != null && Data.of(stack).getDouble("Fuel") > 0) {
                 tooltip.add(Text.literal(com.motorworks.fuel.Fuel.format(Data.of(stack).getDouble("Fuel")) + " L of fuel").formatted(Formatting.GOLD));
             }

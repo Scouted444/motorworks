@@ -1,5 +1,7 @@
 package com.motorworks.fuel;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
 import net.minecraft.block.Block;
@@ -37,6 +39,11 @@ import net.minecraft.world.World;
  * pump to start filling up (right-click again to stop). It also fills Gas Cans.
  */
 public class GasPumpBlock extends BlockWithEntity {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends BlockWithEntity> getCodec() {
+        return createCodec(s -> this);
+    }
+
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
     public static final BooleanProperty UPPER = BooleanProperty.of("upper");
     /** The nozzle is out of its holster, filling a car (the lower half's model hides it). */
@@ -83,11 +90,11 @@ public class GasPumpBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (!world.isClient && !player.getAbilities().creativeMode) {
             Block.dropStack(world, pos, new ItemStack(asItem()));
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     @Override
@@ -104,7 +111,11 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack held = player.getStackInHand(hand);
         if (held.isOf(Motorworks.FUEL_LINE_TOOL)) {
             return ActionResult.PASS;
@@ -166,6 +177,6 @@ public class GasPumpBlock extends BlockWithEntity {
 
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return checkType(type, Motorworks.GAS_PUMP_ENTITY, GasPumpBlockEntity::tick);
+        return validateTicker(type, Motorworks.GAS_PUMP_ENTITY, GasPumpBlockEntity::tick);
     }
 }

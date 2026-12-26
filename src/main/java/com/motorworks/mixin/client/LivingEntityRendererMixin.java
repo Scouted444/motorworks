@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** Riders lean with the car on slopes (see RiderTilt). */
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
-    @Inject(method = "setupTransforms(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/client/util/math/MatrixStack;FFF)V", at = @At("HEAD"))
+    @Inject(method = "setupTransforms(Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V", at = @At("HEAD"))
     private void motorworks$tiltWithCar(LivingEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw,
-                                        float tickDelta, CallbackInfo ci) {
+                                        float tickDelta, float scale, CallbackInfo ci) {
         RiderTilt.apply(entity, matrices, tickDelta);
     }
 }

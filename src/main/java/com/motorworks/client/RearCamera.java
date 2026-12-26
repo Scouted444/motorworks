@@ -161,7 +161,7 @@ public final class RearCamera {
             client.gameRenderer.setRenderHand(false);
             acc.motorworks$setFramebuffer(fb);
             fb.beginWrite(true);
-            client.gameRenderer.renderWorld(tickDelta, Util.getMeasuringTimeNano(), new MatrixStack());
+            client.gameRenderer.renderWorld(client.getRenderTickCounter());
             ready = true;
         } catch (Throwable t) {
             broken = true;
@@ -233,13 +233,12 @@ public final class RearCamera {
         RenderSystem.setShaderTexture(0, fb.getColorAttachment());
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
         Matrix4f m = ctx.getMatrices().peek().getPositionMatrix();
-        BufferBuilder bb = Tessellator.getInstance().getBuffer();
-        bb.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        BufferBuilder bb = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
         // mirrored (u runs right to left) and flipped (framebuffer rows start at the bottom)
-        bb.vertex(m, x, y, 0).texture(1f, 1f).next();
-        bb.vertex(m, x, y + h, 0).texture(1f, 0f).next();
-        bb.vertex(m, x + w, y + h, 0).texture(0f, 0f).next();
-        bb.vertex(m, x + w, y, 0).texture(0f, 1f).next();
+        bb.vertex(m, x, y, 0).texture(1f, 1f);
+        bb.vertex(m, x, y + h, 0).texture(1f, 0f);
+        bb.vertex(m, x + w, y + h, 0).texture(0f, 0f);
+        bb.vertex(m, x + w, y, 0).texture(0f, 1f);
         BufferRenderer.drawWithGlobalProgram(bb.end());
     }
 

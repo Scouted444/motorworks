@@ -84,9 +84,9 @@ public class Motorworks implements ModInitializer {
                 new com.motorworks.fuel.FuelHatchBlock(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.IRON_TRAPDOOR)));
         FUEL_HATCH = Registry.register(Registries.ITEM, Ids.of("fuel_hatch"), new net.minecraft.item.BlockItem(FUEL_HATCH_BLOCK, new Item.Settings()));
         FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, Ids.of("fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
-                net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
+                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_ORE)));
         DEEPSLATE_FOSSIL_FUEL_ORE = Registry.register(Registries.BLOCK, Ids.of("deepslate_fossil_fuel_ore"), new net.minecraft.block.ExperienceDroppingBlock(
-                net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE), net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2)));
+                net.minecraft.util.math.intprovider.UniformIntProvider.create(0, 2), net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.DEEPSLATE_COAL_ORE)));
         FUEL_BLOCK = Registry.register(Registries.BLOCK, Ids.of("fuel_block"),
                 new net.minecraft.block.Block(net.minecraft.block.AbstractBlock.Settings.copy(net.minecraft.block.Blocks.COAL_BLOCK)));
         Registry.register(Registries.ITEM, Ids.of("fossil_fuel_ore"), new net.minecraft.item.BlockItem(FOSSIL_FUEL_ORE, new Item.Settings()));

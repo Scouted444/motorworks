@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "YSY"
+  ],
+  "key": {
+    "Y": {
+      "tag": "c:dyes/yellow"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone"
+    }
+  },
+  "result": {
+    "id": "motorworks:wheel_stop",
+    "count": 4
+  }
+}

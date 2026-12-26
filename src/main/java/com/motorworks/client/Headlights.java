@@ -268,7 +268,7 @@ public final class Headlights {
         VertexConsumer vc = null;
         MatrixStack ms = ctx.matrixStack();
         Vec3d cam = ctx.camera().getPos();
-        float td = ctx.tickDelta();
+        float td = ctx.tickCounter().getTickDelta(true);
         for (Entity e : mc.world.getEntities()) {
             if (!(e instanceof CarEntity car) || car.squaredDistanceTo(cam) > 96 * 96 || !on(car)) {
                 continue;
@@ -324,10 +324,10 @@ public final class Headlights {
     }
 
     private static void fan(VertexConsumer vc, Matrix4f m, float x, float y, float z, float x1, float y1, float z1, float nx, float ny, float fx, float fy, int[] c, int a) {
-        vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a).next();
-        vc.vertex(m, x + nx, y + ny, z).color(c[0], c[1], c[2], 0).next();
-        vc.vertex(m, x1 + fx, y1 + fy, z1).color(c[0], c[1], c[2], 0).next();
-        vc.vertex(m, x1, y1, z1).color(c[0], c[1], c[2], 0).next();
+        vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
+        vc.vertex(m, x + nx, y + ny, z).color(c[0], c[1], c[2], 0);
+        vc.vertex(m, x1 + fx, y1 + fy, z1).color(c[0], c[1], c[2], 0);
+        vc.vertex(m, x1, y1, z1).color(c[0], c[1], c[2], 0);
     }
 
     /** An octagonal glow facing forwards, bright in the middle. */
@@ -336,10 +336,10 @@ public final class Headlights {
         float[][] o = {{r, -k}, {r, k}, {k, r}, {-k, r}, {-r, k}, {-r, -k}, {-k, -r}, {k, -r}};
         for (int i = 0; i < 8; i++) {
             float[] p = o[i], q = o[(i + 1) % 8];
-            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a).next();
-            vc.vertex(m, x + p[0], y + p[1], z).color(c[0], c[1], c[2], 0).next();
-            vc.vertex(m, x + q[0], y + q[1], z).color(c[0], c[1], c[2], 0).next();
-            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a).next();
+            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
+            vc.vertex(m, x + p[0], y + p[1], z).color(c[0], c[1], c[2], 0);
+            vc.vertex(m, x + q[0], y + q[1], z).color(c[0], c[1], c[2], 0);
+            vc.vertex(m, x, y, z).color(c[0], c[1], c[2], a);
         }
     }
 }

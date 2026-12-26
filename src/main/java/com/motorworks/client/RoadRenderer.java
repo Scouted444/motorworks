@@ -15,7 +15,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import java.util.Map;
@@ -43,7 +42,7 @@ public final class RoadRenderer {
         ms.translate(-cam.x, -cam.y, -cam.z);
         VertexConsumer lines = ctx.consumers().getBuffer(RenderLayer.getLines());
         Matrix4f pos = ms.peek().getPositionMatrix();
-        Matrix3f nrm = ms.peek().getNormalMatrix();
+        MatrixStack.Entry nrm = ms.peek();
         double range = 160 * 160;
         for (long[] edge : ClientRoads.EDGES) {
             BlockPos a = ClientRoads.NODES.get((int) edge[0]), b = ClientRoads.NODES.get((int) edge[1]);
@@ -60,8 +59,8 @@ public final class RoadRenderer {
             nx /= len;
             ny /= len;
             nz /= len;
-            lines.vertex(pos, ax, ay, az).color(1f, 0.82f, 0.2f, 1f).normal(nrm, nx, ny, nz).next();
-            lines.vertex(pos, bx, by, bz).color(1f, 0.82f, 0.2f, 1f).normal(nrm, nx, ny, nz).next();
+            lines.vertex(pos, ax, ay, az).color(1f, 0.82f, 0.2f, 1f).normal(nrm, nx, ny, nz);
+            lines.vertex(pos, bx, by, bz).color(1f, 0.82f, 0.2f, 1f).normal(nrm, nx, ny, nz);
         }
         for (Map.Entry<Integer, BlockPos> e : ClientRoads.NODES.entrySet()) {
             BlockPos p = e.getValue();

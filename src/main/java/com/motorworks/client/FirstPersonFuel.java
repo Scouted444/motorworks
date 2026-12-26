@@ -76,7 +76,7 @@ public final class FirstPersonFuel {
         if (!(renderer instanceof PlayerEntityRenderer playerRenderer)) {
             return;
         }
-        float delta = ctx.tickDelta();
+        float delta = ctx.tickCounter().getTickDelta(true);
         float t = MathHelper.clamp((mc.world.getTime() - start + delta) / DURATION, 0f, 1f);
         float reach = MathHelper.sin(t * MathHelper.PI);                 // out to the filler and back
         reach = reach * reach * (3f - 2f * reach);                       // ease
@@ -121,7 +121,7 @@ public final class FirstPersonFuel {
         }
         dir.div(length);
         PlayerEntityModel<AbstractClientPlayerEntity> model = playerRenderer.getModel();
-        Identifier skin = player.getSkinTexture();
+        Identifier skin = player.getSkinTextures().texture();
         int light = WorldRenderer.getLightmapCoordinates(mc.world, BlockPos.ofFloored(capW));
         ModelPart arm = side < 0 ? model.rightArm : model.leftArm;
         ModelPart sleeve = side < 0 ? model.rightSleeve : model.leftSleeve;

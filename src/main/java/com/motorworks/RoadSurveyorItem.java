@@ -1,7 +1,7 @@
 package com.motorworks;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -99,7 +99,7 @@ public class RoadSurveyorItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal("Right-click along a road to map it for car navigation").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Click near a point to join roads at a junction").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Sneak + right-click a point to delete it, or the air to finish").formatted(Formatting.DARK_GRAY));

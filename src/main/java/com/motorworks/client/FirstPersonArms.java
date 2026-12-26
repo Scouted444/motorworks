@@ -63,7 +63,7 @@ public final class FirstPersonArms {
         }
         double[] seat = car.getCarType().seats[car.seatOf(player)];
         PlayerEntityModel<AbstractClientPlayerEntity> model = playerRenderer.getModel();
-        Identifier skin = player.getSkinTexture();
+        Identifier skin = player.getSkinTextures().texture();
 
         // camera axes in the car's frame (look direction relative to the car)
         float rel = (MathHelper.wrapDegrees(player.getYaw(partial) - car.getYaw(partial))) * MathHelper.RADIANS_PER_DEGREE;

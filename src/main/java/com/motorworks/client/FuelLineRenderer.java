@@ -19,7 +19,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
@@ -41,14 +40,14 @@ final class FuelLineRenderer {
         }
         ItemStack tool = player.getMainHandStack().isOf(Motorworks.FUEL_LINE_TOOL) ? player.getMainHandStack()
                 : player.getOffHandStack().isOf(Motorworks.FUEL_LINE_TOOL) ? player.getOffHandStack() : ItemStack.EMPTY;
-        float delta = ctx.tickDelta();
+        float delta = ctx.tickCounter().getTickDelta(true);
         Vec3d cam = ctx.camera().getPos();
         MatrixStack ms = ctx.matrixStack();
         ms.push();
         ms.translate(-cam.x, -cam.y, -cam.z);
         VertexConsumer lines = ctx.consumers().getBuffer(RenderLayer.getLines());
         Matrix4f pos = ms.peek().getPositionMatrix();
-        Matrix3f nrm = ms.peek().getNormalMatrix();
+        MatrixStack.Entry nrm = ms.peek();
         float pulse = 0.75f + 0.25f * MathHelper.sin((mc.world.getTime() + delta) * 0.25f);
 
         for (GasPumpBlockEntity pump : new ArrayList<>(GasPumpBlockEntity.CLIENT)) {
@@ -85,7 +84,7 @@ final class FuelLineRenderer {
     }
 
     /** A line that droops a little in the middle, like a slack hose. Fuel lines run along the ground so they sag less. */
-    private static void sagLine(VertexConsumer lines, Matrix4f pos, Matrix3f nrm, Vec3d a, Vec3d b, float r, float g, float bl) {
+    private static void sagLine(VertexConsumer lines, Matrix4f pos, MatrixStack.Entry nrm, Vec3d a, Vec3d b, float r, float g, float bl) {
         double len = a.distanceTo(b);
         double sag = Math.min(1.2, len * 0.06);
         int n = Math.max(4, Math.min(24, (int) (len * 1.5)));
@@ -98,7 +97,7 @@ final class FuelLineRenderer {
         }
     }
 
-    private static void hose(VertexConsumer lines, Matrix4f pos, Matrix3f nrm, Vec3d a, Vec3d b) {
+    private static void hose(VertexConsumer lines, Matrix4f pos, MatrixStack.Entry nrm, Vec3d a, Vec3d b) {
         double len = a.distanceTo(b);
         double sag = Math.min(0.9, len * 0.18);
         int n = 16;
@@ -115,7 +114,7 @@ final class FuelLineRenderer {
         }
     }
 
-    private static void seg(VertexConsumer lines, Matrix4f pos, Matrix3f nrm, Vec3d a, Vec3d b, float r, float g, float bl, float al) {
+    private static void seg(VertexConsumer lines, Matrix4f pos, MatrixStack.Entry nrm, Vec3d a, Vec3d b, float r, float g, float bl, float al) {
         float nx = (float) (b.x - a.x), ny = (float) (b.y - a.y), nz = (float) (b.z - a.z);
         float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (len < 1e-5f) {
@@ -124,7 +123,7 @@ final class FuelLineRenderer {
         nx /= len;
         ny /= len;
         nz /= len;
-        lines.vertex(pos, (float) a.x, (float) a.y, (float) a.z).color(r, g, bl, al).normal(nrm, nx, ny, nz).next();
-        lines.vertex(pos, (float) b.x, (float) b.y, (float) b.z).color(r, g, bl, al).normal(nrm, nx, ny, nz).next();
+        lines.vertex(pos, (float) a.x, (float) a.y, (float) a.z).color(r, g, bl, al).normal(nrm, nx, ny, nz);
+        lines.vertex(pos, (float) b.x, (float) b.y, (float) b.z).color(r, g, bl, al).normal(nrm, nx, ny, nz);
     }
 }

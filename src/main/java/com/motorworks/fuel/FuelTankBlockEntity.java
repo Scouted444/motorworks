@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -64,14 +65,14 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+        super.writeNbt(nbt, reg);
         nbt.putDouble("Fuel", fuel);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+        super.readNbt(nbt, reg);
         fuel = nbt.getDouble("Fuel");
     }
 
@@ -81,8 +82,8 @@ public class FuelTankBlockEntity extends BlockEntity implements SidedInventory, 
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
+        return createNbt(reg);
     }
 
     // ------------------------------------------------ hoppers: anything that burns goes in and becomes fuel

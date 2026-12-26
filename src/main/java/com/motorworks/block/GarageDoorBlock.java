@@ -1,5 +1,8 @@
 package com.motorworks.block;
 
+import net.minecraft.item.ItemStack;
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -124,7 +127,11 @@ public class GarageDoorBlock extends FacingBlock {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (player.getStackInHand(hand).isOf(asItem())) {
             return ActionResult.PASS;                           // building it
         }

@@ -1,7 +1,11 @@
 package com.motorworks;
 
 import com.motorworks.mc.Data;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.inventory.RecipeInputInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
@@ -18,30 +22,25 @@ import net.minecraft.util.Identifier;
 public class PoliceLaptopRecipe extends ShapelessRecipe {
     public static final RecipeSerializer<PoliceLaptopRecipe> SERIALIZER = new RecipeSerializer<>() {
         @Override
-        public PoliceLaptopRecipe read(Identifier id, JsonObject json) {
-            return new PoliceLaptopRecipe(RecipeSerializer.SHAPELESS.read(id, json));
+        public MapCodec<PoliceLaptopRecipe> codec() {
+            return RecipeSerializer.SHAPELESS.codec().xmap(PoliceLaptopRecipe::new, r -> r);
         }
 
         @Override
-        public PoliceLaptopRecipe read(Identifier id, PacketByteBuf buf) {
-            return new PoliceLaptopRecipe(RecipeSerializer.SHAPELESS.read(id, buf));
-        }
-
-        @Override
-        public void write(PacketByteBuf buf, PoliceLaptopRecipe recipe) {
-            RecipeSerializer.SHAPELESS.write(buf, recipe);
+        public PacketCodec<RegistryByteBuf, PoliceLaptopRecipe> packetCodec() {
+            return RecipeSerializer.SHAPELESS.packetCodec().xmap(PoliceLaptopRecipe::new, r -> r);
         }
     };
 
     public PoliceLaptopRecipe(ShapelessRecipe base) {
-        super(base.getId(), base.getGroup(), base.getCategory(), base.getOutput(null), base.getIngredients());
+        super(base.getGroup(), base.getCategory(), base.getResult(null), base.getIngredients());
     }
 
     @Override
-    public ItemStack craft(RecipeInputInventory inventory, DynamicRegistryManager registries) {
+    public ItemStack craft(CraftingRecipeInput inventory, RegistryWrapper.WrapperLookup registries) {
         ItemStack out = super.craft(inventory, registries);
-        for (int i = 0; i < inventory.size(); i++) {
-            Identifier id = Registries.ITEM.getId(inventory.getStack(i).getItem());
+        for (int i = 0; i < inventory.getSize(); i++) {
+            Identifier id = Registries.ITEM.getId(inventory.getStackInSlot(i).getItem());
             if (id.getNamespace().equals("devices") && id.getPath().endsWith("_laptop")) {
                 Data.putString(out, "Model", id.toString());
             }

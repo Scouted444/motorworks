@@ -1,5 +1,7 @@
 package com.motorworks.mc;
 
+import net.minecraft.component.type.NbtComponent;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
@@ -12,8 +14,10 @@ public final class Data {
     }
 
     /** The item's data, or null if it has none. For reading only. */
+    @SuppressWarnings("deprecation")
     public static NbtCompound of(ItemStack stack) {
-        return stack.getNbt();
+        NbtComponent c = stack.get(DataComponentTypes.CUSTOM_DATA);
+        return c == null ? null : c.getNbt();
     }
 
     public static boolean has(ItemStack stack, String key) {
@@ -22,31 +26,31 @@ public final class Data {
     }
 
     public static void putInt(ItemStack stack, String key, int v) {
-        stack.getOrCreateNbt().putInt(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putInt(key, v));
     }
 
     public static void putLong(ItemStack stack, String key, long v) {
-        stack.getOrCreateNbt().putLong(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putLong(key, v));
     }
 
     public static void putFloat(ItemStack stack, String key, float v) {
-        stack.getOrCreateNbt().putFloat(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putFloat(key, v));
     }
 
     public static void putDouble(ItemStack stack, String key, double v) {
-        stack.getOrCreateNbt().putDouble(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putDouble(key, v));
     }
 
     public static void putString(ItemStack stack, String key, String v) {
-        stack.getOrCreateNbt().putString(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putString(key, v));
     }
 
     public static void putUuid(ItemStack stack, String key, UUID v) {
-        stack.getOrCreateNbt().putUuid(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putUuid(key, v));
     }
 
     public static void putBoolean(ItemStack stack, String key, boolean v) {
-        stack.getOrCreateNbt().putBoolean(key, v);
+        NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.putBoolean(key, v));
     }
 
     public static UUID uuid(ItemStack stack, String key) {
@@ -55,16 +59,16 @@ public final class Data {
     }
 
     public static void remove(ItemStack stack, String key) {
-        if (stack.getNbt() != null) {
-            stack.getNbt().remove(key);
+        if (has(stack, key)) {
+            NbtComponent.set(DataComponentTypes.CUSTOM_DATA, stack, n -> n.remove(key));
         }
     }
 
     public static void name(ItemStack stack, Text name) {
-        stack.setCustomName(name);
+        stack.set(DataComponentTypes.CUSTOM_NAME, name);
     }
 
     public static boolean named(ItemStack stack) {
-        return stack.hasCustomName();
+        return stack.contains(DataComponentTypes.CUSTOM_NAME);
     }
 }

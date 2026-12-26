@@ -11,12 +11,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Inject(method = "render", at = @At("HEAD"))
-    private void motorworks$rearCamera(float tickDelta, long startTime, boolean tick, CallbackInfo ci) {
-        RearCamera.beforeFrame(tickDelta);
+    private void motorworks$rearCamera(net.minecraft.client.render.RenderTickCounter clock, boolean tick, CallbackInfo ci) {
+        RearCamera.beforeFrame(clock.getTickDelta(true));
     }
 
     /** Long vehicles can be clicked anywhere along their body, not just inside their square hitbox. */
-    @Inject(method = "updateTargetedEntity", at = @At("TAIL"))
+    @Inject(method = "updateCrosshairTarget", at = @At("TAIL"))
     private void motorworks$longVehicles(float tickDelta, CallbackInfo ci) {
         com.motorworks.client.CarTargeting.update(tickDelta);
     }

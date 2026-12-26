@@ -23,7 +23,7 @@ public final class CarTargeting {
             return;
         }
         Vec3d eye = cam.getCameraPosVec(td), dir = cam.getRotationVec(td);
-        double reach = Math.min(4.5, mc.interactionManager.getReachDistance());
+        double reach = Math.min(4.5, mc.player.getEntityInteractionRange());
 
         // Standing inside a walk-in vehicle: aim at what's in front of you inside it, not the whole vehicle
         // (vanilla would pick it at distance 0, since your eyes are inside its hitbox).

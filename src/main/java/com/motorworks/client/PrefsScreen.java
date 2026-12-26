@@ -40,9 +40,9 @@ public class PrefsScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         ctx.drawCenteredTextWithShadow(textRenderer, title, width / 2, 14, 0xFFFFFF);
-        super.render(ctx, mouseX, mouseY, delta);
+        Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
     }
 
     @Override

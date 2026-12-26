@@ -1,8 +1,8 @@
 package com.motorworks.fuel;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -64,7 +64,7 @@ public class FuelNozzleItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal("Right-click a car to fill it up").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Right-click the pump to hang it back up").formatted(Formatting.DARK_GRAY));
     }

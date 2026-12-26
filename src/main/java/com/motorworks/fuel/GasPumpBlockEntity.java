@@ -1,5 +1,6 @@
 package com.motorworks.fuel;
 
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
@@ -10,7 +11,6 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -196,7 +196,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         car = null;
         pumping = false;
         nozzleState(true);
-        world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 1.2f);
+        world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), SoundCategory.BLOCKS, 0.8f, 1.2f);
         sync();
         return "Picked up the nozzle: right-click a car to fill it up";
     }
@@ -239,7 +239,7 @@ public class GasPumpBlockEntity extends BlockEntity {
         pumping = false;
         nozzleState(false);
         if (wasOut) {
-            world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN, SoundCategory.BLOCKS, 0.8f, 0.9f);
+            world.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), SoundCategory.BLOCKS, 0.8f, 0.9f);
         }
         sync();
     }
@@ -341,11 +341,11 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+        super.writeNbt(nbt, reg);
         NbtList list = new NbtList();
         for (BlockPos p : tanks) {
-            list.add(NbtHelper.fromBlockPos(p));
+            list.add(net.minecraft.nbt.NbtLong.of(p.asLong()));
         }
         nbt.put("Tanks", list);
         if (holder != null) {
@@ -360,12 +360,12 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+        super.readNbt(nbt, reg);
         tanks.clear();
         NbtList list = nbt.getList("Tanks", NbtElement.COMPOUND_TYPE);
         for (int i = 0; i < list.size(); i++) {
-            tanks.add(NbtHelper.toBlockPos(list.getCompound(i)));
+            tanks.add(BlockPos.fromLong(((net.minecraft.nbt.NbtLong) list.get(i)).longValue()));
         }
         holder = nbt.containsUuid("Holder") ? nbt.getUuid("Holder") : null;
         car = nbt.containsUuid("Car") ? nbt.getUuid("Car") : null;
@@ -380,7 +380,7 @@ public class GasPumpBlockEntity extends BlockEntity {
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
+        return createNbt(reg);
     }
 }

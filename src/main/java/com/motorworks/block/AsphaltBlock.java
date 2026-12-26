@@ -9,6 +9,11 @@ import net.minecraft.util.math.Direction;
 
 /** Asphalt, plain or painted. The Road Paint Roller chooses the marking and which way it points. */
 public class AsphaltBlock extends HorizontalFacingBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        return createCodec(s -> this);
+    }
+
     /** 0 = no paint; the rest in the order of NAMES. */
     public static final IntProperty MARKING = IntProperty.of("marking", 0, 15);
     public static final String[] NAMES = {"Bare asphalt", "White line", "White dash", "Yellow line", "Yellow dash", "Double yellow line", "Edge line", "Corner",

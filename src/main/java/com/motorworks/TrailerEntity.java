@@ -64,11 +64,11 @@ public class TrailerEntity extends Entity implements HasCargo {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(TOW, -1);
-        this.dataTracker.startTracking(COLOR, 0);
-        this.dataTracker.startTracking(DOOR, false);
-        this.dataTracker.startTracking(SEATS, "");
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(TOW, -1);
+        builder.add(COLOR, 0);
+        builder.add(DOOR, false);
+        builder.add(SEATS, "");
     }
 
     public int getColor() {
@@ -332,9 +332,9 @@ public class TrailerEntity extends Entity implements HasCargo {
 
     /** The client follows its own copy of the car, so position updates from the server would only fight it. */
     @Override
-    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int steps, boolean interpolate) {
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int steps) {
         if (towingCar() == null) {
-            super.updateTrackedPositionAndAngles(x, y, z, yaw, pitch, steps, interpolate);
+            super.updateTrackedPositionAndAngles(x, y, z, yaw, pitch, steps);
         }
     }
 
@@ -547,11 +547,6 @@ public class TrailerEntity extends Entity implements HasCargo {
     }
 
     @Override
-    public double getMountedHeightOffset() {
-        return 0.5;
-    }
-
-    @Override
     public Vec3d updatePassengerForDismount(LivingEntity passenger) {
         if (type == TrailerType.CAMPER) {
             return WalkIn.standUpSpot(this, WalkIn.CAMPER, TrailerType.CAMPER_SEATS[Math.max(0, seatIndex(passenger))][1]);
@@ -610,7 +605,7 @@ public class TrailerEntity extends Entity implements HasCargo {
         towUuid = nbt.containsUuid("Tow") ? nbt.getUuid("Tow") : null;
         if (storage() != null && nbt.contains("Items")) {
             DefaultedList<ItemStack> list = DefaultedList.ofSize(storage.size(), ItemStack.EMPTY);
-            Inventories.readNbt(nbt.getCompound("Items"), list);
+            Inventories.readNbt(nbt.getCompound("Items"), list, getRegistryManager());
             for (int i = 0; i < list.size(); i++) {
                 storage.setStack(i, list.get(i));
             }
@@ -628,7 +623,7 @@ public class TrailerEntity extends Entity implements HasCargo {
             for (int i = 0; i < storage.size(); i++) {
                 list.set(i, storage.getStack(i));
             }
-            nbt.put("Items", Inventories.writeNbt(new NbtCompound(), list));
+            nbt.put("Items", Inventories.writeNbt(new NbtCompound(), list, getRegistryManager()));
         }
     }
 }

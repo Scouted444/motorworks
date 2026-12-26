@@ -11,7 +11,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import com.motorworks.Palette;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.RotationAxis;
-import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 /**
@@ -400,7 +399,7 @@ final class Gfx {
             }
         }
         if (mat == GLASS) {
-            deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), new Matrix3f(entry.getNormalMatrix()), v, n});
+            deferredGlass.add(new Object[]{new Matrix4f(entry.getPositionMatrix()), entry.copy(), v, n});
             return;
         }
         if (vinylRoof && mat == PAINT && isRoof(v)) {
@@ -411,7 +410,7 @@ final class Gfx {
             eff = eff == AMBER ? AMBER_LIT : eff;
             forceGlow = true;
         }
-        put(solid, eff, entry.getPositionMatrix(), entry.getNormalMatrix(), v, n);
+        put(solid, eff, entry.getPositionMatrix(), entry, v, n);
         forceGlow = false;
     }
 
@@ -437,7 +436,7 @@ final class Gfx {
      */
     private static final float PXS = 16f, EPS = 1e-4f;
 
-    private void put(VertexConsumer vc, int mat, Matrix4f pos, Matrix3f nrm, float[][] v, float[][] n) {
+    private void put(VertexConsumer vc, int mat, Matrix4f pos, MatrixStack.Entry nrm, float[][] v, float[][] n) {
         int tile = mat < 0 ? 0 : mat;
         int tc = tint(mat), cr = (tc >> 16) & 255, cg = (tc >> 8) & 255, cb = tc & 255;
         int l = lightFor(mat);
@@ -482,7 +481,7 @@ final class Gfx {
                     }
                     float texU = clamp16(pu * lu - ou), texV = clamp16((flip ? 1 - pr : pr) * lr - or);
                     vc.vertex(pos, p[0], p[1], p[2]).color(cr, cg, cb, 255).texture((tx + texU) / 256f, (ty + texV) / 256f)
-                            .overlay(overlay).light(l).normal(nrm, q[0], q[1], q[2]).next();
+                            .overlay(overlay).light(l).normal(nrm, q[0], q[1], q[2]);
                 }
             }
         }
@@ -557,7 +556,7 @@ final class Gfx {
     private void drawGlass(VertexConsumerProvider target) {
         VertexConsumer vc = target.getBuffer(GlassLayer.of(texture));
         for (Object[] q : deferredGlass) {
-            put(vc, GLASS, (Matrix4f) q[0], (Matrix3f) q[1], (float[][]) q[2], (float[][]) q[3]);
+            put(vc, GLASS, (Matrix4f) q[0], (MatrixStack.Entry) q[1], (float[][]) q[2], (float[][]) q[3]);
         }
         deferredGlass.clear();
     }
@@ -584,7 +583,7 @@ final class Gfx {
         float[][] corners = {{-gw, y, rear - 0.9f, u0, v0}, {gw, y, rear - 0.9f, u1, v0}, {gw, y, front + 0.9f, u1, v1}, {-gw, y, front + 0.9f, u0, v1}};
         for (float[] c : corners) {
             vc.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(c[3], c[4])
-                    .overlay(overlay).light(full).normal(e.getNormalMatrix(), 0f, 1f, 0f).next();
+                    .overlay(overlay).light(full).normal(e, 0f, 1f, 0f);
         }
         // glowing strips under the sills
         float wu0 = (WHITE & 15) * 16f / 256f + 0.002f, wv0 = (WHITE >> 4) * 16f / 256f + 0.002f;
@@ -594,7 +593,7 @@ final class Gfx {
             float[][] q = {{x0, sillY, rear}, {x1, sillY, rear}, {x1, sillY, front}, {x0, sillY, front}};
             for (float[] c : q) {
                 sv.vertex(e.getPositionMatrix(), c[0], c[1], c[2]).color(r, gg, b, 255).texture(wu0, wv0)
-                        .overlay(overlay).light(full).normal(e.getNormalMatrix(), 0f, -1f, 0f).next();
+                        .overlay(overlay).light(full).normal(e, 0f, -1f, 0f);
             }
         }
     }

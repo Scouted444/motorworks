@@ -12,6 +12,11 @@ import net.minecraft.world.BlockView;
 
 /** A block that faces whoever placed it. */
 public class FacingBlock extends HorizontalFacingBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        return createCodec(s -> this);
+    }
+
     private final VoxelShape[] shapes;
 
     public FacingBlock(Settings settings, VoxelShape north) {

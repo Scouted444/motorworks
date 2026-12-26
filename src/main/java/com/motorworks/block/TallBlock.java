@@ -18,6 +18,11 @@ import net.minecraft.world.World;
  * sideways. Part 0 is the foot; breaking any part takes the whole thing down (and only part 0 drops it).
  */
 public abstract class TallBlock extends HorizontalFacingBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        return createCodec(s -> this);
+    }
+
     protected TallBlock(Settings settings) {
         super(settings);
         setDefaultState(getStateManager().getDefaultState().with(FACING, Direction.NORTH).with(part(), 0));
@@ -67,12 +72,12 @@ public abstract class TallBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         BlockPos foot = foot(pos, state);
         if (!world.isClient && !foot.equals(pos) && world.getBlockState(foot).isOf(this)) {
             world.breakBlock(foot, !player.isCreative() && player.canHarvest(state), player);   // the foot has the drop
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     @Override

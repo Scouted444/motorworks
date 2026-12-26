@@ -32,8 +32,7 @@ public final class DashScreen {
     }
 
     static void render(CarEntity car, Gfx g, float tickDelta) {
-        VertexConsumer vc = g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));
-        Painter p = new Painter(vc, g);
+        Painter p = new Painter(g);
         if (g.era() != 2 && g.clusterRect != null) {
             dials(car, p.on(g.clusterMatrix, g.clusterRect), g.era() == com.motorworks.CarSpec.SEVENTIES);
         }
@@ -228,7 +227,6 @@ public final class DashScreen {
 
     /** Draws flat glowing shapes on a display, in display units: (0,0) top-left .. (1,1) bottom-right. */
     private static final class Painter {
-        private final VertexConsumer vc;
         private final Gfx g;
         private Matrix4f m;
         private float[] r;                 // {x0, y0, x1, y1, z} of the display in model space
@@ -241,13 +239,12 @@ public final class DashScreen {
             V0 = ((Gfx.WHITE >> 4) * 16f + 4f) / 256f;
         }
 
-        Painter(VertexConsumer vc, Gfx g) {
-            this.vc = vc;
+        Painter(Gfx g) {
             this.g = g;
         }
 
         Painter on(Matrix4f m, float[] r) {
-            Painter p = new Painter(vc, g);
+            Painter p = new Painter(g);
             p.m = m;
             p.r = r;
             return p;
@@ -279,19 +276,20 @@ public final class DashScreen {
             int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
             for (int i = 0; i < 4; i++) {
                 ivc.vertex(m, p[i][0], p[i][1], z).color(255, 255, 255, 255).texture(uv[i][0], uv[i][1])
-                        .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
+                        .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
             }
             // the picture has its own texture: switch the shared buffer back, or everything after it is drawn with that
             g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));
         }
 
         private void quad(float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, float z, int argb) {
+            VertexConsumer vc = g.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(g.texture()));      // (asked for each time: text in between closes it)
             int a = (argb >>> 24) & 255, rr = (argb >> 16) & 255, gg = (argb >> 8) & 255, b = argb & 255;
             int light = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-            vc.vertex(m, x0, y0, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
-            vc.vertex(m, x1, y1, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
-            vc.vertex(m, x2, y2, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
-            vc.vertex(m, x3, y3, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1).next();
+            vc.vertex(m, x0, y0, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+            vc.vertex(m, x1, y1, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+            vc.vertex(m, x2, y2, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+            vc.vertex(m, x3, y3, z).color(rr, gg, b, a).texture(U0, V0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
         }
 
         /** A line of the given thickness (display units), clipped to a box. */

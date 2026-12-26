@@ -1,6 +1,6 @@
 package com.motorworks;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,7 +32,7 @@ public class BlankCdItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal("Right-click to burn a song from your music folder").formatted(Formatting.GRAY));
         tooltip.add(Text.literal(".minecraft/motorworks_music (MP3 or OGG)").formatted(Formatting.DARK_GRAY));
     }

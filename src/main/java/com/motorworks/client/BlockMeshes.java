@@ -136,7 +136,7 @@ public final class BlockMeshes {
         }
 
         @Override
-        public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> sprites, ModelBakeSettings turn, Identifier id) {
+        public BakedModel bake(Baker baker, Function<SpriteIdentifier, Sprite> sprites, ModelBakeSettings turn) {
             Matrix4f m = turn.getRotation().getMatrix();
             Baked out = new Baked(sprites.apply(sprite(mesh.particle)), item);
             Set<Direction> none = new HashSet<>();
@@ -162,8 +162,8 @@ public final class BlockMeshes {
                     data[o + 2] = Float.floatToRawIntBits(p[i].z);
                     data[o + 3] = -1;
                     // a hair inside the tile, so neighbouring textures never bleed in
-                    data[o + 4] = Float.floatToRawIntBits(s.getFrameU(Math.max(0.02, Math.min(15.98, q.v[i * 5 + 3]))));
-                    data[o + 5] = Float.floatToRawIntBits(s.getFrameV(Math.max(0.02, Math.min(15.98, q.v[i * 5 + 4]))));
+                    data[o + 4] = Float.floatToRawIntBits(s.getFrameU(Math.max(0.02f, Math.min(15.98f, q.v[i * 5 + 3])) / 16f));
+                    data[o + 5] = Float.floatToRawIntBits(s.getFrameV(Math.max(0.02f, Math.min(15.98f, q.v[i * 5 + 4])) / 16f));
                     data[o + 6] = 0;
                     data[o + 7] = packed;
                 }

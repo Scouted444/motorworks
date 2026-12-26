@@ -1,5 +1,9 @@
 package com.motorworks.block;
 
+import net.minecraft.item.ItemStack;
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.ModSounds;
 import net.minecraft.block.Block;
@@ -95,7 +99,11 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!world.isClient) {
             set(world, pos, state, !state.get(RAISED), player);
         }
@@ -178,16 +186,16 @@ public class CarLiftBlock extends Block implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt) {
-            super.writeNbt(nbt);
+        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.writeNbt(nbt, reg);
             nbt.putDouble("Lift", lift);
             nbt.putFloat("Yaw", yaw);
             nbt.putBoolean("Powered", powered);
         }
 
         @Override
-        public void readNbt(NbtCompound nbt) {
-            super.readNbt(nbt);
+        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.readNbt(nbt, reg);
             if (world == null || !world.isClient || lift == 0) {
                 lift = nbt.getDouble("Lift");
             }

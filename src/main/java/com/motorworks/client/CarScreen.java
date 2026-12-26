@@ -287,7 +287,7 @@ public class CarScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         // the tablet: bezel, glass, status bar
         ctx.fill(left - 4, top - 4, left + W + 4, top + H + 4, 0xFF0A0A0C);
         ctx.fill(left, top, left + W, top + H, 0xFF141A24);
@@ -322,7 +322,7 @@ public class CarScreen extends Screen {
         } else {
             drawCarInfo(ctx);
         }
-        super.render(ctx, mouseX, mouseY, delta);
+        Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
     }
 
     private void drawPolice(DrawContext ctx) {

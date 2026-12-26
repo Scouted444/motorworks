@@ -1,7 +1,7 @@
 package com.motorworks.fuel;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -46,7 +46,7 @@ public class GasCanItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal(Fuel.format(fuel(stack)) + " / " + (int) CAPACITY + " L of fuel").formatted(Formatting.GOLD));
         tooltip.add(Text.literal("Fill it at a pump; right-click a car to pour it in").formatted(Formatting.GRAY));
     }

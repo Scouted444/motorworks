@@ -1,9 +1,9 @@
 package com.motorworks.block;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -69,7 +69,7 @@ public class RoadPaintRollerItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal(AsphaltBlock.NAMES[marking(stack)]).formatted(Formatting.GOLD));
         tooltip.add(Text.literal("Right-click asphalt to paint it, and again to clean it").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Right-click the air for the next marking (sneak: previous)").formatted(Formatting.GRAY));

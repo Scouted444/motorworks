@@ -1,9 +1,9 @@
 package com.motorworks.fuel;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import com.motorworks.Motorworks;
 import net.minecraft.block.BlockState;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -99,7 +99,7 @@ public class FuelLineToolItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal("Click a fuel tank, then a gas pump, to connect them").formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Again to disconnect; sneak-click a pump to clear it").formatted(Formatting.DARK_GRAY));
         tooltip.add(Text.literal("Shows every fuel line while held").formatted(Formatting.DARK_GRAY));

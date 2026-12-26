@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The same for Sodium's chunk builder, when that mod is installed (method_8314 is getLightLevel). */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.world.WorldSlice", remap = false)
+@Mixin(targets = "net.caffeinemc.mods.sodium.client.world.LevelSlice", remap = false)
 public abstract class SodiumWorldSliceMixin {
     @Inject(method = {"method_8314", "getLightLevel"}, at = @At("RETURN"), cancellable = true, remap = false, require = 0, expect = 0)
     private void motorworks$headlights(LightType type, BlockPos pos, CallbackInfoReturnable<Integer> cir) {

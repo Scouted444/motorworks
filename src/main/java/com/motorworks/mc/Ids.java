@@ -10,15 +10,15 @@ public final class Ids {
 
     /** One of ours. */
     public static Identifier of(String path) {
-        return new Identifier(Motorworks.MOD_ID, path);
+        return Identifier.of(Motorworks.MOD_ID, path);
     }
 
     public static Identifier of(String namespace, String path) {
-        return new Identifier(namespace, path);
+        return Identifier.of(namespace, path);
     }
 
     /** "namespace:path", or just a path for vanilla's. */
     public static Identifier parse(String id) {
-        return new Identifier(id);
+        return Identifier.of(id);
     }
 }

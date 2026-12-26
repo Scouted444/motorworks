@@ -28,7 +28,7 @@ public class ScannerScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         if (car.isRemoved()) {
             close();
             return;

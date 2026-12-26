@@ -44,7 +44,7 @@ public class RoadNetwork extends PersistentState {
     }
 
     public static RoadNetwork get(ServerWorld world) {
-        return world.getPersistentStateManager().getOrCreate(RoadNetwork::fromNbt, RoadNetwork::new, KEY);
+        return world.getPersistentStateManager().getOrCreate(new Type<>(RoadNetwork::new, (nbt, reg) -> fromNbt(nbt), null), KEY);
     }
 
     /** The node nearest to pos within maxDist blocks, or 0. */
@@ -102,7 +102,7 @@ public class RoadNetwork extends PersistentState {
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public NbtCompound writeNbt(NbtCompound nbt, net.minecraft.registry.RegistryWrapper.WrapperLookup reg) {
         nbt.putInt("NextId", nextId);
         NbtList list = new NbtList();
         for (Map.Entry<Integer, BlockPos> e : nodes.entrySet()) {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "motorworks:corrugated_metal"
+    }
+  },
+  "result": {
+    "id": "motorworks:corrugated_metal_slab",
+    "count": 6
+  }
+}

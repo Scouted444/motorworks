@@ -1,5 +1,6 @@
 package com.motorworks.client;
 
+import com.motorworks.mc.Net;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -18,10 +19,10 @@ public final class NetClient {
     }
 
     public static void onClient(Identifier id, Handler handler) {
-        ClientPlayNetworking.registerGlobalReceiver(id, (client, net, buf, sender) -> handler.got(client, buf));
+        ClientPlayNetworking.registerGlobalReceiver(Net.outgoing(id), (raw, ctx) -> handler.got(ctx.client(), raw.open()));
     }
 
     public static void toServer(Identifier id, PacketByteBuf buf) {
-        ClientPlayNetworking.send(id, buf);
+        ClientPlayNetworking.send(Net.pack(id, buf));
     }
 }

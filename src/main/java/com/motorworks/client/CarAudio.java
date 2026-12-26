@@ -14,7 +14,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.client.sound.SoundInstance;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.MusicDiscItem;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -39,10 +38,10 @@ import java.util.UUID;
 public final class CarAudio {
     public static final String[] STATIONS = {"13 FM", "Cat Radio", "Blocks 99", "Chirp", "Far Out", "Mall Music", "Mellohi",
             "Stal Jazz", "Strad", "Ward", "Wait Up", "Pigstep", "Otherside", "Relic"};
-    private static final SoundEvent[] STATION_SOUNDS = {SoundEvents.MUSIC_DISC_13, SoundEvents.MUSIC_DISC_CAT,
-            SoundEvents.MUSIC_DISC_BLOCKS, SoundEvents.MUSIC_DISC_CHIRP, SoundEvents.MUSIC_DISC_FAR, SoundEvents.MUSIC_DISC_MALL,
-            SoundEvents.MUSIC_DISC_MELLOHI, SoundEvents.MUSIC_DISC_STAL, SoundEvents.MUSIC_DISC_STRAD, SoundEvents.MUSIC_DISC_WARD,
-            SoundEvents.MUSIC_DISC_WAIT, SoundEvents.MUSIC_DISC_PIGSTEP, SoundEvents.MUSIC_DISC_OTHERSIDE, SoundEvents.MUSIC_DISC_RELIC};
+    private static final SoundEvent[] STATION_SOUNDS = {SoundEvents.MUSIC_DISC_13.value(), SoundEvents.MUSIC_DISC_CAT.value(),
+            SoundEvents.MUSIC_DISC_BLOCKS.value(), SoundEvents.MUSIC_DISC_CHIRP.value(), SoundEvents.MUSIC_DISC_FAR.value(), SoundEvents.MUSIC_DISC_MALL.value(),
+            SoundEvents.MUSIC_DISC_MELLOHI.value(), SoundEvents.MUSIC_DISC_STAL.value(), SoundEvents.MUSIC_DISC_STRAD.value(), SoundEvents.MUSIC_DISC_WARD.value(),
+            SoundEvents.MUSIC_DISC_WAIT.value(), SoundEvents.MUSIC_DISC_PIGSTEP.value(), SoundEvents.MUSIC_DISC_OTHERSIDE.value(), SoundEvents.MUSIC_DISC_RELIC.value()};
 
     private static String carKey = "";
     private static SoundInstance carSound;
@@ -80,10 +79,8 @@ public final class CarAudio {
         String slot = key.substring(3);          // "cd:" + slot
         if (slot.startsWith("disc:")) {
             ItemStack stack = CdItem.fromSlot(slot);
-            if (stack.getItem() instanceof MusicDiscItem disc) {
-                return positional ? PositionedSoundInstance.record(disc.getSound(), pos) : inCar(disc.getSound());
-            }
-            return null;
+            SoundEvent song = song(stack);
+            return song == null ? null : positional ? PositionedSoundInstance.record(song, pos) : inCar(song);
         }
         if (slot.startsWith("file:")) {
             Path file = FileSoundInstance.musicFolder().resolve(slot.substring(5));
@@ -95,6 +92,11 @@ public final class CarAudio {
         return null;
     }
 
+    private static SoundEvent song(ItemStack disc) {
+        var world = net.minecraft.client.MinecraftClient.getInstance().world;
+        return world == null ? null : net.minecraft.block.jukebox.JukeboxSong.getSongEntryFromStack(world.getRegistryManager(), disc).map(e -> e.value().soundEvent().value()).orElse(null);
+    }
+
     /** Music carried by a player (portable CD player): in your own headphones, or heard from someone else. */
     private static SoundInstance carried(String key, PlayerEntity who, boolean mine) {
         if (mine) {
@@ -103,7 +105,8 @@ public final class CarAudio {
         String slot = key.substring(3);
         if (slot.startsWith("disc:")) {
             ItemStack stack = CdItem.fromSlot(slot);
-            return stack.getItem() instanceof MusicDiscItem disc ? new Follow(disc.getSound(), who) : null;
+            SoundEvent song = song(stack);
+            return song == null ? null : new Follow(song, who);
         }
         if (slot.startsWith("file:")) {
             Path file = FileSoundInstance.musicFolder().resolve(slot.substring(5));

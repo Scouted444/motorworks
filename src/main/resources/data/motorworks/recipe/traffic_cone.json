@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "O",
+    "W",
+    "V"
+  ],
+  "key": {
+    "O": {
+      "tag": "c:dyes/orange"
+    },
+    "W": {
+      "tag": "c:dyes/white"
+    },
+    "V": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "result": {
+    "id": "motorworks:traffic_cone",
+    "count": 4
+  }
+}

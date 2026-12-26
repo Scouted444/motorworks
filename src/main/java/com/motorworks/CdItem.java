@@ -1,10 +1,9 @@
 package com.motorworks;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.MusicDiscItem;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -43,7 +42,7 @@ public class CdItem extends Item {
         if (stack.getItem() instanceof CdItem && !track(stack).isEmpty()) {
             return "file:" + track(stack);
         }
-        if (stack.getItem() instanceof MusicDiscItem) {
+        if (stack.contains(net.minecraft.component.DataComponentTypes.JUKEBOX_PLAYABLE)) {
             return "disc:" + Registries.ITEM.getId(stack.getItem());
         }
         return null;
@@ -84,7 +83,7 @@ public class CdItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         tooltip.add(Text.literal("Song file: " + track(stack)).formatted(Formatting.GRAY));
         tooltip.add(Text.literal("Play it in a car or a CD Player").formatted(Formatting.DARK_GRAY));
     }

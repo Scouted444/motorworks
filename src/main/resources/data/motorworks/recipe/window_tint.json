@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "tag": "c:glass_panes"
+    },
+    "B": {
+      "tag": "c:dyes/black"
+    }
+  },
+  "result": {
+    "id": "motorworks:window_tint",
+    "count": 1
+  }
+}

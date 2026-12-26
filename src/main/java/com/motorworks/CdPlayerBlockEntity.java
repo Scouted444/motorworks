@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -38,12 +39,12 @@ public class CdPlayerBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
         nbt.putString("Cd", slot);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
         slot = nbt.getString("Cd");
     }
 
@@ -53,7 +54,7 @@ public class CdPlayerBlockEntity extends BlockEntity {
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
+        return createNbt(reg);
     }
 }

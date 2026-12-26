@@ -1,5 +1,9 @@
 package com.motorworks.block;
 
+import net.minecraft.item.ItemStack;
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.CarEntity;
 import com.motorworks.fuel.Fuel;
 import net.minecraft.block.Block;
@@ -68,7 +72,11 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!world.isClient && world.getBlockEntity(foot(pos, state)) instanceof Entity be) {
             player.sendMessage(Text.literal(be.toggle(player)), true);
         }
@@ -180,8 +188,8 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt) {
-            super.writeNbt(nbt);
+        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.writeNbt(nbt, reg);
             nbt.putLong("Energy", energy);
             if (car != null) {
                 nbt.putUuid("Car", car);
@@ -190,8 +198,8 @@ public class EvChargerBlock extends TallBlock implements BlockEntityProvider {
         }
 
         @Override
-        public void readNbt(NbtCompound nbt) {
-            super.readNbt(nbt);
+        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.readNbt(nbt, reg);
             energy = nbt.getLong("Energy");
             car = nbt.containsUuid("Car") ? nbt.getUuid("Car") : null;
             carId = nbt.contains("CarId") ? nbt.getInt("CarId") : -1;

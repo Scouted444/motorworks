@@ -1,7 +1,7 @@
 package com.motorworks;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -180,7 +180,7 @@ public class ToolItem extends Item {
                         car.toggleLock(player);
                     } else {
                         Data.putUuid(stack, "Car", car.getUuid());
-                        Data.putString(stack, "CarName", Text.Serializer.toJson(car.modelText()));
+                        Data.putString(stack, "CarName", Text.Serialization.toJsonString(car.modelText(), world.getRegistryManager()));
                         player.sendMessage(Text.literal("Key paired with your ").append(car.modelText()), true);
                         car.flashLights(12);
                         world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_NOTE_BLOCK_PLING.value(), SoundCategory.PLAYERS, 0.6f, 1.8f);
@@ -212,7 +212,7 @@ public class ToolItem extends Item {
                     }
                     world.playSound(null, car.getX(), car.getY(), car.getZ(), SoundEvents.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.35f, 1.9f);
                     say(player, false, "Resprayed in " + Palette.NAMES[c]);
-                    stack.damage(1, player, p -> p.sendToolBreakStatus(hand));
+                    stack.damage(1, player, hand == Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
                 }
             }
             case RIM_WRENCH -> {
@@ -244,12 +244,12 @@ public class ToolItem extends Item {
     // ------------------------------------------------------------------ tooltip
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         if (kind == Kind.SPRAY_GUN) {
             tooltip.add(Text.literal("Loaded with " + Palette.NAMES[color(stack)]).styled(s -> s.withColor(Palette.rgb(color(stack)) | 0x303030)));
         }
         if (kind == Kind.KEY_FOB && Data.has(stack, "CarName")) {
-            Text car = Text.Serializer.fromLenientJson(Data.of(stack).getString("CarName"));
+            Text car = Text.Serialization.fromLenientJson(Data.of(stack).getString("CarName"), context.getRegistryLookup());
             if (car != null) {
                 tooltip.add(Text.literal("Paired with ").append(car).formatted(Formatting.AQUA));
             }

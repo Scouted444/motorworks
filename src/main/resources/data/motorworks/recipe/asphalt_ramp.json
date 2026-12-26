@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "  A",
+    " AA"
+  ],
+  "key": {
+    "A": {
+      "item": "motorworks:asphalt"
+    }
+  },
+  "result": {
+    "id": "motorworks:asphalt_ramp",
+    "count": 6
+  }
+}

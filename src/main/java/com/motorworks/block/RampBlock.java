@@ -18,6 +18,11 @@ import net.minecraft.world.BlockView;
  * one straight after it and it carries on climbing where the last one stopped.
  */
 public class RampBlock extends HorizontalFacingBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        return createCodec(s -> this);
+    }
+
     public static final IntProperty HALVES = IntProperty.of("part", 0, 1), QUARTERS = IntProperty.of("part", 0, 3);
     /** Set while the constructor of the superclass asks for the properties. */
     private static IntProperty building;

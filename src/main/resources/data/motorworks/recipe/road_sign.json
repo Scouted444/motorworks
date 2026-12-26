@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WID",
+    " N ",
+    " N "
+  ],
+  "key": {
+    "W": {
+      "tag": "c:dyes/white"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "D": {
+      "tag": "c:dyes/red"
+    },
+    "N": {
+      "item": "minecraft:iron_nugget"
+    }
+  },
+  "result": {
+    "id": "motorworks:road_sign",
+    "count": 3
+  }
+}

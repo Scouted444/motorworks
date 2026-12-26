@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "ingredient": {
+    "item": "motorworks:fossil_fuel"
+  },
+  "result": {
+    "id": "motorworks:fuel"
+  },
+  "experience": 0.15,
+  "cookingtime": 100
+}

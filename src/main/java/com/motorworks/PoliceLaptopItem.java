@@ -1,8 +1,8 @@
 package com.motorworks;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import com.motorworks.mc.Ids;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -22,7 +22,7 @@ public class PoliceLaptopItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType tip) {
         if (Data.has(stack, "Model")) {
             tooltip.add(Text.literal("Made from a ").append(Text.translatable(net.minecraft.registry.Registries.ITEM
                     .get(Ids.parse(Data.of(stack).getString("Model"))).getTranslationKey())).formatted(Formatting.BLUE));

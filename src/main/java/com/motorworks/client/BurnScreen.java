@@ -83,13 +83,13 @@ public class BurnScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         int cx = width / 2, top = height / 2 - 110;
         ctx.drawCenteredTextWithShadow(textRenderer, "Burn a song onto your blank CD", cx, top + 8, 0xFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, files.isEmpty()
                 ? "No songs yet: put MP3 or OGG files in .minecraft/motorworks_music, then Refresh"
                 : "Pick a song (" + files.size() + " in your music folder)", cx, top + 20, 0xA0B0C8);
-        super.render(ctx, mouseX, mouseY, delta);
+        Widgets.draw(drawables, ctx, mouseX, mouseY, delta);
     }
 
     @Override

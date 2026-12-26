@@ -1,5 +1,8 @@
 package com.motorworks.block;
 
+import com.motorworks.mc.Uses;
+import net.minecraft.util.ItemActionResult;
+import net.minecraft.registry.RegistryWrapper;
 import com.motorworks.mc.Data;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.BlockState;
@@ -39,7 +42,11 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
 
     @Override
     @SuppressWarnings("deprecation")
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        return Uses.result(use(state, world, pos, player, hand, hit));
+    }
+
+    private ActionResult use(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!world.isClient && world.getBlockEntity(pos) instanceof NamedScreenHandlerFactory f) {
             player.openHandledScreen(f);
         }
@@ -49,7 +56,7 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
         if (Data.named(stack) && world.getBlockEntity(pos) instanceof Entity be) {
-            be.setCustomName(stack.getName());
+            be.readComponents(stack);
         }
     }
 
@@ -93,12 +100,12 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected DefaultedList<ItemStack> getInvStackList() {
+        protected DefaultedList<ItemStack> getHeldStacks() {
             return items;
         }
 
         @Override
-        protected void setInvStackList(DefaultedList<ItemStack> list) {
+        protected void setHeldStacks(DefaultedList<ItemStack> list) {
             items = list;
         }
 
@@ -124,19 +131,19 @@ public class ToolChestBlock extends FacingBlock implements BlockEntityProvider {
         }
 
         @Override
-        protected void writeNbt(NbtCompound nbt) {
-            super.writeNbt(nbt);
-            if (!serializeLootTable(nbt)) {
-                Inventories.writeNbt(nbt, items);
+        protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.writeNbt(nbt, reg);
+            if (!writeLootTable(nbt)) {
+                Inventories.writeNbt(nbt, items, reg);
             }
         }
 
         @Override
-        public void readNbt(NbtCompound nbt) {
-            super.readNbt(nbt);
+        public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup reg) {
+            super.readNbt(nbt, reg);
             items = DefaultedList.ofSize(size(), ItemStack.EMPTY);
-            if (!deserializeLootTable(nbt)) {
-                Inventories.readNbt(nbt, items);
+            if (!readLootTable(nbt)) {
+                Inventories.readNbt(nbt, items, reg);
             }
         }
     }

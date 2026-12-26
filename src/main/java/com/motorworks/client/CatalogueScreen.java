@@ -210,12 +210,11 @@ public class CatalogueScreen extends Screen {
             spin += 1.1f;
         }
         yaw = spin;
-        field.tick();
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx);
+        renderBackground(ctx, mouseX, mouseY, delta);
         Paper.sheet(ctx, x, y, w, h);
 
         // search line
@@ -426,7 +425,7 @@ public class CatalogueScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double amount) {
+    public boolean mouseScrolled(double mx, double my, double sideways, double amount) {
         scroll = MathHelper.clamp(scroll - (int) Math.signum(amount) * 3, 0, maxScroll());
         return true;
     }

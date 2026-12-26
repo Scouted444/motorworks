@@ -244,10 +244,10 @@ public final class TyreMarks {
             }
             // lifted a hair off the road, a touch more the further away it is, so it never flickers
             float y = (float) (k.y - cam.y) + 0.008f + (float) Math.sqrt(d2) * 0.0009f + (i & 7) * 0.0002f;
-            vc.vertex(m, dx, y, dz).color(0.04f, 0.04f, 0.045f, a).next();
-            vc.vertex(m, (float) (k.x1 - cam.x), y, (float) (k.z1 - cam.z)).color(0.04f, 0.04f, 0.045f, a).next();
-            vc.vertex(m, (float) (k.x2 - cam.x), y, (float) (k.z2 - cam.z)).color(0.04f, 0.04f, 0.045f, a).next();
-            vc.vertex(m, (float) (k.x3 - cam.x), y, (float) (k.z3 - cam.z)).color(0.04f, 0.04f, 0.045f, a).next();
+            vc.vertex(m, dx, y, dz).color(0.04f, 0.04f, 0.045f, a);
+            vc.vertex(m, (float) (k.x1 - cam.x), y, (float) (k.z1 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
+            vc.vertex(m, (float) (k.x2 - cam.x), y, (float) (k.z2 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
+            vc.vertex(m, (float) (k.x3 - cam.x), y, (float) (k.z3 - cam.z)).color(0.04f, 0.04f, 0.045f, a);
         }
     }
 }

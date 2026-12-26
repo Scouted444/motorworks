@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CFC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:gravel"
+    },
+    "F": {
+      "item": "motorworks:fossil_fuel"
+    }
+  },
+  "result": {
+    "id": "motorworks:asphalt",
+    "count": 8
+  }
+}

@@ -1,5 +1,6 @@
 package com.motorworks;
 
+import net.minecraft.item.tooltip.TooltipType;
 import com.motorworks.mc.Data;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
@@ -68,7 +69,7 @@ public class CarItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, World world, java.util.List<Text> tooltip, net.minecraft.client.item.TooltipContext context) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, java.util.List<Text> tooltip, TooltipType tip) {
         int spec = specOf(stack);
         if (type.design != null) {
             tooltip.add(Text.literal(type.design.segmentName() + ", " + type.brand.country).formatted(net.minecraft.util.Formatting.GRAY));

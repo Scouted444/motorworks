@@ -1,5 +1,6 @@
 package com.motorworks.block;
 
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
@@ -28,7 +29,7 @@ abstract class SyncedBlockEntity extends BlockEntity {
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup reg) {
+        return createNbt(reg);
     }
 }

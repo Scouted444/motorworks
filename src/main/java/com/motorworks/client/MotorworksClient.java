@@ -133,14 +133,14 @@ public class MotorworksClient implements ClientModInitializer {
         for (CarType type : CarType.values()) {
             if (type.isPaintable()) {
                 ColorProviderRegistry.ITEM.register(
-                        (stack, tintIndex) -> tintIndex == 0 ? Palette.rgb(CarItem.colorOf(stack)) : 0xFFFFFF,
+                        (stack, tintIndex) -> tintIndex == 0 ? 0xFF000000 | Palette.rgb(CarItem.colorOf(stack)) : 0xFFFFFFFF,
                         type.item);
             }
         }
 
         for (com.motorworks.TrailerType tt : com.motorworks.TrailerType.values()) {
-            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex != 0 ? 0xFFFFFF
-                    : Palette.rgb(Data.has(stack, "Color") ? Palette.clamp(Data.of(stack).getInt("Color")) : tt.defaultColor), tt.item);
+            ColorProviderRegistry.ITEM.register((stack, tintIndex) -> tintIndex != 0 ? 0xFFFFFFFF
+                    : 0xFF000000 | Palette.rgb(Data.has(stack, "Color") ? Palette.clamp(Data.of(stack).getInt("Color")) : tt.defaultColor), tt.item);
         }
 
         CarEntity.shakeHook = ClientPrefs.Pref.SHAKE::on;
@@ -311,7 +311,8 @@ public class MotorworksClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(context -> Gfx.flushQueuedGlass(context.consumers()));
     }
 
-    private static void renderSpeedometer(DrawContext context, float tickDelta) {
+    private static void renderSpeedometer(DrawContext context, net.minecraft.client.render.RenderTickCounter clock) {
+        float tickDelta = clock.getTickDelta(true);
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.options.hudHidden) {
             return;
