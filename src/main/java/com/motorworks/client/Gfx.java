@@ -456,7 +456,8 @@ final class Gfx {
         float[] ev = tVert ? e2 : e1;
         boolean flip = Math.abs(ev[1]) / len(ev) > 0.05f ? ev[1] > 0 : ev[2] > 0;
         // grille patterns are drawn at twice the texture density, so the bars come out fine
-        float px = mat >= GRILLE_V && mat <= EGG || mat == HONEYCOMB ? PXS * 2f : PXS;
+        float px = mat >= GRILLE_V && mat <= EGG || mat == HONEYCOMB ? PXS * 2f
+                : mat == PLATE || mat >= PLATE_YELLOW && mat <= PLATE_GREEN ? PXS * 4f : PXS;     // so a plate's blue strip stays a strip
         float lu = (tVert ? l1 : l2) * px, lr = (tVert ? l2 : l1) * px;
         float[] cu = cuts(lu, false), crw = cuts(lr, flip);
         for (int i = 0; i + 1 < cu.length; i++) {
