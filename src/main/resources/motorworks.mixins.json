@@ -19,6 +19,7 @@
     "client.WorldRendererMixin",
     "client.EntityRendererMixin",
     "client.ChunkRendererRegionMixin",
+    "client.ClientWorldMixin",
     "client.SodiumWorldSliceMixin"
   ],
   "injectors": {

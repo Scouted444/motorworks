@@ -66,7 +66,7 @@ The jar to upload is on the [latest GitHub release](https://github.com/Scouted44
 3. In the GitHub repo, go to **Settings → Secrets and variables → Actions**:
    - *Secrets*: `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN`
    - *Variables*: `MODRINTH_ID`, `CURSEFORGE_ID`
-4. **Actions → Publish to Modrinth & CurseForge → Run workflow**. Type the version number (e.g. `1.0.5`), pick a
+4. **Actions → Publish to Modrinth & CurseForge → Run workflow**. Type the version number (e.g. `2.0.0`), pick a
    channel, and optionally paste a changelog.
 
 Only want one site? Leave the other site's ID variable empty and it's skipped.

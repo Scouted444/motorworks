@@ -207,8 +207,19 @@ final class CarModels {
         float x0 = s * (d.xo - 0.06f), x1 = s * d.xo, xc = s * d.xin;
         int skin = d.white ? WHITE : PAINT;
         float h = d.belt - d.sill, len = d.zf - d.zr;
-        g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, skin);                          // skin
-        g.box(Math.min(xc, x0), d.sill + 0.03f, d.zr + 0.01f, Math.max(xc, x0), d.belt - 0.02f, d.zf - 0.01f, DOORCARD);
+        if (d.white) {                                                                                        // the camper's door: a window in it
+            float wy0 = d.belt - 14 * U, wy1 = d.belt - 4 * U, wz0 = d.zr + 4 * U, wz1 = d.zf - 4 * U, f = 0.6f * U;
+            ring(g, x0, x1, d.sill, d.belt, d.zr, d.zf, wy0, wy1, wz0, wz1, skin);
+            ring(g, xc, x0, d.sill + 0.03f, d.belt - 0.02f, d.zr + 0.01f, d.zf - 0.01f, wy0, wy1, wz0, wz1, DOORCARD);
+            ring(g, xc - s * 0.012f, x1 + s * 0.012f, wy0 - f, wy1 + f, wz0 - f, wz1 + f,
+                    wy0 + 0.006f, wy1 - 0.006f, wz0 + 0.006f, wz1 - 0.006f, SILVER);
+            float xg = (xc + x1) / 2f;
+            g.quadN(GLASS, new float[][]{{xg, wy0, wz0}, {xg, wy0, wz1}, {xg, wy1, wz1}, {xg, wy1, wz0}},
+                    new float[][]{{s, 0, 0}, {s, 0, 0}, {s, 0, 0}, {s, 0, 0}});
+        } else {
+            g.box(Math.min(x0, x1), d.sill, d.zr, Math.max(x0, x1), d.belt, d.zf, skin);                      // skin
+            g.box(Math.min(xc, x0), d.sill + 0.03f, d.zr + 0.01f, Math.max(xc, x0), d.belt - 0.02f, d.zf - 0.01f, DOORCARD);
+        }
         float ya = d.belt - 0.30f * Math.min(1f, h / 0.65f);
         float xr = xc - s * 0.002f;
         g.box(Math.min(xr, xr - s * 0.05f), ya, d.zr + 0.06f, Math.max(xr, xr - s * 0.05f), ya + 0.05f, d.zf - 0.08f, DASHPAD); // armrest
@@ -219,10 +230,6 @@ final class CarModels {
             if (len > 0.6f) {
                 g.box(Math.min(xp, xp - s * 0.01f), py + 0.01f, d.zf - 0.30f, Math.max(xp, xp - s * 0.01f), py + 0.15f, d.zf - 0.12f, GRILLE); // speaker
             }
-        }
-        if (d.white) {                                                       // the camper's door has a window
-            float wz0 = d.zr + len * 0.22f, wz1 = d.zf - len * 0.22f, wy0 = d.belt - h * 0.42f, wy1 = d.belt - h * 0.12f;
-            g.box(Math.min(xc - s * 0.012f, x1 + s * 0.012f), wy0, wz0, Math.max(xc - s * 0.012f, x1 + s * 0.012f), wy1, wz1, GLOSS_BLACK);
         }
         float xh = xc - s * 0.002f;
         g.box(Math.min(xh, xh - s * 0.012f), ya + 0.09f, d.zf - 0.24f, Math.max(xh, xh - s * 0.012f), ya + 0.13f, d.zf - 0.13f, CHROME); // inside handle
@@ -243,6 +250,15 @@ final class CarModels {
             g.quadN(GLASS, new float[][]{{xb, d.belt, d.bzr}, {xb, d.belt, d.bzf}, {xt, d.top - 0.04f, d.tzf}, {xt, d.top - 0.04f, d.tzr}},
                     new float[][]{{s, 0, 0}, {s, 0, 0}, {s, 0, 0}, {s, 0, 0}});
         }
+    }
+
+    /** A slab between x = xa and xb with a rectangular hole through it. */
+    private static void ring(Gfx g, float xa, float xb, float y0, float y1, float z0, float z1, float hy0, float hy1, float hz0, float hz1, int m) {
+        float a = Math.min(xa, xb), c = Math.max(xa, xb);
+        g.box(a, y0, z0, c, hy0, z1, m);
+        g.box(a, hy1, z0, c, y1, z1, m);
+        g.box(a, hy0, z0, c, hy1, hz0, m);
+        g.box(a, hy0, hz1, c, hy1, z1, m);
     }
 
     private static void bodyOnly(Gfx g, CarType type, float steer) {
