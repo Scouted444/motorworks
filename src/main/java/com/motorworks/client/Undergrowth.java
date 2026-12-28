@@ -7,15 +7,15 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.PlantBlock;
-import net.minecraft.block.SugarCaneBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.entity.Entity;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.VegetationBlock;
+import net.minecraft.world.level.block.SugarCaneBlock;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Grass and flowers under a car don't grow up through its floor. Plants inside a vehicle's footprint are taken out of
@@ -34,19 +34,19 @@ public final class Undergrowth {
     private static final int QUIET = 2 | 16 | 32;
 
     private static final Map<BlockPos, BlockState> HIDDEN = new HashMap<>();
-    private static ClientWorld world;
+    private static ClientLevel world;
 
-    public static void tick(MinecraftClient mc) {
-        if (mc.world != world) {
+    public static void tick(Minecraft mc) {
+        if (mc.level != world) {
             HIDDEN.clear();                                     // the old world is gone, and its plants with it
-            world = mc.world;
+            world = mc.level;
         }
         if (world == null || mc.player == null) {
             return;
         }
         Set<BlockPos> covered = new HashSet<>();
-        for (Entity e : world.getEntities()) {
-            if (e.squaredDistanceTo(mc.player) > RANGE * RANGE) {
+        for (Entity e : world.entitiesForRendering()) {
+            if (e.distanceToSqr(mc.player) > RANGE * RANGE) {
                 continue;
             }
             if (e instanceof CarEntity car && !car.getCarType().isBike() && !car.getCarType().isBoat()) {
@@ -60,7 +60,7 @@ public final class Undergrowth {
             if (!covered.contains(h.getKey())) {
                 it.remove();
                 if (world.getBlockState(h.getKey()) == bare(h.getValue())) {
-                    world.setBlockState(h.getKey(), h.getValue(), QUIET);
+                    world.setBlock(h.getKey(), h.getValue(), QUIET);
                 }
             }
         }
@@ -68,7 +68,7 @@ public final class Undergrowth {
             BlockState st = world.getBlockState(p);
             if (plant(st)) {
                 HIDDEN.put(p, st);
-                world.setBlockState(p, bare(st), QUIET);
+                world.setBlock(p, bare(st), QUIET);
             }
         }
     }
@@ -81,24 +81,24 @@ public final class Undergrowth {
     }
 
     private static boolean plant(BlockState st) {
-        return st.getBlock() instanceof PlantBlock || st.getBlock() instanceof SugarCaneBlock;
+        return st.getBlock() instanceof VegetationBlock || st.getBlock() instanceof SugarCaneBlock;
     }
 
     /** What's left without the plant: air, or the water it stood in. */
     private static BlockState bare(BlockState plant) {
-        return plant.getFluidState().getBlockState();
+        return plant.getFluidState().createLegacyBlock();
     }
 
     /** Adds the blocks a plant could poke through the body from, a little ahead of a car on the move. */
     private static void cover(Entity e, float[] ext, Set<BlockPos> out) {
-        double r = Math.toRadians(e.getYaw()), c = Math.cos(r), s = Math.sin(r);
-        Vec3d v = new Vec3d(e.getX() - e.prevX, 0, e.getZ() - e.prevZ);
+        double r = Math.toRadians(e.getYRot()), c = Math.cos(r), s = Math.sin(r);
+        Vec3 v = new Vec3(e.getX() - e.xo, 0, e.getZ() - e.zo);
         double ahead = (-v.x * s + v.z * c) * 2;
         double w = ext[0] + REACH, back = ext[1] - REACH + Math.min(0, ahead), front = ext[2] + REACH + Math.max(0, ahead);
         double far = Math.max(front, -back) + w;
-        int y0 = MathHelper.floor(e.getY() + 0.1), y1 = MathHelper.floor(e.getY() + ext[3] - 0.1);
-        for (int x = MathHelper.floor(e.getX() - far); x <= e.getX() + far; x++) {
-            for (int z = MathHelper.floor(e.getZ() - far); z <= e.getZ() + far; z++) {
+        int y0 = Mth.floor(e.getY() + 0.1), y1 = Mth.floor(e.getY() + ext[3] - 0.1);
+        for (int x = Mth.floor(e.getX() - far); x <= e.getX() + far; x++) {
+            for (int z = Mth.floor(e.getZ() - far); z <= e.getZ() + far; z++) {
                 double dx = x + 0.5 - e.getX(), dz = z + 0.5 - e.getZ(), lx = dx * c + dz * s, lz = -dx * s + dz * c;
                 if (Math.abs(lx) > w || lz < back || lz > front) {
                     continue;

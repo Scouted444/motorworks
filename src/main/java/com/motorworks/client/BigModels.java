@@ -311,11 +311,11 @@ final class BigModels {
             float z = 14 - 14 * row;
             for (int s = 1; s >= -1; s -= 2) {
                 if (row == 3 || row == 4) {                                                         // over the rear wheels: up on the tubs
-                    g.stack().push();
+                    g.stack().pushPose();
                     g.stack().translate(0f, CarType.OVER_WHEEL * U, 0f);
                     b(g, s > 0 ? 6 : -12.8f, 7, z - 3, s > 0 ? 12.8f : -6, 15.5f, z + 4, TRIM);
                     busCushion(g, 12 * s, z);
-                    g.stack().pop();
+                    g.stack().popPose();
                 } else {
                     busSeat(g, 12 * s, z, false);
                 }
