@@ -92,7 +92,7 @@ public final class Undergrowth {
     /** Adds the blocks a plant could poke through the body from, a little ahead of a car on the move. */
     private static void cover(Entity e, float[] ext, Set<BlockPos> out) {
         double r = Math.toRadians(e.getYaw()), c = Math.cos(r), s = Math.sin(r);
-        Vec3d v = new Vec3d(e.getX() - e.prevX, 0, e.getZ() - e.prevZ);
+        Vec3d v = new Vec3d(e.getX() - e.lastX, 0, e.getZ() - e.lastZ);
         double ahead = (-v.x * s + v.z * c) * 2;
         double w = ext[0] + REACH, back = ext[1] - REACH + Math.min(0, ahead), front = ext[2] + REACH + Math.max(0, ahead);
         double far = Math.max(front, -back) + w;
