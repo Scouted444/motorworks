@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version number (e.g. 1.0.5)"
+        description: "Version number (e.g. 2.0.0)"
         required: true
       channel:
         description: "Release channel"
@@ -16,7 +16,7 @@ on:
         options: [release, beta, alpha]
         default: release
       changelog:
-        description: "Changelog (Markdown). Leave empty to use publishing/changelog/1.0.md"
+        description: "Changelog (Markdown). Leave empty to use the top entry of CHANGELOG.md"
         required: false
 
 permissions:
@@ -25,15 +25,25 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: 1.20.1, java: 17, ref: "" }
+          - { mc: 1.21.1, java: 21, ref: mc/1.21.1 }
+          - { mc: 1.21.11, java: 21, ref: mc/1.21.11 }
+          - { mc: 26.4.1, java: 25, ref: mc/26.4 }
     env:
       MOD_VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -48,7 +58,7 @@ jobs:
         env:
           INPUT_LOG: ${{ inputs.changelog }}
         run: |
-          if [ -n "$INPUT_LOG" ]; then printf '%s\n' "$INPUT_LOG" > changelog.md; else cp publishing/changelog/1.0.md changelog.md; fi
+          if [ -n "$INPUT_LOG" ]; then printf '%s\n' "$INPUT_LOG" > changelog.md; else git fetch -q origin "$GITHUB_REF_NAME"; git show "FETCH_HEAD:CHANGELOG.md" > /tmp/CHANGELOG.md; git show "FETCH_HEAD:tools/version.py" > /tmp/version.py; mkdir -p /tmp/v/tools; mv /tmp/CHANGELOG.md /tmp/v/; mv /tmp/version.py /tmp/v/tools/; python3 /tmp/v/tools/version.py changelog.md < /dev/null; fi
 
       - name: Upload
         uses: Kir-Antipov/mc-publish@v3.3
@@ -60,13 +70,13 @@ jobs:
 
           files: |
             build/libs/!(*-@(dev|sources|javadoc)).jar
-          name: Motorworks ${{ inputs.version }}
-          version: ${{ inputs.version }}
+          name: Motorworks ${{ inputs.version }} (${{ matrix.mc }})
+          version: ${{ inputs.version }}+mc${{ matrix.mc }}
           version-type: ${{ inputs.channel }}
           changelog-file: changelog.md
 
           loaders: fabric quilt
-          game-versions: 1.20.1
-          java: 17
+          game-versions: ${{ matrix.mc }}
+          java: ${{ matrix.java }}
           dependencies: |
             fabric-api(required){modrinth:P7dR8mSH}{curseforge:306612}

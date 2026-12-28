@@ -21,8 +21,8 @@
 | Field | Value |
 |---|---|
 | File | the `.jar` from the latest GitHub release (not `-sources`) |
-| Version number | e.g. `1.0.4` |
-| Version name | `Motorworks 1.0.4` |
+| Version number | e.g. `2.0.0` |
+| Version name | `Motorworks 2.0.0` |
 | Release channel | Release |
 | Loaders | Fabric (Quilt also works) |
 | Game versions | 1.20.1 |

@@ -1,5 +1,8 @@
 name: Build & Release
 
+# One branch per Minecraft version: this one is 1.20.1, the others live on mc/<version> and are built from there.
+# The Bedrock add-on is made from the same models and textures (bedrock/).
+
 on:
   push:
     branches: [main, dev]
@@ -9,18 +12,55 @@ on:
 permissions:
   contents: write
 
+# only one at a time, so that two pushes can't claim the same version
+concurrency:
+  group: build-${{ github.ref }}
+
 jobs:
-  build:
+  version:
+    name: Version
     runs-on: ubuntu-latest
-    env:
-      MOD_VERSION: 1.0.${{ github.run_number }}
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      title: ${{ steps.v.outputs.title }}
+      fix: ${{ steps.v.outputs.fix }}
     steps:
       - uses: actions/checkout@v5
+
+      # the number and name come from the top of CHANGELOG.md
+      - id: v
+        run: |
+          git ls-remote --tags --refs origin > tags.txt
+          python3 tools/version.py notes.md < tags.txt | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: notes
+          path: notes.md
+
+  java:
+    needs: version
+    env:
+      MOD_VERSION: ${{ needs.version.outputs.version }}
+    name: Java ${{ matrix.mc }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: 1.20.1, java: 17, ref: "" }
+          - { mc: 1.21.1, java: 21, ref: mc/1.21.1 }
+          - { mc: 1.21.11, java: 21, ref: mc/1.21.11 }
+          - { mc: 26.4.1, java: 25, ref: mc/26.4 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ matrix.ref }}
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: ${{ matrix.java }}
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -39,37 +79,80 @@ jobs:
           exit $status
 
       - name: Collect jar
-        id: jar
         run: |
-          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
-          cp "$JAR" "motorworks-${MOD_VERSION}+mc1.20.1.jar"
-          echo "file=motorworks-${MOD_VERSION}+mc1.20.1.jar" >> "$GITHUB_OUTPUT"
+          mkdir dist
+          cp "$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)" "dist/motorworks-${MOD_VERSION}+mc${{ matrix.mc }}.jar"
 
       - uses: actions/upload-artifact@v5
         with:
-          name: motorworks-${{ env.MOD_VERSION }}
-          path: ${{ steps.jar.outputs.file }}
+          name: java-${{ matrix.mc }}
+          path: dist/*
 
-      - name: Release
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        uses: softprops/action-gh-release@v2
+  bedrock:
+    needs: version
+    env:
+      MOD_VERSION: ${{ needs.version.outputs.version }}
+    name: Bedrock add-on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build
+        run: |
+          sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+          pip install numpy pillow
+          python bedrock/build.py "$MOD_VERSION"
+          cd bedrock/dist
+          for f in *.mcaddon; do mv "$f" "${f/motorworks-bedrock/motorworks-${MOD_VERSION}-bedrock}"; done
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: bedrock
+          path: bedrock/dist/*
+
+  release:
+    name: Release
+    needs: [version, java, bedrock]
+    env:
+      MOD_VERSION: ${{ needs.version.outputs.version }}
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release notes
+        env:
+          FIX: ${{ needs.version.outputs.fix }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          mv dist/notes.md changes.md
+          if [ "$FIX" = true ]; then printf '%s\n' "$MESSAGE" > changes.md; fi
+          {
+            echo "### What's new"; echo; cat changes.md; echo
+            echo "### Java (Fabric)"
+            echo "Take the jar that ends in your Minecraft version: **1.20.1**, **1.21.1**, **1.21.11** or **26.4.1**."
+            echo 'Put it in `.minecraft/mods` with [Fabric API](https://modrinth.com/mod/fabric-api/versions) for the same version, and start the [Fabric](https://fabricmc.net/use/installer/) profile.'
+            echo
+            echo "### Bedrock (1.26.10 or newer)"
+            echo "Open \`motorworks-${MOD_VERSION}-bedrock.mcaddon\` and turn on **Motorworks** in your world's behaviour packs."
+            echo 'The four `showroom` files add the other 528 cars, by decade. They need the main one.'
+            echo
+            echo "![cars](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/docs/hero.png)"
+          } > body.md
+          cat body.md
+
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.MOD_VERSION }}
-          name: Motorworks ${{ env.MOD_VERSION }} (Minecraft 1.20.1)
+          name: ${{ needs.version.outputs.title }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          files: ${{ steps.jar.outputs.file }}
-          body: |
-            ## Motorworks ${{ env.MOD_VERSION }}
-
-            **Minecraft 1.20.1 · Fabric Loader ≥ 0.14.21 · Fabric API required**
-
-            ### Install
-            1. Install [Fabric Loader](https://fabricmc.net/use/installer/) for 1.20.1.
-            2. Drop [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=1.20.1) and the jar below into `.minecraft/mods`.
-            3. Launch the Fabric profile and find the cars in the **Motorworks** creative tab.
-
-            ### What changed
-            ${{ github.event.head_commit.message }}
-
-            ![cars](https://raw.githubusercontent.com/Scouted444/motorworks/main/docs/hero.png)
+          files: dist/*
+          body_path: body.md
