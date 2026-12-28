@@ -258,6 +258,7 @@ public class MotorworksClient implements ClientModInitializer {
             SirenSound.tickAll(client);
             tickSignalsAndPolice(client);
             TyreMarks.tick(client);
+            Undergrowth.tick(client);
             tickGearbox(client);
             while (cruiseKey.wasPressed()) {
                 if (client.player != null && client.player.getVehicle() instanceof CarEntity car

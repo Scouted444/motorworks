@@ -18,7 +18,7 @@
 | Field | Value |
 |---|---|
 | File | the `.jar` from the latest GitHub release (not `-sources`) |
-| Display name | `Motorworks 1.0.4` |
+| Display name | `Motorworks 2.0.0` |
 | Release type | Release |
 | Game versions | 1.20.1 · Fabric (tick **Quilt** too if you like) · Java 17 |
 | Environment | Client + Server |
