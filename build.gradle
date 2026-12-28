@@ -3,7 +3,7 @@ plugins {
 	id 'maven-publish'
 }
 
-// CI passes MOD_VERSION (e.g. 1.2.37) so every release has its own version; local builds use gradle.properties
+// CI passes MOD_VERSION from the top of CHANGELOG.md; local builds use gradle.properties
 version = System.getenv('MOD_VERSION') ?: project.mod_version
 group = project.maven_group
 
