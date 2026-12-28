@@ -142,14 +142,18 @@ public final class CarType {
     }
 
     /** The driver, then one rider per bench, six rows each side. */
+    /** How much higher the bus seats over the rear wheels sit, pixels. */
+    public static final float OVER_WHEEL = 3f;
+
     private static double[][] busSeats() {
         double[][] s = new double[13][];
         s[0] = new double[]{-0.75, 1.45, 0.40};
         int k = 1;
         for (int row = 0; row < 6; row++) {
             double z = (14 - 14 * row) / 16.0 + 0.05;
-            s[k++] = new double[]{-0.75, z, 0.48};
-            s[k++] = new double[]{0.75, z, 0.48};
+            double y = 0.48 + (row == 3 || row == 4 ? OVER_WHEEL / 16.0 : 0);
+            s[k++] = new double[]{-0.75, z, y};
+            s[k++] = new double[]{0.75, z, y};
         }
         return s;
     }
@@ -518,7 +522,7 @@ public final class CarType {
                 return new Door[]{new Door(18, 28, 10, 30, 20, 1.12f, true, true, 44, 18.5f, 27.5f, 18.5f, 27.5f, 18.5f, 27.5f, 20, 20)
                         .rightOnly().anySeat()};
             case "rv":
-                return new Door[]{new Door(27, 45, 7, 20, 16, bigIn, false, true, 28, 27.05f, 45.05f, 27, 45, 27, 38, 13.5f, 12.5f),
+                return new Door[]{new Door(27, 45, 7, 20, 16, bigIn, false, true, 28, 26.95f, 45.05f, 27, 45, 27, 38, 13.5f, 12.5f),
                         new Door(-16, 0, 10.4f, 44, 20, 1.12f, false).rightOnly().anySeat().white()};
             default:
                 return extraDoors != null ? extraDoors : NO_DOORS;

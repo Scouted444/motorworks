@@ -16,6 +16,8 @@ import static com.motorworks.client.CarModels.zp;
 import static com.motorworks.client.CarModels.zpM;
 import static com.motorworks.client.Gfx.*;
 
+import com.motorworks.CarType;
+
 /**
  * The second family of bodies: a two-door coupe, a six-seat minivan, a box truck, a school bus and a class-C motorhome.
  * Same rules as CarModels: pixels (1/16 block), +x left, +y up, +z forward, straight edges only.
@@ -270,7 +272,12 @@ final class BigModels {
         b(g, -0.75f, 26, 29, 0.75f, 44, 30, GLOSS_BLACK);                                          // windscreen divider
         // rub rails, lettering boards, lamps, stop arm, mirrors
         for (float y : new float[]{14, 21, 29}) {
-            xpM(g, 20, -64, y, 30, y + 0.8f, GLOSS_BLACK, 1);
+            if (y < 18) {                                                                          // the low one stops at the wheel arch
+                xpM(g, 20, -64, y, -47, y + 0.8f, GLOSS_BLACK, 1);
+                xpM(g, 20, -25, y, 30, y + 0.8f, GLOSS_BLACK, 1);
+            } else {
+                xpM(g, 20, -64, y, 30, y + 0.8f, GLOSS_BLACK, 1);
+            }
             zp(g, -64, -1, -20, y, 20, y + 0.8f, GLOSS_BLACK, 0);
         }
         zp(g, 30, 1, -11, 44.5f, 11, 47.5f, SIGN, 0);
@@ -288,17 +295,31 @@ final class BigModels {
         b(g, -25, 26, 30.5f, -24, 33, 32.5f, MIRROR);
         b(g, 20, 30, 31, 24, 31, 32, GLOSS_BLACK);
         b(g, 24, 26, 30.5f, 25, 33, 32.5f, MIRROR);
-        archTrimM(g, 20, -36, 10.5f, 3, 10, 18.5f, GLOSS_BLACK);
+        archTrimM(g, 20, -36, 11, 3, 10, 18.5f, GLOSS_BLACK);
+        archCorners(g, -36, 11, 18.5f, 3, 18, 20, PAINT);
 
         // interior: rubber floor, driver's dash and seat, two rows of benches with a centre aisle
         b(g, -18, 10, -62, 18, 10.4f, 29, FLOOR_MAT);
         b(g, -17.8f, 18, 25, 17.8f, 26, 29, DASH);
         b(g, -18, 25.8f, 25, 18, 26.2f, 29, DASHPAD);
         busSeat(g, 12, 23, true);
+        bm(g, 12.8f, 10.4f, -47, 13.3f, 18.5f, -25, UNDER);                                        // wheel tubs, open to the outside
+        bm(g, 13.3f, 18, -47, 18.05f, 18.5f, -25, UNDER);
+        bm(g, 13.3f, 10, -47.02f, 19.9f, 18, -46.5f, UNDER);
+        bm(g, 13.3f, 10, -25.5f, 19.9f, 18, -24.98f, UNDER);
         for (int row = 0; row < 6; row++) {
             float z = 14 - 14 * row;
-            busSeat(g, 12, z, false);
-            busSeat(g, -12, z, false);
+            for (int s = 1; s >= -1; s -= 2) {
+                if (row == 3 || row == 4) {                                                         // over the rear wheels: up on the tubs
+                    g.stack().push();
+                    g.stack().translate(0f, CarType.OVER_WHEEL * U, 0f);
+                    b(g, s > 0 ? 6 : -12.8f, 7, z - 3, s > 0 ? 12.8f : -6, 15.5f, z + 4, TRIM);
+                    busCushion(g, 12 * s, z);
+                    g.stack().pop();
+                } else {
+                    busSeat(g, 12 * s, z, false);
+                }
+            }
         }
         b(g, -18, 30, -62, -17.6f, 31, 18, SILVER);                                                // grab rails
         bm(g, 17.6f, 30, -62, 18, 31, 18, SILVER);
@@ -331,6 +352,13 @@ final class BigModels {
         b(g, x - half + 0.5f, driver ? 26 : 28, z - 4.8f, x + half - 0.5f, driver ? 26.5f : 28.6f, z - 3.2f, m);
     }
 
+    /** The cushion and back of a bench, without its frame. */
+    private static void busCushion(Gfx g, float x, float z) {
+        b(g, x - 6, 15.5f, z - 3, x + 6, 17, z + 4, BUS_SEAT);
+        b(g, x - 6, 15.5f, z - 5, x + 6, 28, z - 3, BUS_SEAT);
+        b(g, x - 5.5f, 28, z - 4.8f, x + 5.5f, 28.6f, z - 3.2f, BUS_SEAT);
+    }
+
     // ===================================================================== motorhome
     // A class-C motorhome: the van cab (moved 32 px forward) under an over-cab bunk, then a white camper box with a
     // body-colour swoosh, an entry door on the kerb side, a dinette, a kitchen, a rear bed, a roof AC unit and a ladder.
@@ -343,6 +371,7 @@ final class BigModels {
         CarModels.pickupNose(g);
         bm(g, 13, 6, -6, 16, 20, 14, PAINT);
         postM(g, new float[]{13.5f, 20, 13}, new float[]{12.5f, 28, 6}, 2, 1.5f, PAINT);         // A
+        bm(g, 12.3f, 20, -6, 16, 28, -4, PAINT);                                                  // B, up against the camper
         b(g, -16, 28, -6, 16, 30, 6, PAINT);                                                      // cab roof
         xpM(g, 16, 12.5f, 7, 13, 19.5f, PAINT_DARK, 0);
         xpM(g, 16, -4, 16.5f, -2, 17.25f, CHROME, 0);
@@ -362,29 +391,50 @@ final class BigModels {
 
         // over-cab bunk
         b(g, -20, 30, 26, 20, 32, 44, WHITE);
-        bm(g, 18, 32, 26, 20, 46, 44, WHITE);
+        for (int s = 1; s >= -1; s -= 2) {
+            windowWall(g, s, 26, 44, 32, 46, 30, 40, 37, 42);
+        }
         b(g, -20, 46, 26, 20, 48, 44, WHITE);
         taper(g, 44, new float[][]{{-20, 30}, {20, 30}, {20, 48}, {-20, 48}}, 49, new float[][]{{-19, 33}, {19, 33}, {19, 46}, {-19, 46}}, WHITE);
         zp(g, 49, 1, -14, 36, 14, 42, GLOSS_BLACK, 0);
-        xpM(g, 20, 30, 37, 40, 42, GLOSS_BLACK, 0);
         // camper walls (a shell), floor, roof, rear wall, steps between cab and camper
         b(g, -20, 8, -60, 20, 10, -44, UNDER);                                                      // underfloor, stopping
         b(g, -12, 8, -44, 12, 10, -24, UNDER);                                                      //  short of the
         b(g, -20, 8, -24, 20, 10, 26, UNDER);                                                       //  rear wheel arches
         bm(g, 16, 10, 25, 20, 30, 26, WHITE);
-        bm(g, 18, 10, -60, 20, 48, -44, WHITE);
-        bm(g, 18, 18.5f, -44, 20, 48, -24, WHITE);
-        bm(g, 18, 10, -24, 20, 48, 26, WHITE);
+        boolean shut = g.cuts.stream().noneMatch(o -> o[0] < 0 && o[4] < 0.1f);                    // the entry door
+        for (int s = 1; s >= -1; s -= 2) {
+            side(g, s, -60, -50, 10, 48);
+            side(g, s, -50, -44, 10, 30);                                                          // window over the bed
+            side(g, s, -44, -38, 18.5f, 30);
+            side(g, s, -50, -38, 40, 48);
+            pane(g, s, -50, -38, 30, 40);
+            side(g, s, -38, -24, 18.5f, 48);
+            if (s > 0) {
+                side(g, s, -24, 2, 10, 48);
+            } else {
+                side(g, s, -24, -16, 10, 48);
+                side(g, s, -16, 0, 10, 10.4f);
+                side(g, s, -16, 0, 44.02f, 48);
+                if (shut) {                                                                        // the shut door, with its window
+                    windowWall(g, s, -16, 0, 10.4f, 44, -12, -4, 30, 40);
+                }
+                side(g, s, 0, 2, 10, 48);
+            }
+            windowWall(g, s, 2, 18, 10, 48, 2, 18, 30, 40);                                        // window by the dinette
+            side(g, s, 18, 26, 10, 48);
+        }
         b(g, -20, 48, -60, 20, 50, 26, WHITE);
-        b(g, -20, 10, -60, 20, 48, -58, WHITE);
+        b(g, -18, 10, -60, 18, 30, -58, WHITE);
+        b(g, -18, 40, -60, 18, 48, -58, WHITE);
+        bm(g, 8, 30, -60, 18, 40, -58, WHITE);
+        glass(g, new float[]{8, 30, -59}, new float[]{-8, 30, -59}, new float[]{-8, 40, -59}, new float[]{8, 40, -59});
+        b(g, -8.6f, 29.4f, -60.2f, 8.6f, 30.1f, -57.8f, SILVER);
+        b(g, -8.6f, 39.9f, -60.2f, 8.6f, 40.6f, -57.8f, SILVER);
+        bm(g, 7.9f, 30.1f, -60.2f, 8.6f, 39.9f, -57.8f, SILVER);
         // swoosh, windows, lamps
         xpM(g, 20, -58, 21, 24, 23.5f, PAINT, 1);
         xpM(g, 20, -58, 24.5f, 18, 25.5f, PAINT_DARK, 1);
-        xpM(g, 20, -50, 30, -38, 40, GLOSS_BLACK, 1);
-        xpM(g, 20, -50.5f, 29.5f, -37.5f, 40.5f, SILVER, 0);
-        xpM(g, 20, 2, 30, 18, 40, GLOSS_BLACK, 1);
-        xpM(g, 20, 1.5f, 29.5f, 18.5f, 40.5f, SILVER, 0);
-        zp(g, -60, -1, -8, 30, 8, 40, GLOSS_BLACK, 1);
         zpM(g, -60, -1, 15, 14, 18.5f, 28, TAILLIGHT, 0);
         zpM(g, -60, -1, 15, 12, 18.5f, 14, REVERSE, 0);
         b(g, -20, 7, -62, 20, 10, -60, GLOSS_BLACK);
@@ -393,12 +443,10 @@ final class BigModels {
         xpM(g, 20, 24, 46, 25, 47, AMBER, 0);
         xpM(g, 20, -59, 46, -58, 47, RED_LENS, 0);
         // entry door frame, step and awning rail (kerb side)
-        if (g.cuts.stream().noneMatch(o -> o[0] < 0 && o[4] < 0.1f)) {                             // shut: its outline, window and handle
+        if (shut) {                                                                                // its outline and handle
             b(g, -20.12f, 10.4f, -16, -19.9f, 44, -15.6f, GLOSS_BLACK);
             b(g, -20.12f, 10.4f, -0.4f, -19.9f, 44, 0, GLOSS_BLACK);
             b(g, -20.12f, 43.6f, -15.6f, -19.9f, 44, -0.4f, GLOSS_BLACK);
-            b(g, -20.1f, 29.5f, -12.5f, -19.9f, 40.5f, -3.5f, SILVER);
-            b(g, -20.2f, 30, -12, -19.9f, 40, -4, GLOSS_BLACK);
             b(g, -20.5f, 25.5f, -14.6f, -20, 26.7f, -12.6f, CHROME);
         }
         b(g, -23, 4.5f, -15, -20, 5.5f, -1, TREAD);                                                // entry step
@@ -421,14 +469,24 @@ final class BigModels {
         b(g, -18.05f, 10, -58, 18.05f, 10.4f, -44, WOOD);                                             // (narrower between the wheel arches)
         b(g, -12, 10, -44, 12, 10.4f, -24, WOOD);
         b(g, -18.05f, 10, -24, 18.05f, 10.4f, 25, WOOD);
-        bm(g, 11.3f, 10.4f, -44, 18.05f, 19, -24, UNDER);                                                 // wheel tubs
+        // wheel tubs: hollow, open to the outside, so the wheels sit in them
+        bm(g, 11.2f, 10.4f, -44, 11.8f, 19, -24, UNDER);
+        bm(g, 11.8f, 18.5f, -44, 18.05f, 19, -24, UNDER);
+        bm(g, 11.8f, 10, -44.02f, 19.9f, 15.5f, -43.4f, UNDER);
+        bm(g, 11.8f, 10, -24.6f, 19.9f, 15.5f, -23.98f, UNDER);
+        bm(g, 11.8f, 15.5f, -44, 18.05f, 18.5f, -43.4f, UNDER);
+        bm(g, 11.8f, 15.5f, -24.6f, 18.05f, 18.5f, -24, UNDER);
+        bm(g, 10.9f, 10.4f, -44, 11.2f, 19.3f, -23.7f, WHITE);                                            //   boxed in, inside
+        bm(g, 11.2f, 10.4f, -23.98f, 18.02f, 19.3f, -23.7f, WHITE);
+        bm(g, 11.2f, 19, -44, 18.02f, 19.3f, -23.98f, WHITE);
         b(g, 6, 10.4f, 15, 17.9f, 15.5f, 20, LEATHER);                                                // dinette: front bench
         b(g, 6, 15.5f, 15, 17.9f, 24, 17, LEATHER);
         b(g, 6, 18.8f, 2, 17.9f, 19.6f, 11, WOOD);                                                    // table
         b(g, 11, 10.4f, 5.5f, 13, 18.8f, 7.5f, SILVER);
         b(g, 6, 10.4f, -5, 17.9f, 15.5f, 0, LEATHER);                                                 // rear bench
         b(g, 6, 15.5f, -7, 17.9f, 24, -5, LEATHER);
-        b(g, -17.8f, 10.4f, -40, -10, 24, -26, WOOD);                                                 // kitchen counter
+        b(g, -10.9f, 10.4f, -40, -10, 19.3f, -26, WOOD);                                              // kitchen counter, over the wheel tub
+        b(g, -17.8f, 19.3f, -40, -10, 24, -26, WOOD);
         b(g, -17.8f, 24, -40, -9.5f, 24.6f, -26, SILVER);
         b(g, -16, 24.6f, -38, -12, 24.8f, -34, GLOSS_BLACK);                                       // hob
         b(g, -16, 24.2f, -31, -12, 24.7f, -28, CHROME);                                            // sink
@@ -444,5 +502,33 @@ final class BigModels {
             b(g, -2, 47.2f, z, 2, 47.6f, z + 3, LENS);
         }
 
+    }
+
+    /** A piece of the camper's side wall, two pixels thick. */
+    private static void side(Gfx g, int s, float z0, float z1, float y0, float y1) {
+        b(g, s > 0 ? 18 : -20, y0, z0, s > 0 ? 20 : -18, y1, z1, WHITE);
+    }
+
+    /** Side wall from z0 to z1 and y0 to y1 with a framed window in it. */
+    private static void windowWall(Gfx g, int s, float z0, float z1, float y0, float y1, float wz0, float wz1, float wy0, float wy1) {
+        side(g, s, z0, z1, y0, wy0);
+        side(g, s, z0, z1, wy1, y1);
+        if (wz0 > z0) {
+            side(g, s, z0, wz0, wy0, wy1);
+        }
+        if (z1 > wz1) {
+            side(g, s, wz1, z1, wy0, wy1);
+        }
+        pane(g, s, wz0, wz1, wy0, wy1);
+    }
+
+    /** The glass of a side window and the frame round it, which stands just proud of the wall inside and out. */
+    private static void pane(Gfx g, int s, float z0, float z1, float y0, float y1) {
+        float xa = s > 0 ? 17.8f : -20.2f, xb = s > 0 ? 20.2f : -17.8f, x = 19 * s;
+        b(g, xa, y0 - 0.6f, z0 - 0.6f, xb, y0 + 0.1f, z1 + 0.6f, SILVER);
+        b(g, xa, y1 - 0.1f, z0 - 0.6f, xb, y1 + 0.6f, z1 + 0.6f, SILVER);
+        b(g, xa, y0 + 0.1f, z0 - 0.6f, xb, y1 - 0.1f, z0 + 0.1f, SILVER);
+        b(g, xa, y0 + 0.1f, z1 - 0.1f, xb, y1 - 0.1f, z1 + 0.6f, SILVER);
+        glass(g, new float[]{x, y0, z0}, new float[]{x, y0, z1}, new float[]{x, y1, z1}, new float[]{x, y1, z0});
     }
 }

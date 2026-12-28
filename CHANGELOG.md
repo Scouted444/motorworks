@@ -6,6 +6,14 @@ The version at the top of this list is the one the next release gets.
 - **Second number** (2.1.0): something new, like cars, blocks or features.
 - **Third number** (2.0.1): fixes. If a change goes out without a new entry here, this one goes up by itself.
 
+## 2.0.1: Fixes
+
+- Grass and flowers no longer grow up through the floor of cars, RVs and trailers. They come back when you drive off.
+- RV and school bus: the back wheels sit in proper wheel wells instead of being half covered or see-through.
+- RV: the cab's side windows open with their doors, and there's no more gap behind them.
+- RV: the camper has real windows you can see through, from inside too.
+- RV: no more black boxes sticking out by the kitchen.
+
 ## 2.0.0: New Minecraft versions and Bedrock
 
 - Now for Minecraft 1.21.1, 1.21.11 and 26.4.1 as well as 1.20.1 (Fabric).
